@@ -127,6 +127,33 @@ def test_t48_six_connectivity_does_not_cross_the_sea():
     assert (lab[~m.ravel()] == -1).all()
 
 
+def test_n08_t36_implicit_incision_n1():
+    from hexworld.stages.landscape import implicit_incision
+
+    z = implicit_incision([100.0, 500.0], [0, 0], [0, 1], [0.0, 1.0], 0.0, [True, False])
+    assert z[1] == pytest.approx(300.0) and z[0] == 100.0
+
+
+def test_n18_t37_t39_differential_diffusion_conserves_and_differs():
+    from hexworld.stages.hydrology import hex_graph
+    from hexworld.stages.landscape import _laplacian_var, differential_diffusivity
+
+    lay = HexLayout(30, 20, 25.0, 0.0, 0.0)
+    g = hex_graph(lay)
+    rng = np.random.default_rng(1)
+    z = rng.normal(size=lay.width * lay.height) * 100.0
+    coef = differential_diffusivity(rng.uniform(0.2, 0.95, z.size), np.zeros(z.size))
+    assert coef.min() >= 0.2 and coef.max() <= 1.0
+    dz = _laplacian_var(z, g, coef)
+    assert abs(dz.sum()) < 1e-9 * np.abs(dz).sum()  # closed domain: volume kept
+    # same bump, two rocks: the resistant one is lowered less (causal, not random)
+    bump = np.zeros(z.size)
+    bump[10 * 30 + 15] = 100.0
+    soft = _laplacian_var(bump, g, np.full(z.size, 1.0))
+    hard = _laplacian_var(bump, g, np.full(z.size, 0.3))
+    assert -hard[10 * 30 + 15] < -soft[10 * 30 + 15]
+
+
 # -- synthetic heritage ----------------------------------------------------------------------
 def _synthetic(seed="ReliefT12", **kw):
     ny, nx, cell = 120, 160, 50.0
@@ -283,3 +310,13 @@ def test_t08_t13_t55_legacy_and_inherited_share_plates_and_history():
     # the heritage is the whole difference away from the mountain patch / specks rules
     close = np.abs(diff - her) < 1.0
     assert close.mean() > 0.9
+    # T30 / S04: a thick fill of the window keeps its plain (old relief buried)
+    sed = new.hist.layers["sediment_thickness_m"]
+    thick = land & (sed > 600.0)
+    if thick.any():
+        assert np.abs(her[thick]).max() <= 0.02 * np.abs(her[land]).max() + 1.0
+    # the model is described in the history summary (provinces, structures, events)
+    h = new.hist.summary["heritage"]
+    assert h["status"].startswith("generated_prior") and h["provinces"]
+    assert new.hist.summary["relief_model"] == "inherited_v1"
+    assert leg.hist.summary["heritage"] is None

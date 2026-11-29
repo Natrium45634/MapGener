@@ -76,6 +76,8 @@ HERITAGE_FIELDS = (
     "relief_detail",
 )
 RELIEF_MODELS = ("legacy", "inherited_v1")
+#: e-folding thickness of the window sediment that buries the heritage relief, m [К]
+HERITAGE_BURIAL_M = 150.0
 
 
 def _key(*parts) -> str:
@@ -337,9 +339,15 @@ def sample_epoch(
     # rides with the plate and does not depend on the hex size; added once, here
     heritage = heritage_layers(config, sim, relief_model, qx, qy, continentality, cov, n,
                                layout.spacing_km)  # fmt: skip
-    macro += heritage["relief_m"]
     erosion = np.clip(material(state.erosion), 0.0, None)
     sediment = np.clip(material(state.sediment), 0.0, None)
+    # the sediment laid down in the window buries the old relief (T30, S04, S11): a thick
+    # fill keeps its plain flat, the structure stays in the basement (the layer keeps the
+    # buried part out of the surface)
+    burial = np.exp(-sediment / HERITAGE_BURIAL_M)
+    for k in ("relief_m", "belt_m", "block_m"):
+        heritage[k] = heritage[k] * burial
+    macro += heritage["relief_m"]
     volcanic = np.clip(material(state.volcanic), 0.0, None)
     macro += uplift - erosion + sediment + volcanic
 
