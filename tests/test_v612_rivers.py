@@ -391,3 +391,56 @@ def test_t50_t66_t69_t39_on_a_world(hist_project, tmp_path):
     assert hq.display_name(k) == "Testriver"
     assert p.hydro.content_hashes() == before
     p.hydro.river_name_overrides = {}
+
+
+# -- GUI: a click on a river line (offscreen Qt) ------------------------------------------------
+@pytest.fixture
+def qapp():
+    pytest.importorskip("PySide6")
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    try:
+        from PySide6.QtWidgets import QApplication
+    except ImportError as exc:
+        pytest.skip(f"Qt unavailable: {exc}")
+    return QApplication.instance() or QApplication([])
+
+
+def test_t54_t55_click_hits_the_line_and_the_panel_shows_it(qapp, hist_project):
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QImage
+
+    from hexworld import views
+    from hexworld.gui.map_view import MapView
+    from hexworld.gui.river_panel import CatalogDialog, ProfileDialog, RiverPanel
+    from hexworld.hydrography import get_hydrography
+
+    hg = get_hydrography(hist_project)
+    mv = MapView()
+    mv.resize(800, 500)
+    mv.set_project(hist_project)
+    spec = views.VIEWS["hydrology"]
+    mv.set_view("hydrology", spec.default_mode(), spec.default_overlays())
+    trunk = max(hg.rivers, key=lambda r: r["q_m3s"])
+    k = trunk["trunk"][len(trunk["trunk"]) // 2]
+    xs, ys = hg.reaches[k]["xs"], hg.reaches[k]["ys"]
+    mx, my = float(xs[len(xs) // 2]), float(ys[len(ys) // 2])
+    mv.center_on(mx, my, hg.spacing_km / 30.0)
+    sx, sy = mv.to_screen(mx, my)
+    hit = mv.river_at(QPointF(sx, sy))
+    assert hit is not None and hit[0] == k
+    sel = select(hg, k, "system")
+    from hexworld.hydrography.selection import basin_outline
+
+    lines = [(hg.reaches[i]["xs"], hg.reaches[i]["ys"], 3.0) for i in sel["reaches"]]
+    outline = basin_outline(sel["basin"], hist_project.layout)
+    mv.set_river_selection({"lines": lines, "basin": sel["basin"], "outline": outline})
+    img = QImage(800, 500, QImage.Format.Format_RGB32)
+    mv.render(img)
+    panel = RiverPanel()
+    panel.show_selection(hist_project, hg, sel)
+    html = panel.text.toHtml()
+    assert "Речная система" in html and "Река" in html
+    CatalogDialog(hg)
+    ProfileDialog(hg, trunk["id"])

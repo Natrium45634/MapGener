@@ -35,7 +35,7 @@ MONTHS = "янв фев мар апр май июн июл авг сен окт 
 def _n(v, fmt="{:,.0f}", unit=""):
     if v is None or (isinstance(v, float) and not np.isfinite(v)):
         return "нет данных"
-    return (fmt.format(v) + (f" {unit}" if unit else "")).replace(",", " ")
+    return (fmt.format(v) + (f" {unit}" if unit else "")).replace(",", "\u202f")
 
 
 def river_title(hg, k: int) -> str:
@@ -133,7 +133,9 @@ class RiverPanel(QWidget):
             ("высота русла", f"{_n(rec['z_top_m'])} → {_n(rec['z_bottom_m'])} м"),
         ]
         if mq:
-            per = " ".join(f"{m}&nbsp;{_n(v, '{:,.0f}')}" for m, v in zip(MONTHS, mq, strict=True))
+            per = " · ".join(
+                f"{m}&nbsp;{_n(v, '{:,.0f}')}" for m, v in zip(MONTHS, mq, strict=True)
+            )
             rows.append(("по месяцам, м³/с", per))
         parts.append(
             "".join(f"<tr><td>{a}</td><td><b>{b}</b></td></tr>" for a, b in rows) + "</table>"
