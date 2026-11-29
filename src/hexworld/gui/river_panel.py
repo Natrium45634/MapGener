@@ -67,9 +67,7 @@ class RiverPanel(QWidget):
         self.mode = QComboBox()
         for key, title in MODES:
             self.mode.addItem(title, key)
-        self.mode.currentIndexChanged.connect(
-            lambda _i: self.modeChanged.emit(self.mode.currentData())
-        )
+        self.mode.currentIndexChanged.connect(self._on_mode)
         row.addWidget(self.mode, 1)
         lay.addLayout(row)
         self.text = QTextBrowser()
@@ -87,12 +85,16 @@ class RiverPanel(QWidget):
         col = QVBoxLayout()
         for i, (title, sig) in enumerate(buttons):
             b = QPushButton(title)
-            b.clicked.connect(sig.emit)
+            b.clicked.connect(sig)
             col.addWidget(b)
             if i % 2 == 1:
                 grid.addLayout(col)
                 col = QVBoxLayout()
         lay.addLayout(grid)
+
+    def _on_mode(self, _i: int):
+        # bound method, not a lambda over ``self`` (see CatalogDialog._on_double_click)
+        self.modeChanged.emit(self.mode.currentData())
 
     def set_mode(self, mode: str):
         i = self.mode.findData(mode)
@@ -245,11 +247,15 @@ class CatalogDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.cellDoubleClicked.connect(lambda row, _c: self.riverChosen.emit(
-            int(self.table.item(row, 0).data(Qt.ItemDataRole.UserRole))))  # fmt: skip
+        self.table.cellDoubleClicked.connect(self._on_double_click)
         lay.addWidget(self.table, 1)
         lay.addWidget(QLabel("двойной щелчок — показать реку на карте и выделить её систему"))
         self._fill()
+
+    def _on_double_click(self, row: int, _col: int):
+        # a bound method, not a lambda over ``self``: PySide6 corrupted the heap on exit
+        # when a widget's own child signal held a closure back to the widget
+        self.riverChosen.emit(int(self.table.item(row, 0).data(Qt.ItemDataRole.UserRole)))
 
     def _fill(self, *_a):
         hg = self.hg
