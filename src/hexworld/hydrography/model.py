@@ -274,13 +274,16 @@ def build_hydrography(inp: dict) -> Hydrography:
         if c.size == 0:
             continue
         r = rc[c]
-        ok = (r != c) & land[r] & ~lake[r] & ~channel[r]
+        # never past the basin divide of the hydrology owner: where its water balance
+        # ends a basin (a losing river dying in a closed basin) the channel ends too
+        ok = (r != c) & land[r] & ~lake[r] & ~channel[r] & (basin[r] == basin[c])
         channel[r[ok]] = True
         below[r[ok]] = True
     is_terminal = rc == np.arange(n)
 
     # channel donors and reach starts
-    has_ch_rec = channel & ~is_terminal & channel[rc]
+    same_basin = basin[rc] == basin
+    has_ch_rec = channel & ~is_terminal & channel[rc] & same_basin
     ch_donors = np.bincount(rc[has_ch_rec], minlength=n)
     lake_donors = np.bincount(rc[lake & ~is_terminal], minlength=n)
     starts = np.nonzero(channel & (ch_donors != 1))[0]
@@ -292,12 +295,13 @@ def build_hydrography(inp: dict) -> Hydrography:
     rc_l = rc.tolist()
     ch_l = channel.tolist()
     nd_l = ch_donors.tolist()
+    sb_l = same_basin.tolist()
     for s in starts.tolist():
         c = s
         chain = [c]
         while True:
             r = rc_l[c]
-            if r == c or not ch_l[r] or nd_l[r] != 1:
+            if r == c or not ch_l[r] or nd_l[r] != 1 or not sb_l[c]:
                 break
             chain.append(r)
             c = r
@@ -309,7 +313,9 @@ def build_hydrography(inp: dict) -> Hydrography:
     m = len(ptr_r) - 1
     last = reach_cells[reach_ptr[1:] - 1] if m else np.zeros(0, np.int64)
     nxt_cell = rc[last]
-    nxt = np.where((nxt_cell != last) & channel[nxt_cell], reach_of[nxt_cell], -1)
+    nxt = np.where(
+        (nxt_cell != last) & channel[nxt_cell] & same_basin[last], reach_of[nxt_cell], -1
+    )
     ncell = np.diff(reach_ptr)
 
     # terminal kind of every reach that ends the channel graph
@@ -476,7 +482,8 @@ def build_hydrography(inp: dict) -> Hydrography:
             if channel[c] or closed_lake[c] or rc[c] == c:
                 break
             c = int(rc[c])
-        if channel[c] and reach_of[c] >= 0:
+        same = basin[c] == basin[r["mouth_cell"]]  # the lake's water reaches it (owner)
+        if channel[c] and reach_of[c] >= 0 and same:
             o = int(reaches[int(reach_of[c])]["river"])
             if o != r["id"]:
                 r["through_lake"] = o
