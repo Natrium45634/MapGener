@@ -102,9 +102,9 @@ def basin_outline(mask: np.ndarray, layout) -> tuple[np.ndarray, np.ndarray]:
     for d in range(6):
         nc, nr = hexgrid.offset_neighbor(cols, rows, d)
         inside = layout.inside(nc, nr)
+        # sides on the window edge are left open: the divide beyond the map is unknown (T60)
         other = np.zeros(rows.size, dtype=bool)
         other[inside] = ~m[nr[inside], nc[inside]]
-        other |= ~inside
         if not other.any():
             continue
         nx, ny = layout.center(nc[other], nr[other])
@@ -116,4 +116,6 @@ def basin_outline(mask: np.ndarray, layout) -> tuple[np.ndarray, np.ndarray]:
         px, py = -uy * half, ux * half
         starts.append(np.column_stack([mx - px, my - py]))
         ends.append(np.column_stack([mx + px, my + py]))
+    if not starts:
+        return np.zeros((0, 2)), np.zeros((0, 2))
     return np.vstack(starts), np.vstack(ends)

@@ -444,3 +444,15 @@ def test_t54_t55_click_hits_the_line_and_the_panel_shows_it(qapp, hist_project):
     assert "Речная система" in html and "Река" in html
     CatalogDialog(hg)
     ProfileDialog(hg, trunk["id"])
+
+
+def test_t60_no_fake_divide_on_the_window_edge():
+    from hexworld.geometry import HexLayout
+
+    lay = HexLayout(8, 6, 10.0, 0.0, 0.0)
+    whole = np.ones(lay.width * lay.height, bool)
+    st, en = basin_outline(whole, lay)
+    assert st.shape[0] == 0  # the whole window: nothing known beyond it, no outline
+    one = np.zeros_like(whole)
+    one[3 * lay.width + 3] = True
+    assert basin_outline(one, lay)[0].shape[0] == 6  # an inner cell: all six sides

@@ -161,6 +161,10 @@ class MapView(QWidget):
         self.project = project
         if not same_grid:
             self.selected_hex = None
+        # a river selection indexes the old world's reaches: never carry it over
+        self.river_sel = None
+        self._sel_img = None
+        self._sel_paths = None
         self._reset_content()
         if project is not None and not (keep_view or same_grid):
             self.fit()

@@ -1589,6 +1589,8 @@ class MainWindow(QMainWindow):
 
     def _show_project(self, project: Project, message: str, sync_form: bool = False):
         self.project = project
+        self._river_click = None  # reach ids belong to the previous world
+        self.river_dock.hide()
         if sync_form:
             self._sync_form(project.config)
         if project.geo is not None:
