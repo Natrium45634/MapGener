@@ -320,3 +320,5 @@ def test_t08_t13_t55_legacy_and_inherited_share_plates_and_history():
     assert h["status"].startswith("generated_prior") and h["provinces"]
     assert new.hist.summary["relief_model"] == "inherited_v1"
     assert leg.hist.summary["heritage"] is None
+    # the new layers pass the history validation (NaN = "none" for the age layers)
+    assert new.hist.validation["ok"], new.hist.validation["errors"]

@@ -204,6 +204,8 @@ def validate_history(project) -> dict:
         return {"ok": False, "errors": errors, "warnings": warnings, "checks": checks}
     nan_ok = {
         "orogen_age_ma",
+        "basement_age_ma",  # 6.1.1: NaN = no province (oceanic crust)
+        "inherited_orogeny_age_ma",  # NaN = no inherited belt at the hex
         "last_tectonic_ma",
         "volcanic_age_ma",
         "volcano_summit_m",
