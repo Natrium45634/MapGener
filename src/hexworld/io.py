@@ -234,6 +234,7 @@ def _write_v4_data(project: Project, path: Path) -> None:
             "lakes": h.lakes,
             "basins": h.basins,
             "landmasses": h.landmasses,
+            "river_name_overrides": dict(getattr(h, "river_name_overrides", {}) or {}),
         },
     )
     _write_json(path / "rivers.geojson", rivers_geojson(project))
@@ -1903,6 +1904,7 @@ def _load_hydro(project: Project, path: Path, manifest: dict, config, verify) ->
         steps=doc.get("evolution_steps", []),
         warnings=list(doc.get("warnings", [])),
         timings=dict(doc.get("timings_s", {})),
+        river_name_overrides=dict(doc.get("river_name_overrides", {}) or {}),
     )
     if verify:
         actual = hydro.content_hashes()

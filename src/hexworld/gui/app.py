@@ -12,6 +12,7 @@ import traceback
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 from PySide6.QtCore import Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
@@ -64,6 +65,7 @@ from ..settings_schema import LATITUDE_LAYOUT_TITLES
 from ..version import GENERATOR_VERSION, PRODUCT_VERSION
 from .hex_panel import HexInfoPanel
 from .map_view import MapView
+from .river_panel import CatalogDialog, ProfileDialog, RiverPanel
 
 STAGE_TITLES = {
     "plates": "плиты",
@@ -334,6 +336,25 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.hex_dock)
         self.hex_dock.hide()
 
+        # -- «Река»: a click on a river line selects its system (TZ 6.1.2) ----------------
+        self.river_panel = RiverPanel()
+        self.river_dock = QDockWidget("Река", self)
+        self.river_dock.setObjectName("river_dock")
+        self.river_dock.setWidget(self.river_panel)
+        self.river_dock.setMinimumWidth(420)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.river_dock)
+        self.river_dock.hide()
+        self._river_click: tuple[int, int] | None = None  # (reach, cell)
+        self._river_mode = "system"
+        self.view.riverClicked.connect(self._on_river_clicked)
+        self.river_panel.modeChanged.connect(self._on_river_mode)
+        self.river_panel.onlyTributary.connect(lambda: self._on_river_mode("tributary"))
+        self.river_panel.clearRequested.connect(lambda: self._on_river_clicked(-1, -1))
+        self.river_panel.catalogRequested.connect(self.open_river_catalog)
+        self.river_panel.profileRequested.connect(self.open_river_profile)
+        self.river_panel.exportRequested.connect(self.export_hydrography)
+        self.river_panel.renameRequested.connect(self.rename_river)
+
         self.progress = QProgressBar()
         self.progress.setRange(0, 1000)
         self.progress.setFixedWidth(260)
@@ -421,6 +442,10 @@ class MainWindow(QMainWindow):
         self.side_action.setCheckable(True)
         self.side_action.setChecked(True)
         act(view, "Информация о гексе (панель справа)", self._toggle_hex_panel, "Ctrl+I")
+        act(view, "🏞 Каталог рек…", self.open_river_catalog, "Ctrl+Shift+K",
+            "Все реки мира: поиск, расход, длина, бассейн; двойной щелчок — показать")  # fmt: skip
+        act(view, "Экспорт гидрографии…", self.export_hydrography, None,
+            "Граф рек, реки, системы в JSON и CSV (все реки, не только видимые)")  # fmt: skip
         act(view, "📍 Скопировать гекс для отчёта", self.hex_panel.copy_report, "Ctrl+Shift+R",
             "Код мира, координаты выбранного гекса, вкладка и главное о нём")  # fmt: skip
         view.addSeparator()
@@ -2136,6 +2161,129 @@ class MainWindow(QMainWindow):
             self.hex_panel.title.setText(f"Гекс ({col}, {row}): ошибка сведений — {exc}")
         self.hex_dock.show()
         self.hex_dock.raise_()
+
+    # -- rivers (TZ 6.1.2) ------------------------------------------------------------------
+    def _hydrography(self):
+        if self.project is None or getattr(self.project, "hydro", None) is None:
+            return None
+        from ..hydrography import get_hydrography
+
+        return get_hydrography(self.project)
+
+    def _on_river_clicked(self, reach: int, cell: int):
+        if reach < 0:
+            self._river_click = None
+            self.view.set_river_selection(None)
+            self.river_dock.hide()
+            return
+        self._river_click = (int(reach), int(cell))
+        self._apply_river_selection()
+
+    def _on_river_mode(self, mode: str):
+        self._river_mode = mode
+        self.river_panel.set_mode(mode)
+        if self._river_click is not None:
+            self._apply_river_selection()
+
+    def _apply_river_selection(self):
+        hg = self._hydrography()
+        if hg is None or self._river_click is None:
+            return
+        from ..hydrography import stroke_px
+        from ..hydrography.selection import basin_outline, select
+
+        reach, cell = self._river_click
+        sel = select(hg, reach, self._river_mode, cell)
+        lines = [(hg.reaches[k]["xs"], hg.reaches[k]["ys"], hg.reaches[k]["stroke_px"])
+                 for k in sel["reaches"] if hg.reaches[k].get("xs") is not None]  # fmt: skip
+        lines += [(np.asarray(b["xs"]), np.asarray(b["ys"]), float(stroke_px(b["q_m3s"])))
+                  for b in sel["branches"]]  # fmt: skip
+        draw = {"lines": lines, "basin": sel["basin"]}
+        if sel["basin"] is not None:
+            draw["outline"] = basin_outline(sel["basin"], self.project.layout)
+        self.view.set_river_selection(draw)
+        self.river_panel.set_mode(self._river_mode)
+        self.river_panel.show_selection(self.project, hg, sel)
+        self.river_dock.show()
+        self.river_dock.raise_()
+
+    def open_river_catalog(self):
+        hg = self._hydrography()
+        if hg is None:
+            QMessageBox.information(self, "Каталог рек", "Реки ещё не рассчитаны (v4).")
+            return
+        dlg = CatalogDialog(hg, self)
+        dlg.riverChosen.connect(self._goto_river)
+        dlg.show()
+        self._catalog = dlg
+
+    def _goto_river(self, k: int):
+        hg = self._hydrography()
+        r = hg.rivers[k]
+        xs = np.concatenate([hg.reaches[t]["xs"] for t in r["trunk"]])
+        ys = np.concatenate([hg.reaches[t]["ys"] for t in r["trunk"]])
+        w = max(
+            float(xs.max() - xs.min()),
+            float(ys.max() - ys.min()),
+            self.project.layout.spacing_km * 4,
+        )
+        k_px = 1.15 * w / max(1, min(self.view.width(), self.view.height()))
+        self.view.center_on(0.5 * (xs.min() + xs.max()), 0.5 * (ys.min() + ys.max()), k_px)
+        self._river_click = (int(r["trunk"][-1]), int(r["mouth_cell"]))
+        self._apply_river_selection()
+
+    def open_river_profile(self):
+        hg = self._hydrography()
+        if hg is None or self._river_click is None:
+            return
+        k = hg.reaches[self._river_click[0]]["river"]
+        dlg = ProfileDialog(hg, k, self)
+        dlg.resize(820, 440)
+        dlg.show()
+        self._profile = dlg
+
+    def export_hydrography(self):
+        hg = self._hydrography()
+        if hg is None:
+            return
+        folder = QFileDialog.getExistingDirectory(self, "Папка для экспорта гидрографии")
+        if not folder:
+            return
+        from ..hydrography.export import export
+
+        paths = export(self.project, hg, folder)
+        self.statusBar().showMessage("Гидрография сохранена: " + ", ".join(p.name for p in paths))
+
+    def rename_river(self):
+        hg = self._hydrography()
+        if hg is None or self._river_click is None:
+            return
+        k = hg.reaches[self._river_click[0]]["river"]
+        r = hg.rivers[k]
+        from ..names import ru
+
+        old = hg.display_name(k)
+        text, ok = QInputDialog.getText(self, "Переименовать реку",
+                                        "Новое имя (латиницей или кириллицей; пусто — сбросить):",
+                                        text=old or "")  # fmt: skip
+        if not ok:
+            return
+        overrides = dict(getattr(self.project.hydro, "river_name_overrides", {}) or {})
+        if text.strip():
+            overrides[r["key"]] = text.strip()
+        else:
+            overrides.pop(r["key"], None)
+        self.project.hydro.river_name_overrides = overrides
+        hg.overrides = dict(overrides)
+        for attr in ("_place_labels",):
+            if hasattr(self.project, attr):
+                delattr(self.project, attr)
+        self.view.update()
+        self._apply_river_selection()
+        was, now = ru(old) if old else "—", text.strip() or "сброшено"
+        self.statusBar().showMessage(
+            f"Река переименована: {was} → {now} (сохраните мир, чтобы имя осталось)"
+        )
 
     def _close_hex_panel(self):
         self.hex_dock.hide()

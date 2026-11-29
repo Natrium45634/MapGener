@@ -39,6 +39,10 @@ class Label:
     #: Rough size of the feature, km (decides from which zoom the label is shown).
     size_km: float
     ref: int = -1  # id of the feature in its own table
+    #: Text direction, degrees (rivers follow their line; kept within -90..90, readable).
+    angle: float = 0.0
+    #: Larger first among labels of one kind (rivers: mean discharge).
+    priority: float = 0.0
 
     @property
     def title_ru(self) -> str:
@@ -242,20 +246,47 @@ def _open_water(seed, dist, cx, cy, spacing_km) -> list[Label]:
 
 
 def _rivers(seed, p) -> list[Label]:
-    systems = [r for r in p.hydro.river_systems if r["segments"] >= 3]
-    systems = sorted(systems, key=lambda r: -r["discharge_m3_s"])[:60]
-    names = make_names(seed, "river", len(systems))
+    """Every named river of the hydrography (TZ 6.1.2 §7.2): the label lies along a smooth
+    part of the main stem, readable left to right; long rivers repeat it at a fixed
+    distance, shown only when that stretch is long enough on screen."""
+    from .hydrography import get_hydrography
+
+    hg = get_hydrography(p)
+    if hg is None:
+        return []
     out = []
-    segs = {s["id"]: s for s in p.hydro.rivers}
-    for r, name in zip(systems, names, strict=True):
-        stem = [segs[i] for i in r["main_stem"] if i in segs]
-        xs = [x for s in stem for x in s["x_km"]]
-        ys = [y for s in stem for y in s["y_km"]]
-        if not xs:
+    for r in hg.rivers:
+        name = hg.display_name(r["id"])
+        if not name:
             continue
-        mid = len(xs) // 2
-        out.append(Label("river", name, float(xs[mid]), float(ys[mid]),
-                         float(r["main_stem_length_km"]), int(r["id"])))  # fmt: skip
+        xs = np.concatenate([hg.reaches[k]["xs"] for k in r["trunk"]])
+        ys = np.concatenate([hg.reaches[k]["ys"] for k in r["trunk"]])
+        if xs.size < 2:
+            continue
+        seg = np.hypot(np.diff(xs), np.diff(ys))
+        s_cum = np.concatenate(([0.0], np.cumsum(seg)))
+        total = float(s_cum[-1])
+        if total <= 0:
+            continue
+        step = max(600.0, total / 4.0)
+        marks = [0.5 * total] if total < 2 * step else list(np.arange(0.5 * step, total, step))
+        for i, at in enumerate(marks):
+            j = int(np.clip(np.searchsorted(s_cum, at), 1, xs.size - 1))
+            # direction over a window of the line around the label (smooth, not one segment)
+            j0 = int(np.searchsorted(s_cum, max(at - 0.12 * min(total, step), 0.0)))
+            j1 = int(np.clip(np.searchsorted(s_cum, min(at + 0.12 * min(total, step), total)),
+                             0, xs.size - 1))  # fmt: skip
+            dx, dy = xs[j1] - xs[j0], ys[j1] - ys[j0]
+            ang = float(np.degrees(np.arctan2(dy, dx))) if (dx or dy) else 0.0
+            if ang > 90.0:
+                ang -= 180.0
+            elif ang < -90.0:
+                ang += 180.0
+            t = (at - s_cum[j - 1]) / max(seg[j - 1], 1e-9)
+            x = float(xs[j - 1] + t * (xs[j] - xs[j - 1]))
+            y = float(ys[j - 1] + t * (ys[j] - ys[j - 1]))
+            size = total if i == 0 else step
+            out.append(Label("river", name, x, y, size, int(r["id"]), ang, float(r["q_m3s"])))
     return out
 
 
@@ -279,7 +310,7 @@ def _regions(seed, kind, mask, cx, cy, lay, min_hexes) -> list[Label]:
 
 
 def river_system_of_segment(project) -> dict[int, int]:
-    """``{river segment id: river system id}`` (tributaries belong to their system)."""
+    """``{river segment id: river system id}`` of the legacy v4 table (kept for old code)."""
     cached = getattr(project, "_segment_system", None)
     if cached is not None:
         return cached
@@ -301,30 +332,35 @@ def river_system_of_segment(project) -> dict[int, int]:
     return out
 
 
-def river_name_at(project, col: int, row: int) -> str | None:
-    """Cyrillic name of the river system flowing through the hex, if it has one."""
+def river_at(project, col: int, row: int) -> int | None:
+    """Index of the river (hydrography 6.1.2) flowing through the hex, if any."""
     if project.hydro is None:
         return None
-    cell_seg = getattr(project, "_cell_segment", None)
-    if cell_seg is None:
-        cell_seg = {}
-        lay = project.layout
-        for s in project.hydro.rivers:
-            cells = s.get("cells")
-            if cells is None:
-                # a saved project keeps the river polyline (hex centres), not the cell list
-                col_, row_ = lay.world_to_offset(np.asarray(s["x_km"]), np.asarray(s["y_km"]))
-                ok = lay.inside(col_, row_)
-                cells = np.asarray(row_)[ok] * lay.width + np.asarray(col_)[ok]
-            for c in np.asarray(cells).tolist():
-                cell_seg.setdefault(int(c), s["id"])
-        try:
-            project._cell_segment = cell_seg
-        except AttributeError:
-            pass
-    seg = cell_seg.get(row * project.layout.width + col)
-    if seg is None:
+    from .hydrography import get_hydrography
+
+    hg = get_hydrography(project)
+    if hg is None:
         return None
-    system = river_system_of_segment(project).get(seg)
-    name = feature_names(project).get("river", {}).get(system)
-    return ru(name) if name else None
+    r = int(hg.reach_of_cell[row * project.layout.width + col])
+    return None if r < 0 else int(hg.reaches[r]["river"])
+
+
+def river_name_at(project, col: int, row: int) -> str | None:
+    """Cyrillic name of the river flowing through the hex; an unnamed tributary gives the
+    name of the nearest named river downstream («приток р. …»)."""
+    k = river_at(project, col, row)
+    if k is None:
+        return None
+    from .hydrography import get_hydrography
+
+    hg = get_hydrography(project)
+    name = hg.display_name(k)
+    if name:
+        return ru(name)
+    j = hg.rivers[k]["parent"]
+    while j >= 0:
+        nm = hg.display_name(j)
+        if nm:
+            return f"приток р. {ru(nm)}"
+        j = hg.rivers[j]["parent"]
+    return None

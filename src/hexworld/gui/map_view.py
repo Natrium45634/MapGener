@@ -108,6 +108,8 @@ class MapView(QWidget):
     hexClicked = Signal(int, int)
     #: A cross-section line drawn with the right mouse button: x0, y0, x1, y1 in world km.
     sectionDrawn = Signal(float, float, float, float)
+    #: A click on a river line (reach id and the clicked cell); -1 = clear the selection.
+    riverClicked = Signal(int, int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -140,6 +142,11 @@ class MapView(QWidget):
         #: Place names on the map (oceans, continents, mountains, rivers ...).
         self.show_names = True
         self.labels_drawn: list[str] = []
+        #: Selected river system / river (TZ 6.1.2): dict with "lines" [(xs, ys, width)],
+        #: "basin" (bool hexes) and "outline" ((k, 2) starts, ends) in world km.
+        self.river_sel: dict | None = None
+        self._sel_img = None  # (key, QImage) of the basin fill for the current view
+        self._sel_paths = None
         self._pump = QTimer(self)
         self._pump.setInterval(0)
         self._pump.timeout.connect(self._render_some)
@@ -429,8 +436,101 @@ class MapView(QWidget):
             for pen in (QPen(QColor(0, 0, 0), 4.0), QPen(QColor(255, 230, 80), 2.0)):
                 painter.setPen(pen)
                 painter.drawLine(QPointF(ax, ay), QPointF(bx, by))
-        if self.selected_hex is not None:
+        if self.river_sel is not None:
+            self._paint_river_selection(painter)
+        if self.selected_hex is not None and self.river_sel is None:
             self._paint_selection(painter)
+
+    # -- rivers (TZ 6.1.2) -------------------------------------------------------------
+    def set_river_selection(self, sel: dict | None) -> None:
+        """Highlight a river system / river and its basin (display only)."""
+        self.river_sel = sel
+        self._sel_img = None
+        self._sel_paths = None
+        self.update()
+
+    def rivers_shown(self) -> bool:
+        if self.project is None or getattr(self.project, "hydro", None) is None:
+            return False
+        if self._vectors is None:
+            self._vectors = views.view_vectors(self.project, self.view_id, self.mode, self.overlays)
+        return any(str(v.label).startswith("rivers") for v in self._vectors)
+
+    def river_at(self, pos):
+        """``(reach, cell)`` of the river line under the cursor, or ``None``: hit radius 5
+        logical px plus half the drawn stroke (§11.2), nearest wins, then the reach id."""
+        if not self.rivers_shown():
+            return None
+        from ..hydrography import get_hydrography
+
+        hg = get_hydrography(self.project)
+        if hg is None or getattr(hg, "index", None) is None:
+            return None
+        k = self._km_per_px
+        preset = float(np.clip(self.project.layout.spacing_km / k / 16.0, 0.45, 1.0))
+        hg.index.max_stroke = 0.5 * 7.5 * preset * k
+        wx, wy = self.to_world(pos.x(), pos.y())
+        hit = hg.index.nearest(
+            wx, wy, 5.0 * k, stroke=lambda r: 0.5 * hg.reaches[r]["stroke_px"] * preset * k
+        )
+        if hit is None:
+            return None
+        col, row = self.project.layout.world_to_offset(wx, wy)
+        cell = int(row) * self.project.layout.width + int(col)
+        return hit[0], cell
+
+    def _paint_river_selection(self, painter: QPainter):
+        sel = self.river_sel
+        k = self._km_per_px
+        x0, y0 = self._origin()
+        w, h = self.width(), self.height()
+        basin = sel.get("basin")
+        if basin is not None:
+            key = (id(sel), x0, y0, k, w, h)
+            if self._sel_img is None or self._sel_img[0] != key:
+                lay = self.project.layout
+                rgb = np.zeros((lay.height, lay.width, 3), dtype=np.uint8)
+                rgb[np.asarray(basin).reshape(lay.height, lay.width)] = (255, 255, 255)
+                img = render.render_view(lay, rgb, x0, y0, k, w, h, outline=False)
+                rgba = np.zeros((h, w, 4), dtype=np.uint8)
+                on = img[..., 0] > 127
+                rgba[on] = (235, 120, 20, 46)  # selection fill, alpha 0.18
+                buf = np.ascontiguousarray(rgba)
+                qimg = QImage(buf.data, w, h, 4 * w, QImage.Format.Format_RGBA8888).copy()
+                self._sel_img = (key, qimg)
+            painter.drawImage(0, 0, self._sel_img[1])
+        if self._sel_paths is None:
+            outline = QPainterPath()
+            st, en = sel.get("outline", (np.zeros((0, 2)), np.zeros((0, 2))))
+            for a, b in zip(np.asarray(st).tolist(), np.asarray(en).tolist(), strict=True):
+                outline.moveTo(a[0], a[1])
+                outline.lineTo(b[0], b[1])
+            groups: dict[float, QPainterPath] = {}
+            for xs, ys, width in sel.get("lines", []):
+                path = groups.setdefault(round(float(width) * 4) / 4, QPainterPath())
+                path.moveTo(float(xs[0]), float(ys[0]))
+                for a, b in zip(xs[1:].tolist(), ys[1:].tolist(), strict=True):
+                    path.lineTo(a, b)
+            self._sel_paths = (outline, sorted(groups.items()))
+        outline, groups = self._sel_paths
+        preset = float(np.clip(self.project.layout.spacing_km / k / 16.0, 0.45, 1.0))
+        painter.save()
+        painter.setTransform(self._world_transform())
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        pen = QPen(QColor(205, 90, 10), 1.6)
+        pen.setCosmetic(True)
+        painter.setPen(pen)
+        painter.drawPath(outline)
+        for halo in (True, False):
+            for width, path in groups:
+                ww = width * preset + (3.0 if halo else 1.0)
+                pen = QPen(QColor(255, 255, 255, 230) if halo else QColor(215, 40, 20), ww)
+                pen.setCosmetic(True)
+                pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+                pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+                painter.setPen(pen)
+                painter.drawPath(path)
+        painter.restore()
 
     def _paint_labels(self, painter: QPainter):
         """Names of the features large enough at this zoom; labels never overlap."""
@@ -447,7 +547,11 @@ class MapView(QWidget):
         placed: list[QRectF] = []
         base = QFont(self.font())
         order = {kind: i for i, kind in enumerate(_LABEL_ORDER)}
-        for lab in sorted(labels, key=lambda b: (order.get(b.kind, 9), -b.size_km)):
+
+        def rank(b):
+            return (order.get(b.kind, 9), -getattr(b, "priority", 0.0), -b.size_km)
+
+        for lab in sorted(labels, key=rank):
             pt, bold, italic, color, min_px, caps = _LABEL_STYLE[lab.kind]
             if lab.size_km / k < min_px:
                 continue
@@ -463,6 +567,28 @@ class MapView(QWidget):
                 font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 112)
             fm = QFontMetricsF(font)
             w, h = fm.horizontalAdvance(text), fm.height()
+            angle = float(getattr(lab, "angle", 0.0) or 0.0)
+            if angle and abs(angle) > 2.0:
+                # a river name along its line: rotated about its point, readable (-90..90)
+                rot = QTransform().translate(sx, sy).rotate(angle)
+                box = rot.mapRect(QRectF(-w / 2, -h / 2, w, h))
+                if not (0 <= box.left() and box.right() <= self.width() and 0 <= box.top()
+                        and box.bottom() <= self.height()):  # fmt: skip
+                    continue
+                if any(box.adjusted(-3, -3, 3, 3).intersects(r) for r in placed):
+                    continue
+                placed.append(box)
+                path = QPainterPath()
+                path.addText(QPointF(-w / 2, -h / 2 + fm.ascent()), font, text)
+                path = rot.map(path)
+                painter.setPen(QPen(QColor(255, 255, 255, 215), 3.2))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawPath(path)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor(*color))
+                painter.drawPath(path)
+                self.labels_drawn.append(text)
+                continue
             rect = QRectF(sx - w / 2, sy - h / 2, w, h)
             # keep the whole label on the widget
             dx = max(0.0, 4.0 - rect.left()) - max(0.0, rect.right() - (self.width() - 4.0))
@@ -525,10 +651,20 @@ class MapView(QWidget):
         for i, layer in enumerate(self._vectors):
             color = QColor(*layer.color)
             if layer.kind == "lines":
-                pen = QPen(color, layer.size * grow)
+                river = str(layer.label).startswith("rivers")
+                # river strokes are logical px of a fixed legend (no zoom growth, §9)
+                # scale preset: thinner symbols while a hex is only a few px on screen
+                preset = float(np.clip(self.project.layout.spacing_km / k / 16.0, 0.45, 1.0))
+                pen = QPen(color, layer.size * preset if river else layer.size * grow)
                 pen.setCosmetic(True)
                 pen.setCapStyle(Qt.PenCapStyle.RoundCap)
                 pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+                style = getattr(layer, "style", "solid")
+                if style == "dash":
+                    pen.setStyle(Qt.PenStyle.DashLine)
+                    pen.setCapStyle(Qt.PenCapStyle.FlatCap)
+                elif style == "dot":
+                    pen.setStyle(Qt.PenStyle.DotLine)
                 painter.setPen(pen)
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 self._vector_paths[i].draw(painter, view)
@@ -699,6 +835,8 @@ class MapView(QWidget):
             self._cy += step
         elif key == Qt.Key.Key_Home:
             self.fit()
+        elif key == Qt.Key.Key_Escape and self.river_sel is not None:
+            self.riverClicked.emit(-1, -1)
         else:
             super().keyPressEvent(event)
             return
@@ -737,6 +875,11 @@ class MapView(QWidget):
         if self.project is None:
             return
         hexagon = self._hex_at(pos)
+        hit = self.river_at(pos) if hexagon is not None else None
+        if hit is not None:
+            self._hover_hex = None
+            self.hexHovered.emit(river_hover_text(self.project, hit[0]))
+            return
         if hexagon == self._hover_hex and hexagon is not None:
             return
         self._hover_hex = hexagon
@@ -761,6 +904,12 @@ class MapView(QWidget):
         moved = self._moved
         self._drag = None
         if event.button() == Qt.MouseButton.LeftButton and not moved and self.project is not None:
+            hit = self.river_at(event.position())
+            if hit is not None:  # a click on a river selects the river, not the hex
+                self.riverClicked.emit(hit[0], hit[1])
+                return
+            if self.river_sel is not None:
+                self.riverClicked.emit(-1, -1)  # background click clears it
             hexagon = self._hex_at(event.position())
             if hexagon is not None:
                 self.select_hex(hexagon)
@@ -798,4 +947,32 @@ def hover_text(project: Project, col: int, row: int) -> str:
         elif info.get("river_mask"):
             text += f"  |  река, порядок {info['strahler_order']}"
     text += "\nщелчок — вся информация о гексе справа"
+    return text
+
+
+def river_hover_text(project: Project, reach: int) -> str:
+    """Tooltip of a river line: name, system, discharge, length, regime (no solver)."""
+    from ..hydrography import get_hydrography
+    from ..hydrography.model import REGIME_RU
+    from ..names import ru
+
+    hg = get_hydrography(project)
+    rec = hg.reaches[reach]
+    r = hg.rivers[rec["river"]]
+    name = hg.display_name(r["id"])
+    title = f"р. {ru(name)}" if name else "река без имени"
+    if r["parent"] >= 0:
+        pn = hg.display_name(r["parent"])
+        title += f" — приток р. {ru(pn)}" if pn else " — приток"
+    s = hg.systems[r["system"]] if r["system"] >= 0 else None
+    sysname = None
+    if s is not None and s.get("trunk_river") is not None:
+        tn = hg.display_name(s["trunk_river"])
+        sysname = f"система р. {ru(tn)}" if tn else None
+    text = title + (f"  |  {sysname}" if sysname and s["trunk_river"] != r["id"] else "")
+    text += (
+        f"\nрасход здесь {rec['q_m3s']:,.0f} м³/с, длина реки {r['length_m'] / 1000:,.0f} км, "
+        f"ширина ~{rec['width_m']:,.0f} м; {REGIME_RU.get(rec['regime'], rec['regime'])}"
+    )
+    text += "\nщелчок — выделить систему со всеми притоками и водосбором"
     return text

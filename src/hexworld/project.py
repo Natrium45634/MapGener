@@ -364,6 +364,8 @@ class HydroData:
     warnings: list[str] = field(default_factory=list)
     validation: dict = field(default_factory=dict)
     timings: dict[str, float] = field(default_factory=dict)
+    #: User names of rivers (TZ 6.1.2): {river key: name}; display only, saved with the world.
+    river_name_overrides: dict = field(default_factory=dict)
 
     def content_hashes(self) -> dict[str, str]:
         return {

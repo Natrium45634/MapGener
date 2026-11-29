@@ -49,6 +49,8 @@ class VectorLayer:
     #: Real radius of the object, km. When set, the mark is drawn to scale and never
     #: smaller than ``size`` pixels - so a symbol does not exaggerate what it stands for.
     size_km: float = 0.0
+    #: Line style: "solid", "dash" (seasonal / drying rivers), "dot" (unknown data).
+    style: str = "solid"
 
 
 @dataclass(frozen=True)
@@ -1902,31 +1904,51 @@ def _render_hydrology(project: Project, mode: str, overlays: frozenset) -> np.nd
     return rgb
 
 
+#: river line colour (one hue; the width carries the discharge, §9 of TZ 6.1.2)
+RIVER_RGB = (32, 96, 200)
+RIVER_DRY_RGB = (90, 140, 200)
+
+
 def _river_vectors(project: Project, min_discharge: float = 0.0) -> list[VectorLayer]:
+    """River lines of the hydrography (TZ 6.1.2): one line per reach through the shared
+    crossings of the hexes, width monotone in the mean discharge (fixed legend, never
+    normalised to the window), dashed where the river dries in some months. Delta
+    branches carry their own share of the water."""
+    from .hydrography import get_hydrography, stroke_px
+
+    hg = get_hydrography(project)
+    if hg is None:
+        return []
+    groups: dict[tuple[float, str], tuple[list, list]] = {}
+    for rec in hg.reaches:
+        if rec["q_m3s"] < min_discharge or rec.get("xs") is None or len(rec["xs"]) < 2:
+            continue
+        style = "dash" if rec["regime"] in ("seasonal", "ephemeral", "losing") else "solid"
+        w = round(float(rec["stroke_px"]) * 4.0) / 4.0
+        g = groups.setdefault((w, style), ([], []))
+        g[0].append(rec["xs"])
+        g[1].append(rec["ys"])
+    for r in hg.rivers:
+        d = r.get("delta")
+        if not d or r["q_m3s"] < min_discharge:
+            continue
+        for br in d["branches"]:
+            w = round(float(stroke_px(br["q_m3s"])) * 4.0) / 4.0
+            g = groups.setdefault((w, "solid"), ([], []))
+            g[0].append(br["xs"])
+            g[1].append(br["ys"])
     out = []
-    tiers = (
-        (0.0, 1.0, (120, 175, 230)),
-        (300.0, 1.8, (70, 140, 215)),
-        (3000.0, 2.8, (35, 100, 200)),
-        (20000.0, 4.0, (20, 60, 170)),
-    )
-    for i, (lo, width, color) in enumerate(tiers):
-        hi = tiers[i + 1][0] if i + 1 < len(tiers) else np.inf
-        xs, ys = [], []
-        for seg in project.hydro.rivers:
-            q = seg["discharge_m3_s"]
-            if lo <= q < hi and q >= min_discharge and len(seg["x_km"]) >= 2:
-                xs.append(np.asarray(seg["x_km"]))
-                ys.append(np.asarray(seg["y_km"]))
-        if xs:
-            out.append(VectorLayer("lines", xs, ys, color, width, True, f"rivers_{int(lo)}"))
+    for (w, style), (xs, ys) in sorted(groups.items()):
+        color = RIVER_DRY_RGB if style == "dash" else RIVER_RGB
+        out.append(VectorLayer("lines", xs, ys, color, w, True, f"rivers_{w:g}_{style}",
+                               style=style))  # fmt: skip
     return out
 
 
 def _vectors_hydrology(project, mode, overlays):
     if "rivers" not in overlays:
         return []
-    minimum = 0.0 if "small_rivers" in overlays else 200.0
+    minimum = 0.0 if "small_rivers" in overlays else 100.0
     return _river_vectors(project, minimum)
 
 
@@ -1939,10 +1961,16 @@ def _legend_hydrology(project: Project, mode: str) -> list[LegendItem]:
             f"наибольший расход {s['max_discharge_m3_s']:,.0f} м³/с"
         ),
         LegendItem(
-            f"река — расход от {thr:g} м³/с; толщина линии по расходу: "
-            "< 300, < 3000, < 20 000, больше",
-            (35, 100, 200),
+            f"река — расход от {thr:g} м³/с; толщина линии растёт с расходом по постоянной "
+            "шкале: 30 м³/с ≈ 3,5 px, 1000 ≈ 5 px, 30 000 м³/с ≈ 7 px (на мелком масштабе "
+            "все линии тоньше вдвое)",
+            RIVER_RGB,
         ),
+        LegendItem("пунктир — река пересыхает или теряет воду часть года", RIVER_DRY_RGB),
+        LegendItem(
+            "щелчок по реке — вся система с притоками и водосбором (режимы в панели "
+            "«Река»); Esc — снять; «Вид → Каталог рек…» — все реки мира"
+        ),  # fmt: skip
         LegendItem(
             f"озёра: {s['lakes']} (бессточных {s['closed_lakes']}; ещё сухих котловин "
             f"{s.get('dry_closed_basins', 0)}), "
@@ -2153,7 +2181,7 @@ register_view(
         ),
         overlays=(
             Option("rivers", "Реки", True),
-            Option("small_rivers", "Малые реки"),
+            Option("small_rivers", "Малые реки", True),
             Option("lakes", "Озёра", True),
             Option("coast", "Берег", True),
         ),
@@ -2644,8 +2672,6 @@ def _finish_env(project, rgb, valid, overlays):
     rgb[land & ~valid] = _NODATA_RGB
     if "coast" in overlays:
         _shade(rgb, mask_rim(project.hydro.layers["land_mask"], project.layout), 0.4)
-    if "rivers" in overlays:
-        rgb[project.hydro.layers["river_mask"]] = (40, 90, 200)
     return rgb
 
 
@@ -3477,8 +3503,6 @@ def _finish_bio(project, rgb, valid, overlays, keep_water=False):
     land = project.hydro.layers["land_mask"]
     if "coast" in overlays:
         _shade(rgb, mask_rim(land, project.layout), 0.4)
-    if "rivers" in overlays:
-        rgb[project.hydro.layers["river_mask"]] = (40, 90, 200)
     return rgb
 
 
@@ -4052,10 +4076,17 @@ def view_vectors(
     project: Project, view_id: str, mode: str | None = None, overlays=None
 ) -> list[VectorLayer]:
     spec = VIEWS[view_id]
-    if spec.vectors is None or not spec.availability(project)[0]:
+    if not spec.availability(project)[0]:
         return []
     chosen = spec.default_overlays() if overlays is None else frozenset(overlays)
-    return spec.vectors(project, mode or spec.default_mode(), chosen)
+    out = [] if spec.vectors is None else list(spec.vectors(project, mode or spec.default_mode(),
+                                                            chosen))  # fmt: skip
+    # the «Реки» overlay of every tab is the same set of river lines (TZ 6.1.2 §8: never a
+    # blue fill of whole hexes)
+    if ("rivers" in chosen and getattr(project, "hydro", None) is not None
+            and not any(str(v.label).startswith("rivers") for v in out)):  # fmt: skip
+        out += _river_vectors(project, 0.0)
+    return out
 
 
 def draw_vectors(
@@ -4174,8 +4205,6 @@ def _render_eruptions(project: Project, mode: str, overlays: frozenset) -> np.nd
         rgb[zero] = base[zero]
     if "coast" in overlays:
         _shade(rgb, mask_rim(land, project.layout), 0.4)
-    if "rivers" in overlays:
-        rgb[project.hydro.layers["river_mask"]] = (40, 90, 200)
     return rgb
 
 
