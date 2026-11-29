@@ -496,3 +496,14 @@ def test_t74_subbasins_of_sibling_tributaries_are_disjoint(synth):
             for j in range(i + 1, len(masks)):
                 assert not (masks[i] & masks[j]).any()
             assert not (masks[i] & ~hg.subbasin_cells(r["id"])).any()  # nested in the parent
+
+
+def test_t59_t74_every_subbasin_lies_inside_its_system(synth, hist_project):
+    from hexworld.hydrography import get_hydrography
+
+    for hg in (synth[1], get_hydrography(hist_project)):
+        for r in hg.rivers:
+            bad = hg.subbasin_cells(r["id"]) & ~hg.system_cells(r["system"])
+            up = hg.upstream_rivers(r["id"])
+            other = [k for k in up if hg.rivers[k]["system"] != r["system"]]
+            assert not bad.any() and not other, (r["id"], int(bad.sum()), other[:5])

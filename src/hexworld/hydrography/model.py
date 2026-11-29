@@ -484,6 +484,18 @@ def build_hydrography(inp: dict) -> Hydrography:
     for r in rivers:
         r["children"] = sorted(set(r["children"]))
         r["n_tributaries_direct"] = sum(1 for c in r["children"] if rivers[c]["parent"] == r["id"])
+    # one system per drainage tree: a river takes the system of the river its water reaches
+    # (its parent, or the river below its lake), even where the hydrology's basin label of
+    # the lake differs (a lake that spills on is not a terminal)
+    basin_system = [r["system"] for r in rivers]
+    for r in rivers:
+        k, steps = r["id"], 0
+        while steps <= len(rivers):
+            nxt = rivers[k]["parent"] if rivers[k]["parent"] >= 0 else rivers[k]["through_lake"]
+            if nxt is None or nxt < 0:
+                break
+            k, steps = nxt, steps + 1
+        r["system"] = rivers[k]["system"]
 
     # -- local catchments (§12): first channel cell below every cell ----------------------
     fc = np.full(n, -1, dtype=np.int64)
@@ -498,6 +510,23 @@ def build_hydrography(inp: dict) -> Hydrography:
     reach_river = np.array([rec["river"] for rec in reaches] + [-1], dtype=np.int64)
     catchment_river = np.where(fc >= 0, reach_river[reach_of[np.maximum(fc, 0)]], -1)
     catchment_river = np.where(land, catchment_river, -1).astype(np.int32)
+    # a cell belongs to the system of the river it actually drains into: a closed basin of
+    # the hydrology whose spill feeds a channel is part of that river's basin, so a
+    # tributary's subbasin is always inside its system (never larger)
+    river_system = np.array([r["system"] for r in rivers] + [-1], dtype=np.int32)
+    drains = catchment_river >= 0
+    # the rest of a hydrology basin whose rivers all drain on (its lake spills into another
+    # system): lake surface and channel-less cells follow them
+    moved: dict[int, set] = {}
+    for r, old in zip(rivers, basin_system, strict=True):
+        if old >= 0:
+            moved.setdefault(old, set()).add(r["system"])
+    remap = np.arange(max(len(sys_index), 1), dtype=np.int32)
+    for old, new in moved.items():
+        if len(new) == 1 and old not in new:
+            remap[old] = next(iter(new))
+    keep = np.where(system_of_cell >= 0, remap[np.maximum(system_of_cell, 0)], -1)
+    system_of_cell = np.where(drains, river_system[catchment_river], keep).astype(np.int32)
 
     # totals of every river: total tributaries (unique identities upstream)
     for r in rivers:
