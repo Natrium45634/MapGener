@@ -456,3 +456,11 @@ def test_t60_no_fake_divide_on_the_window_edge():
     one = np.zeros_like(whole)
     one[3 * lay.width + 3] = True
     assert basin_outline(one, lay)[0].shape[0] == 6  # an inner cell: all six sides
+
+
+def test_t49_t73_line_styles_by_regime():
+    from hexworld.views import _river_style
+
+    assert _river_style("perennial") == "solid" and _river_style("glacial") == "solid"
+    assert _river_style("seasonal") == _river_style("ephemeral") == "dash"
+    assert _river_style("unknown") == "dot"  # no false perennial line without monthly data

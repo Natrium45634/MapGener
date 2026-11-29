@@ -1909,6 +1909,14 @@ RIVER_RGB = (32, 96, 200)
 RIVER_DRY_RGB = (90, 140, 200)
 
 
+def _river_style(regime: str) -> str:
+    """Line style of a regime: dashed where the river dries, dotted where the monthly
+    regime is unknown (no 4.5 water balance: never drawn as a sure perennial, T49)."""
+    if regime in ("seasonal", "ephemeral", "losing"):
+        return "dash"
+    return "dot" if regime == "unknown" else "solid"
+
+
 def _river_vectors(project: Project, min_discharge: float = 0.0) -> list[VectorLayer]:
     """River lines of the hydrography (TZ 6.1.2): one line per reach through the shared
     crossings of the hexes, width monotone in the mean discharge (fixed legend, never
@@ -1923,7 +1931,7 @@ def _river_vectors(project: Project, min_discharge: float = 0.0) -> list[VectorL
     for rec in hg.reaches:
         if rec["q_m3s"] < min_discharge or rec.get("xs") is None or len(rec["xs"]) < 2:
             continue
-        style = "dash" if rec["regime"] in ("seasonal", "ephemeral", "losing") else "solid"
+        style = _river_style(rec["regime"])
         w = round(float(rec["stroke_px"]) * 4.0) / 4.0
         g = groups.setdefault((w, style), ([], []))
         g[0].append(rec["xs"])
@@ -1932,14 +1940,16 @@ def _river_vectors(project: Project, min_discharge: float = 0.0) -> list[VectorL
         d = r.get("delta")
         if not d or r["q_m3s"] < min_discharge:
             continue
+        # a branch shares the regime of the reach that feeds the apex (T73)
+        style = _river_style(hg.reaches[r["trunk"][-1]]["regime"])
         for br in d["branches"]:
             w = round(float(stroke_px(br["q_m3s"])) * 4.0) / 4.0
-            g = groups.setdefault((w, "solid"), ([], []))
+            g = groups.setdefault((w, style), ([], []))
             g[0].append(br["xs"])
             g[1].append(br["ys"])
     out = []
     for (w, style), (xs, ys) in sorted(groups.items()):
-        color = RIVER_DRY_RGB if style == "dash" else RIVER_RGB
+        color = RIVER_RGB if style == "solid" else RIVER_DRY_RGB
         out.append(VectorLayer("lines", xs, ys, color, w, True, f"rivers_{w:g}_{style}",
                                style=style))  # fmt: skip
     return out
@@ -1967,6 +1977,7 @@ def _legend_hydrology(project: Project, mode: str) -> list[LegendItem]:
             RIVER_RGB,
         ),
         LegendItem("пунктир — река пересыхает или теряет воду часть года", RIVER_DRY_RGB),
+        LegendItem("точки — режим неизвестен (нет месячного водного баланса)", RIVER_DRY_RGB),
         LegendItem(
             "щелчок по реке — вся система с притоками и водосбором (режимы в панели "
             "«Река»); Esc — снять; «Вид → Каталог рек…» — все реки мира"
