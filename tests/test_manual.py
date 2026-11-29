@@ -417,10 +417,19 @@ def test_6_4_two_windows_of_one_world_route_their_common_area_the_same_way():
         cfg = replace(cfg, erosion=replace(cfg.erosion, enabled=False))
         projects.append(generate(cfg, through="v4"))
     a, b = (p.hydro.layers for p in projects)
+    ta, tb = (p.terrain.layers for p in projects)
     m = 3
     sa = (slice(dr + m, h - m), slice(dc + m, w - m))
     sb = (slice(m, h - dr - m), slice(m, w - dc - m))
-    assert np.array_equal(a["elevation_m"][sa], b["elevation_m"][sb])
+    # the relief itself is a function of world coordinates: identical in both windows
+    assert np.array_equal(ta["surface_elevation_m"][sa], tb["surface_elevation_m"][sb])
+    # the hex ocean is the low ground connected to the world ocean through hexes of the
+    # window (TZ 4.6): a depression joined to the sea only beyond one window's edge, by a
+    # passage finer than the world raster, is ocean in one window and dry land below sea
+    # level in the other. That stays rare, and everywhere else the surfaces are identical
+    same = ta["ocean_mask_pre_v4"][sa] == tb["ocean_mask_pre_v4"][sb]
+    assert same.mean() > 0.995
+    assert np.array_equal(a["elevation_m"][sa][same], b["elevation_m"][sb][same])
     land = a["land_mask"][sa]
     assert land.sum() > 1000
     assert (a["flow_direction"][sa][land] == b["flow_direction"][sb][land]).mean() > 0.99
