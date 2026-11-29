@@ -55,9 +55,11 @@ def test_layout_in_the_world_code_and_old_codes_unchanged():
     assert back.climate.latitude_layout == "pole_to_pole" and back == belts
     # a default setting added after the dictionary was frozen costs nothing in the code
     # a default of a new setting costs nothing; the 5.5.1 and 5.5 stages are on for new
-    # worlds, so their switches are the only other change (old codes keep them off)
+    # worlds, so their switches are the only other change (old codes keep them off); the
+    # same for the 6.1.1 relief model (old codes read as "legacy")
     assert wt._canonical(cfg, "v50") == (
-        b'{"d":{"biosphere":{"enabled":true},"minerals":{"enabled":true},"seed":"Belt1"}}'
+        b'{"d":{"biosphere":{"enabled":true},"history":{"relief_model":"inherited_v1"},'
+        b'"minerals":{"enabled":true},"seed":"Belt1"}}'
     )
     d = Config().to_dict()
     d["climate"].pop("latitude_layout")
