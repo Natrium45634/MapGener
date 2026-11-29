@@ -186,6 +186,12 @@ Tests: `tests/test_v611_relief.py` (28 tests, one slow integration test).
 | S19 | PASS | §3 |
 | S20 | PARTIAL | earthlike ensemble done; stable_platform / active regimes implemented, not ensembled |
 
+Full suite on the final code (per file, Linux): **1288 passed, 0 failed, 11 deselected
+(slow)**. Two GUI files end with a segmentation fault *after* all their tests passed
+(Qt teardown at interpreter exit); the same happens on the code before 6.1.1, so it is
+an environment issue, not a regression. Updated expectations: the default world code now
+carries `relief_model` (+14 characters, old codes read as legacy).
+
 Gates: G0 **PASS**; G1 **PASS** (entities, deterministic graph, namespaces); G2 **PASS**
 (inherited relief, composition, plains, coasts); G3 **PARTIAL** (integration with the
 existing erosion with differential diffusivity; v3 window erosion law and v4 global
