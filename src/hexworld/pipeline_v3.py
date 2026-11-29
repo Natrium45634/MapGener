@@ -76,6 +76,10 @@ HERITAGE_FIELDS = (
     "relief_detail",
 )
 RELIEF_MODELS = ("legacy", "inherited_v1")
+#: the margin wedge: the heritage starts at MARGIN_START and is full at MARGIN_START +
+#: MARGIN_RAMP local shelf scales inland of the continental crust edge [К]
+MARGIN_START = 1.8
+MARGIN_RAMP = 2.4
 #: e-folding thickness of the window sediment that buries the heritage relief, m [К]
 HERITAGE_BURIAL_M = 150.0
 
@@ -116,12 +120,7 @@ def v3_stage_keys(config: Config, v2_keys: dict, layout, epoch_time: float | Non
         layout.spacing_km,
         layout.x0,
         layout.y0,
-        # the heritage keeps the coastal plains of the baseline: it follows the v2 sea level
-        *(
-            ()
-            if heritage["relief_model"] == "legacy"
-            else (HERITAGE_VERSION, heritage, v2_keys["sea_level_landmasses"])
-        ),
+        *(() if heritage["relief_model"] == "legacy" else (HERITAGE_VERSION, heritage)),
     )
     sea = _key("v3_sea", raster, asdict(config.sea), v2_keys["sea_level_landmasses"])
     return {"geo_history": history, "mountain_plan": plan, "v3_raster": raster, "v3_sea": sea}
@@ -625,7 +624,7 @@ def get_heritage(config: Config, sim):
         raise ValueError(f"unknown relief_model {h.relief_model!r}; expected {RELIEF_MODELS}")
     if h.relief_model == "legacy":
         return None
-    key = tuple(getattr(h, k) for k in HERITAGE_FIELDS) + (getattr(sim, "sea_level_m", None),)
+    key = tuple(getattr(h, k) for k in HERITAGE_FIELDS)
     cached = getattr(sim, "_heritage", None)
     if cached is not None and cached[0] == key:
         return cached[1]
@@ -642,9 +641,6 @@ def get_heritage(config: Config, sim):
         reactivation=h.reactivation_strength,
         detail=h.relief_detail,
         focus=focus,
-        land0=None
-        if getattr(sim, "sea_level_m", None) is None
-        else sim.base.elevation > sim.sea_level_m,
     )
     sim._heritage = (key, model)
     return model
@@ -662,12 +658,22 @@ def heritage_layers(config, sim, relief_model, qx, qy, continentality, cov, n, s
         "basement_age_ma": np.full(n, np.nan),
         "last_orogeny_ma": np.full(n, np.nan),
     }
-    if config.history.relief_model == "legacy" or cov.size == 0:
+    # no geohistory, no heritage: the "history off" world is the v2 relief itself
+    if config.history.relief_model == "legacy" or not config.history.enabled or cov.size == 0:
         return out
     if getattr(sim, "bridges", None) is None:
         sim.bridges = list(relief_model.continents.bridges) if config.history.enabled else []
     model = get_heritage(config, sim)
     ev = model.evaluate(qx[cov], qy[cov], continentality[cov], spacing_km)
+    # continental margins: the heritage emerges from under the margin wedge of the v2
+    # relief (the ramp from the shelf break to the interior, its own local scale), so
+    # coasts are kept whatever the sea level (a sea-level change still only reclassifies
+    # water, TZ 4.6); the scale is that of the v2 shelf noise, independent of the hexes
+    p = relief_model.params
+    s_loc = p.shelf_scale_km * np.exp(0.5 * relief_model.shelf(qx[cov], qy[cov]))
+    margin = smoothstep((continentality[cov] - MARGIN_START * s_loc) / (MARGIN_RAMP * s_loc))
+    for k in ("relief_m", "belt_m", "block_m"):
+        ev[k] = ev[k] * margin
     for k in ("relief_m", "belt_m", "block_m", "province_id", "kind", "structure",
               "basement_age_ma", "last_orogeny_ma"):  # fmt: skip
         out[k][cov] = ev[k]
@@ -823,7 +829,6 @@ def run_v3(
         if entry.get("sim") is None:  # loaded from disk: rebuild the cheap deterministic parts
             entry["sim"], entry["relief_model"] = make_sim()
         sim = entry["sim"]
-        sim.sea_level_m = float(geo.sea_level_m)  # coastal plains of the heritage (6.1.1)
         state = entry["checkpoints"][t_epoch]
         t0 = time.perf_counter()
         report("mountain_plan", 0.885)

@@ -29,11 +29,12 @@ def _custom():
 def test_code_restores_every_setting_and_is_short():
     cfg = _custom()
     code = wt.world_code(cfg, "v4")
-    assert code.startswith("HW2-") and len(code) < 160
+    # (+ the 6.1.1 relief model of new worlds, a few bytes over the frozen dictionary)
+    assert code.startswith("HW2-") and len(code) < 176
     back, through = wt.parse_world_code(code)
     assert back == cfg and through == "v4"
     assert back.to_dict() == cfg.to_dict()
-    assert len(wt.world_code(Config(seed="Ab12"))) < 64
+    assert len(wt.world_code(Config(seed="Ab12"))) < 80  # 6.1.1 relief model: +14 chars
 
 
 def test_code_does_not_depend_on_this_builds_defaults(monkeypatch):
