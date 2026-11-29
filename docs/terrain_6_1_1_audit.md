@@ -96,9 +96,10 @@ number of distinct land heights stays ~25 000 / ~115 000 (no quantisation, no cl
    calibrated 800 m²/yr. The global v3 erosion law and the v4 `D` are **unchanged**:
    changing them alters every active mountain range (measured +12 % relief at D = 200);
    their recalibration with flexural rebound is recorded as a P1 item, not done silently.
-3. Coastal plains: the heritage emerges from under a 100 km coastal plain over a 300 km
-   ramp inland of the baseline coast (young sediment wedge over old structure), so
-   coastlines move little (ReliefAudit01: 3 % of land hexes change land/sea).
+3. Coastlines: the heritage grows in over the margin wedge of the v2 relief (1.8–4.2 local
+   shelf scales inland of the continental-crust edge), independent of the sea level, so
+   coastlines move little (ReliefAudit01: 3.6 % of land hexes change land/sea, on very low
+   platforms) and a sea-level change still only reclassifies water.
 
 ## 4. What is not a cause / not changed
 

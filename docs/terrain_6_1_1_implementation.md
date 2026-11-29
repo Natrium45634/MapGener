@@ -78,9 +78,16 @@ candidates — goes into the history summary under `heritage`.
   asymmetric half widths, along-seam segments and terminations from a smooth field,
   junction taper where three provinces meet (no spikes, T25), parallel ridges with
   longitudinal valleys anti-aliased below 2 hex spacings;
-* `taper`: zero on oceanic crust; a 100 km coastal plain measured from the shore of the
-  ocean of the baseline (water connected to oceanic crust — an inland depression below
-  sea level is not a coast) and a 300 km ramp (young sediment wedge over old structure);
+* `taper`: zero on oceanic crust and over the first ~500 km of continental crust; in the
+  pipeline also the **margin wedge** of the v2 relief: the heritage starts at 1.8 and is
+  full at 4.2 local shelf scales (`shelf_scale_km · e^{0.5·noise}`, ~170 km) inland of the
+  continental-crust edge (`MARGIN_START`, `MARGIN_RAMP` in `pipeline_v3`). The wedge is a
+  young sediment prism over old structure; it does not depend on the sea level, so a
+  sea-level change still only reclassifies water (`derive_landmasses`, TZ 4.6). Very low
+  platforms far inland can still meet the sea (−30…+70 m): there the old relief makes
+  skerry coasts and islands (ReliefAudit01: 3.6 % of land hexes change land/sea). The
+  model can also take a baseline shoreline (`land0`, distance to the ocean-connected
+  water) — used by the synthetic tests, not by the pipeline;
 * burial: the heritage expression is multiplied by `exp(−S / 150 m)`, `S` = sediment laid
   down in the geohistory window at the hex: thick fills keep their plains flat (T30, S04);
 * `weld`: zero within ~150 km of the welds of v2 continents — their belts already come
@@ -107,7 +114,8 @@ diffusivity: factor `clip(exp(3 (0.62 − r)), 0.2, 1)` per hex, harmonic mean p
   read as **`legacy`**: an old world opens and regenerates exactly as before; the user
   switches «Рельеф материков» in the settings to get the heritage (explicit regeneration).
 * Changing only these settings reuses the geohistory (the expensive simulation): only
-  `v3_raster` and later stages are recomputed.
+  `v3_raster` and later stages are recomputed. A sea-level change reuses the epoch as
+  before. With the geohistory switched off there is no heritage (the v2 relief).
 * GUI: tab «Рельеф: геологическое наследие» (shading ×20, provinces, ancient structures,
   heritage contribution, R150, flat audit, basement age); hex panel rows «Геологическая
   провинция», «Унаследованная структура», «Возраст древнего орогенеза», «Вклад наследия
@@ -125,6 +133,6 @@ diffusivity: factor `clip(exp(3 (0.62 − r)), 0.2, 1)` per hex, harmonic mean p
 * Subhex patches for the heritage (`TerrainPatch`) — **MISSING**; the 4.7 hypsometry of
   the hex reads the coarse surface as before.
 * `coast_policy = preserve_reference_coast` as a separate solver — **MISSING**; the
-  coastal-plain taper keeps most coastlines (3 % of land hexes change on ReliefAudit01).
+  margin wedge keeps most coastlines (3.6 % of land hexes change on ReliefAudit01).
 * Cross-section with bedrock / sediment / ice for the heritage — **PARTIAL** (the existing
   4.6 cross-section tool shows the surface and bedrock; no old-vs-new overlay).
