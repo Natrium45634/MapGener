@@ -30,66 +30,67 @@ in the environment) — every profile value is provisional ([К]).
 
 | seed | flat % land L→N | flat % interior L→N | unexplained flat, k km² L→N | reduction (sed > 300 m / > 150 m) | explained flat (basins, fills, lakes), k km² L→N | largest flat, k km² L→N | R150 interior q50, m L→N | R500 interior q50, m L→N | mean land z, m L→N | land % L→N | legacy s | rerun s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ReliefAudit01 | 24.3 → 4.7 | 26.0 → 5.1 | 8809 → 1595 | 82 % / 82 % | 15 → 103 | 7244 → 313 | 56 → 108 | 157 → 269 | 431 → 447 | 30.3 → 29.9 | 141 | 81 |
-| ReliefAudit02 | 18.5 → 6.5 | 20.6 → 7.2 | 6220 → 2117 | 66 % / 67 % | 6 → 65 | 2670 → 604 | 66 → 99 | 189 → 245 | 452 → 435 | 28.1 → 27.9 | 109 | 64 |
-| ReliefAudit03 | 11.7 → 6.6 | 16.0 → 9.0 | 6384 → 3240 | 49 % / 59 % | 119 → 424 | 2555 → 1217 | 121 → 149 | 545 → 558 | 820 → 820 | 46.4 → 46.5 | 129 | 83 |
-| ReliefAudit04 | 2.1 → 1.5 | 2.9 → 2.0 | 829 → 574 | 31 % / 32 % | 26 → 24 | 752 → 158 | 160 → 191 | 785 → 828 | 1025 → 1044 | 34.4 → 34.0 | 126 | 75 |
-| ReliefAudit05 | 9.2 → 1.4 | 11.2 → 1.7 | 2843 → 405 | 86 % / 86 % | 12 → 24 | 1531 → 144 | 123 → 179 | 297 → 427 | 802 → 805 | 26.0 → 25.4 | 125 | 81 |
-| ReliefAudit06 | 6.7 → 4.2 | 8.4 → 5.2 | 1185 → 733 | 38 % / 44 % | 11 → 11 | 443 → 317 | 115 → 146 | 261 → 307 | 1082 → 1090 | 14.9 → 14.9 | 113 | 70 |
-| ReliefAudit07 | 18.3 → 3.1 | 19.1 → 3.2 | 3671 → 592 | 84 % / 85 % | 169 → 48 | 1758 → 103 | 68 → 110 | 185 → 259 | 383 → 407 | 17.5 → 17.3 | 128 | 71 |
-| ReliefAudit08 | 6.7 → 5.8 | 9.1 → 7.9 | 1339 → 1131 | 16 % / 34 % | 48 → 72 | 511 → 520 | 351 → 351 | 1263 → 1260 | 1096 → 1097 | 17.2 → 17.2 | 128 | 83 |
-| ReliefAudit09 | 6.4 → 1.1 | 9.1 → 1.5 | 2534 → 394 | 84 % / 86 % | 42 → 40 | 1431 → 85 | 124 → 163 | 495 → 481 | 801 → 798 | 33.5 → 33.5 | 126 | 78 |
-| ReliefAudit10 | 2.8 → 1.9 | 3.5 → 2.3 | 543 → 319 | 41 % / 60 % | 35 → 67 | 213 → 144 | 139 → 155 | 494 → 505 | 645 → 640 | 17.1 → 17.1 | 123 | 76 |
-| ReliefAudit11 | 2.5 → 1.0 | 3.4 → 1.4 | 1505 → 592 | 61 % / 67 % | 24 → 17 | 567 → 140 | 211 → 210 | 798 → 794 | 1148 → 1138 | 50.9 → 50.9 | 117 | 74 |
-| ReliefAudit12 | 15.8 → 4.9 | 19.3 → 5.9 | 4979 → 1510 | 70 % / 73 % | 6 → 24 | 3223 → 280 | 85 → 126 | 334 → 338 | 771 → 770 | 26.3 → 26.4 | 123 | 79 |
+| ReliefAudit01 | 24.3 → 4.7 | 26.0 → 5.0 | 8809 → 1614 | 82 % / 82 % | 15 → 83 | 7244 → 316 | 56 → 108 | 157 → 265 | 431 → 445 | 30.3 → 30.2 | 131 | 76 |
+| ReliefAudit02 | 18.5 → 5.9 | 20.6 → 6.6 | 6220 → 1761 | 72 % / 73 % | 6 → 205 | 2670 → 456 | 66 → 98 | 189 → 246 | 452 → 436 | 28.1 → 27.7 | 110 | 67 |
+| ReliefAudit03 | 11.7 → 6.6 | 16.0 → 9.0 | 6384 → 3251 | 49 % / 59 % | 119 → 410 | 2555 → 1217 | 121 → 149 | 545 → 557 | 820 → 820 | 46.4 → 46.5 | 138 | 85 |
+| ReliefAudit04 | 2.1 → 1.4 | 2.9 → 2.0 | 829 → 560 | 32 % / 33 % | 26 → 24 | 752 → 147 | 160 → 190 | 785 → 830 | 1025 → 1045 | 34.4 → 34.1 | 130 | 76 |
+| ReliefAudit05 | 9.2 → 1.7 | 11.2 → 2.1 | 2843 → 442 | 84 % / 84 % | 12 → 69 | 1531 → 183 | 123 → 177 | 297 → 393 | 802 → 801 | 26.0 → 25.5 | 138 | 96 |
+| ReliefAudit06 | 6.7 → 3.9 | 8.4 → 4.8 | 1185 → 680 | 43 % / 50 % | 11 → 11 | 443 → 261 | 115 → 149 | 261 → 307 | 1082 → 1088 | 14.9 → 14.9 | 125 | 79 |
+| ReliefAudit07 | 18.3 → 2.7 | 19.1 → 2.8 | 3671 → 504 | 86 % / 87 % | 169 → 50 | 1758 → 96 | 68 → 112 | 185 → 260 | 383 → 409 | 17.5 → 17.0 | 119 | 66 |
+| ReliefAudit08 | 6.7 → 4.3 | 9.1 → 5.7 | 1339 → 797 | 40 % / 53 % | 48 → 91 | 511 → 216 | 351 → 335 | 1263 → 1212 | 1096 → 1093 | 17.2 → 17.4 | 130 | 86 |
+| ReliefAudit09 | 6.4 → 0.8 | 9.1 → 1.1 | 2534 → 266 | 90 % / 92 % | 42 → 36 | 1431 → 50 | 124 → 161 | 495 → 506 | 801 → 803 | 33.5 → 33.3 | 137 | 82 |
+| ReliefAudit10 | 2.8 → 1.8 | 3.5 → 2.2 | 543 → 309 | 43 % / 51 % | 35 → 57 | 213 → 98 | 139 → 155 | 494 → 503 | 645 → 640 | 17.1 → 17.1 | 123 | 76 |
+| ReliefAudit11 | 2.5 → 0.9 | 3.4 → 1.2 | 1505 → 522 | 65 % / 70 % | 24 → 33 | 567 → 140 | 211 → 208 | 798 → 795 | 1148 → 1137 | 50.9 → 50.9 | 136 | 85 |
+| ReliefAudit12 | 15.8 → 4.8 | 19.3 → 5.9 | 4979 → 1498 | 70 % / 73 % | 6 → 24 | 3223 → 280 | 85 → 125 | 334 → 335 | 771 → 771 | 26.3 → 26.3 | 141 | 92 |
 
-Total unexplained flat over all seeds: 40.84 → 13.20 M km² (68 %).
-With the 150 m sediment criterion: median 67 %, seeds ≥ 50 %: 9/12.
+Total unexplained flat over all seeds: 40.84 → 12.20 M km² (70 %).
+With the 150 m sediment criterion: median 71 %, seeds ≥ 50 %: 11/12.
 
-Reduction of the unexplained flat area: median 63 %, min 16 %, seeds ≥ 50 %: 7/12.
+Reduction of the unexplained flat area: median 68 %, min 32 %, seeds ≥ 50 %: 7/12.
 
 ### 500×300 at 40 km (4 seeds)
 
 | seed | flat % land L→N | flat % interior L→N | unexplained flat, k km² L→N | reduction (sed > 300 m / > 150 m) | explained flat (basins, fills, lakes), k km² L→N | largest flat, k km² L→N | R150 interior q50, m L→N | R500 interior q50, m L→N | mean land z, m L→N | land % L→N | legacy s | rerun s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ReliefAudit01 | 10.6 → 2.1 | 12.9 → 2.6 | 8342 → 1542 | 82 % / 83 % | 328 → 208 | 5633 → 313 | 126 → 172 | 453 → 505 | 1037 → 1049 | 39.4 → 39.3 | 144 | 89 |
-| ReliefAudit02 | 25.4 → 10.3 | 27.3 → 11.1 | 2595 → 923 | 64 % / 65 % | 3 → 3 | 1710 → 355 | 56 → 109 | 140 → 236 | 221 → 237 | 4.9 → 4.3 | 117 | 70 |
-| ReliefAudit03 | 33.2 → 9.3 | 36.2 → 10.2 | 28235 → 7977 | 72 % / 76 % | 1699 → 317 | 16317 → 1090 | 40 → 89 | 108 → 206 | 452 → 462 | 43.4 → 42.8 | 138 | 95 |
-| ReliefAudit04 | 12.4 → 3.1 | 15.8 → 3.9 | 9432 → 2242 | 76 % / 81 % | 179 → 184 | 5924 → 563 | 98 → 160 | 298 → 421 | 1000 → 1004 | 37.3 → 37.4 | 133 | 89 |
+| ReliefAudit01 | 10.6 → 2.1 | 12.9 → 2.6 | 8342 → 1564 | 81 % / 83 % | 328 → 195 | 5633 → 313 | 126 → 170 | 453 → 487 | 1037 → 1041 | 39.4 → 39.7 | 152 | 99 |
+| ReliefAudit02 | 25.4 → 7.4 | 27.3 → 8.0 | 2595 → 651 | 75 % / 75 % | 3 → 3 | 1710 → 355 | 56 → 112 | 140 → 238 | 221 → 244 | 4.9 → 4.3 | 116 | 76 |
+| ReliefAudit03 | 33.2 → 8.2 | 36.2 → 9.0 | 28235 → 6715 | 76 % / 79 % | 1699 → 371 | 16317 → 522 | 40 → 89 | 108 → 207 | 452 → 478 | 43.4 → 41.5 | 140 | 98 |
+| ReliefAudit04 | 12.4 → 3.3 | 15.8 → 4.2 | 9432 → 2382 | 75 % / 81 % | 179 → 188 | 5924 → 563 | 98 → 158 | 298 → 419 | 1000 → 1005 | 37.3 → 37.4 | 134 | 96 |
 
-Total unexplained flat over all seeds: 48.60 → 12.68 M km² (74 %).
-With the 150 m sediment criterion: median 78 %, seeds ≥ 50 %: 4/4.
+Total unexplained flat over all seeds: 48.60 → 11.31 M km² (77 %).
+With the 150 m sediment criterion: median 80 %, seeds ≥ 50 %: 4/4.
 
-Reduction of the unexplained flat area: median 74 %, min 64 %, seeds ≥ 50 %: 4/4.
+Reduction of the unexplained flat area: median 76 %, min 75 %, seeds ≥ 50 %: 4/4.
 
 ### 1000×800 at 25 km (2 seeds)
 
 | seed | flat % land L→N | flat % interior L→N | unexplained flat, k km² L→N | reduction (sed > 300 m / > 150 m) | explained flat (basins, fills, lakes), k km² L→N | largest flat, k km² L→N | R150 interior q50, m L→N | R500 interior q50, m L→N | mean land z, m L→N | land % L→N | legacy s | rerun s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ReliefAudit01 | 15.2 → 6.9 | 18.2 → 8.3 | 29210 → 12790 | 56 % / 60 % | 1097 → 915 | 4934 → 3152 | 71 → 110 | 211 → 282 | 589 → 602 | 46.1 → 45.6 | 244 | 181 |
-| ReliefAudit02 | 9.7 → 3.5 | 12.4 → 4.4 | 19096 → 5634 | 70 % / 74 % | 1298 → 1589 | 6302 → 975 | 123 → 163 | 437 → 507 | 986 → 1007 | 48.5 → 47.5 | 245 | 188 |
+| ReliefAudit01 | 15.2 → 5.8 | 18.2 → 7.0 | 29210 → 10833 | 63 % / 68 % | 1097 → 548 | 4934 → 1273 | 71 → 112 | 211 → 286 | 589 → 611 | 46.1 → 45.0 | 243 | 180 |
+| ReliefAudit02 | 9.7 → 3.3 | 12.4 → 4.1 | 19096 → 5262 | 72 % / 76 % | 1298 → 1503 | 6302 → 973 | 123 → 161 | 437 → 492 | 986 → 1003 | 48.5 → 47.9 | 240 | 191 |
 
-Total unexplained flat over all seeds: 48.31 → 18.42 M km² (62 %).
-With the 150 m sediment criterion: median 67 %, seeds ≥ 50 %: 2/2.
+Total unexplained flat over all seeds: 48.31 → 16.10 M km² (67 %).
+With the 150 m sediment criterion: median 72 %, seeds ≥ 50 %: 2/2.
 
-Reduction of the unexplained flat area: median 63 %, min 56 %, seeds ≥ 50 %: 2/2.
+Reduction of the unexplained flat area: median 68 %, min 63 %, seeds ≥ 50 %: 2/2.
 
 Reading:
 
-* The ≥ 50 % target (§7.2 p.3) holds for the totals of every grid (−68 %, −74 %, −62 %)
-  and for 13 of 18 seeds (15 of 18 with the 150 m criterion).
-* Below target: **ReliefAudit04, 06, 08, 10** — worlds whose legacy flat area was already
-  small (2–7 % of land, high continents, R150 interior median 115–350 m); their remaining
-  flats are mostly depositional lowlands at sea level under 50–300 m of window sediment
-  (ReliefAudit08: median height +10 m above sea level, sediment 226 m), i.e. plains the
-  model deliberately keeps (S04). **ReliefAudit03** (−49 % / −59 %) keeps 0.4 M km² of
-  explained plains and a few interior lowlands. These are reported as PARTIAL, not hidden.
+* The ≥ 50 % target (§7.2 p.3) holds for the totals of every grid (−70 %, −77 %, −67 %)
+  and for 13 of 18 seeds (17 of 18 with the 150 m criterion).
+* Below target with the primary criterion: **ReliefAudit03 (49 %), 04 (32 %), 06 (43 %),
+  08 (40 %), 10 (43 %)** at 360×240 — worlds whose legacy flat area was already small
+  (2–12 % of land, high continents, R150 interior median 115–350 m). Their remaining flats
+  are mostly depositional lowlands near sea level under 50–300 m of window sediment
+  (ReliefAudit08: median height +10 m above sea level, sediment ~230 m), i.e. plains the
+  model deliberately keeps (S04); with the 150 m criterion only ReliefAudit04 stays below
+  50 %. Reported as PARTIAL, not hidden.
 * Natural plains are not erased: the explained flat area *grows* on most seeds (the
   window sediment now buries a relief that was not there before) and depositional lowlands
   stay flat (integration test T30).
-* No uniform uplift: mean land height changes by −17…+24 m (median ~+3 m); land fraction
-  changes by ≤ 0.6 percentage points; coastlines stay (3 % of land hexes change on
-  ReliefAudit01). Active mountain belts are unchanged: R150 q95 of the interior and the
+* No uniform uplift: mean land height changes by −16…+26 m (median ~+5 m); land fraction
+  changes by ≤ 0.6 percentage points; coastlines mostly stay (3.6 % of land hexes change
+  land/sea on ReliefAudit01, on very low platforms). Active mountain belts are unchanged: R150 q95 of the interior and the
   maximum heights stay within a few per cent.
 
 ## 3. User world (S19)
@@ -100,16 +101,16 @@ legacy vs `inherited_v1` on the same plates and history:
 
 | metric | legacy | inherited_v1 |
 |---|---|---|
-| flat share of land | 16.3 % | 3.3 % |
-| flat share of the interior (≥ 200 km from active boundaries) | 18.1 % | 3.2 % |
-| unexplained flat area | 43.2 M km² | 8.4 M km² (−80 %) |
+| flat share of land | 16.3 % | 3.4 % |
+| flat share of the interior (≥ 200 km from active boundaries) | 18.1 % | 3.3 % |
+| unexplained flat area | 43.2 M km² | 8.6 M km² (−80 %) |
 | largest flat component | 10.4 M km² | 1.2 M km² |
-| R150 interior q25 / q50 / q95 | 39 / 100 / 1165 m | 83 / 163 / 1180 m |
-| R500 interior median | 411 m | 461 m |
-| median land slope | 0.024° | 0.040° |
-| mean land height | 367 m | 383 m |
-| land fraction | 61.26 % | 61.28 % |
-| time: legacy run / heritage re-run through v4 | 140 s | 90 s |
+| R150 interior q25 / q50 / q95 | 39 / 100 / 1165 m | 82 / 160 / 1177 m |
+| R500 interior median | 411 m | 458 m |
+| median land slope | 0.024° | 0.038° |
+| mean land height | 367 m | 381 m |
+| land fraction | 61.26 % | 61.29 % |
+| time: legacy run / heritage re-run through v4 | 138 s | 91 s |
 
 Images: `docs/screenshots/terrain611_user_world_hillshade.png` (same scale, shading ×20),
 `…_relief.png` (the usual relief tab: its 0–5 km palette hides most of the change —
@@ -165,7 +166,7 @@ Tests: `tests/test_v611_relief.py` (28 tests, one slow integration test).
 | T50, T51, T52 | MISSING | variogram coherence, rotated ridge, crop-vs-parent tests |
 | T53 | PARTIAL | same material features at 25 and 50 km spacing (correlation > 0.9 test); no common-footprint world test |
 | T54 | PASS | §4 |
-| T55 | PARTIAL | ensemble §2: target met on totals and 13/18 seeds; 5 seeds below (listed) |
+| T55 | PARTIAL | ensemble §2: target met on totals and 13/18 seeds (17/18 with the 150 m criterion); 5 seeds below (listed) |
 | T56 | PASS | settings without `relief_model` read as legacy; world-code round trip test |
 | T57–T63 | PARTIAL | climate, hydrology, soils, minerals, biosphere run on the new surface in the pipeline (full suite); no dedicated response tests |
 | T64 | PARTIAL | views only read layers; no hash test |
