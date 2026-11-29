@@ -464,3 +464,30 @@ def test_t49_t73_line_styles_by_regime():
     assert _river_style("perennial") == "solid" and _river_style("glacial") == "solid"
     assert _river_style("seasonal") == _river_style("ephemeral") == "dash"
     assert _river_style("unknown") == "dot"  # no false perennial line without monthly data
+
+
+def test_t61_click_on_a_confluence_is_predictable(synth):
+    lay, hg, x, y, sea, hyd = synth
+    joins = [r for r in hg.reaches if r["next_reach"] >= 0]
+    assert joins
+    for r in joins[:20]:
+        jx, jy = r["xs"][-1], r["ys"][-1]
+        got = hg.index.nearest(jx, jy, 0.2 * lay.spacing_km)
+        assert got is not None and got[1] == pytest.approx(0.0, abs=1e-9)
+        # every reach meeting there is at distance 0: the smallest id wins, every time
+        at = [k for k in range(len(hg.reaches))
+              if np.min(np.hypot(np.asarray(hg.reaches[k]["xs"]) - jx,
+                                 np.asarray(hg.reaches[k]["ys"]) - jy)) < 1e-9]  # fmt: skip
+        assert got[0] == min(at)
+        assert hg.index.nearest(jx, jy, 0.2 * lay.spacing_km) == got
+
+
+def test_t74_subbasins_of_sibling_tributaries_are_disjoint(synth):
+    lay, hg, x, y, sea, hyd = synth
+    for r in hg.rivers:
+        kids = [hg.rivers[i] for i in r["children"] if hg.rivers[i]["parent"] == r["id"]]
+        masks = [hg.subbasin_cells(k["id"]) for k in kids]
+        for i in range(len(masks)):
+            for j in range(i + 1, len(masks)):
+                assert not (masks[i] & masks[j]).any()
+            assert not (masks[i] & ~hg.subbasin_cells(r["id"])).any()  # nested in the parent
