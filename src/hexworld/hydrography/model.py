@@ -513,9 +513,13 @@ def build_hydrography(inp: dict) -> Hydrography:
     # -- monthly discharge from the 4.5 seasonal runoff shape (§4) -----------------------
     monthly = inp.get("runoff_monthly_mm") is not None
     qm = None
+    missing_cells = 0
     if monthly:
         rm = np.asarray(inp["runoff_monthly_mm"], dtype=np.float64).reshape(12, n).T  # (n, 12)
-        rm = np.where(land[:, None], np.maximum(rm, 0.0), 0.0)
+        # cells without a monthly balance (lakes, ice) come as NaN: they add no runoff
+        # shape (one NaN upstream would otherwise flatten the whole river to the annual mean)
+        missing_cells = int((land & ~np.isfinite(rm).all(axis=1)).sum())
+        rm = np.where(land[:, None] & np.isfinite(rm), np.maximum(rm, 0.0), 0.0)
         rate = rm / DAYS[None, :]  # mm/day, a month-length-free rate
         acc = accumulate_levels(lv, rc, rate)
         mean = (acc * DAYS[None, :]).sum(axis=1) / DAYS.sum()
@@ -607,6 +611,7 @@ def build_hydrography(inp: dict) -> Hydrography:
         "monthly_source": "4.5 monthly runoff shape, annual mean from the owner"
         if monthly
         else "unknown (no 4.5 monthly water balance)",
+        "monthly_missing_land_cells": missing_cells,
     }
     quality = {
         "channels": int(channel.sum()),

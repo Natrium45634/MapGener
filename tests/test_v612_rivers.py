@@ -148,6 +148,20 @@ def test_t23_monthly_mean_is_duration_weighted_and_equals_annual():
     assert qm.min() < rec["q_m3s"] < qm.max()
 
 
+def test_monthly_shape_survives_missing_cells():
+    # a lake / ice cell without a monthly balance (NaN) must not flatten the river below it
+    rc = [0, 0, 1, 2]
+    land = [False, True, True, True]
+    m = np.zeros((12, 1, 4))
+    m[:, 0, 1:] = np.linspace(1, 120, 12)[:, None]
+    m[:, 0, 3] = np.nan
+    hg = _graph(rc, [0, 30, 20, 10], land=land, monthly=m)
+    rec = [r for r in hg.reaches if r["next_reach"] < 0][0]
+    qm = np.asarray(rec["q_monthly"])
+    assert np.isfinite(qm).all() and qm.max() > 2 * qm.min()
+    assert hg.ledger["monthly_missing_land_cells"] == 1
+
+
 def test_t37_t38_names_mandatory_and_unique():
     used: set = set()
     names = [hydronym("Seed", f"k{i}", used) for i in range(3)]
