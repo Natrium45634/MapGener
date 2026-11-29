@@ -111,6 +111,30 @@ def residual_relief(r0, r_res, elapsed_ma, tau_ma):
     return r_res + (r0 - r_res) * math.exp(-max(elapsed_ma, 0.0) / tau_ma)
 
 
+def ridge_modulation(g_km, wavelength_km, depth, spacing_km):
+    """Parallel ridges and longitudinal valleys of a fold belt across its axis (§4.2):
+    ``1 - depth * r * (1 - cos(2 pi g / lambda)) / 2`` with the crest on the axis
+    (``g = 0``); ``r`` fades the ridges out when they are narrower than ~2-4 hex spacings
+    (no sub-resolution stripes)."""
+    if depth <= 0 or wavelength_km <= 0:
+        return np.ones_like(np.asarray(g_km, dtype=np.float64))
+    res = float(np.clip((wavelength_km / max(spacing_km, 1e-6) - 2.0) / 2.0, 0.0, 1.0))
+    return 1.0 - depth * res * 0.5 * (1.0 - np.cos(2 * np.pi * np.asarray(g_km) / wavelength_km))
+
+
+def fault_block_profile(across_km, half_width_km, scarp_width_km, displacement_m, spacing_km):
+    """Section of a tilted fault block (§4.2): a gentle back slope rising across the block,
+    a steep tanh scarp on the faulted side and a half-graben in front of it; anti-aliased
+    on coarse grids."""
+    hw_eff, f = _antialias(half_width_km, spacing_km)
+    across = np.asarray(across_km, dtype=np.float64)
+    tilt = _smooth((across + hw_eff) / (2.0 * hw_eff))
+    sw = max(scarp_width_km, 0.35 * spacing_km)
+    scarp = 0.5 * (1.0 - np.tanh((across - hw_eff) / sw))
+    graben = -0.35 * compact_profile((across - hw_eff - 0.6 * hw_eff) / (0.6 * hw_eff))
+    return displacement_m * f * (tilt * scarp + graben)
+
+
 def weighted_target(heights, weights):
     """Target height of several templates of one structure: ``Σ w h / Σ w`` (a blend, never
     a sum; N05). Raises when all weights are zero."""
@@ -407,14 +431,8 @@ class HeritageModel:
                         )
                         / 0.6
                     )
-                    if s.ridge_depth > 0 and s.ridge_wavelength_km > 0:
-                        lam = s.ridge_wavelength_km
-                        res = float(np.clip((lam / max(spacing_km, 1e-6) - 2.0) / 2.0, 0.0, 1.0))
-                        ridges = 1.0 - s.ridge_depth * res * 0.5 * (
-                            1.0 - np.cos(2 * np.pi * g[m] / lam)
-                        )
-                    else:
-                        ridges = 1.0
+                    ridges = ridge_modulation(g[m], s.ridge_wavelength_km, s.ridge_depth,
+                                              spacing_km)  # fmt: skip
                     shape_ = prof * junction * amp_f
                     if s.visible:
                         belt[m] += s.relief_m * seg * ridges * shape_
@@ -452,15 +470,9 @@ class HeritageModel:
                 along = du * ca + dv * sa
                 across = -du * sa + dv * ca
                 if s.kind == "fault_block":
-                    hw_eff, f = _antialias(s.half_width_km, spacing_km)
                     t_end = compact_profile(along / s.half_length_km)
-                    tilt = _smooth((across + hw_eff) / (2.0 * hw_eff))
-                    sw = max(s.scarp_width_km, 0.35 * spacing_km)
-                    scarp = 0.5 * (1.0 - np.tanh((across - hw_eff) / sw))
-                    graben = -0.35 * compact_profile(
-                        (across - hw_eff - 0.6 * hw_eff) / (0.6 * hw_eff)
-                    )
-                    z = s.displacement_m * f * t_end * (tilt * scarp + graben)
+                    z = t_end * fault_block_profile(across, s.half_width_km, s.scarp_width_km,
+                                                    s.displacement_m, spacing_km)  # fmt: skip
                     blocks_ += z
                     hit = (np.abs(z) > 60.0) & (np.abs(z) > strength[sel])
                     struct[sel[hit]] = STRUCTURE_CODES["fault_block"]

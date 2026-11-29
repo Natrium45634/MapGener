@@ -322,3 +322,53 @@ def test_t08_t13_t55_legacy_and_inherited_share_plates_and_history():
     assert leg.hist.summary["heritage"] is None
     # the new layers pass the history validation (NaN = "none" for the age layers)
     assert new.hist.validation["ok"], new.hist.validation["errors"]
+
+
+# -- structure shapes (T24, T26, T27) and display (T64) ---------------------------------------
+def test_t24_fold_belt_has_parallel_ridges_and_valleys():
+    from hexworld.heritage.model import compact_profile, ridge_modulation
+
+    g = np.linspace(-150.0, 150.0, 601)
+    fine = compact_profile(g / 150.0) * ridge_modulation(g, 60.0, 0.4, 10.0)
+    peaks = np.nonzero((fine[1:-1] > fine[:-2]) & (fine[1:-1] > fine[2:]))[0]
+    lows = np.nonzero((fine[1:-1] < fine[:-2]) & (fine[1:-1] < fine[2:]))[0]
+    assert len(peaks) >= 3 and len(lows) >= 2  # crest on the axis + side ridges, valleys
+    assert abs(g[1 + peaks[np.argmax(fine[1 + peaks])]]) < 1.0  # main crest on the axis
+    # unresolved on a coarse grid: one smooth swell, no stripes (anti-aliasing)
+    coarse = compact_profile(g / 150.0) * ridge_modulation(g, 60.0, 0.4, 50.0)
+    assert np.allclose(coarse, compact_profile(g / 150.0))
+
+
+def test_t26_tilted_block_is_asymmetric_with_a_scarp_and_half_graben():
+    from hexworld.heritage.model import fault_block_profile
+
+    x = np.linspace(-120.0, 120.0, 2401)
+    z = fault_block_profile(x, 50.0, 8.0, 800.0, 5.0)
+    i_top = int(np.argmax(z))
+    assert z[i_top] > 500.0
+    back = np.abs(np.gradient(z[: i_top + 1], x[: i_top + 1])).max()
+    front = np.abs(np.gradient(z[i_top:], x[i_top:])).max()
+    assert front > 2.5 * back  # steep scarp, gentle back slope
+    assert z.min() < -50.0 and x[int(np.argmin(z))] > x[i_top]  # half-graben in front
+
+
+def test_t27_platform_arch_is_broad_and_gentle():
+    model, x, y, c, land = _synthetic(seed="ReliefT27", density=2.0)
+    arches = [s for s in model.structures if s.kind == "platform_arch"]
+    assert arches
+    s = max(arches, key=lambda a: a.displacement_m)
+    assert s.half_length_km >= 250.0 and s.half_width_km >= 100.0
+    # mean slope of a dome of height H over its half width: H / half width << mountains
+    assert s.displacement_m / (s.half_width_km * 1000.0) < 0.01
+
+
+def test_t64_display_never_changes_physical_arrays(hist_project):
+    from hexworld import views
+
+    before = (hist_project.content_hashes(), hist_project.hist.content_hashes())
+    v = views.VIEWS["heritage"]
+    if v.availability(hist_project)[0]:
+        for m in v.modes:
+            v.render(hist_project, m.id, v.default_overlays())
+    after = (hist_project.content_hashes(), hist_project.hist.content_hashes())
+    assert before == after

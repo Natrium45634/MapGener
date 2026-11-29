@@ -149,7 +149,8 @@ Tests: `tests/test_v611_relief.py` (28 tests, one slow integration test).
 | T20 | PARTIAL | evaluated in material coordinates of the plate (moves with it); no translation test |
 | T21 | MISSING | block split lineage (blocks are defined at t = 0 only) |
 | T22, T23 | PASS | `test_t22_t23_determinism_and_namespaces` |
-| T24–T28 | PARTIAL | parallel ridges, junction taper, tilted blocks, arches and resistant shields implemented; no shape tests |
+| T24, T26, T27 | PASS | `test_t24_fold_belt…`, `test_t26_tilted_block…`, `test_t27_platform_arch…` |
+| T25, T28 | PARTIAL | junction taper and resistant shields implemented; no dedicated shape test |
 | T29, T30 | PASS | burial under window sediment (integration test) |
 | T31 | PASS | existing v4.6 dry-depression tests (unchanged) |
 | T32 | PASS | `test_t32_one_belt_per_seam` |
@@ -169,7 +170,7 @@ Tests: `tests/test_v611_relief.py` (28 tests, one slow integration test).
 | T55 | PARTIAL | ensemble §2: target met on totals and 13/18 seeds (17/18 with the 150 m criterion); 5 seeds below (listed) |
 | T56 | PASS | settings without `relief_model` read as legacy; world-code round trip test |
 | T57–T63 | PARTIAL | climate, hydrology, soils, minerals, biosphere run on the new surface in the pipeline (full suite); no dedicated response tests |
-| T64 | PARTIAL | views only read layers; no hash test |
+| T64 | PASS | `test_t64_display_never_changes_physical_arrays` |
 | T65 | MISSING | old-vs-new cross-section overlay |
 | T66 | BLOCKED | no Earth reference data |
 | T67–T70 | MISSING (P1) | |
