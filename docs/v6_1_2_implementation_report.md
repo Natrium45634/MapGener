@@ -88,7 +88,7 @@ offscreen Qt под Linux. **Windows: NOT VERIFIED.**
 
 ## 4. Тесты
 
-`tests/test_v612_rivers.py` — 24 теста: синтетические графы, синтетический рельеф на гексах,
+`tests/test_v612_rivers.py` — 25 тестов: синтетические графы, синтетический рельеф на гексах,
 интеграция на мире и GUI (offscreen).
 
 `ACCEPTANCE/reference_checks.py` из пакета ТЗ, запуск с `-I`: **PASS 22/22**.
