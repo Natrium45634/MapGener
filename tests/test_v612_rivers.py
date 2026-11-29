@@ -444,6 +444,11 @@ def test_t54_t55_click_hits_the_line_and_the_panel_shows_it(qapp, hist_project):
     assert "Речная система" in html and "Река" in html
     CatalogDialog(hg)
     ProfileDialog(hg, trunk["id"])
+    from hexworld.gui.river_panel import ProfileWidget
+
+    prof = ProfileWidget(hg, trunk["id"])  # T76: distance ordered, bed and water distinct
+    assert np.all(np.diff(prof.dist) > 0) and prof.dist.size == prof.q.size
+    assert np.all(prof.water > prof.z)
 
 
 def test_t60_no_fake_divide_on_the_window_edge():

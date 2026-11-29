@@ -312,6 +312,10 @@ class ProfileWidget(QWidget):
             n = rec["cells"]
             disc.extend(np.linspace(rec["q_up_m3s"], rec["q_m3s"], n).tolist())
         self.q = np.asarray(disc)
+        # water surface = bed + bankfull-type depth of the mean discharge (T76: distinct)
+        from ..stages.hydrology import hydraulic_geometry
+
+        self.water = self.z + np.asarray(hydraulic_geometry(self.q)[1], dtype=float)
         self.conf = conf
 
     def paintEvent(self, _e):
@@ -322,7 +326,7 @@ class ProfileWidget(QWidget):
         w, h = self.width(), self.height()
         x0, x1, y0, y1 = 60, w - 60, h - 40, 20
         dmax = max(self.dist.max(), 1e-9)
-        zmin, zmax = float(self.z.min()), float(self.z.max())
+        zmin, zmax = float(self.z.min()), float(self.water.max())
         zmax = zmax if zmax > zmin else zmin + 1
         qmax = max(float(self.q.max()), 1e-9)
 
@@ -342,7 +346,12 @@ class ProfileWidget(QWidget):
         for d in self.conf:
             p.setPen(QPen(QColor(200, 200, 230), 1, Qt.PenStyle.DashLine))
             p.drawLine(int(px(d)), y0, int(px(d)), y1)
-        for arr, f, color in ((self.z, pz, QColor(120, 70, 30)), (self.q, pq, QColor(30, 90, 200))):
+        curves = (
+            (self.z, pz, QColor(120, 70, 30)),
+            (self.water, pz, QColor(90, 170, 230)),
+            (self.q, pq, QColor(30, 90, 200)),
+        )
+        for arr, f, color in curves:
             path = QPainterPath()
             path.moveTo(QPointF(px(self.dist[0]), f(arr[0])))
             for d, v in zip(self.dist[1:], arr[1:], strict=True):
@@ -354,6 +363,8 @@ class ProfileWidget(QWidget):
         p.setPen(QColor(120, 70, 30))
         p.drawText(4, y1 + 10, f"{zmax:,.0f} м".replace(",", " "))
         p.drawText(4, y0, f"{zmin:,.0f} м".replace(",", " "))
+        p.setPen(QColor(90, 140, 200))
+        p.drawText(x0 + 6, y1 + 12, "коричневая — дно, голубая — уровень воды, синяя — расход")
         p.setPen(QColor(30, 90, 200))
         p.drawText(x1 + 4, y1 + 10, f"{qmax:,.0f} м³/с".replace(",", " "))
         p.end()
