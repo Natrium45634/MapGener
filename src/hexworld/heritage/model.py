@@ -706,8 +706,15 @@ def build_heritage(seed: str, grid: dict, continental: np.ndarray, craton: np.nd
                           structures=structures, events=events, bridges=list(bridges or []),
                           world_age_ma=world_age_ma, warp=warp, rejected=rejected)  # fmt: skip
     if land0 is not None:
-        land0 = np.asarray(land0, dtype=bool)
-        model.coast_km = (ndimage.distance_transform_edt(land0) * cell).astype(np.float32)
+        # the coast is the shore of the ocean: water below the baseline sea level that is
+        # connected to oceanic crust. A depression inside a continent below that level is
+        # not a coast (it is later filled or uplifted) and keeps its heritage
+        below = ~np.asarray(land0, dtype=bool)
+        lab_w, nw = ndimage.label(below)
+        oceanic = np.asarray(continental) < 0.5
+        ocean_ids = np.unique(lab_w[below & oceanic])
+        ocean = np.isin(lab_w, ocean_ids[ocean_ids > 0])
+        model.coast_km = (ndimage.distance_transform_edt(~ocean) * cell).astype(np.float32)
     _add_sutures(model, root, rg, reactivation)
     _add_blocks_and_arches(model, root, rg)
     return model
