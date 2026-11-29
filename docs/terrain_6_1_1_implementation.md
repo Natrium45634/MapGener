@@ -78,8 +78,11 @@ candidates — goes into the history summary under `heritage`.
   asymmetric half widths, along-seam segments and terminations from a smooth field,
   junction taper where three provinces meet (no spikes, T25), parallel ridges with
   longitudinal valleys anti-aliased below 2 hex spacings;
-* `taper`: zero on oceanic crust; a 100 km coastal plain of the baseline coast and a
-  300 km ramp (young sediment wedge over the old structure);
+* `taper`: zero on oceanic crust; a 100 km coastal plain measured from the shore of the
+  ocean of the baseline (water connected to oceanic crust — an inland depression below
+  sea level is not a coast) and a 300 km ramp (young sediment wedge over old structure);
+* burial: the heritage expression is multiplied by `exp(−S / 150 m)`, `S` = sediment laid
+  down in the geohistory window at the hex: thick fills keep their plains flat (T30, S04);
 * `weld`: zero within ~150 km of the welds of v2 continents — their belts already come
   from the existing weld mechanism and the mountain plan, not added twice;
 * added once to the material surface in `sample_epoch`; the active uplift, PMGE mountains,
@@ -105,8 +108,8 @@ diffusivity: factor `clip(exp(3 (0.62 − r)), 0.2, 1)` per hex, harmonic mean p
   switches «Рельеф материков» in the settings to get the heritage (explicit regeneration).
 * Changing only these settings reuses the geohistory (the expensive simulation): only
   `v3_raster` and later stages are recomputed.
-* GUI: tab «Рельеф: геологическое наследие» (provinces, ancient structures, heritage
-  contribution, R150, flat audit, basement age); hex panel rows «Геологическая
+* GUI: tab «Рельеф: геологическое наследие» (shading ×20, provinces, ancient structures,
+  heritage contribution, R150, flat audit, basement age); hex panel rows «Геологическая
   провинция», «Унаследованная структура», «Возраст древнего орогенеза», «Вклад наследия
   в высоту»; settings in the «История» group. Display never regenerates; the diagnostics
   are computed from the stored DEM.

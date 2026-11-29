@@ -39,6 +39,7 @@ STRUCT_RGB = {
     6: (130, 130, 130),
 }
 MODES = (
+    ("hillshade", "Отмывка ×20 (видны перепады равнин)"),
     ("provinces", "Геологические провинции"),
     ("structures", "Древние структуры"),
     ("heritage", "Вклад наследия в высоту"),
@@ -80,7 +81,18 @@ def _render(project, mode, overlays):
     H = project.hist.layers
     land = np.asarray(project.hydro.layers["land_mask"], dtype=bool)
     rgb = _relief_gray(project).astype(np.float64)
-    if mode == "provinces":
+    if mode == "hillshade":
+        from ..views import hillshade, hypsometric
+
+        z = np.asarray(project.hydro.layers["elevation_m"], dtype=np.float64)
+        sea = project.current_sea_level_m
+        # the usual tint, but 20x the usual vertical exaggeration of the shading: relief of
+        # a few hundred metres over 100 km (old belts, uplands) becomes visible (TZ §9)
+        shade = hillshade(z, project.layout, exaggeration=280.0)
+        base = hypsometric(z - sea, ~land).astype(np.float64)
+        rgb = np.where(land[..., None], base * (0.25 + 0.95 * shade[..., None]), base)
+        rgb = rgb.clip(0, 255).astype(np.uint8)
+    elif mode == "provinces":
         kind = np.asarray(H["geo_province_kind"])
         pid = np.asarray(H["geo_province_id"])
         cols = id_colors(int(pid.max()) + 2)
@@ -166,6 +178,14 @@ def _legend(project, mode):
             "не реконструкция реального прошлого; параметры предварительные"
         )
     )
+    if mode == "hillshade":
+        items.append(
+            LegendItem(
+                "цвет — высота как на вкладке «Рельеф»; тени с вертикальным "
+                "преувеличением ×20 (свет с северо-запада): видны древние "
+                "пояса, своды и гряды высотой в сотни метров"
+            )
+        )
     if mode == "provinces":
         for k, t in KIND_TITLES.items():
             if k:
