@@ -77,6 +77,28 @@ def _laplacian(z, graph: Graph):
     return (2.0 / 3.0) * (zn - z[:, None]).sum(axis=1) / (length * length)
 
 
+def _laplacian_var(z, graph: Graph, coef):
+    """``div(D grad z)`` with a per-hex diffusivity factor ``coef``: each face uses the
+    harmonic mean of its two hexes, the same for both sides, so the exchange between two
+    hexes is equal and opposite (volume kept, N18 / T37)."""
+    valid = graph.nbr >= 0
+    j = np.maximum(graph.nbr, 0)
+    zn = np.where(valid, z[j], z[:, None])
+    cj = np.where(valid, coef[j], coef[:, None])
+    face = 2.0 * coef[:, None] * cj / np.maximum(coef[:, None] + cj, 1e-12)
+    length = graph.dist[:, 0]
+    return (2.0 / 3.0) * (face * (zn - z[:, None])).sum(axis=1) / (length * length)
+
+
+def differential_diffusivity(resistance, sediment):
+    """Diffusivity factor of the rock (TZ 6.1.1 differential erosion, P0): the same factor
+    as the stream-power ``K`` above the default rock (0.62): resistant basement creeps more
+    slowly; nothing creeps faster than the calibrated value, which stays the rate of loose
+    sediment and ordinary rock."""
+    soft = np.where(np.asarray(sediment) > 20.0, 0.22, np.asarray(resistance))
+    return np.clip(np.exp(3.0 * (0.62 - soft)), 0.2, 1.0)
+
+
 def _uplift_step(t0, dt, tau):
     """Duration-equivalent of a decaying rate over [t0, t0 + dt]: the rate times this is
     the uplift of the step (``dt`` for a constant rate, ``tau = 0``)."""
@@ -111,6 +133,8 @@ def evolve(
     # ``None`` keeps the legacy rule ``z <= sea level``.
     params = config.erosion
     cp = config.climate
+    # 6.1.1: the hillslope diffusivity follows the rock (legacy: one value everywhere)
+    differential = getattr(config.history, "relief_model", "legacy") != "legacy"
     n = z0.size
     z = np.asarray(z0, dtype=np.float64).ravel().copy()
     sediment = np.maximum(np.asarray(sediment0, dtype=np.float64).ravel().copy(), 0.0)
@@ -210,8 +234,15 @@ def evolve(
             sub = max(1, int(np.ceil(dt * params.diffusivity_m2_yr / (0.2 * length * length))))
             h = dt / sub
             before = z_new.copy()
+            if differential:
+                coef = differential_diffusivity(resistance, sediment)
+                sub = max(sub, int(np.ceil(sub * float(coef.max()))))
+                h = dt / sub
             for _ in range(sub):
-                dz = params.diffusivity_m2_yr * h * _laplacian(z_new, graph)
+                if differential:
+                    dz = params.diffusivity_m2_yr * h * _laplacian_var(z_new, graph, coef)
+                else:
+                    dz = params.diffusivity_m2_yr * h * _laplacian(z_new, graph)
                 z_new = np.where(land, z_new + dz, z_new)
             moved = (z_new - before)[land] * area
             budget["hillslope_moved_m3"] += float(np.abs(moved).sum() / 2.0)

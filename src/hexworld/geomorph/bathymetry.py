@@ -22,6 +22,8 @@ pretends to resolve it.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -89,6 +91,7 @@ def compose_sea_floor(
     age_scale: float = 1.0,
     transform_points=None,
     sea_level_m: float = 0.0,
+    source_cell_km: float = 0.0,
 ) -> dict:
     """Sea floor of the epoch. Returns flat-free (rows, cols) layers and a summary."""
     shape = (layout.height, layout.width)
@@ -251,10 +254,23 @@ def compose_sea_floor(
         # deepest line. A wide profile also hides the hex sampling of the axis (no stairs)
         # (one axis profile on both sides: where two trenches meet and the side flips from
         # hex to hex, the depth stays continuous; only the far outer rise is one-sided)
-        v_shape = -d_here * np.exp(-0.5 * (tdist / 42.0) ** 1.6)
+        # the trench distance comes from the history raster (``source_cell_km``, ~100 km):
+        # it is zero only at the centres of its trench cells and up to half a cell between
+        # them, so a 42 km V on it printed every raster cell as a rectangular deep block
+        # along the axis. The axis is treated as a band of the raster's own uncertainty and
+        # the walls are at least half a raster cell wide: the depth along the axis varies
+        # smoothly instead of stepping cell by cell
+        t_eff = np.maximum(tdist - 0.25 * source_cell_km, 0.0)
+        v_width = max(42.0, 0.45 * source_cell_km)
+        # the hex samples the V at its centre: a V narrower than ~1.5 hex spacings falls
+        # between centres and the axis turns into a dotted line. Averaged over the hex
+        # footprint the V widens and gets shallower with its cross-section (depth x width)
+        # kept: the trench stays continuous on coarse grids and is unchanged on fine ones
+        w_eff = math.hypot(v_width, 0.6 * spacing)
+        v_shape = -d_here * (v_width / w_eff) ** 0.5 * np.exp(-0.5 * (t_eff / w_eff) ** 1.6)
         trench = np.where(sub, v_shape + bulge * footprint(tdist - 150.0, 60.0, spacing), 0.0)
         trench = np.where(over, v_shape, trench)
-        trench_axis = (sub | over) & (tdist < 0.55 * spacing) & (trench < -0.6 * d_here)
+        trench_axis = (sub | over) & (t_eff < 0.55 * spacing) & (trench < -0.6 * d_here)
         outer_rise = sub & (tdist > 80.0) & (tdist < 260.0) & (trench > 60.0)
 
     # -- 8. continental margins ----------------------------------------------------------------

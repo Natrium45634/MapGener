@@ -277,6 +277,7 @@ def hex_report(project: Project, col: int, row: int) -> HexReport:
         if mname:
             s.rows[-1] = ("Горная система", f"горы {_names().ru(mname)} — " + s.rows[-1][1])
         s.add("Возраст горообразования", _n(info.get("orogen_age_ma"), 0, "млн лет"))
+    _heritage_rows(info, s)
     if (info.get("dissection_index") or 0) > 0:
         s.add("Расчленённость", _n(info["dissection_index"], 2))
     if info.get("aspect_deg") is not None and (info.get("slope_deg") or 0) > 1:
@@ -797,6 +798,31 @@ def _fmt_mass_t(t: float) -> str:
 _ELEMENT_TITLES = {"diamond": "алмазы", "coal": "уголь", "oil": "нефть", "gas": "газ",
                    "NaCl": "каменная соль", "C_graphite": "графит", "gem": "самоцветы",
                    "REE": "РЗЭ", "Li_mg_per_l": "Li, мг/л"}  # fmt: skip
+
+
+def _heritage_rows(info, s) -> None:
+    """TZ 6.1.1: why this ground is a plain, a ridge or an upland — the province and the
+    inherited structure under it (a generated prior, said so)."""
+    pid = info.get("geo_province_id")
+    if pid is None or pid < 0:
+        return
+    from .heritage.model import KIND_TITLES, STRUCTURE_TITLES
+
+    kind = int(info.get("geo_province_kind") or 0)
+    age = info.get("basement_age_ma")
+    s.add("Геологическая провинция",
+          f"№ {pid}: {KIND_TITLES.get(kind, kind)}"
+          + (f", фундамент ~{age:.0f} млн лет" if age is not None and age == age else "")
+          + " (модельная предыстория)")  # fmt: skip
+    st = int(info.get("heritage_structure") or 0)
+    if st:
+        s.add("Унаследованная структура", STRUCTURE_TITLES.get(st, st))
+    oro = info.get("inherited_orogeny_age_ma")
+    if oro is not None and oro == oro:
+        s.add("Возраст древнего орогенеза", _n(oro, 0, "млн лет"))
+    her = info.get("heritage_relief_m")
+    if her is not None and abs(her) >= 1.0:
+        s.add("Вклад наследия в высоту", _n(her, 0, "м", sign=True))
 
 
 def _biosphere_section(project, col, row, sections) -> None:

@@ -172,6 +172,19 @@ class HistoryParams:
     inherited_orogen_age_ma: float = 140.0
     #: Which stored epoch the hex layers show: "final", "initial" or a checkpoint time in Ma.
     epoch: float | str = "final"
+    #: Continental relief model (TZ 6.1.1): "inherited_v1" adds the geological heritage of
+    #: the continents (provinces, ancient belts, reactivations, fault blocks, arches);
+    #: "legacy" is the generator before 6.1.1 (exactly). Settings saved without this field
+    #: (older saves and world codes) read as "legacy", so an old world stays the same.
+    relief_model: str = "inherited_v1"
+    #: "stable_platform", "earthlike" or "tectonically_active" (density and activity of the
+    #: inherited structures; not a quota of mountains).
+    relief_regime: str = "earthlike"
+    #: Multipliers of the density of inherited structures and of their reactivation.
+    inherited_density: float = 1.0
+    reactivation_strength: float = 1.0
+    #: Strength of the province texture (band-limited residual); 0 = structures only.
+    relief_detail: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -1023,6 +1036,9 @@ class Config:
             raise ConfigError(f"Unknown config keys: {sorted(unknown)}")
         kwargs: dict[str, Any] = {}
         data = dict(data)
+        if "history" in data and "relief_model" not in data["history"]:
+            # saved before 6.1.1: the continental relief of that time (exactly)
+            data["history"] = {**data["history"], "relief_model": "legacy"}
         if "erosion" in data and "uplift_decay_ma" not in data["erosion"]:
             # saved before the uplift decay: keep the constant rate of that time
             data["erosion"] = {**data["erosion"], "uplift_decay_ma": 0.0}

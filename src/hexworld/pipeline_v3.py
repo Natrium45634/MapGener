@@ -26,6 +26,7 @@ from .config import Config
 from .geometry import WorldGeometry
 from .geomorph.ocean_age import baseline_age_scale, build_ridge_pieces, flowline_age
 from .geomorph.surface_water import ocean_mask, sources_from_world
+from .heritage import HERITAGE_VERSION, build_heritage
 from .mountains import MountainRequest, build_plan, get_backend, limit_elevation
 from .mountains.backend import (
     CLASS_CREST,
@@ -67,6 +68,14 @@ from .stages.volcanism import (
 from .version import HISTORY_ALGORITHM_VERSION, MOUNTAINS_ALGORITHM_VERSION
 
 V3_STAGES = ("geo_history", "mountain_plan", "v3_raster", "v3_sea")
+HERITAGE_FIELDS = (
+    "relief_model",
+    "relief_regime",
+    "inherited_density",
+    "reactivation_strength",
+    "relief_detail",
+)
+RELIEF_MODELS = ("legacy", "inherited_v1")
 
 
 def _key(*parts) -> str:
@@ -87,6 +96,9 @@ def resolve_epoch(config: Config, epochs: list[float]) -> float:
 def v3_stage_keys(config: Config, v2_keys: dict, layout, epoch_time: float | None) -> dict:
     hist = asdict(config.history)
     hist.pop("epoch")
+    # the geological heritage (6.1.1) is added when the epoch is sampled: changing it does
+    # not rerun the history simulation
+    heritage = {k: hist.pop(k) for k in HERITAGE_FIELDS}
     # the baseline crust age comes from the ridge pieces (terrain parameters, v4.6)
     ages = (config.terrain.ridge_piece_length_km, config.terrain.target_median_age_ma)
     history = _key("geo_history", HISTORY_ALGORITHM_VERSION, v2_keys["macro_elevation"], hist, ages)
@@ -95,7 +107,19 @@ def v3_stage_keys(config: Config, v2_keys: dict, layout, epoch_time: float | Non
     mountains["backend"] = resolve_backend_name(config.mountains.backend)
     plan = _key("mountain_plan", MOUNTAINS_ALGORITHM_VERSION, history, epoch_time, mountains)
     raster = _key(
-        "v3_raster", plan, layout.width, layout.height, layout.spacing_km, layout.x0, layout.y0
+        "v3_raster",
+        plan,
+        layout.width,
+        layout.height,
+        layout.spacing_km,
+        layout.x0,
+        layout.y0,
+        # the heritage keeps the coastal plains of the baseline: it follows the v2 sea level
+        *(
+            ()
+            if heritage["relief_model"] == "legacy"
+            else (HERITAGE_VERSION, heritage, v2_keys["sea_level_landmasses"])
+        ),
     )
     sea = _key("v3_sea", raster, asdict(config.sea), v2_keys["sea_level_landmasses"])
     return {"geo_history": history, "mountain_plan": plan, "v3_raster": raster, "v3_sea": sea}
@@ -309,6 +333,11 @@ def sample_epoch(
 
     uplift = material(state.uplift)
     macro += material(sim.base.extra_elevation)  # ancient belts absent from the v2 relief
+    # geological heritage of the continents (6.1.1): analytic in the material frame, so it
+    # rides with the plate and does not depend on the hex size; added once, here
+    heritage = heritage_layers(config, sim, relief_model, qx, qy, continentality, cov, n,
+                               layout.spacing_km)  # fmt: skip
+    macro += heritage["relief_m"]
     erosion = np.clip(material(state.erosion), 0.0, None)
     sediment = np.clip(material(state.sediment), 0.0, None)
     volcanic = np.clip(material(state.volcanic), 0.0, None)
@@ -439,6 +468,8 @@ def sample_epoch(
     built = material(sim.base.inherited_relief) + material(state.orogenic)
     rock = np.where(fraction > 0.5, np.where(craton > 0.55, 1, 2), 0).astype(np.uint8)
     rock = np.where((built > 400.0) & covered, 3, rock)
+    # rock of an inherited belt or fault block that still stands out: resistant basement
+    rock = np.where((heritage["belt_m"] + heritage["block_m"] > 250.0) & covered, 3, rock)
     rock = np.where((volcanic > 150.0) | (volcano_id >= 0), 4, rock)
     rock = np.where(sediment > 150.0, 5, rock).astype(np.uint8)
     resistance = np.choose(rock, [0.62, 0.86, 0.45, 0.72, 0.6, 0.22]).astype(np.float32)
@@ -512,7 +543,20 @@ def sample_epoch(
         return np.ascontiguousarray(np.asarray(a).reshape(shape).astype(dtype))
 
     # geometry of the epoch's subduction zones and ridges at the hexes (inputs of v4.6)
-    trench_d = np.minimum(snap.trench_distance[ri, ci], 1.0e4)
+    # bilinear, not the nearest raster cell: the history raster is coarser than the hexes
+    # (~100 km cells on a 25 km grid), and a nearest sample turned the trench and its arc
+    # into staircases of rectangular blocks
+    trench_d = np.minimum(grid.bilinear(np.minimum(snap.trench_distance, 1.0e4), px, py), 1.0e4)
+    # the rate of the trench, interpolated among the raster cells that carry one (no step
+    # in the trench depth from one raster cell to the next)
+    has_rate = (snap.trench_rate > 0).astype(np.float64)
+    w_rate = grid.bilinear(has_rate, px, py)
+    trench_rate = np.where(
+        w_rate > 1e-6,
+        grid.bilinear(np.where(has_rate > 0, snap.trench_rate, 0.0), px, py)
+        / np.maximum(w_rate, 1e-6),
+        snap.trench_rate[ri, ci],
+    )
     side = np.zeros(n, dtype=np.int8)
     side[owner == snap.trench_under[ri, ci]] = 1
     side[owner == snap.trench_over[ri, ci]] = -1
@@ -555,9 +599,71 @@ def sample_epoch(
         "trench_relief_m": grid2(trench_part, np.float32),
         "trench_distance_km": grid2(trench_d, np.float32),
         "trench_side": grid2(side, np.int8),
-        "trench_rate_mm_yr": grid2(snap.trench_rate[ri, ci], np.float32),
+        "trench_rate_mm_yr": grid2(trench_rate, np.float32),
         "spreading_axis_distance_km": grid2(ridge_dist_km, np.float32),
+        "heritage_relief_m": grid2(heritage["relief_m"], np.float32),
+        "geo_province_id": grid2(heritage["province_id"], np.int32),
+        "geo_province_kind": grid2(heritage["kind"], np.uint8),
+        "heritage_structure": grid2(heritage["structure"], np.uint8),
+        "basement_age_ma": grid2(heritage["basement_age_ma"], np.float32),
+        "inherited_orogeny_age_ma": grid2(heritage["last_orogeny_ma"], np.float32),
     }
+
+
+def get_heritage(config: Config, sim):
+    """The geological heritage model of ``sim`` (built once per simulator, deterministic)."""
+    h = config.history
+    if h.relief_model not in RELIEF_MODELS:
+        raise ValueError(f"unknown relief_model {h.relief_model!r}; expected {RELIEF_MODELS}")
+    if h.relief_model == "legacy":
+        return None
+    key = tuple(getattr(h, k) for k in HERITAGE_FIELDS) + (getattr(sim, "sea_level_m", None),)
+    cached = getattr(sim, "_heritage", None)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    g = sim.grid
+    focus = getattr(sim, "focus", None)
+    model = build_heritage(
+        config.seed,
+        {"x0_km": g.x0, "y0_km": g.y0, "cell_km": g.cell, "nx": g.shape[1], "ny": g.shape[0]},
+        sim.base.continental,
+        sim.base.craton,
+        getattr(sim, "bridges", None) or [],
+        regime=h.relief_regime,
+        density=h.inherited_density,
+        reactivation=h.reactivation_strength,
+        detail=h.relief_detail,
+        focus=focus,
+        land0=None
+        if getattr(sim, "sea_level_m", None) is None
+        else sim.base.elevation > sim.sea_level_m,
+    )
+    sim._heritage = (key, model)
+    return model
+
+
+def heritage_layers(config, sim, relief_model, qx, qy, continentality, cov, n, spacing_km):
+    """Heritage relief and descriptors at the hexes (zeros / -1 / NaN for "legacy")."""
+    out = {
+        "relief_m": np.zeros(n),
+        "belt_m": np.zeros(n),
+        "block_m": np.zeros(n),
+        "province_id": np.full(n, -1, dtype=np.int32),
+        "kind": np.zeros(n, dtype=np.uint8),
+        "structure": np.zeros(n, dtype=np.uint8),
+        "basement_age_ma": np.full(n, np.nan),
+        "last_orogeny_ma": np.full(n, np.nan),
+    }
+    if config.history.relief_model == "legacy" or cov.size == 0:
+        return out
+    if getattr(sim, "bridges", None) is None:
+        sim.bridges = list(relief_model.continents.bridges) if config.history.enabled else []
+    model = get_heritage(config, sim)
+    ev = model.evaluate(qx[cov], qy[cov], continentality[cov], spacing_km)
+    for k in ("relief_m", "belt_m", "block_m", "province_id", "kind", "structure",
+              "basement_age_ma", "last_orogeny_ma"):  # fmt: skip
+        out[k][cov] = ev[k]
+    return out
 
 
 def _volcano_table(volcanoes: VolcanoSet, kin, t, layout, elevation, sea, erosion) -> list[dict]:
@@ -709,6 +815,7 @@ def run_v3(
         if entry.get("sim") is None:  # loaded from disk: rebuild the cheap deterministic parts
             entry["sim"], entry["relief_model"] = make_sim()
         sim = entry["sim"]
+        sim.sea_level_m = float(geo.sea_level_m)  # coastal plains of the heritage (6.1.1)
         state = entry["checkpoints"][t_epoch]
         t0 = time.perf_counter()
         report("mountain_plan", 0.885)
@@ -762,6 +869,10 @@ def run_v3(
                 "gap_cells": int((~world["snap"].covered).sum()),
             },
         }
+        hm = getattr(sim, "_heritage", None)
+        raster_entry["heritage"] = (
+            hm[1].describe() if hm is not None and config.history.relief_model != "legacy" else None
+        )
         timings["v3_raster"] = round(time.perf_counter() - t0, 4)
         plan_entry = plan
     else:
@@ -879,6 +990,8 @@ def run_v3(
         "max_elevation_m": float(elev.max()),
         "max_abs_delta_elevation_m": float(np.abs(delta).max()),
         "changed_hex_share": float((np.abs(delta) > 50.0).mean()),
+        "relief_model": config.history.relief_model,
+        "heritage": raster_entry.get("heritage"),
         "new_crust_share_viewport": float(layers["new_crust"].mean()),
         "mountain_systems": len(plan_dict["systems"]),
         "ridges": len(plan_dict["ridges"]),

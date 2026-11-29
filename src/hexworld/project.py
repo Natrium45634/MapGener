@@ -120,6 +120,29 @@ HIST_LAYER_SPECS: dict[str, tuple[str, str, str]] = {
     "trench_side": ("int8", "enum", "+1 subducting plate, -1 overriding plate, 0 none"),
     "trench_rate_mm_yr": ("float32", "mm/yr", "convergence rate of that trench"),
     "spreading_axis_distance_km": ("float32", "km", "distance to the spreading axis cells"),
+    "heritage_relief_m": (
+        "float32",
+        "m",
+        "surface expression of the geological heritage (6.1.1 prior; 0 in legacy)",
+    ),
+    "geo_province_id": ("int32", "id", "geological province (6.1.1), -1 = none"),
+    "geo_province_kind": (
+        "uint8",
+        "enum",
+        "0 none,1 shield,2 platform,3 accreted terrane,4 young mobile belt",
+    ),
+    "heritage_structure": (
+        "uint8",
+        "enum",
+        "0 none,1 suture belt,2 reactivated belt,3 fault block,4 platform arch,"
+        "5 province texture,6 buried suture",
+    ),
+    "basement_age_ma": ("float32", "Ma", "age of the province basement (generated prior)"),
+    "inherited_orogeny_age_ma": (
+        "float32",
+        "Ma",
+        "age of the last orogeny of an inherited belt at the hex, NaN = none",
+    ),
     "land_mask": ("bool", "bool", "not connected to the world ocean (v4.6; was z > sea)"),
     "landmass_id": ("int32", "id", "connected land of the epoch, -1 = under water"),
     "shelf_mask": ("bool", "bool", "submerged continental crust shallower than the shelf limit"),
