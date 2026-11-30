@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import heapq
 import math
+import warnings
 
 import numpy as np
 from scipy.sparse import coo_matrix
@@ -113,9 +114,11 @@ def _node_features(project, atlas, realm):
         num["depth_m"] = np.maximum(-np.asarray(L["elevation_m"]).ravel().astype(np.float64), 0.0)
         Ea = getattr(project, "earth", None)
         if Ea is not None and "sst_monthly_c" in Ea.layers:
-            num["sst_c"] = np.nanmean(
-                np.asarray(Ea.layers["sst_monthly_c"], np.float64).reshape(12, n), axis=0
-            )
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)  # land hexes have no SST
+                num["sst_c"] = np.nanmean(
+                    np.asarray(Ea.layers["sst_monthly_c"], np.float64).reshape(12, n), axis=0
+                )
         else:
             num["sst_c"] = np.full(n, np.nan)
     cats = {}

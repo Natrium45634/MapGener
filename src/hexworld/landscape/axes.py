@@ -19,6 +19,7 @@ stays unknown (karst, canyons, thermokarst, outwash, marine terraces, fronts), n
 from __future__ import annotations
 
 import math
+import warnings
 
 import numpy as np
 from scipy.signal import fftconvolve
@@ -131,6 +132,7 @@ _x("water_river_ephemeral", None, water_type="river", hydro="intermittent")
 _x("water_lake_fresh_open", None, water_type="lake", water_salt="fresh")
 _x("water_lake_saline", None, water_type="lake", water_salt="saline")
 _x("water_lake_seasonal", None, water_type="seasonal_lake", hydro="intermittent")
+_x("lake_unknown_salinity", None, water_type="lake")  # salinity stays unknown
 _x(
     "marine_shelf_shallow marine_shelf_deep marine_slope_benthic marine_abyssal_benthic"
     " marine_pelagic_open marine_coral_reef_potential marine_hadal_trench",
@@ -355,7 +357,8 @@ def build(
         petm = np.asarray(project.env.monthly["pet_monthly_mm"]).reshape(12, n)[:, uh]
         zu = hx(L["elevation_m"])
     del tm
-    with np.errstate(invalid="ignore"):
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # sea units: all-NaN months
         cold, warm = np.nanmin(tmon, axis=0), np.nanmax(tmon, axis=0)
         wm = (tmon >= 10.0).sum(axis=0)
     eff = thermal_class(cold, warm, wm)
@@ -706,9 +709,11 @@ def build(
 
     # -- marine surface ----------------------------------------------------------------------
     if Ea is not None and "sst_monthly_c" in Ea.layers:
-        sst = np.nanmean(
-            np.asarray(Ea.layers["sst_monthly_c"], dtype=np.float64).reshape(12, n), axis=0
-        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # land hexes have no SST
+            sst = np.nanmean(
+                np.asarray(Ea.layers["sst_monthly_c"], dtype=np.float64).reshape(12, n), axis=0
+            )
         th = np.where(sst >= 25.0, 2, np.where(sst >= 18.0, 3, np.where(sst >= 5.0, 1, 0)))
         th = np.where(np.isfinite(sst), th, -1)
         codes["ocean_thermal"] = _tok(
