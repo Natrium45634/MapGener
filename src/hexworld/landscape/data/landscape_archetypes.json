@@ -1,0 +1,2789 @@
+{
+  "schema_version": "6.1.0",
+  "status": "proposed_starting_catalog_not_scientifically_calibrated",
+  "semantics": "Exclusive primary label per support+view+layer, sorted descending priority then stable ID; remaining accepted rules are explanatory alternatives only. Missing, unresolved, unknown -> UNKNOWN; not_applicable -> known mismatch; explicit mixed tokens valid only for axes that define mixed; no fabricated co-occurrence. Each feat_* has independent evidence yes/no/unknown. All structural genesis and actual features must be confirmed by owner. Coast_interface is a linear support, never area partition. Fallback canonical composite key, no forced presence.",
+  "special_statuses": [
+    "unknown",
+    "unresolved",
+    "not_applicable"
+  ],
+  "axes": {
+    "terrain": {
+      "values": [
+        "plain",
+        "hills",
+        "plateau",
+        "foothills",
+        "mountains",
+        "valley_floor",
+        "basin_floor",
+        "escarpment",
+        "coastal_lowland",
+        "other"
+      ]
+    },
+    "genesis": {
+      "values": [
+        "fluvial",
+        "lacustrine",
+        "glacial",
+        "glaciofluvial",
+        "aeolian",
+        "marine",
+        "tectonic",
+        "volcanic",
+        "karst",
+        "periglacial",
+        "mass_movement",
+        "weathering",
+        "biogenic",
+        "mixed",
+        "other"
+      ]
+    },
+    "bedrock": {
+      "values": [
+        "carbonate",
+        "evaporite",
+        "silicate",
+        "ultramafic",
+        "metamorphic",
+        "sedimentary",
+        "igneous",
+        "mixed",
+        "other"
+      ]
+    },
+    "substrate": {
+      "values": [
+        "rock",
+        "gravel",
+        "scree",
+        "sand",
+        "silt",
+        "clay",
+        "alluvium",
+        "till",
+        "loess",
+        "peat",
+        "regolith",
+        "lava",
+        "ash",
+        "soft_sediment",
+        "hard_substrate",
+        "mixed",
+        "other"
+      ]
+    },
+    "climate": {
+      "values": [
+        "tropical",
+        "subtropical",
+        "temperate",
+        "boreal",
+        "polar",
+        "alpine_effective",
+        "other"
+      ]
+    },
+    "macroclimate": {
+      "values": [
+        "tropical",
+        "subtropical",
+        "temperate",
+        "boreal",
+        "polar",
+        "other"
+      ]
+    },
+    "moisture": {
+      "values": [
+        "perhumid",
+        "humid",
+        "subhumid",
+        "semiarid",
+        "arid",
+        "hyperarid",
+        "other"
+      ]
+    },
+    "cover": {
+      "values": [
+        "forest",
+        "woodland",
+        "grassland",
+        "savanna",
+        "shrubland",
+        "tundra",
+        "sparse",
+        "bare",
+        "wet_vegetation",
+        "forest_steppe",
+        "forest_tundra",
+        "other"
+      ]
+    },
+    "forest_type": {
+      "values": [
+        "broadleaf",
+        "needleleaf",
+        "mixed",
+        "other"
+      ]
+    },
+    "hydro": {
+      "values": [
+        "well_drained",
+        "saturated",
+        "seasonal_flood",
+        "tidal",
+        "intermittent",
+        "permanent",
+        "other"
+      ]
+    },
+    "ice": {
+      "values": [
+        "ice_sheet",
+        "mountain_glacier",
+        "perennial_firn",
+        "perennial_snow",
+        "floating_shelf",
+        "none",
+        "other"
+      ]
+    },
+    "water_type": {
+      "values": [
+        "lake",
+        "inland_sea",
+        "seasonal_lake",
+        "river",
+        "estuary",
+        "other"
+      ]
+    },
+    "water_salt": {
+      "values": [
+        "fresh",
+        "brackish",
+        "saline",
+        "hypersaline",
+        "other"
+      ]
+    },
+    "ocean_regime": {
+      "values": [
+        "upwelling",
+        "front",
+        "oligotrophic",
+        "other"
+      ]
+    },
+    "ocean_thermal": {
+      "values": [
+        "polar",
+        "temperate",
+        "tropical",
+        "subtropical",
+        "other"
+      ]
+    },
+    "sea_ice": {
+      "values": [
+        "none",
+        "seasonal",
+        "persistent",
+        "other"
+      ]
+    },
+    "bottom_form": {
+      "values": [
+        "shelf",
+        "slope",
+        "rise",
+        "abyssal_plain",
+        "abyssal_hills",
+        "ridge",
+        "trench",
+        "seamount",
+        "guyot",
+        "canyon",
+        "oceanic_plateau",
+        "other"
+      ]
+    },
+    "coast_type": {
+      "values": [
+        "fjord",
+        "cliff",
+        "sandy_beach",
+        "gravel_beach",
+        "barrier_lagoon",
+        "delta",
+        "estuary",
+        "reef",
+        "mangrove",
+        "tidal_flat",
+        "ice_front",
+        "other"
+      ]
+    },
+    "feat_lava": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed exposed lava field, independently dated recent or source-labelled fresh; surface lava, not buried intrusive body."
+    },
+    "feat_geothermal": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Source mapped geothermal surface disturbance/habitat; generic volcanic proximity insufficient."
+    },
+    "feat_salt_flat": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Actual salt-flat/evaporitic surface or validated salinity + exposed salt crust criteria."
+    },
+    "feat_mangrove": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Actual (or explicitly potential in potential view) mangrove habitat, not tropical coast alone."
+    },
+    "feat_salt_marsh": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed salt-marsh cover/habitat; saline water and tides alone insufficient."
+    },
+    "feat_raised_bog": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed raised ombrotrophic peatland morphology/hydrology; peat alone insufficient."
+    },
+    "feat_fen": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed minerotrophic fen hydrology and peat."
+    },
+    "feat_delta": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Upstream delta geomorphology and connectivity, not all mouths."
+    },
+    "feat_floodplain": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed floodplain extent or validated floodplain model, on this support."
+    },
+    "feat_oasis": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed water-supported vegetation patch in arid matrix, jointly on support."
+    },
+    "feat_thermokarst": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Mapped/modelled actual thermokarst morphology, not permafrost alone."
+    },
+    "feat_dune_field": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed aeolian dune morphology/field, not sand alone."
+    },
+    "feat_coastal_dune": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed coastal dune morphology and marine-coastal adjacency."
+    },
+    "feat_badlands": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed strongly dissected soft substrate/rill-gully morphology, scale appropriate."
+    },
+    "feat_canyon": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed canyon geomorphology, not low TPI alone."
+    },
+    "feat_karst": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed modeled/mapped karst morphology or structural karst system, not just carbonate."
+    },
+    "feat_caldera": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed volcanic caldera object."
+    },
+    "feat_glacial_lakefield": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed glacial lake field landscape context with provenance."
+    },
+    "feat_outwash": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed glaciofluvial outwash geomorphology, not till alone."
+    },
+    "feat_marine_terrace": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed marine-origin terrace with relative uplift/sea-level history."
+    },
+    "feat_cloud_forest": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Source classified cloud forest or evidenced persistent cloud immersion + vegetation in potential view."
+    },
+    "feat_seasonal_forest": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Source seasonal forest class/phenology with documented climatic regime."
+    },
+    "feat_med_climate": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Bioclimatic regime with dry summer and mild wet winter per source definition, not geographic name."
+    },
+    "feat_steppe": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Source steppe biome/grassland regime, distinct from meadow or savanna."
+    },
+    "feat_intermontane": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed basin-floor position between mountain systems."
+    },
+    "feat_crater_lake": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed volcanic crater/caldera lake feature."
+    },
+    "feat_rift_lake": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed tectonic rift basin associated lake."
+    },
+    "feat_closed_basin": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed endorheic topology (not merely no visible outlet)."
+    },
+    "feat_tidal_flat": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Actual tidal flat extent/adjacency of estuarine support."
+    },
+    "feat_vent": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed benthic hydrothermal habitat/vent (not all ridges)."
+    },
+    "feat_coral_reef": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed actual reef (potential view must not imply actual construction)."
+    },
+    "feat_kelp": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed actual kelp cover or potential in potential view."
+    },
+    "feat_seagrass": {
+      "values": [
+        "yes",
+        "no"
+      ],
+      "evidence": "Confirmed actual seagrass cover or potential in potential view."
+    }
+  },
+  "archetypes": [
+    {
+      "id": "L001",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 300,
+      "label_ru": "Наземный ледниковый щит",
+      "label_en": "Grounded ice sheet",
+      "required": {
+        "ice": [
+          "ice_sheet"
+        ]
+      }
+    },
+    {
+      "id": "L002",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 295,
+      "label_ru": "Горно-ледниковый комплекс",
+      "label_en": "Mountain glacier complex",
+      "required": {
+        "ice": [
+          "mountain_glacier"
+        ]
+      }
+    },
+    {
+      "id": "L003",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 290,
+      "label_ru": "Многолетний фирново-снежный комплекс",
+      "label_en": "Perennial firn and snow",
+      "required": {
+        "ice": [
+          "perennial_firn",
+          "perennial_snow"
+        ]
+      }
+    },
+    {
+      "id": "L004",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 280,
+      "label_ru": "Свежие лавовые поля",
+      "label_en": "Exposed recent lava fields",
+      "required": {
+        "feat_lava": [
+          "yes"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ],
+        "substrate": [
+          "lava"
+        ]
+      }
+    },
+    {
+      "id": "L005",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 270,
+      "label_ru": "Геотермальная пустошь",
+      "label_en": "Geothermal barrens",
+      "required": {
+        "feat_geothermal": [
+          "yes"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ]
+      }
+    },
+    {
+      "id": "L006",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 265,
+      "label_ru": "Полярная каменистая пустыня",
+      "label_en": "Polar rocky desert",
+      "required": {
+        "climate": [
+          "polar"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ],
+        "substrate": [
+          "rock",
+          "gravel"
+        ],
+        "ice": [
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "L007",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 260,
+      "label_ru": "Альпийский скально-субнивальный комплекс",
+      "label_en": "Alpine rock and subnival terrain",
+      "required": {
+        "climate": [
+          "alpine_effective"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ],
+        "substrate": [
+          "rock",
+          "scree"
+        ],
+        "ice": [
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "L008",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 255,
+      "label_ru": "Солончаковое днище котловины",
+      "label_en": "Saline basin floor",
+      "required": {
+        "terrain": [
+          "basin_floor"
+        ],
+        "feat_salt_flat": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "L009",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 254,
+      "label_ru": "Соляная равнина",
+      "label_en": "Salt flat",
+      "required": {
+        "feat_salt_flat": [
+          "yes"
+        ],
+        "terrain": [
+          "plain",
+          "coastal_lowland"
+        ]
+      }
+    },
+    {
+      "id": "L010",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 253,
+      "label_ru": "Мангровая приливная низменность",
+      "label_en": "Mangrove tidal lowland",
+      "required": {
+        "feat_mangrove": [
+          "yes"
+        ],
+        "hydro": [
+          "tidal"
+        ],
+        "terrain": [
+          "coastal_lowland",
+          "plain"
+        ]
+      }
+    },
+    {
+      "id": "L011",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 252,
+      "label_ru": "Приливный солончаковый марш",
+      "label_en": "Salt marsh",
+      "required": {
+        "feat_salt_marsh": [
+          "yes"
+        ],
+        "hydro": [
+          "tidal"
+        ]
+      }
+    },
+    {
+      "id": "L012",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 251,
+      "label_ru": "Торфяное верховое болото",
+      "label_en": "Raised peat bog",
+      "required": {
+        "feat_raised_bog": [
+          "yes"
+        ],
+        "substrate": [
+          "peat"
+        ],
+        "hydro": [
+          "saturated"
+        ]
+      }
+    },
+    {
+      "id": "L013",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 250,
+      "label_ru": "Низинный торфяник",
+      "label_en": "Fen or minerotrophic peatland",
+      "required": {
+        "feat_fen": [
+          "yes"
+        ],
+        "substrate": [
+          "peat"
+        ],
+        "hydro": [
+          "saturated",
+          "seasonal_flood"
+        ]
+      }
+    },
+    {
+      "id": "L014",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 249,
+      "label_ru": "Таёжно-торфяной болотный комплекс",
+      "label_en": "Boreal peatland complex",
+      "required": {
+        "climate": [
+          "boreal"
+        ],
+        "substrate": [
+          "peat"
+        ],
+        "hydro": [
+          "saturated"
+        ],
+        "cover": [
+          "forest",
+          "woodland",
+          "wet_vegetation"
+        ]
+      }
+    },
+    {
+      "id": "L015",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 248,
+      "label_ru": "Торфяно-болотный комплекс",
+      "label_en": "Peat wetland",
+      "required": {
+        "substrate": [
+          "peat"
+        ],
+        "hydro": [
+          "saturated",
+          "seasonal_flood"
+        ]
+      }
+    },
+    {
+      "id": "L016",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 247,
+      "label_ru": "Тропический заболоченный лес",
+      "label_en": "Tropical swamp forest",
+      "required": {
+        "climate": [
+          "tropical"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "hydro": [
+          "saturated",
+          "seasonal_flood"
+        ]
+      }
+    },
+    {
+      "id": "L017",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 246,
+      "label_ru": "Дельтовый заболоченный комплекс",
+      "label_en": "Delta wetland",
+      "required": {
+        "feat_delta": [
+          "yes"
+        ],
+        "hydro": [
+          "saturated",
+          "seasonal_flood",
+          "tidal"
+        ],
+        "cover": [
+          "wet_vegetation",
+          "forest",
+          "grassland"
+        ]
+      }
+    },
+    {
+      "id": "L018",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 245,
+      "label_ru": "Пойменно-лесной комплекс",
+      "label_en": "Floodplain forest",
+      "required": {
+        "feat_floodplain": [
+          "yes"
+        ],
+        "hydro": [
+          "seasonal_flood"
+        ],
+        "cover": [
+          "forest",
+          "woodland"
+        ]
+      }
+    },
+    {
+      "id": "L019",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 244,
+      "label_ru": "Пойменные луга",
+      "label_en": "Floodplain grasslands",
+      "required": {
+        "feat_floodplain": [
+          "yes"
+        ],
+        "hydro": [
+          "seasonal_flood"
+        ],
+        "cover": [
+          "grassland",
+          "wet_vegetation"
+        ]
+      }
+    },
+    {
+      "id": "L020",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 243,
+      "label_ru": "Минерально-болотная низменность",
+      "label_en": "Mineral-soil wetland",
+      "required": {
+        "terrain": [
+          "plain",
+          "basin_floor",
+          "coastal_lowland",
+          "valley_floor"
+        ],
+        "hydro": [
+          "saturated",
+          "seasonal_flood"
+        ],
+        "substrate": [
+          "alluvium",
+          "clay",
+          "silt",
+          "sand",
+          "gravel",
+          "regolith"
+        ]
+      }
+    },
+    {
+      "id": "L021",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 242,
+      "label_ru": "Оазис аридной области",
+      "label_en": "Arid-region oasis",
+      "required": {
+        "feat_oasis": [
+          "yes"
+        ],
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "cover": [
+          "forest",
+          "woodland",
+          "grassland",
+          "wet_vegetation"
+        ]
+      }
+    },
+    {
+      "id": "L022",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 241,
+      "label_ru": "Холодный термокарстовый комплекс",
+      "label_en": "Cold-region thermokarst complex",
+      "required": {
+        "feat_thermokarst": [
+          "yes"
+        ],
+        "climate": [
+          "polar",
+          "boreal"
+        ]
+      }
+    },
+    {
+      "id": "L023",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 240,
+      "label_ru": "Пустынный дюнный комплекс",
+      "label_en": "Desert dune complex",
+      "required": {
+        "feat_dune_field": [
+          "yes"
+        ],
+        "substrate": [
+          "sand"
+        ],
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ]
+      }
+    },
+    {
+      "id": "L024",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 239,
+      "label_ru": "Береговой дюнный комплекс",
+      "label_en": "Coastal dunes",
+      "required": {
+        "feat_coastal_dune": [
+          "yes"
+        ],
+        "substrate": [
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "L025",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 238,
+      "label_ru": "Каменистая жаркая пустыня",
+      "label_en": "Hot rocky desert",
+      "required": {
+        "climate": [
+          "tropical",
+          "subtropical"
+        ],
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "substrate": [
+          "rock"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ]
+      }
+    },
+    {
+      "id": "L026",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 237,
+      "label_ru": "Щебнистая пустыня",
+      "label_en": "Gravel desert",
+      "required": {
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "substrate": [
+          "gravel"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ]
+      }
+    },
+    {
+      "id": "L027",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 236,
+      "label_ru": "Песчаная пустыня",
+      "label_en": "Sandy desert",
+      "required": {
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "substrate": [
+          "sand"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ]
+      }
+    },
+    {
+      "id": "L028",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 235,
+      "label_ru": "Глинистая пустошь с расчленением",
+      "label_en": "Clay badlands",
+      "required": {
+        "feat_badlands": [
+          "yes"
+        ],
+        "substrate": [
+          "clay",
+          "silt",
+          "regolith"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ]
+      }
+    },
+    {
+      "id": "L029",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 234,
+      "label_ru": "Сухие каньоны и ущелья",
+      "label_en": "Arid canyons",
+      "required": {
+        "feat_canyon": [
+          "yes"
+        ],
+        "moisture": [
+          "arid",
+          "hyperarid",
+          "semiarid"
+        ]
+      }
+    },
+    {
+      "id": "L030",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 233,
+      "label_ru": "Лесной карстовый массив",
+      "label_en": "Forested karst",
+      "required": {
+        "feat_karst": [
+          "yes"
+        ],
+        "cover": [
+          "forest",
+          "woodland"
+        ]
+      }
+    },
+    {
+      "id": "L031",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 232,
+      "label_ru": "Открытый карстовый массив",
+      "label_en": "Open karst terrain",
+      "required": {
+        "feat_karst": [
+          "yes"
+        ],
+        "cover": [
+          "bare",
+          "sparse",
+          "grassland",
+          "shrubland"
+        ]
+      }
+    },
+    {
+      "id": "L032",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 231,
+      "label_ru": "Лесные вулканические предгорья",
+      "label_en": "Forested volcanic foothills",
+      "required": {
+        "terrain": [
+          "foothills",
+          "hills"
+        ],
+        "genesis": [
+          "volcanic"
+        ],
+        "cover": [
+          "forest",
+          "woodland"
+        ]
+      }
+    },
+    {
+      "id": "L033",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 230,
+      "label_ru": "Заросшая кальдера",
+      "label_en": "Vegetated caldera",
+      "required": {
+        "feat_caldera": [
+          "yes"
+        ],
+        "cover": [
+          "forest",
+          "woodland",
+          "grassland",
+          "shrubland"
+        ]
+      }
+    },
+    {
+      "id": "L034",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 229,
+      "label_ru": "Вулканическое плато",
+      "label_en": "Volcanic plateau",
+      "required": {
+        "terrain": [
+          "plateau"
+        ],
+        "genesis": [
+          "volcanic"
+        ]
+      }
+    },
+    {
+      "id": "L035",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 228,
+      "label_ru": "Ледниково-озёрная лесная равнина",
+      "label_en": "Glacial lake forest plain",
+      "required": {
+        "terrain": [
+          "plain",
+          "hills"
+        ],
+        "feat_glacial_lakefield": [
+          "yes"
+        ],
+        "cover": [
+          "forest",
+          "woodland"
+        ]
+      }
+    },
+    {
+      "id": "L036",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 227,
+      "label_ru": "Моренно-лесная холмистая равнина",
+      "label_en": "Forested moraine hills",
+      "required": {
+        "terrain": [
+          "hills",
+          "plain"
+        ],
+        "substrate": [
+          "till"
+        ],
+        "cover": [
+          "forest",
+          "woodland"
+        ]
+      }
+    },
+    {
+      "id": "L037",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 226,
+      "label_ru": "Зандровая равнина",
+      "label_en": "Glaciofluvial outwash plain",
+      "required": {
+        "terrain": [
+          "plain"
+        ],
+        "genesis": [
+          "glaciofluvial"
+        ],
+        "feat_outwash": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "L038",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 225,
+      "label_ru": "Лёссовое травянистое плато",
+      "label_en": "Loess grassland plateau",
+      "required": {
+        "terrain": [
+          "plateau"
+        ],
+        "substrate": [
+          "loess"
+        ],
+        "cover": [
+          "grassland"
+        ]
+      }
+    },
+    {
+      "id": "L039",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 224,
+      "label_ru": "Лёссовая лесостепная равнина",
+      "label_en": "Loess forest-steppe plain",
+      "required": {
+        "terrain": [
+          "plain",
+          "hills"
+        ],
+        "substrate": [
+          "loess"
+        ],
+        "cover": [
+          "forest_steppe"
+        ]
+      }
+    },
+    {
+      "id": "L040",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 223,
+      "label_ru": "Речная аллювиальная равнина",
+      "label_en": "Alluvial plain",
+      "required": {
+        "terrain": [
+          "plain",
+          "valley_floor"
+        ],
+        "substrate": [
+          "alluvium"
+        ],
+        "genesis": [
+          "fluvial"
+        ]
+      }
+    },
+    {
+      "id": "L041",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 222,
+      "label_ru": "Дельтовая равнина",
+      "label_en": "Delta plain",
+      "required": {
+        "feat_delta": [
+          "yes"
+        ],
+        "terrain": [
+          "plain",
+          "coastal_lowland"
+        ]
+      }
+    },
+    {
+      "id": "L042",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 221,
+      "label_ru": "Поднятая морская терраса",
+      "label_en": "Raised marine terrace",
+      "required": {
+        "feat_marine_terrace": [
+          "yes"
+        ],
+        "genesis": [
+          "marine"
+        ]
+      }
+    },
+    {
+      "id": "L043",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 220,
+      "label_ru": "Тропический облачный горный лес",
+      "label_en": "Tropical montane cloud forest",
+      "required": {
+        "feat_cloud_forest": [
+          "yes"
+        ],
+        "terrain": [
+          "mountains",
+          "foothills"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "macroclimate": [
+          "tropical"
+        ]
+      }
+    },
+    {
+      "id": "L044",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 210,
+      "label_ru": "Тропический влажный лес на равнине",
+      "label_en": "Tropical moist forest plain",
+      "required": {
+        "climate": [
+          "tropical"
+        ],
+        "moisture": [
+          "humid",
+          "perhumid"
+        ],
+        "terrain": [
+          "plain"
+        ],
+        "cover": [
+          "forest"
+        ]
+      }
+    },
+    {
+      "id": "L045",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 211,
+      "label_ru": "Тропический сезонный лес на равнине",
+      "label_en": "Tropical seasonal forest plain",
+      "required": {
+        "climate": [
+          "tropical"
+        ],
+        "feat_seasonal_forest": [
+          "yes"
+        ],
+        "terrain": [
+          "plain"
+        ],
+        "cover": [
+          "forest"
+        ]
+      }
+    },
+    {
+      "id": "L046",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 208,
+      "label_ru": "Тропический горный лес",
+      "label_en": "Tropical mountain forest",
+      "required": {
+        "macroclimate": [
+          "tropical"
+        ],
+        "terrain": [
+          "mountains"
+        ],
+        "cover": [
+          "forest"
+        ]
+      }
+    },
+    {
+      "id": "L047",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 207,
+      "label_ru": "Саванновая равнина",
+      "label_en": "Savanna plain",
+      "required": {
+        "cover": [
+          "savanna"
+        ],
+        "terrain": [
+          "plain",
+          "coastal_lowland"
+        ]
+      }
+    },
+    {
+      "id": "L048",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 206,
+      "label_ru": "Саванновое плато",
+      "label_en": "Savanna plateau",
+      "required": {
+        "cover": [
+          "savanna"
+        ],
+        "terrain": [
+          "plateau"
+        ]
+      }
+    },
+    {
+      "id": "L049",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 205,
+      "label_ru": "Саванново-холмистый комплекс",
+      "label_en": "Savanna hills",
+      "required": {
+        "cover": [
+          "savanna"
+        ],
+        "terrain": [
+          "hills",
+          "foothills"
+        ]
+      }
+    },
+    {
+      "id": "L050",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 204,
+      "label_ru": "Средиземноморский кустарниковый склон",
+      "label_en": "Mediterranean shrub slopes",
+      "required": {
+        "feat_med_climate": [
+          "yes"
+        ],
+        "cover": [
+          "shrubland",
+          "woodland"
+        ],
+        "terrain": [
+          "hills",
+          "foothills",
+          "mountains"
+        ]
+      }
+    },
+    {
+      "id": "L051",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 203,
+      "label_ru": "Субтропические лесные предгорья",
+      "label_en": "Subtropical forest foothills",
+      "required": {
+        "climate": [
+          "subtropical"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "foothills",
+          "hills"
+        ]
+      }
+    },
+    {
+      "id": "L052",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 202,
+      "label_ru": "Умеренная широколиственная лесная равнина",
+      "label_en": "Temperate broadleaf forest plain",
+      "required": {
+        "climate": [
+          "temperate"
+        ],
+        "forest_type": [
+          "broadleaf"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "plain"
+        ]
+      }
+    },
+    {
+      "id": "L053",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 201,
+      "label_ru": "Умеренная смешанная лесная равнина",
+      "label_en": "Temperate mixed forest plain",
+      "required": {
+        "climate": [
+          "temperate"
+        ],
+        "forest_type": [
+          "mixed"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "plain"
+        ]
+      }
+    },
+    {
+      "id": "L054",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 200,
+      "label_ru": "Умеренный горно-лесной комплекс",
+      "label_en": "Temperate montane forest",
+      "required": {
+        "macroclimate": [
+          "temperate"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "mountains"
+        ]
+      }
+    },
+    {
+      "id": "L055",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 199,
+      "label_ru": "Таёжно-горный комплекс",
+      "label_en": "Boreal mountain forest",
+      "required": {
+        "macroclimate": [
+          "boreal"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "mountains"
+        ]
+      }
+    },
+    {
+      "id": "L056",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 198,
+      "label_ru": "Таёжная равнина",
+      "label_en": "Boreal forest plain",
+      "required": {
+        "climate": [
+          "boreal"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "plain",
+          "coastal_lowland"
+        ]
+      }
+    },
+    {
+      "id": "L057",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 197,
+      "label_ru": "Таёжное плато",
+      "label_en": "Boreal forest plateau",
+      "required": {
+        "climate": [
+          "boreal"
+        ],
+        "cover": [
+          "forest"
+        ],
+        "terrain": [
+          "plateau"
+        ]
+      }
+    },
+    {
+      "id": "L058",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 196,
+      "label_ru": "Лесотундровая равнина",
+      "label_en": "Forest tundra plain",
+      "required": {
+        "cover": [
+          "forest_tundra"
+        ],
+        "terrain": [
+          "plain",
+          "hills"
+        ]
+      }
+    },
+    {
+      "id": "L059",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 195,
+      "label_ru": "Тундровая низменность",
+      "label_en": "Tundra lowland",
+      "required": {
+        "cover": [
+          "tundra"
+        ],
+        "terrain": [
+          "plain",
+          "coastal_lowland",
+          "basin_floor"
+        ]
+      }
+    },
+    {
+      "id": "L060",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 194,
+      "label_ru": "Горная тундра",
+      "label_en": "Montane tundra",
+      "required": {
+        "cover": [
+          "tundra"
+        ],
+        "terrain": [
+          "mountains",
+          "plateau"
+        ]
+      }
+    },
+    {
+      "id": "L061",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 193,
+      "label_ru": "Альпийские луга",
+      "label_en": "Alpine meadows",
+      "required": {
+        "climate": [
+          "alpine_effective"
+        ],
+        "cover": [
+          "grassland"
+        ],
+        "terrain": [
+          "mountains",
+          "plateau"
+        ]
+      }
+    },
+    {
+      "id": "L062",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 192,
+      "label_ru": "Лесостепная равнина",
+      "label_en": "Forest steppe plain",
+      "required": {
+        "cover": [
+          "forest_steppe"
+        ],
+        "terrain": [
+          "plain",
+          "hills"
+        ]
+      }
+    },
+    {
+      "id": "L063",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 191,
+      "label_ru": "Степная равнина",
+      "label_en": "Steppe plain",
+      "required": {
+        "feat_steppe": [
+          "yes"
+        ],
+        "cover": [
+          "grassland"
+        ],
+        "terrain": [
+          "plain"
+        ]
+      }
+    },
+    {
+      "id": "L064",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 190,
+      "label_ru": "Степное плато",
+      "label_en": "Steppe plateau",
+      "required": {
+        "feat_steppe": [
+          "yes"
+        ],
+        "cover": [
+          "grassland"
+        ],
+        "terrain": [
+          "plateau"
+        ]
+      }
+    },
+    {
+      "id": "L065",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 189,
+      "label_ru": "Степная межгорная котловина",
+      "label_en": "Steppe intermontane basin",
+      "required": {
+        "feat_steppe": [
+          "yes"
+        ],
+        "feat_intermontane": [
+          "yes"
+        ],
+        "cover": [
+          "grassland"
+        ],
+        "terrain": [
+          "basin_floor"
+        ]
+      }
+    },
+    {
+      "id": "L066",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 188,
+      "label_ru": "Полупустынная котловина",
+      "label_en": "Semidesert basin",
+      "required": {
+        "moisture": [
+          "semiarid",
+          "arid"
+        ],
+        "cover": [
+          "sparse",
+          "shrubland"
+        ],
+        "terrain": [
+          "basin_floor"
+        ]
+      }
+    },
+    {
+      "id": "L067",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 187,
+      "label_ru": "Пустынное плато",
+      "label_en": "Desert plateau",
+      "required": {
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "cover": [
+          "bare",
+          "sparse"
+        ],
+        "terrain": [
+          "plateau"
+        ]
+      }
+    },
+    {
+      "id": "L068",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 186,
+      "label_ru": "Аридные горы",
+      "label_en": "Arid mountains",
+      "required": {
+        "moisture": [
+          "arid",
+          "hyperarid"
+        ],
+        "cover": [
+          "bare",
+          "sparse",
+          "shrubland"
+        ],
+        "terrain": [
+          "mountains"
+        ]
+      }
+    },
+    {
+      "id": "L069",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 185,
+      "label_ru": "Карбонатные лесные возвышенности",
+      "label_en": "Carbonate wooded upland",
+      "required": {
+        "bedrock": [
+          "carbonate"
+        ],
+        "cover": [
+          "forest",
+          "woodland"
+        ],
+        "terrain": [
+          "hills",
+          "plateau",
+          "foothills"
+        ]
+      }
+    },
+    {
+      "id": "L070",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 180,
+      "label_ru": "Лесистая возвышенность",
+      "label_en": "Wooded upland",
+      "required": {
+        "cover": [
+          "forest",
+          "woodland"
+        ],
+        "terrain": [
+          "hills",
+          "plateau",
+          "foothills"
+        ]
+      }
+    },
+    {
+      "id": "L071",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 179,
+      "label_ru": "Лесная долина",
+      "label_en": "Forested valley floor",
+      "required": {
+        "cover": [
+          "forest",
+          "woodland"
+        ],
+        "terrain": [
+          "valley_floor"
+        ]
+      }
+    },
+    {
+      "id": "L072",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 178,
+      "label_ru": "Травянистая равнина",
+      "label_en": "Grassland plain",
+      "required": {
+        "cover": [
+          "grassland"
+        ],
+        "terrain": [
+          "plain"
+        ]
+      }
+    },
+    {
+      "id": "L073",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 177,
+      "label_ru": "Травянистая долина",
+      "label_en": "Grassland valley floor",
+      "required": {
+        "cover": [
+          "grassland"
+        ],
+        "terrain": [
+          "valley_floor"
+        ]
+      }
+    },
+    {
+      "id": "L074",
+      "scope": {
+        "layer": "surface",
+        "domain": "land"
+      },
+      "priority": 176,
+      "label_ru": "Кустарниковая возвышенность",
+      "label_en": "Shrub upland",
+      "required": {
+        "cover": [
+          "shrubland"
+        ],
+        "terrain": [
+          "hills",
+          "plateau",
+          "foothills"
+        ]
+      }
+    },
+    {
+      "id": "W001",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 200,
+      "label_ru": "Пресноводное озеро ледникового происхождения",
+      "label_en": "Glacial freshwater lake",
+      "required": {
+        "water_type": [
+          "lake"
+        ],
+        "water_salt": [
+          "fresh"
+        ],
+        "genesis": [
+          "glacial",
+          "glaciofluvial"
+        ]
+      }
+    },
+    {
+      "id": "W002",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 199,
+      "label_ru": "Вулканическое кратерное озеро",
+      "label_en": "Volcanic crater lake",
+      "required": {
+        "water_type": [
+          "lake"
+        ],
+        "feat_crater_lake": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "W003",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 198,
+      "label_ru": "Рифтовое озеро",
+      "label_en": "Rift lake",
+      "required": {
+        "water_type": [
+          "lake"
+        ],
+        "feat_rift_lake": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "W004",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 197,
+      "label_ru": "Солёное бессточное озеро",
+      "label_en": "Endorheic saline lake",
+      "required": {
+        "water_type": [
+          "lake",
+          "inland_sea"
+        ],
+        "water_salt": [
+          "saline",
+          "hypersaline"
+        ],
+        "feat_closed_basin": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "W005",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 196,
+      "label_ru": "Пересыхающий водоём",
+      "label_en": "Seasonal inland water",
+      "required": {
+        "water_type": [
+          "lake",
+          "seasonal_lake"
+        ],
+        "hydro": [
+          "intermittent"
+        ]
+      }
+    },
+    {
+      "id": "W006",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 195,
+      "label_ru": "Пресноводное озеро",
+      "label_en": "Freshwater lake",
+      "required": {
+        "water_type": [
+          "lake"
+        ],
+        "water_salt": [
+          "fresh"
+        ]
+      }
+    },
+    {
+      "id": "W007",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 194,
+      "label_ru": "Солёное внутреннее море",
+      "label_en": "Saline inland sea",
+      "required": {
+        "water_type": [
+          "inland_sea"
+        ],
+        "water_salt": [
+          "saline",
+          "hypersaline"
+        ]
+      }
+    },
+    {
+      "id": "W008",
+      "scope": {
+        "layer": "surface",
+        "domain": "inland_water"
+      },
+      "priority": 193,
+      "label_ru": "Речное русло",
+      "label_en": "River channel",
+      "required": {
+        "water_type": [
+          "river"
+        ]
+      }
+    },
+    {
+      "id": "E001",
+      "scope": {
+        "layer": "surface",
+        "domain": "estuary_water"
+      },
+      "priority": 220,
+      "label_ru": "Эстуарий с приливными мелководьями",
+      "label_en": "Estuary with tidal flats",
+      "required": {
+        "feat_tidal_flat": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "E002",
+      "scope": {
+        "layer": "surface",
+        "domain": "estuary_water"
+      },
+      "priority": 210,
+      "label_ru": "Эстуарные воды",
+      "label_en": "Estuarine waters",
+      "required": {
+        "water_type": [
+          "estuary"
+        ]
+      }
+    },
+    {
+      "id": "M001",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 300,
+      "label_ru": "Плавающий шельфовый ледник",
+      "label_en": "Floating ice shelf",
+      "required": {
+        "ice": [
+          "floating_shelf"
+        ]
+      }
+    },
+    {
+      "id": "M002",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 280,
+      "label_ru": "Устойчивый морской ледяной покров",
+      "label_en": "Persistent sea ice",
+      "required": {
+        "sea_ice": [
+          "persistent"
+        ]
+      }
+    },
+    {
+      "id": "M003",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 270,
+      "label_ru": "Сезонно-ледовый морской комплекс",
+      "label_en": "Seasonally ice-covered sea",
+      "required": {
+        "sea_ice": [
+          "seasonal"
+        ]
+      }
+    },
+    {
+      "id": "M004",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 250,
+      "label_ru": "Морская зона апвеллинга",
+      "label_en": "Marine upwelling waters",
+      "required": {
+        "ocean_regime": [
+          "upwelling"
+        ]
+      }
+    },
+    {
+      "id": "M005",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 245,
+      "label_ru": "Фронт морских вод",
+      "label_en": "Marine frontal waters",
+      "required": {
+        "ocean_regime": [
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "M006",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 240,
+      "label_ru": "Океаническая олиготрофная область",
+      "label_en": "Oligotrophic ocean surface",
+      "required": {
+        "ocean_regime": [
+          "oligotrophic"
+        ]
+      }
+    },
+    {
+      "id": "M007",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 230,
+      "label_ru": "Полярные открытые воды",
+      "label_en": "Polar open waters",
+      "required": {
+        "ocean_thermal": [
+          "polar"
+        ],
+        "sea_ice": [
+          "none"
+        ]
+      }
+    },
+    {
+      "id": "M008",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 229,
+      "label_ru": "Умеренные морские воды",
+      "label_en": "Temperate marine waters",
+      "required": {
+        "ocean_thermal": [
+          "temperate"
+        ]
+      }
+    },
+    {
+      "id": "M009",
+      "scope": {
+        "layer": "surface",
+        "domain": "marine_water"
+      },
+      "priority": 228,
+      "label_ru": "Тропические морские воды",
+      "label_en": "Tropical marine waters",
+      "required": {
+        "ocean_thermal": [
+          "tropical"
+        ]
+      }
+    },
+    {
+      "id": "B001",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 280,
+      "label_ru": "Гидротермальное донное местообитание",
+      "label_en": "Hydrothermal benthic habitat",
+      "required": {
+        "feat_vent": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "B002",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 275,
+      "label_ru": "Коралловый рифовый комплекс",
+      "label_en": "Coral reef complex",
+      "required": {
+        "feat_coral_reef": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "B003",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 274,
+      "label_ru": "Лес ламинарий",
+      "label_en": "Kelp forest",
+      "required": {
+        "feat_kelp": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "B004",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 273,
+      "label_ru": "Луг морских трав",
+      "label_en": "Seagrass meadow",
+      "required": {
+        "feat_seagrass": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "id": "B005",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 260,
+      "label_ru": "Подводный каньон",
+      "label_en": "Submarine canyon",
+      "required": {
+        "bottom_form": [
+          "canyon"
+        ]
+      }
+    },
+    {
+      "id": "B006",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 250,
+      "label_ru": "Глубоководный желоб",
+      "label_en": "Ocean trench",
+      "required": {
+        "bottom_form": [
+          "trench"
+        ]
+      }
+    },
+    {
+      "id": "B007",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 249,
+      "label_ru": "Срединно-океанический хребет",
+      "label_en": "Mid-ocean ridge",
+      "required": {
+        "bottom_form": [
+          "ridge"
+        ]
+      }
+    },
+    {
+      "id": "B008",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 248,
+      "label_ru": "Подводные горы и гайоты",
+      "label_en": "Seamount and guyot",
+      "required": {
+        "bottom_form": [
+          "seamount",
+          "guyot"
+        ]
+      }
+    },
+    {
+      "id": "B009",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 247,
+      "label_ru": "Океаническое плато",
+      "label_en": "Ocean plateau",
+      "required": {
+        "bottom_form": [
+          "oceanic_plateau"
+        ]
+      }
+    },
+    {
+      "id": "B010",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 246,
+      "label_ru": "Абиссальная равнина",
+      "label_en": "Abyssal plain",
+      "required": {
+        "bottom_form": [
+          "abyssal_plain"
+        ]
+      }
+    },
+    {
+      "id": "B011",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 245,
+      "label_ru": "Абиссальные холмы",
+      "label_en": "Abyssal hills",
+      "required": {
+        "bottom_form": [
+          "abyssal_hills"
+        ]
+      }
+    },
+    {
+      "id": "B012",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 244,
+      "label_ru": "Континентальное подножие",
+      "label_en": "Continental rise",
+      "required": {
+        "bottom_form": [
+          "rise"
+        ]
+      }
+    },
+    {
+      "id": "B013",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 243,
+      "label_ru": "Континентальный склон",
+      "label_en": "Continental slope",
+      "required": {
+        "bottom_form": [
+          "slope"
+        ]
+      }
+    },
+    {
+      "id": "B014",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 242,
+      "label_ru": "Мягкогрунтовый шельф",
+      "label_en": "Soft sediment shelf",
+      "required": {
+        "bottom_form": [
+          "shelf"
+        ],
+        "substrate": [
+          "sand",
+          "silt",
+          "clay",
+          "soft_sediment"
+        ]
+      }
+    },
+    {
+      "id": "B015",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 241,
+      "label_ru": "Скалистый шельф",
+      "label_en": "Rocky shelf",
+      "required": {
+        "bottom_form": [
+          "shelf"
+        ],
+        "substrate": [
+          "rock",
+          "gravel",
+          "hard_substrate"
+        ]
+      }
+    },
+    {
+      "id": "B016",
+      "scope": {
+        "layer": "seafloor",
+        "domain": "marine_water"
+      },
+      "priority": 200,
+      "label_ru": "Континентальный шельф",
+      "label_en": "Continental shelf",
+      "required": {
+        "bottom_form": [
+          "shelf"
+        ]
+      }
+    },
+    {
+      "id": "C001",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 210,
+      "label_ru": "Фьордовый берег",
+      "label_en": "Fjord coast",
+      "required": {
+        "coast_type": [
+          "fjord"
+        ]
+      }
+    },
+    {
+      "id": "C002",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 209,
+      "label_ru": "Скалистый обрывистый берег",
+      "label_en": "Rock cliff coast",
+      "required": {
+        "coast_type": [
+          "cliff"
+        ]
+      }
+    },
+    {
+      "id": "C003",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 208,
+      "label_ru": "Песчаный пляж",
+      "label_en": "Sandy beach",
+      "required": {
+        "coast_type": [
+          "sandy_beach"
+        ]
+      }
+    },
+    {
+      "id": "C004",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 207,
+      "label_ru": "Галечный пляж",
+      "label_en": "Gravel beach",
+      "required": {
+        "coast_type": [
+          "gravel_beach"
+        ]
+      }
+    },
+    {
+      "id": "C005",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 206,
+      "label_ru": "Лагунно-барьерный берег",
+      "label_en": "Barrier lagoon coast",
+      "required": {
+        "coast_type": [
+          "barrier_lagoon"
+        ]
+      }
+    },
+    {
+      "id": "C006",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 205,
+      "label_ru": "Дельтовый берег",
+      "label_en": "Delta coast",
+      "required": {
+        "coast_type": [
+          "delta"
+        ]
+      }
+    },
+    {
+      "id": "C007",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 204,
+      "label_ru": "Эстуарный берег",
+      "label_en": "Estuary coast",
+      "required": {
+        "coast_type": [
+          "estuary"
+        ]
+      }
+    },
+    {
+      "id": "C008",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 203,
+      "label_ru": "Рифовый берег",
+      "label_en": "Reef coast",
+      "required": {
+        "coast_type": [
+          "reef"
+        ]
+      }
+    },
+    {
+      "id": "C009",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 202,
+      "label_ru": "Мангровый берег",
+      "label_en": "Mangrove coast",
+      "required": {
+        "coast_type": [
+          "mangrove"
+        ]
+      }
+    },
+    {
+      "id": "C010",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 201,
+      "label_ru": "Приливный илистый берег",
+      "label_en": "Tidal mudflat coast",
+      "required": {
+        "coast_type": [
+          "tidal_flat"
+        ]
+      }
+    },
+    {
+      "id": "C011",
+      "scope": {
+        "layer": "shoreline",
+        "domain": "coast_interface"
+      },
+      "priority": 200,
+      "label_ru": "Ледовый фронт",
+      "label_en": "Ice front",
+      "required": {
+        "coast_type": [
+          "ice_front"
+        ]
+      }
+    }
+  ]
+}

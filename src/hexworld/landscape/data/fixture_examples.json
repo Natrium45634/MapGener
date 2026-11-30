@@ -1,0 +1,21 @@
+{
+  "schema_version":"6.1.0",
+  "status":"synthetic_input_examples_not_existing_HexWorld_schema",
+  "classification_cases":[
+    {"id":"carbonate_without_karst","layer":"surface","domain":"land","axes":{"terrain":"plateau","bedrock":"carbonate","cover":"forest","feat_karst":"no"},"expected_primary":"L069","forbidden_matches":["L030","L031"]},
+    {"id":"carbonate_karst_confirmed","layer":"surface","domain":"land","axes":{"terrain":"plateau","bedrock":"carbonate","cover":"forest","feat_karst":"yes"},"expected_primary":"L030"},
+    {"id":"sandy_desert_not_confirmed_dunes","layer":"surface","domain":"land","axes":{"substrate":"sand","moisture":"arid","cover":"bare","feat_dune_field":"unknown"},"expected_primary":"L027","unresolved_contains":"L023"},
+    {"id":"dune_field","layer":"surface","domain":"land","axes":{"substrate":"sand","moisture":"arid","cover":"bare","feat_dune_field":"yes"},"expected_primary":"L023"},
+    {"id":"freshwater_glacial_lake","layer":"surface","domain":"inland_water","axes":{"water_type":"lake","water_salt":"fresh","genesis":"glacial"},"expected_primary":"W001"},
+    {"id":"saline_closed_lake","layer":"surface","domain":"inland_water","axes":{"water_type":"lake","water_salt":"saline","feat_closed_basin":"yes"},"expected_primary":"W004"},
+    {"id":"actual_lava","layer":"surface","domain":"land","axes":{"cover":"bare","substrate":"lava","feat_lava":"yes","genesis":"volcanic"},"expected_primary":"L004"},
+    {"id":"upland_forest_winter","layer":"surface","domain":"land","axes":{"cover":"forest","terrain":"hills","ice":"none","feat_karst":"no"},"seasonal_overlay":{"snow_fraction":0.9},"expected_primary":"L070"},
+    {"id":"marine_tropical_surface","layer":"surface","domain":"marine_water","axes":{"ocean_thermal":"tropical","sea_ice":"none","ice":"none"},"expected_primary":"M009","support_link":"H_ocean_A"},
+    {"id":"marine_deep_trench","layer":"seafloor","domain":"marine_water","axes":{"bottom_form":"trench","feat_vent":"no","feat_coral_reef":"no","feat_kelp":"no","feat_seagrass":"no"},"expected_primary":"B006","support_link":"H_ocean_A"},
+    {"id":"coast_confirmed_fjord","layer":"shoreline","domain":"coast_interface","axes":{"coast_type":"fjord"},"expected_primary":"C001"},
+    {"id":"unknown_cover_no_fake_class","layer":"surface","domain":"land","axes":{"terrain":"plain","cover":"unknown"},"expected_primary":null}
+  ],
+  "mosaic_example":{"area_km2":100,"class_areas_km2":{"L014":45,"L056":35,"W001":15},"unknown_area_km2":5,"expected_display":"mosaic","expected_known_coverage":0.95},
+  "joint_support_example":{"area_km2":100,"tu":[{"area_km2":40,"terrain":"mountains","cover":"forest"},{"area_km2":10,"terrain":"mountains","cover":"bare"},{"area_km2":50,"terrain":"plain","cover":"grassland"}],"expected_steep_terrain_forest_area_km2":40,"note":"Joint classification replaces marginal bounds only when associations supplied; mountains is not literal steep slope."},
+  "contact_graph_example":{"nodes":[{"id":"A","domain":"land","area_km2":2},{"id":"B","domain":"land","area_km2":3},{"id":"C","domain":"land","area_km2":1},{"id":"W","domain":"marine_water","area_km2":4}],"contacts":[{"a":"A","b":"B","length_m":1000,"hard":false},{"a":"B","b":"W","length_m":800,"hard":true},{"a":"W","b":"C","length_m":600,"hard":true}],"expected_land_components":[["A","B"],["C"]],"note":"Graph physical contacts only, distinct identical-type islands are not one region."}
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "6.1.0",
+  "profile_id": "earthlike_landscape_draft_v1",
+  "status": "proposed_engineering_defaults_not_calibrated",
+  "physical_radii_km": {"local": 25, "meso": 100, "macro": 400},
+  "minimum_resolved_radius_center_spacings": 2.0,
+  "morphometry": {"gentle_slope_deg": 5, "plain_max_local_relief_m": 100, "plain_max_meso_relief_m": 250, "plain_min_gentle_fraction": 0.65, "mountain_min_meso_relief_m": 600, "mountain_min_dissected_fraction": 0.30},
+  "mosaic": {"min_dominant_fraction": 0.60, "min_top_gap": 0.15, "display_top_k": 5, "min_known_coverage": 0.70},
+  "regionalization": {
+    "feature_groups": {"morphology":0.25,"geology_and_genesis":0.15,"water_soil_ice":0.20,"bioclimate":0.20,"biotic_cover":0.20},
+    "example_numeric_ranges": {"meso_relief_m":[0,1800],"gentle_fraction":[0,1],"mean_annual_temperature_C":[-30,35],"annual_precip_mm":[0,3000],"soil_depth_m":[0,2]},
+    "merge_weights": {"centroid":0.50,"boundary":0.30,"dispersion":0.20},
+    "boundary_soft_weight":0.25,
+    "min_pair_coverage":0.70,
+    "cost_quantization":0.00000001,
+    "levels":[
+      {"level":1,"name":"landscape_unit","max_merge_cost":0.12,"max_group_dispersion":0.04},
+      {"level":2,"name":"district","max_merge_cost":0.20,"max_group_dispersion":0.08},
+      {"level":3,"name":"province","max_merge_cost":0.30,"max_group_dispersion":0.15},
+      {"level":4,"name":"area","max_merge_cost":0.40,"max_group_dispersion":0.25},
+      {"level":5,"name":"natural_country","max_merge_cost":0.55,"max_group_dispersion":0.40}
+    ],
+    "force_fixed_number_of_regions":false,
+    "allow_merge_across_unconfirmed_contact":false,
+    "allow_cross_domain_merge":false
+  },
+  "acceptance": {"synthetic_common_support_agreement":0.95,"area_relative_tolerance":0.000001,"target_extra_seconds_800k":120,"target_extra_peak_rss_GiB":2,"hover_p95_ms":100,"cached_switch_p95_ms":1000},
+  "notes": "Weights and tolerances are proposals to audit and calibrate before baseline; source scale and available fields govern use. Per-group feature list/weights must be locked in G0. Ranges are only examples, not worldwide scientific thresholds. No risk, actual resources or biological state inferred from these parameters."
+}
