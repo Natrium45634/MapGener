@@ -146,7 +146,8 @@ def passport(
         ((col == 0) | (row == 0) | (col == lay.width - 1) | (row == lay.height - 1)).any()
     )
     # relief: land TU heights (joint, area weighted) where known, else hex heights
-    z_hex = np.asarray(L["elevation_m"]).ravel()
+    # heights above the world's own sea level (the model datum is not the shoreline)
+    z_hex = np.asarray(L["elevation_m"]).ravel() - float(project.current_sea_level_m or 0.0)
     land_m = msk & (sup["domain"] == ax.D["land"])
     zq = _wquant(z_hex[hx_all[land_m]], a_sup[land_m], (0.05, 0.25, 0.5, 0.75, 0.95))
     terr = {}

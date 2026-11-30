@@ -26,7 +26,17 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ..landscape.atlas import TOKEN_RU
 from ..landscape.passport import LEVEL_RU, region_passport, region_title
+
+
+def _ru(axis, k):
+    if k in ("unknown", None):
+        return "нет данных"
+    if k == "not_applicable":
+        return "не применимо"
+    return TOKEN_RU.get(axis, {}).get(k, k)
+
 
 REALM_RU = {"land": "суша", "inland_water": "внутренние воды", "marine": "море"}
 
@@ -65,7 +75,7 @@ def passport_html(p: dict) -> str:
         ("высоты 5 / 50 / 95 %", f"{_n(zq.get(0.05))} / {_n(zq.get(0.5))} / {_n(zq.get(0.95))} м"),
         ("перепад на 100 км", _n(rel["meso_relief_m"], unit="м")),
         (
-            "пологие склоны (< 5°)",
+            "пологие склоны (&lt; 5°)",
             _n(100 * rel["gentle_share"], unit="%")
             if rel["gentle_share"] is not None
             else "нет данных",
@@ -86,7 +96,7 @@ def passport_html(p: dict) -> str:
         )
         rows.append(("вытекают (не суммируются)", outs or "—"))
     eco = p["ecology"]
-    cov = ", ".join(f"{k} {100 * v:.0f} %" for k, v in list(eco["cover"].items())[:4])
+    cov = ", ".join(f"{_ru('cover', k)} {100 * v:.0f} %" for k, v in list(eco["cover"].items())[:4])
     rows.append(("покров", cov or "—"))
     rows.append(
         (
@@ -95,7 +105,9 @@ def passport_html(p: dict) -> str:
             f"{_n(eco['biomass_potential_kg_c_m2'], '{:,.1f}')} кгC/м²",
         )
     )
-    gen = ", ".join(f"{k} {100 * v:.0f} %" for k, v in list(p["geology"]["genesis"].items())[:3])
+    gen = ", ".join(
+        f"{_ru('genesis', k)} {100 * v:.0f} %" for k, v in list(p["geology"]["genesis"].items())[:3]
+    )
     rows.append(("происхождение", gen or "—"))
     coast = ", ".join(
         f"{k} {_n(v)} км" for k, v in list(p["coast"]["length_km_by_type"].items())[:4]
@@ -197,6 +209,7 @@ class AtlasDialog(QDialog):
                 c.setData(Qt.ItemDataRole.DisplayRole, round(float(v), 3) if j == 3 else int(v))
                 self.table.setItem(k, j, c)
         self.table.setSortingEnabled(True)
+        self.table.sortItems(1, Qt.SortOrder.DescendingOrder)  # largest first
 
     def _selected(self):
         rows = sorted({i.row() for i in self.table.selectedItems()})

@@ -483,6 +483,24 @@ TOKEN_RU = {
         "river": "река",
         "estuary": "эстуарий",
     },
+    "substrate": {
+        "rock": "скальный",
+        "gravel": "щебнистый",
+        "scree": "осыпной",
+        "sand": "песчаный",
+        "silt": "алевритовый",
+        "clay": "глинистый",
+        "alluvium": "аллювиальный",
+        "till": "моренный",
+        "loess": "лёссовый",
+        "peat": "торфяной",
+        "regolith": "элювиальный",
+        "lava": "лавовый",
+        "ash": "пепловый",
+        "soft_sediment": "мягкий осадок",
+        "hard_substrate": "твёрдое дно",
+        "mixed": "смешанный",
+    },
     "genesis": {
         "fluvial": "речное",
         "lacustrine": "озёрное",
@@ -527,6 +545,8 @@ def describe_facet(atlas, k: int, lang="ru") -> str:
         if v in t.get(a, {}):
             words.append(t[a][v])
     clim = [t[a][vals[a]] for a in ("climate", "moisture") if vals.get(a) in t.get(a, {})]
+    if vals.get("substrate") in t["substrate"]:
+        clim.append(f"субстрат {t['substrate'][vals['substrate']]}")
     s = ", ".join(words) if words else "неопределённый комплекс"
     if clim:
         s += " (" + ", ".join(clim) + ")"

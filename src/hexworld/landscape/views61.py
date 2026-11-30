@@ -240,8 +240,9 @@ def _render_land(project, mode, overlays):
         rgb[ok] = col[ok]
         rgb = rgb.astype(np.uint8)
     rgb = np.ascontiguousarray(rgb, dtype=np.uint8)
-    if "regions" in overlays and atlas.regions:
-        lab = atlas.regions["labels"]["land"][3].reshape(shape)
+    reg = get_atlas(project, "actual") if view != "actual" else atlas
+    if "regions" in overlays and reg is not None and reg.regions:
+        lab = reg.regions["labels"]["land"][3].reshape(shape)
         _region_edges(rgb, lab, lay, 0.5)
     if "coast" in overlays:
         _shade(rgb, mask_rim(land, lay), 0.55)

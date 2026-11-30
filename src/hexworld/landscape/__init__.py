@@ -19,7 +19,8 @@ def get_atlas(project, view: str = "actual"):
     cache = getattr(project, "_landscape_atlas", None) or {}
     if key in cache:
         return cache[key]
-    atlas = build_atlas(project, view=view)
+    # regions are a product of the actual view; the potential view only reclassifies
+    atlas = build_atlas(project, view=view, regions=(view == "actual"))
     cache = {k: v for k, v in cache.items() if k[1:] == key[1:]}
     cache[key] = atlas
     try:
