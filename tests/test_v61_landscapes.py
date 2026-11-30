@@ -661,3 +661,50 @@ def test_t38_actual_and_potential_differ_only_where_disturbed(world):
     disturbed = (burn >= 0.5) | (barren >= 0.5)
     assert not (diff & ~disturbed[s["hex"]]).any()
     del n
+
+
+def test_t32_floodplain_only_with_evidence(world):
+    from hexworld.hydrography import get_hydrography
+    from hexworld.landscape.axes import BIOME_CROSSWALK
+
+    p, atlas, _ = world
+    s = atlas.supports
+    cat = atlas.catalog
+    yes = s["codes"]["feat_floodplain"] == cat.code("feat_floodplain", "yes")
+    hg = get_hydrography(p)
+    from hexworld.biomes.registry import BIOMES
+
+    fp_biomes = {
+        i
+        for i, b in enumerate(BIOMES)
+        if BIOME_CROSSWALK.get(b.id, {}).get("feat_floodplain") == "yes"
+    }
+    ok = hg.channel[s["hex"]] | np.isin(s["biome"], sorted(fp_biomes))
+    assert not (yes & ~ok).any()
+    # and not every reach is a floodplain
+    ch_land = hg.channel[s["hex"]] & (s["domain"] == 1)
+    if ch_land.any():
+        assert yes[ch_land].mean() < 1.0
+
+
+def test_t57_gradual_chain_is_stopped_by_the_dispersion_gate():
+    from hexworld.landscape.regions import _dispersion, _merge, _Region
+
+    spec = {"numeric": (("x", "g", 0, 1),), "categorical": ()}
+    w = {"g": 1.0}
+    prof = json.loads((DATA / "reference_profile.json").read_text(encoding="utf-8"))
+    max_l2 = prof["regionalization"]["levels"][1]["max_group_dispersion"]
+    regs = [
+        _Region(i, i, 1.0, np.array([v]), np.array([v * v]), np.array([1.0]), [], [i])
+        for i, v in enumerate(np.linspace(0, 1, 11))
+    ]
+    # neighbours are similar (A ~ B ~ C ...), each pair passes the gate
+    assert _dispersion(regs[0], spec, w, other=regs[1]) <= max_l2
+    acc = regs[0]
+    blocked_at = None
+    for k, r in enumerate(regs[1:], start=1):
+        if _dispersion(acc, spec, w, other=r) > max_l2:
+            blocked_at = k
+            break
+        acc = _merge(acc, r, 100 + k)
+    assert blocked_at is not None and blocked_at < 10  # A is not merged with Z
