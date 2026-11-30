@@ -361,11 +361,12 @@ def _render_regions(project, mode, overlays):
     if atlas and atlas.regions:
         for realm in ("land", "marine"):
             lab = atlas.regions["labels"][realm][level].reshape(shape)
-            _region_edges(rgb, lab, lay, 0.35)
+            # the level's own borders light, the parent level's borders dark: the nesting
+            # reads at a glance
+            _region_edges(rgb, lab, lay, 0.72)
             if "parent" in overlays and level < 5:
-                _region_edges(
-                    rgb, atlas.regions["labels"][realm][level + 1].reshape(shape), lay, 0.1
-                )
+                up = atlas.regions["labels"][realm][level + 1].reshape(shape)
+                _region_edges(rgb, up, lay, 0.3)
     if "coast" in overlays:
         _shade(rgb, mask_rim(np.asarray(project.hydro.layers["land_mask"], bool), lay), 0.55)
     return rgb
