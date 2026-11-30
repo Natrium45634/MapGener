@@ -1,0 +1,77 @@
+{
+  "schema_version": "6.0-draft",
+  "note_ru": "Не научная вероятность Homo sapiens. Отдельная ветка от техпрофилей. Default environmental screen не выдаёт probability mass.",
+  "default_mode": "environmental_screen",
+  "modes": [
+    "environmental_screen",
+    "ancestor_constrained",
+    "paleo_network",
+    "specified_origin",
+    "none"
+  ],
+  "default_condition_on_origin": false,
+  "profiles": [
+    {
+      "id": "earthlike_hominin",
+      "weights": {
+        "area_support": 0.15,
+        "forage_water": 0.3,
+        "shelter_mosaic": 0.15,
+        "persistence": 0.2,
+        "climate_variation": 0.05,
+        "contact_opportunity": 0.15
+      },
+      "lineage_status_default": "unknown",
+      "gamma": 2,
+      "min_history_coverage": 0.8,
+      "minimum_habitat_score": 0.45,
+      "reference_patch_area_km2": 10000,
+      "variation_weight_sensitivity": [
+        0,
+        0.05,
+        0.15
+      ],
+      "status": "provisional"
+    },
+    {
+      "id": "generic_terrestrial_omnivore",
+      "weights": {
+        "area_support": 0.2,
+        "forage_water": 0.35,
+        "shelter_mosaic": 0.1,
+        "persistence": 0.2,
+        "climate_variation": 0.0,
+        "contact_opportunity": 0.15
+      },
+      "lineage_status_default": "unknown",
+      "gamma": 2,
+      "min_history_coverage": 0.8,
+      "minimum_habitat_score": 0.45,
+      "reference_patch_area_km2": 10000,
+      "variation_weight_sensitivity": [
+        0,
+        0.05,
+        0.15
+      ],
+      "status": "provisional"
+    }
+  ],
+  "historical_scenario_example": {
+    "requested_interval_years_before_present": [
+      0,
+      2000000
+    ],
+    "illustrative_step_years": [
+      5000,
+      20000
+    ],
+    "missing_history_behavior": "screen_only_or_block_paleo",
+    "topology_remap_required": true
+  },
+  "screen_reference_weights": {
+    "area_support": 0.25,
+    "forage_water": 0.5,
+    "shelter_mosaic": 0.25
+  },
+  "mode_note": "Screen uses separate weights; no renormalization for missing history. Custom profile supported via validated schema. Conditional prior only disjoint eligible area and explicit lineage scenario."
+}

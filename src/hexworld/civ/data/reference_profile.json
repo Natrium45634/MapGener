@@ -1,0 +1,57 @@
+{
+  "schema_version": "6.0-draft",
+  "status": "illustrative_provisional",
+  "score_domain": "global_or_parent_else_declared_region",
+  "blend_lambda": 0.4,
+  "criticality": {
+    "B": 0.4,
+    "D": 0.4,
+    "R": 0.2,
+    "detour_reference_h": 100,
+    "anchor_count_range": [
+      64,
+      256
+    ]
+  },
+  "catchment_travel_h": [
+    8,
+    48,
+    240
+  ],
+  "offpath_walk_multiplier": 0.6,
+  "origin_condition_default": false,
+  "reference_values_examples": {
+    "freshwater_access_travel_h": {
+      "benefit_inverted": true,
+      "lower": 0,
+      "upper": 4,
+      "unit": "h",
+      "status": "provisional"
+    },
+    "habitable_land_fraction": {
+      "lower": 0,
+      "upper": 1,
+      "unit": "fraction"
+    },
+    "technical_Fe_density": {
+      "method": "log1p",
+      "x0": 1,
+      "x_ref": 10000,
+      "unit": "contained_t/km2",
+      "status": "illustrative"
+    }
+  },
+  "engineering_default": false,
+  "analysis_target": {
+    "size": [
+      1000,
+      800
+    ],
+    "incremental_seconds": 90,
+    "extra_peak_GiB": 1.5,
+    "hardware": "to_agree"
+  },
+  "missing_policy": "bounds_or_null",
+  "food_reference_kcal_per_year": 912500,
+  "food_reference_note": "[К] 2500 kcal/day x365 for illustrative equivalent only; not modeled population or universal physiological need"
+}

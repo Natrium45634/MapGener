@@ -1,0 +1,224 @@
+{
+  "schema_version": "6.0-fixtures-draft",
+  "cases": [
+    {
+      "id": "N01",
+      "metric": "area_weighted",
+      "input": {
+        "score": [
+          0.8,
+          0.2
+        ],
+        "area_km2": [
+          30,
+          70
+        ]
+      },
+      "expected": 0.38
+    },
+    {
+      "id": "N03",
+      "metric": "weighted_conditional_prior",
+      "input": {
+        "area": [
+          100,
+          50
+        ],
+        "score": [
+          0.5,
+          1.0
+        ],
+        "gamma": 2
+      },
+      "expected": [
+        0.3333333333333333,
+        0.6666666666666666
+      ]
+    },
+    {
+      "id": "N04",
+      "metric": "conditional_prior_empty",
+      "input": {
+        "area": [
+          100,
+          50
+        ],
+        "score": [
+          0,
+          0
+        ],
+        "gamma": 2
+      },
+      "expected": null
+    },
+    {
+      "id": "N08",
+      "metric": "food_energy",
+      "input": {
+        "flow_dry_kg": 1000,
+        "access": 0.5,
+        "edible": 0.8,
+        "capture": 0.5,
+        "processing": 0.9,
+        "loss": 0.1,
+        "energy_kcal_per_dry_kg": 3500
+      },
+      "expected_kcal": 567000
+    },
+    {
+      "id": "N12",
+      "metric": "technical_stock_t",
+      "input": {
+        "ore_mass_t": 100000,
+        "grade_fraction": 0.02,
+        "geometry_fraction": 0.4,
+        "recovery": 0.8
+      },
+      "expected": 640
+    },
+    {
+      "id": "N14",
+      "metric": "hydropower_W",
+      "input": {
+        "rho": 1000,
+        "g": 9.81,
+        "Q_m3_s": 5,
+        "head_m": 20,
+        "eta": 0.8
+      },
+      "expected": 784800
+    },
+    {
+      "id": "N17",
+      "metric": "directed_cut",
+      "input": {
+        "edges": [
+          [
+            "A",
+            "B",
+            2
+          ],
+          [
+            "B",
+            "C",
+            3
+          ],
+          [
+            "A",
+            "C",
+            9
+          ]
+        ],
+        "cut": [
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "od": [
+          [
+            "A",
+            "C",
+            1
+          ]
+        ],
+        "reference_h": 10
+      },
+      "expected": {
+        "cost_base": 5,
+        "cost_alt": 9,
+        "B": 1,
+        "D": 0,
+        "R": 0.4
+      }
+    },
+    {
+      "id": "N18",
+      "metric": "parallel_shortest_paths",
+      "input": {
+        "edges": [
+          [
+            "A",
+            "B",
+            1
+          ],
+          [
+            "B",
+            "D",
+            1
+          ],
+          [
+            "A",
+            "C",
+            1
+          ],
+          [
+            "C",
+            "D",
+            1
+          ]
+        ],
+        "cut": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "D"
+          ]
+        ],
+        "od": [
+          [
+            "A",
+            "D",
+            1
+          ]
+        ],
+        "reference_h": 10
+      },
+      "expected": {
+        "B": 0.5,
+        "D": 0,
+        "R": 0
+      }
+    },
+    {
+      "id": "N19",
+      "metric": "disconnection",
+      "input": {
+        "edges": [
+          [
+            "A",
+            "B",
+            1
+          ],
+          [
+            "B",
+            "C",
+            2
+          ]
+        ],
+        "cut": [
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "od": [
+          [
+            "A",
+            "C",
+            1
+          ]
+        ],
+        "reference_h": 10
+      },
+      "expected": {
+        "B": 1,
+        "D": 1,
+        "R": 0
+      }
+    }
+  ]
+}

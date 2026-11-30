@@ -450,6 +450,8 @@ class MainWindow(QMainWindow):
             "Граф рек, реки, системы в JSON и CSV (все реки, не только видимые)")  # fmt: skip
         act(view, "🗺 Атлас ландшафтов…", self.open_landscape_atlas, "Ctrl+Shift+L",
             "Природные районы L1–L5, паспорта, сравнение и экспорт (6.1)")  # fmt: skip
+        act(view, "🏛 Цивилизационный потенциал…", self.open_civ_dialog, "Ctrl+Alt+C",
+            "Эпоха и уклад, реки, геостратегия, маршрут A→B, экспорт (6.0.1)")  # fmt: skip
         act(view, "📍 Скопировать гекс для отчёта", self.hex_panel.copy_report, "Ctrl+Shift+R",
             "Код мира, координаты выбранного гекса, вкладка и главное о нём")  # fmt: skip
         view.addSeparator()
@@ -891,6 +893,88 @@ class MainWindow(QMainWindow):
         need = ["actual"] + (["potential"] if mode == "potential" else [])
         return [v for v in need if cached_atlas(self.project, v) is None]
 
+    def _civ_missing(self, spec) -> bool:
+        """A civilization tab whose analysis is not cached yet."""
+        if not spec.id.startswith("civ_") or self.project is None:
+            return False
+        from ..civ import available, cached_analysis
+
+        return available(self.project)[0] and cached_analysis(self.project) is None
+
+    def _build_civ_then_apply(self, open_dialog: bool = False):
+        """Build the civilization analysis in the background (progress, cancel); the map
+        keeps its last valid state until the finished analysis is swapped in whole."""
+        if getattr(self, "_civ_worker", None) is not None:
+            return
+        from ..civ import analyze, settings, store_analysis
+
+        project = self.project
+        month = settings(project)["month"]
+
+        def job(report):
+            return analyze(project, month=month, report=report)
+
+        dlg = QProgressDialog("Расчёт цивилизационного потенциала…", "Отмена", 0, 1000, self)
+        dlg.setWindowTitle("Цивилизационный потенциал (6.0.1)")
+        dlg.setMinimumDuration(0)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        worker = Worker(job, self)
+        self._civ_worker = worker
+        names = {"adapter": "чтение мира", "topology": "граф движения",
+                 "habitat_water": "обитаемость и вода", "livelihood": "хозяйство",
+                 "water_access": "доступ к воде", "origin": "экран среды",
+                 "energy": "энергия", "factors": "факторы"}  # fmt: skip
+
+        def on_progress(stage, frac):
+            dlg.setLabelText(f"Цивилизационный потенциал: {names.get(stage, stage)}…")
+            dlg.setValue(int(1000 * frac))
+
+        def done():
+            self._civ_worker = None
+            dlg.close()
+
+        def ok(result):
+            done()
+            if self.project is project:
+                store_analysis(project, result)
+                self._apply_view()
+                if open_dialog:
+                    self.open_civ_dialog()
+
+        def cancelled():
+            done()
+            self.statusBar().showMessage("Расчёт отменён: карта не изменилась", 6000)
+
+        def failed(msg):
+            done()
+            QMessageBox.warning(self, "Цивилизационный потенциал", msg)
+
+        worker.progress.connect(on_progress)
+        worker.succeeded.connect(ok)
+        worker.cancelled.connect(cancelled)
+        worker.failed.connect(failed)
+        dlg.canceled.connect(worker.cancel)
+        worker.start()
+
+    def open_civ_dialog(self):
+        from ..civ import available, cached_analysis
+
+        if self.project is None or not available(self.project)[0]:
+            QMessageBox.information(self, "Цивилизационный потенциал",
+                                    "Нужны гидрология, почвы 4.5, топоклимат 4.7 и "
+                                    "биомы 5.0 этого мира.")  # fmt: skip
+            return
+        ana = cached_analysis(self.project)
+        if ana is None:
+            self._build_civ_then_apply(open_dialog=True)
+            return
+        from .civ_dialog import CivDialog
+
+        dlg = CivDialog(self.project, ana, self)
+        dlg.settingsChanged.connect(self._apply_view)
+        dlg.show()
+        self._civ_dialog = dlg
+
     def _build_atlas_then_apply(self, views_needed):
         """Build the atlas in the background (progress, cancel); the map keeps showing the
         last valid state until the new atlas is swapped in whole (TZ 6.1 §§14-16)."""
@@ -957,6 +1041,9 @@ class MainWindow(QMainWindow):
         missing = self._atlas_views_missing(spec, mode)
         if missing:
             self._build_atlas_then_apply(missing)
+            return
+        if self._civ_missing(spec):
+            self._build_civ_then_apply()
             return
         if getattr(spec, "months", False):
             overlays = set(overlays) | {f"month:{int(self.month_box.currentData() or 0)}"}

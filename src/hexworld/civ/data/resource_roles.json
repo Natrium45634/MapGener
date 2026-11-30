@@ -1,0 +1,537 @@
+{
+  "schema_version": "6.0-draft",
+  "notes_ru": "Привязки к каталогу 5.5.1, проверены только ID из файла спецификации, не API. Любая роль — фильтр и потенциальная функция после проверки минералогии, качества и технологии, не гарантия взаимозаменяемости. malachite и Cu,REE и Nd, silica и quartz и другие shared lots не складывать; доступный химический элемент не равен готовому продукту. Для новых ID fallback general_raw_material.",
+  "roles": [
+    {
+      "id": "toolstone",
+      "label_ru": "Каменные орудия",
+      "commodity_ids": [
+        "obsidian",
+        "quartzite",
+        "quartz",
+        "chalcedony",
+        "jasper",
+        "basalt"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "salt_preservation",
+      "label_ru": "Соль и консервация",
+      "commodity_ids": [
+        "salt"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "ceramics",
+      "label_ru": "Керамика",
+      "commodity_ids": [
+        "clay",
+        "brick_clay",
+        "ball_clay",
+        "kaolin",
+        "fireclay",
+        "feldspar"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "shelter_material",
+      "label_ru": "Материалы укрытий",
+      "commodity_ids": [
+        "sandstone",
+        "limestone",
+        "basalt",
+        "clay",
+        "granite",
+        "slate",
+        "boulders"
+      ],
+      "bio_input_roles": [
+        "timber",
+        "fiber"
+      ],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "ship_material",
+      "label_ru": "Материалы судов (древесина отдельно из 5.5)",
+      "commodity_ids": [
+        "bitumen",
+        "Cu",
+        "Fe"
+      ],
+      "bio_input_roles": [
+        "timber",
+        "fiber",
+        "resin"
+      ],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "copper",
+      "label_ru": "Медное сырьё",
+      "commodity_ids": [
+        "Cu",
+        "malachite",
+        "azurite"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "tin",
+      "label_ru": "Оловянное сырьё",
+      "commodity_ids": [
+        "Sn"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "arsenic_optional",
+      "label_ru": "Альтернативный исторический легирующий компонент",
+      "commodity_ids": [
+        "As"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "ferrous",
+      "label_ru": "Железное сырьё",
+      "commodity_ids": [
+        "Fe"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "flux",
+      "label_ru": "Флюсовое сырьё",
+      "commodity_ids": [
+        "limestone",
+        "dolomite",
+        "calcite",
+        "fluorite"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "refractory",
+      "label_ru": "Огнеупорное сырьё",
+      "commodity_ids": [
+        "fireclay",
+        "magnesite",
+        "andalusite",
+        "sillimanite",
+        "kyanite",
+        "graphite"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "construction",
+      "label_ru": "Строительные материалы",
+      "commodity_ids": [
+        "granite",
+        "granodiorite",
+        "basalt",
+        "gabbro",
+        "dolerite",
+        "porphyry",
+        "limestone",
+        "dolomite",
+        "chalk",
+        "sandstone",
+        "marl",
+        "travertine",
+        "marble",
+        "slate",
+        "quartzite",
+        "gneiss",
+        "aggregate",
+        "sand",
+        "gravel",
+        "boulders",
+        "clay",
+        "brick_clay",
+        "shale",
+        "tuff",
+        "pumice",
+        "gypsum",
+        "anhydrite"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "ornament",
+      "label_ru": "Поделочные, ювелирные и благородные материалы",
+      "commodity_ids": [
+        "Au",
+        "Ag",
+        "Pt",
+        "Pd",
+        "diamond",
+        "ruby",
+        "sapphire",
+        "emerald",
+        "topaz",
+        "tourmaline",
+        "garnet",
+        "amber",
+        "jadeite",
+        "nephrite",
+        "lapis",
+        "charoite",
+        "malachite",
+        "jasper"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "chemical",
+      "label_ru": "Химические и промышленные материалы",
+      "commodity_ids": [
+        "salt",
+        "sulfur",
+        "borates",
+        "trona",
+        "gypsum",
+        "fluorite",
+        "barite",
+        "Br",
+        "I",
+        "B_brine",
+        "Mg_salts",
+        "Mg_brine",
+        "He"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "fertilizer",
+      "label_ru": "Агрохимические исходные материалы",
+      "commodity_ids": [
+        "P",
+        "potash",
+        "K_brine",
+        "sulfur",
+        "limestone"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "solid_fuel",
+      "label_ru": "Твёрдые ископаемые топлива",
+      "commodity_ids": [
+        "peat",
+        "lignite",
+        "bituminous_coal",
+        "anthracite",
+        "oil_shale"
+      ],
+      "bio_input_roles": [
+        "sustainable_wood_energy"
+      ],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "hydrocarbons",
+      "label_ru": "Углеводороды",
+      "commodity_ids": [
+        "oil",
+        "natural_gas",
+        "condensate",
+        "bitumen",
+        "shale_gas",
+        "tight_oil",
+        "coalbed_methane",
+        "gas_hydrate"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "aluminium",
+      "label_ru": "Алюминиевое сырьё",
+      "commodity_ids": [
+        "Al"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "alloy",
+      "label_ru": "Легирующие металлы",
+      "commodity_ids": [
+        "Mn",
+        "Cr",
+        "V",
+        "Ni",
+        "Co",
+        "Mo",
+        "W",
+        "Ti",
+        "Nb",
+        "Ta",
+        "Re"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "conductor",
+      "label_ru": "Материалы проводников",
+      "commodity_ids": [
+        "Cu",
+        "Al",
+        "Ag",
+        "Au"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "electric_material",
+      "label_ru": "Материалы электротехники (разные функции, не взаимозаменяемы автоматически)",
+      "commodity_ids": [
+        "Li",
+        "Li_brine",
+        "Ni",
+        "Co",
+        "graphite",
+        "Mn",
+        "Cu",
+        "Al",
+        "quartz",
+        "silica_sand",
+        "REE",
+        "Nd",
+        "Dy",
+        "Pr",
+        "Ga",
+        "Ge",
+        "In",
+        "Te",
+        "Se"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "process_water",
+      "label_ru": "Технологическая вода, при пригодном качестве",
+      "commodity_ids": [
+        "freshwater",
+        "brackish_water"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "nuclear_fuel",
+      "label_ru": "Потенциальное ядерное сырьё",
+      "commodity_ids": [
+        "U",
+        "Th"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "water_mechanical",
+      "label_ru": "Энергия течения, не минеральный запас",
+      "commodity_ids": [],
+      "bio_input_roles": [],
+      "energy_input_roles": [
+        "river_head_flow"
+      ],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    },
+    {
+      "id": "general_raw_material",
+      "label_ru": "Прочее сырьё, индивидуальный query",
+      "commodity_ids": [
+        "Be",
+        "Bi",
+        "Cd",
+        "Ce",
+        "Cs",
+        "Er",
+        "Eu",
+        "Gd",
+        "Hf",
+        "Hg",
+        "Ho",
+        "Ir",
+        "La",
+        "Lu",
+        "Os",
+        "PGE",
+        "Pb",
+        "Rb",
+        "Rh",
+        "Ru",
+        "Sb",
+        "Sc",
+        "Sm",
+        "Sr",
+        "Tb",
+        "Tl",
+        "Tm",
+        "Y",
+        "Yb",
+        "Zn",
+        "Zr",
+        "agate",
+        "alexandrite",
+        "amethyst",
+        "aquamarine",
+        "asbestos_hazard",
+        "bentonite",
+        "beryl",
+        "chrysoberyl",
+        "citrine",
+        "corundum",
+        "diatomite",
+        "fullers_earth",
+        "geothermal_heat",
+        "heliodor",
+        "iolite",
+        "jet",
+        "labradorite",
+        "mica",
+        "mineral_water",
+        "moonstone",
+        "morganite",
+        "ochre",
+        "onyx",
+        "opal",
+        "peridot",
+        "perlite",
+        "petrified_wood",
+        "rhodonite",
+        "rock_crystal",
+        "serpentine",
+        "smoky_quartz",
+        "soapstone",
+        "spinel",
+        "spodumene_gem",
+        "sunstone",
+        "talc",
+        "tanzanite",
+        "thermal_water",
+        "turquoise",
+        "umber",
+        "vermiculite",
+        "wollastonite",
+        "zeolite",
+        "zircon_gem"
+      ],
+      "bio_input_roles": [],
+      "energy_input_roles": [],
+      "aggregation": "per_commodity_nonadditive; explicit subrecipe and conversion required",
+      "status": "provisional"
+    }
+  ],
+  "recipe_examples": [
+    {
+      "id": "tin_bronze_opportunity",
+      "requires": [
+        "copper",
+        "tin",
+        "energy",
+        "processing"
+      ],
+      "operator": "min",
+      "status": "scenario_only"
+    },
+    {
+      "id": "early_iron_heat",
+      "requires": [
+        "ferrous",
+        "energy",
+        "flux",
+        "processing",
+        "process_water",
+        "access"
+      ],
+      "operator": "min",
+      "energy_alternatives": [
+        "charcoal",
+        "coal_steam"
+      ],
+      "status": "scenario_only; validate actual technology and input roles"
+    },
+    {
+      "id": "hydro_industry",
+      "requires": [
+        "hydro_energy",
+        "process_water",
+        "access",
+        "buildable_land",
+        "material_supply"
+      ],
+      "operator": "min",
+      "status": "scenario_only"
+    }
+  ]
+}

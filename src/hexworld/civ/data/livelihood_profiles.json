@@ -1,0 +1,196 @@
+{
+  "schema_version": "6.0-draft",
+  "status": "provisional",
+  "notes_ru": "Факторы в нормировке [0,1] с явным reference и unit/basis. Gates проверяются физическими предикатами, не threshold неопределённого индекса. Не суммировать alternative portfolios.",
+  "profiles": [
+    {
+      "id": "foraging",
+      "label_ru": "Охота и собирательство",
+      "factor_weights": {
+        "wild_food": 0.2,
+        "water": 0.2,
+        "shelter": 0.2,
+        "mobility": 0.2,
+        "seasonal_reliability": 0.2
+      },
+      "essential_factors": [
+        "wild_food",
+        "water",
+        "seasonal_reliability"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "aquatic_food",
+      "label_ru": "Прибрежное/речное рыболовное хозяйство",
+      "factor_weights": {
+        "aquatic_food": 0.2,
+        "water": 0.2,
+        "shore_access": 0.2,
+        "storage": 0.2,
+        "seasonal_reliability": 0.2
+      },
+      "essential_factors": [
+        "aquatic_food",
+        "water",
+        "shore_access"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "independent_cultivation",
+      "label_ru": "Независимое зарождение земледелия",
+      "factor_weights": {
+        "crop_precursor": 0.2,
+        "crop_suitability": 0.2,
+        "water": 0.2,
+        "storage": 0.2,
+        "buildable_land": 0.2
+      },
+      "essential_factors": [
+        "crop_precursor",
+        "crop_suitability",
+        "water"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "rainfed_farm",
+      "label_ru": "Богарное земледелие",
+      "factor_weights": {
+        "rainfed_yield": 0.25,
+        "soil_water": 0.25,
+        "storage": 0.25,
+        "resilience": 0.25
+      },
+      "essential_factors": [
+        "crop_suitability"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "pastoral",
+      "label_ru": "Пастбищное хозяйство",
+      "factor_weights": {
+        "forage": 0.25,
+        "water": 0.25,
+        "mobility": 0.25,
+        "seasonal_reliability": 0.25
+      },
+      "essential_factors": [
+        "forage",
+        "water"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "mixed_farm",
+      "label_ru": "Земледелие и скотоводство",
+      "factor_weights": {
+        "food_portfolio": 0.2,
+        "water": 0.2,
+        "storage": 0.2,
+        "buildable_land": 0.2,
+        "resilience": 0.2
+      },
+      "essential_factors": [
+        "food_portfolio",
+        "water"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "forest_economy",
+      "label_ru": "Лесные ресурсы",
+      "factor_weights": {
+        "sustainable_wood": 0.2,
+        "wild_food": 0.2,
+        "access": 0.2,
+        "water": 0.2,
+        "resilience": 0.2
+      },
+      "essential_factors": [
+        "sustainable_wood",
+        "access"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "metal_cluster",
+      "label_ru": "Металлургический потенциал",
+      "factor_weights": {
+        "material_supply": 0.2,
+        "process_water": 0.2,
+        "energy": 0.2,
+        "access": 0.2,
+        "buildable_land": 0.2
+      },
+      "essential_factors": [
+        "material_supply",
+        "process_water",
+        "energy",
+        "access"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "hydro_cluster",
+      "label_ru": "Энергоёмкая деятельность на гидроэнергии",
+      "factor_weights": {
+        "hydro_energy": 0.2,
+        "process_water": 0.2,
+        "material_supply": 0.2,
+        "access": 0.2,
+        "buildable_land": 0.2
+      },
+      "essential_factors": [
+        "hydro_energy",
+        "access"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "mining_frontier",
+      "label_ru": "Удалённое минеральное освоение",
+      "factor_weights": {
+        "technical_stock": 0.2,
+        "access": 0.2,
+        "supplied_water": 0.2,
+        "supplied_food": 0.2,
+        "risk_residual": 0.2
+      },
+      "essential_factors": [
+        "technical_stock",
+        "access"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    },
+    {
+      "id": "maritime_exchange",
+      "label_ru": "Морской обмен и транзитный потенциал",
+      "factor_weights": {
+        "shore_access": 0.2,
+        "maritime_connectivity": 0.2,
+        "catchment_opportunity": 0.2,
+        "redundancy": 0.2,
+        "seasonal_reliability": 0.2
+      },
+      "essential_factors": [
+        "shore_access",
+        "maritime_connectivity"
+      ],
+      "aggregation": "mixed_geometric_arithmetic",
+      "lambda": 0.5
+    }
+  ]
+}

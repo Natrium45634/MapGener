@@ -1,0 +1,378 @@
+{
+  "schema_version": "6.0.1-draft",
+  "note_ru": "Все числа [К] сценарные, не стандарт безопасности или исторические данные. Явно задавать разрешение для ранних лодок; исходные era permissions неизменны. Unknown не проход. Null требует входного параметра или ограниченного screen. Весовой речной индекс отдельно от era score; барьер отдельно. Порог уклона — предварительный фильтр, не доказательство отсутствия препятствий.",
+  "vessels": [
+    {
+      "id": "raft",
+      "draft_loaded_m": 0.2,
+      "clearance_m": 0.15,
+      "beam_m": 2,
+      "length_m": 6,
+      "through_water_speed_mps": 0,
+      "admissible_current_mps": 1.0,
+      "corridor_width_factor": 2.0,
+      "min_turn_radius_m": 15,
+      "max_slope_screen": 0.003,
+      "propulsion": "drift",
+      "upstream_allowed": false,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    },
+    {
+      "id": "small_paddle",
+      "draft_loaded_m": 0.25,
+      "clearance_m": 0.15,
+      "beam_m": 1.2,
+      "length_m": 5,
+      "through_water_speed_mps": 1.4,
+      "admissible_current_mps": 1.0,
+      "corridor_width_factor": 2.0,
+      "min_turn_radius_m": 10,
+      "max_slope_screen": 0.003,
+      "propulsion": "paddle",
+      "upstream_allowed": true,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    },
+    {
+      "id": "shallow_cargo",
+      "draft_loaded_m": 0.5,
+      "clearance_m": 0.2,
+      "beam_m": 3,
+      "length_m": 12,
+      "through_water_speed_mps": 1.5,
+      "admissible_current_mps": 1.2,
+      "corridor_width_factor": 2.5,
+      "min_turn_radius_m": 30,
+      "max_slope_screen": 0.002,
+      "propulsion": "oar",
+      "upstream_allowed": true,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    },
+    {
+      "id": "river_sail",
+      "draft_loaded_m": 0.8,
+      "clearance_m": 0.25,
+      "beam_m": 4,
+      "length_m": 20,
+      "through_water_speed_mps": 1.8,
+      "admissible_current_mps": 1.4,
+      "corridor_width_factor": 3,
+      "min_turn_radius_m": 50,
+      "max_slope_screen": 0.002,
+      "propulsion": "sail_or_oar_scenario",
+      "upstream_allowed": true,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    },
+    {
+      "id": "steam_river",
+      "draft_loaded_m": 1.2,
+      "clearance_m": 0.3,
+      "beam_m": 7,
+      "length_m": 40,
+      "through_water_speed_mps": 3,
+      "admissible_current_mps": 2,
+      "corridor_width_factor": 3,
+      "min_turn_radius_m": 100,
+      "max_slope_screen": 0.0015,
+      "propulsion": "steam",
+      "upstream_allowed": true,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    },
+    {
+      "id": "motor_river",
+      "draft_loaded_m": 1.5,
+      "clearance_m": 0.35,
+      "beam_m": 9,
+      "length_m": 65,
+      "through_water_speed_mps": 4,
+      "admissible_current_mps": 2.5,
+      "corridor_width_factor": 3,
+      "min_turn_radius_m": 150,
+      "max_slope_screen": 0.0015,
+      "propulsion": "motor",
+      "upstream_allowed": true,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    },
+    {
+      "id": "heavy_barge",
+      "draft_loaded_m": 2.5,
+      "clearance_m": 0.5,
+      "beam_m": 12,
+      "length_m": 90,
+      "through_water_speed_mps": 3.5,
+      "admissible_current_mps": 2,
+      "corridor_width_factor": 3,
+      "min_turn_radius_m": 250,
+      "max_slope_screen": 0.001,
+      "propulsion": "powered_tow",
+      "upstream_allowed": true,
+      "ice_capability": "none",
+      "marine_capability": "none",
+      "status": "provisional",
+      "requires_valid_range_and_supply_assumption": true,
+      "unloaded_draft_m": null,
+      "payload_t": null,
+      "admissible_wave_m": null
+    }
+  ],
+  "era_river_profiles": [
+    {
+      "era_id": "hunter_gatherer",
+      "allowed_vessel_ids": [],
+      "optional_user_enabled_vessel_ids": [
+        "raft",
+        "small_paddle"
+      ],
+      "river_composite_weights": {
+        "water_support": 0.3,
+        "food_valley": 0.3,
+        "navigation_local": 0.1,
+        "navigation_maritime_access": 0,
+        "resource_energy_access": 0.03,
+        "river_interface": 0.07,
+        "resilience": 0.2
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "early_neolithic",
+      "allowed_vessel_ids": [],
+      "optional_user_enabled_vessel_ids": [
+        "raft",
+        "small_paddle"
+      ],
+      "river_composite_weights": {
+        "water_support": 0.25,
+        "food_valley": 0.33,
+        "navigation_local": 0.1,
+        "navigation_maritime_access": 0.03,
+        "resource_energy_access": 0.03,
+        "river_interface": 0.06,
+        "resilience": 0.2
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "bronze_age",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.2,
+        "food_valley": 0.27,
+        "navigation_local": 0.15,
+        "navigation_maritime_access": 0.08,
+        "resource_energy_access": 0.08,
+        "river_interface": 0.07,
+        "resilience": 0.15
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "classical_iron",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.18,
+        "food_valley": 0.25,
+        "navigation_local": 0.16,
+        "navigation_maritime_access": 0.12,
+        "resource_energy_access": 0.08,
+        "river_interface": 0.07,
+        "resilience": 0.14
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "medieval_agrarian",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.18,
+        "food_valley": 0.23,
+        "navigation_local": 0.16,
+        "navigation_maritime_access": 0.1,
+        "resource_energy_access": 0.12,
+        "river_interface": 0.07,
+        "resilience": 0.14
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "early_modern_oceanic",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.14,
+        "food_valley": 0.2,
+        "navigation_local": 0.17,
+        "navigation_maritime_access": 0.18,
+        "resource_energy_access": 0.13,
+        "river_interface": 0.07,
+        "resilience": 0.11
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "early_industrial",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail",
+        "steam_river"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.12,
+        "food_valley": 0.15,
+        "navigation_local": 0.17,
+        "navigation_maritime_access": 0.15,
+        "resource_energy_access": 0.23,
+        "river_interface": 0.08,
+        "resilience": 0.1
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "late_industrial",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail",
+        "steam_river",
+        "motor_river",
+        "heavy_barge"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.12,
+        "food_valley": 0.12,
+        "navigation_local": 0.15,
+        "navigation_maritime_access": 0.16,
+        "resource_energy_access": 0.25,
+        "river_interface": 0.08,
+        "resilience": 0.12
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "modern_technical",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail",
+        "steam_river",
+        "motor_river",
+        "heavy_barge"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.15,
+        "food_valley": 0.12,
+        "navigation_local": 0.13,
+        "navigation_maritime_access": 0.14,
+        "resource_energy_access": 0.23,
+        "river_interface": 0.08,
+        "resilience": 0.15
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    },
+    {
+      "era_id": "electrified_low_carbon",
+      "allowed_vessel_ids": [
+        "raft",
+        "small_paddle",
+        "shallow_cargo",
+        "river_sail",
+        "steam_river",
+        "motor_river",
+        "heavy_barge"
+      ],
+      "optional_user_enabled_vessel_ids": [],
+      "river_composite_weights": {
+        "water_support": 0.18,
+        "food_valley": 0.12,
+        "navigation_local": 0.12,
+        "navigation_maritime_access": 0.12,
+        "resource_energy_access": 0.23,
+        "river_interface": 0.08,
+        "resilience": 0.15
+      },
+      "portage": "explicit_scenario",
+      "engineering": "existing_era_permissions_only"
+    }
+  ],
+  "quality_states": [
+    "feasible",
+    "conditional",
+    "blocked",
+    "unknown"
+  ],
+  "annual_month_weighting": "actual_calendar_days",
+  "profile_note": "Дополнительные условия wave/ice/range/turning/shore/fuel checked in actual code; no safe passage solely because numeric thresholds pass."
+}

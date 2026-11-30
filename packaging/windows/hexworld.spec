@@ -20,7 +20,9 @@ DATAS = [(os.path.join(ROOT, "src", "hexworld", "minerals", "data"),
          (os.path.join(ROOT, "src", "hexworld", "biosphere", "data"),
           os.path.join("hexworld", "biosphere", "data")),
          (os.path.join(ROOT, "src", "hexworld", "landscape", "data"),
-          os.path.join("hexworld", "landscape", "data"))]
+          os.path.join("hexworld", "landscape", "data")),
+         (os.path.join(ROOT, "src", "hexworld", "civ", "data"),
+          os.path.join("hexworld", "civ", "data"))]
 if os.path.isdir(os.path.join(ROOT, "docs", "biomes", "presets")):
     DATAS.append((os.path.join(ROOT, "docs", "biomes", "presets"),
                   os.path.join("docs", "biomes", "presets")))

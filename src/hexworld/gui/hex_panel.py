@@ -39,6 +39,7 @@ SECTION_TITLES = {
     "minerals": "Недра и месторождения (5.5.1)",
     "nature": "Природа (5.5)",
     "landscape": "Ландшафт и природный район (6.1)",
+    "civ": "Цивилизационный потенциал (6.0.1)",
     "sea": "Берег и дно моря",
     "volcanism": "Вулканизм",
     "soils": "Почвы (физика, v4.5)",
@@ -60,6 +61,7 @@ DEFAULT_SHOWN = {
     "minerals",
     "nature",
     "landscape",
+    "civ",
     "sea",
     "volcanism",
 }

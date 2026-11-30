@@ -537,6 +537,7 @@ def hex_report(project: Project, col: int, row: int) -> HexReport:
         _biosphere_section(project, col, row, sections)
     if getattr(project, "biomes", None) is not None:
         _landscape_section(project, col, row, sections)
+        _civ_section(project, col, row, sections)
 
     # -- coast and sea floor -------------------------------------------------------------------
     s = Section("sea", "Берег и дно моря")
@@ -925,6 +926,48 @@ def _landscape_section(project, col, row, sections) -> None:
                     f"{region_title(atlas, rec)}; {rec['area_km2']:,.0f} км²".replace(",", " "),
                 )
     s.add("Носитель", "доли терраин-юнитов 4.7: положение участков внутри гекса не разрешено")
+    sections.append(s)
+
+
+def _civ_section(project, col, row, sections) -> None:
+    """TZ 6.0.1: the hex in the civilization-potential scenario — from the cached analysis
+    only (computed by the «Цивилизация» tabs, never on a click)."""
+    from .civ import cached_analysis, settings
+
+    s = Section("civ", "Цивилизационный потенциал (6.0.1)")
+    ana = cached_analysis(project)
+    if ana is None:
+        s.add("Анализ", "ещё не рассчитан: откройте вкладку «Цивилизация: …»")
+        sections.append(s)
+        return
+    h = int(row) * project.layout.width + int(col)
+    st = settings(project)
+    q = ana.query_hex(h, st["era"])
+    s.add("Пребывание", q["residence"])
+    lo, hi = q["water_reliability"]
+    s.add(
+        "Пресная вода",
+        f"{100 * lo:.0f}–{100 * hi:.0f} % месяцев; путь {q['water_access_h']:.1f} ч"
+        if np.isfinite(q["water_access_h"])
+        else f"{100 * lo:.0f}–{100 * hi:.0f} % месяцев; источника нет",
+    )
+    d = q["development"]
+    if np.isfinite(d["base"]):
+        s.add(f"Пригодность ({st['era']})", f"{d['base']:.0f}/100 баллов (не вероятность)")
+    else:
+        s.add(f"Пригодность ({st['era']})", f"неизвестно: {d['lower']:.0f}–{d['upper']:.0f} баллов")
+    lv = q["livelihoods"]
+    best = sorted(((v, k) for k, v in lv.items() if v is not None), reverse=True)[:3]
+    if best:
+        s.add("Сильнейшие уклады", ", ".join(f"{k} {v:.0f}" for v, k in best))
+    if q["origin_screen"] is not None:
+        s.add(
+            "Экран среды (колыбель)",
+            f"{q['origin_screen']:.0f}/100 — условная пригодность, не место возникновения",
+        )
+    a, b = q["hazard_joint"]
+    s.add("Опасности (прокси)", f"{a:.2f}–{b:.2f} (границы совместной экспозиции)")
+    s.add("Сценарий", "Аналитический сценарий — цивилизации не созданы")
     sections.append(s)
 
 

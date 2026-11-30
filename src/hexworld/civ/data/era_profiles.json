@@ -1,0 +1,517 @@
+{
+  "schema_version": "6.0-draft",
+  "note_ru": "Веса и глубины [К], не исторические факты. При adopted-only неолитическом профиле нужен отдельный весовой набор без precursor. Не заменять неизвестный фактор нулём. Каждый permission задаёт допустимый метод, но не созданное сооружение; конкретные необходимые параметры заполнить G1. Цифры не дают автоматического доступа.",
+  "profiles": [
+    {
+      "id": "hunter_gatherer",
+      "label_ru": "Охотники-собиратели",
+      "weights": {
+        "habitat": 0.25,
+        "water": 0.2,
+        "food": 0.3,
+        "raw_material": 0.05,
+        "energy": 0.0,
+        "access": 0.1,
+        "buildability": 0.0,
+        "resilience": 0.1,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "small_craft_coastal",
+        "surface_collect",
+        "stone_tools"
+      ],
+      "illustrative_solid_depth_ceiling_m": 0,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "toolstone",
+        "salt_preservation",
+        "shelter_material"
+      ],
+      "livelihood_ids": [
+        "foraging",
+        "aquatic_food"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "early_neolithic",
+      "label_ru": "Ранний неолит",
+      "weights": {
+        "habitat": 0.12,
+        "water": 0.2,
+        "food": 0.27,
+        "raw_material": 0.04,
+        "energy": 0.0,
+        "access": 0.08,
+        "buildability": 0.07,
+        "resilience": 0.12,
+        "precursor": 0.1
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "small_craft_coastal",
+        "surface_collect",
+        "stone_tools",
+        "hand_cultivation",
+        "local_irrigation",
+        "pottery",
+        "shallow_pit"
+      ],
+      "illustrative_solid_depth_ceiling_m": 5,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "toolstone",
+        "salt_preservation",
+        "ceramics",
+        "shelter_material"
+      ],
+      "livelihood_ids": [
+        "independent_cultivation",
+        "rainfed_farm",
+        "pastoral",
+        "aquatic_food"
+      ],
+      "precursor_policy": "independent_only",
+      "status": "provisional"
+    },
+    {
+      "id": "bronze_age",
+      "label_ru": "Бронзовый век",
+      "weights": {
+        "habitat": 0.1,
+        "water": 0.15,
+        "food": 0.23,
+        "raw_material": 0.16,
+        "energy": 0.05,
+        "access": 0.12,
+        "buildability": 0.07,
+        "resilience": 0.12,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "pack",
+        "cart",
+        "river_craft",
+        "coastal_sail",
+        "hand_cultivation",
+        "local_irrigation",
+        "shallow_pit",
+        "shallow_underground",
+        "copper_metallurgy",
+        "bronze_alloy",
+        "charcoal"
+      ],
+      "illustrative_solid_depth_ceiling_m": 30,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "copper",
+        "tin",
+        "arsenic_optional",
+        "salt_preservation",
+        "ceramics",
+        "shelter_material",
+        "flux"
+      ],
+      "livelihood_ids": [
+        "mixed_farm",
+        "pastoral",
+        "metal_cluster",
+        "maritime_exchange"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "classical_iron",
+      "label_ru": "Античность / железный век",
+      "weights": {
+        "habitat": 0.1,
+        "water": 0.14,
+        "food": 0.25,
+        "raw_material": 0.11,
+        "energy": 0.05,
+        "access": 0.17,
+        "buildability": 0.07,
+        "resilience": 0.11,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "pack",
+        "cart",
+        "river_craft",
+        "coastal_sail",
+        "ocean_sail_limited",
+        "plough",
+        "local_irrigation",
+        "shallow_pit",
+        "shallow_underground",
+        "iron_metallurgy",
+        "charcoal",
+        "draft_animals",
+        "engineered_road_screen"
+      ],
+      "illustrative_solid_depth_ceiling_m": 60,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "ferrous",
+        "copper",
+        "salt_preservation",
+        "construction",
+        "shelter_material",
+        "flux"
+      ],
+      "livelihood_ids": [
+        "mixed_farm",
+        "pastoral",
+        "maritime_exchange",
+        "metal_cluster"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "medieval_agrarian",
+      "label_ru": "Средневековый аграрный",
+      "weights": {
+        "habitat": 0.1,
+        "water": 0.14,
+        "food": 0.25,
+        "raw_material": 0.1,
+        "energy": 0.08,
+        "access": 0.15,
+        "buildability": 0.07,
+        "resilience": 0.11,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "pack",
+        "cart",
+        "river_craft",
+        "coastal_sail",
+        "ocean_sail_limited",
+        "plough",
+        "local_irrigation",
+        "watermill",
+        "windmill",
+        "shallow_underground",
+        "iron_metallurgy",
+        "charcoal",
+        "draft_animals",
+        "engineered_road_screen"
+      ],
+      "illustrative_solid_depth_ceiling_m": 120,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "ferrous",
+        "copper",
+        "construction",
+        "salt_preservation",
+        "ceramics",
+        "shelter_material",
+        "water_mechanical"
+      ],
+      "livelihood_ids": [
+        "mixed_farm",
+        "pastoral",
+        "forest_economy",
+        "maritime_exchange"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "early_modern_oceanic",
+      "label_ru": "Раннее Новое время / океанический",
+      "weights": {
+        "habitat": 0.07,
+        "water": 0.12,
+        "food": 0.22,
+        "raw_material": 0.14,
+        "energy": 0.07,
+        "access": 0.23,
+        "buildability": 0.05,
+        "resilience": 0.1,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "pack",
+        "cart",
+        "river_craft",
+        "coastal_sail",
+        "ocean_sail",
+        "plough",
+        "local_irrigation",
+        "watermill",
+        "windmill",
+        "pumped_mine",
+        "iron_metallurgy",
+        "charcoal",
+        "draft_animals",
+        "engineered_road_screen",
+        "lock_canal_screen"
+      ],
+      "illustrative_solid_depth_ceiling_m": 250,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "ferrous",
+        "ship_material",
+        "copper",
+        "salt_preservation",
+        "chemical",
+        "ornament",
+        "construction"
+      ],
+      "livelihood_ids": [
+        "maritime_exchange",
+        "mixed_farm",
+        "forest_economy",
+        "metal_cluster"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "early_industrial",
+      "label_ru": "Ранняя индустриальная эпоха",
+      "weights": {
+        "habitat": 0.05,
+        "water": 0.12,
+        "food": 0.13,
+        "raw_material": 0.22,
+        "energy": 0.22,
+        "access": 0.15,
+        "buildability": 0.05,
+        "resilience": 0.06,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "cart",
+        "river_craft",
+        "coastal_sail",
+        "ocean_sail",
+        "steam_ship",
+        "plough",
+        "local_irrigation",
+        "pumped_mine",
+        "engineered_road_screen",
+        "rail_screen",
+        "lock_canal_screen",
+        "coal_steam",
+        "iron_metallurgy",
+        "watermill"
+      ],
+      "illustrative_solid_depth_ceiling_m": 500,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "ferrous",
+        "solid_fuel",
+        "flux",
+        "refractory",
+        "construction",
+        "copper",
+        "process_water",
+        "water_mechanical"
+      ],
+      "livelihood_ids": [
+        "metal_cluster",
+        "hydro_cluster",
+        "mining_frontier",
+        "mixed_farm",
+        "maritime_exchange"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "late_industrial",
+      "label_ru": "Поздняя индустриальная эпоха",
+      "weights": {
+        "habitat": 0.05,
+        "water": 0.12,
+        "food": 0.12,
+        "raw_material": 0.21,
+        "energy": 0.2,
+        "access": 0.2,
+        "buildability": 0.04,
+        "resilience": 0.06,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "powered_road_screen",
+        "rail_screen",
+        "powered_ship",
+        "river_craft",
+        "lock_canal_screen",
+        "deep_mine",
+        "fluid_drilling",
+        "mechanized_farm",
+        "pumped_irrigation",
+        "electricity",
+        "hydropower",
+        "oil_gas_heat",
+        "coal_steam",
+        "industrial_processing"
+      ],
+      "illustrative_solid_depth_ceiling_m": 1500,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "ferrous",
+        "solid_fuel",
+        "hydrocarbons",
+        "copper",
+        "aluminium",
+        "alloy",
+        "chemical",
+        "fertilizer",
+        "construction",
+        "process_water"
+      ],
+      "livelihood_ids": [
+        "metal_cluster",
+        "hydro_cluster",
+        "mining_frontier",
+        "maritime_exchange",
+        "mixed_farm"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "modern_technical",
+      "label_ru": "Современный технический",
+      "weights": {
+        "habitat": 0.08,
+        "water": 0.13,
+        "food": 0.12,
+        "raw_material": 0.18,
+        "energy": 0.17,
+        "access": 0.19,
+        "buildability": 0.04,
+        "resilience": 0.09,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "powered_road_screen",
+        "rail_screen",
+        "powered_ship",
+        "river_craft",
+        "lock_canal_screen",
+        "deep_mine",
+        "fluid_drilling",
+        "offshore_candidate",
+        "mechanized_farm",
+        "pumped_irrigation",
+        "desalination_candidate",
+        "electricity",
+        "hydropower",
+        "oil_gas_heat",
+        "coal_steam",
+        "industrial_processing",
+        "solar",
+        "wind",
+        "geothermal_candidate",
+        "advanced_processing"
+      ],
+      "illustrative_solid_depth_ceiling_m": 3000,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "ferrous",
+        "hydrocarbons",
+        "conductor",
+        "electric_material",
+        "alloy",
+        "fertilizer",
+        "chemical",
+        "construction",
+        "process_water",
+        "nuclear_fuel"
+      ],
+      "livelihood_ids": [
+        "metal_cluster",
+        "hydro_cluster",
+        "mining_frontier",
+        "maritime_exchange",
+        "mixed_farm"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    },
+    {
+      "id": "electrified_low_carbon",
+      "label_ru": "Электрифицированный низкоуглеродный сценарий",
+      "weights": {
+        "habitat": 0.07,
+        "water": 0.13,
+        "food": 0.12,
+        "raw_material": 0.17,
+        "energy": 0.22,
+        "access": 0.16,
+        "buildability": 0.04,
+        "resilience": 0.09,
+        "precursor": 0.0
+      },
+      "blend_lambda": 0.4,
+      "permissions": [
+        "foot",
+        "powered_road_screen",
+        "rail_screen",
+        "powered_ship",
+        "river_craft",
+        "lock_canal_screen",
+        "deep_mine",
+        "fluid_drilling",
+        "offshore_candidate",
+        "mechanized_farm",
+        "pumped_irrigation",
+        "desalination_candidate",
+        "electricity",
+        "hydropower",
+        "industrial_processing",
+        "solar",
+        "wind",
+        "geothermal_candidate",
+        "advanced_processing"
+      ],
+      "illustrative_solid_depth_ceiling_m": 3000,
+      "depth_note": "[К] верхний предел лишь первой проверки, отдельные методы, качество, уклон и залежи дополнительно ограничивают объём; 0=поверхностный сбор",
+      "role_ids": [
+        "conductor",
+        "electric_material",
+        "aluminium",
+        "alloy",
+        "construction",
+        "fertilizer",
+        "process_water",
+        "nuclear_fuel"
+      ],
+      "livelihood_ids": [
+        "hydro_cluster",
+        "metal_cluster",
+        "mining_frontier",
+        "maritime_exchange",
+        "mixed_farm"
+      ],
+      "precursor_policy": "not_required",
+      "status": "provisional"
+    }
+  ]
+}

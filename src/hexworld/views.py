@@ -5469,6 +5469,7 @@ register_view(
 # TZ 5.5.1 views (registered by their module)
 from .biosphere import views55 as _views55  # noqa: E402,F401
 from .biosphere import views_resources as _views_res  # noqa: E402,F401
+from .civ import views60 as _views60  # noqa: E402,F401
 from .heritage import views611 as _views611  # noqa: E402,F401
 from .landscape import views61 as _views61  # noqa: E402,F401
 from .minerals import views551 as _views551  # noqa: E402,F401
