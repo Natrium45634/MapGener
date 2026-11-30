@@ -948,3 +948,68 @@ def test_t04_missing_owners_are_unknown_not_zero(hist_project):
     assert np.isnan(dev["base"][land][gate_open]).all()  # unknown factors -> no base value
     assert (dev["upper"][land][gate_open] >= dev["lower"][land][gate_open]).all()
     assert a.base["origin"]["missing_inputs"]
+
+
+def test_t80_t84_civ_dialog_offscreen(world):
+    """The dialog fills rivers and features from the cached analysis in a background worker,
+    builds a route with a temporary exclusion; the natural hash stays the same."""
+    import os
+    import time
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from hexworld.civ import natural_hash
+    from hexworld.gui.civ_dialog import CivDialog
+
+    p, a, h0 = world
+    app = QApplication.instance() or QApplication([])
+    d = CivDialog(p, a)
+
+    def wait():
+        t = time.time()
+        while d._worker is not None and time.time() - t < 120:
+            app.processEvents()
+            time.sleep(0.02)
+
+    wait()
+    assert d.rtab.rowCount() > 0
+    anc = d._str["anchors"]
+    if len(anc) >= 2:
+        w = p.layout.width
+        d.a.setText(f"{anc[0]['hex'] % w},{anc[0]['hex'] // w}")
+        d.b.setText(f"{anc[1]['hex'] % w},{anc[1]['hex'] // w}")
+        d._route()
+        wait()
+        assert "Базовый граф эпохи" in d.rout.toPlainText()
+    d.close()
+    d.deleteLater()
+    app.processEvents()
+    assert natural_hash(p) == h0
+
+
+def test_t79_cli_on_saved_world_leaves_files_unchanged(hist_project, tmp_path, capsys):
+    """A saved world is analysed read-only through the CLI; its files are byte-identical
+    afterwards (the analysis is a detachable export, never written into the world)."""
+    import hashlib
+
+    from hexworld.cli import main
+    from hexworld.io import save_project
+
+    proj = tmp_path / "world"
+    save_project(hist_project, proj)
+
+    def digest():
+        h = hashlib.sha256()
+        for f in sorted(proj.rglob("*")):
+            if f.is_file():
+                h.update(f.name.encode())
+                h.update(f.read_bytes())
+        return h.hexdigest()
+
+    before = digest()
+    assert main(["origin-screen", str(proj), "--top", "2"]) == 0
+    assert main(["civ-potential", str(proj), str(tmp_path / "out")]) == 0
+    out = capsys.readouterr().out
+    assert "natural hash unchanged: True" in out and "цивилизации не созданы" in out
+    assert digest() == before

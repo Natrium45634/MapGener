@@ -1210,6 +1210,37 @@ def cmd_section(args) -> int:
     return 0
 
 
+def cmd_civ_potential(args) -> int:
+    """TZ 6.0.1: analysis of a saved world (read only) -> JSON / CSV / GeoJSON export."""
+    from .civ import analyze, natural_hash
+    from .civ.export import export
+
+    project = load_project(args.project)
+    h0 = natural_hash(project)
+    ana = analyze(project, month=args.month)
+    files = export(project, ana, args.out, era_id=args.era, month=args.month, vessel=args.vessel)
+    for f in files:
+        print(f)
+    print(f"natural hash unchanged: {natural_hash(project) == h0}")
+    print("Аналитический сценарий — цивилизации не созданы")
+    return 0
+
+
+def cmd_origin_screen(args) -> int:
+    """TZ 6.0.1: the environmental screen of the cradle (no probability without lineage)."""
+    from .civ import analyze
+
+    project = load_project(args.project)
+    o = analyze(project).base["origin"]
+    print(f"mode: {o['mode']}; lineage: {o['lineage_status']}; {o['note']}")
+    for c in o["candidates"][: args.top]:
+        lo, hi = c["score_interval"]
+        print(f"{c['region_id']}  {c['area_km2']:12,.0f} km2  screen {c['habitat_score']:5.1f} "
+              f"[{lo:.0f}-{hi:.0f}]"
+              f"  limiting: {c['limiting']}")  # fmt: skip
+    return 0
+
+
 def cmd_gui(args) -> int:
     try:
         from .gui.app import run
@@ -1485,6 +1516,17 @@ def build_parser() -> argparse.ArgumentParser:
     bx.add_argument("--hexes", nargs="*", metavar="COL,ROW", help="region report of these hexes")
     bx.set_defaults(func=cmd_bio_export)
 
+    cv = sub.add_parser("civ-potential", help="civilization-potential analysis export (6.0.1)")
+    cv.add_argument("project")
+    cv.add_argument("out", help="output folder")
+    cv.add_argument("--era", default="bronze_age")
+    cv.add_argument("--month", type=int, default=6, choices=range(12), metavar="0..11")
+    cv.add_argument("--vessel", default=None, help="river vessel id (default: the era's)")
+    cv.set_defaults(func=cmd_civ_potential)
+    og = sub.add_parser("origin-screen", help="environmental screen of the cradle (6.0.1)")
+    og.add_argument("project")
+    og.add_argument("--top", type=int, default=10)
+    og.set_defaults(func=cmd_origin_screen)
     se = sub.add_parser("section", help="vertical cross-section along a line (v4.6)")
     se.add_argument("project")
     for name in ("x0", "y0", "x1", "y1"):

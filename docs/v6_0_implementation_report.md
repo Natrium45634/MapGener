@@ -57,6 +57,19 @@
 | `export_analysis` | `civ.export.export` |
 | `analyze_hypothetical_channel` | `engineering.screen_canal`, `with_virtual_edges` |
 
+**Командная строка** (в духе прежнего `argparse`):
+
+```bash
+python -m hexworld origin-screen мой_мир --top 10
+```
+
+```bash
+python -m hexworld civ-potential мой_мир папка_экспорта --era classical_iron --month 6
+```
+
+Обе команды только читают сохранённый мир: файлы мира после них побайтно те же
+(`test_t79_cli_on_saved_world_leaves_files_unchanged`).
+
 Кэш анализа хранится в памяти проекта. В файлы мира ничего не пишется; старые сохранения
 открываются без изменений.
 
