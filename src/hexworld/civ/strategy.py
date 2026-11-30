@@ -23,6 +23,8 @@ from . import graph as G
 from .profiles import load
 
 TAU_H = 240.0
+RIDGE_DZ = 30.0  # m [К]
+PASS_MIN_Z = 500.0  # m [К]
 
 
 def anchors(ctx, topo, score, k: int = 48, radius_km: float | None = None, extra_hexes=()) -> list:
@@ -130,22 +132,39 @@ def detect_features(ctx, topo, links=None, nav_two_way=None) -> list:
         "isthmus",
         lambda c: range(int(topo.base_node[c]), int(topo.base_node[c]) + int(topo.sectors[c])),
     )
-    # pass: saddle = higher on one opposite pair, lower on another, in high relief
-    saddle = np.zeros(ctx.n, dtype=bool)
+    # pass: the low points of ridge lines. A ridge hex is higher than
+    # both neighbours of an opposite pair (a crest across that axis) by RIDGE_DZ; within
+    # each connected ridge line the hexes in its lowest quarter of elevation are pass
+    # candidates (hex-scale DEMs are too smooth for strict saddles)
+    ridge = np.zeros(ctx.n, dtype=bool)
     for d, e in opp.items():
         a, b = nbr[:, d], nbr[:, e]
         okp = (a >= 0) & (b >= 0)
-        hi = np.zeros(ctx.n, dtype=bool)
-        hi[okp] = (z[a[okp]] > z[okp] + 150) & (z[b[okp]] > z[okp] + 150)
-        for d2, e2 in opp.items():
-            if d2 == d:
+        cr = np.zeros(ctx.n, dtype=bool)
+        cr[okp] = (z[a[okp]] < z[okp] - RIDGE_DZ) & (z[b[okp]] < z[okp] - RIDGE_DZ)
+        ridge |= cr
+    ridge &= land & (z > PASS_MIN_Z)
+    saddle = np.zeros(ctx.n, dtype=bool)
+    if ridge.any():
+        from scipy.sparse import coo_matrix
+
+        s_, d_ = [], []
+        for k in range(6):
+            j = nbr[:, k]
+            ok = (j >= 0) & ridge
+            ok[ok] &= ridge[j[ok]]
+            s_.append(np.nonzero(ok)[0])
+            d_.append(j[ok])
+        s_, d_ = np.concatenate(s_), np.concatenate(d_)
+        _c, lab = connected_components(
+            coo_matrix((np.ones(s_.size), (s_, d_)), shape=(ctx.n, ctx.n)), directed=False
+        )
+        for k in np.unique(lab[ridge]).tolist():
+            cells = np.nonzero(ridge & (lab == k))[0]
+            if cells.size < 3:
                 continue
-            a2, b2 = nbr[:, d2], nbr[:, e2]
-            ok2 = (a2 >= 0) & (b2 >= 0)
-            lo = np.zeros(ctx.n, dtype=bool)
-            lo[ok2] = (z[a2[ok2]] < z[ok2] - 150) & (z[b2[ok2]] < z[ok2] - 150)
-            saddle |= hi & lo
-    saddle &= land & (z > 800)
+            q = np.quantile(z[cells], 0.25)
+            saddle[cells[z[cells] <= q]] = True
     groups(
         saddle,
         "pass",
@@ -216,7 +235,18 @@ def criticality(
             for fi in hit:  # union per path: a feature counts once
                 use[fi] += W[i, j]
                 affected[fi].add(i)
-    B = use / wsum if wsum > 0 else np.full(len(feats), np.nan)
+    if wsum <= 0:
+        return {
+            "features": [],
+            "usage_all": np.zeros(len(feats)),
+            "anchors": k,
+            "pairs_reachable": int(reach.sum()),
+            "pairs_total": k * (k - 1),
+            "method": "no eligible OD pairs: N/A (not 0 or 100)",
+            "weights": ref,
+            "status": "no_eligible_pairs",
+        }
+    B = use / wsum
     order = np.argsort(-np.nan_to_num(B), kind="stable")[:top_k]
     res = []
     coo = g.tocoo()

@@ -116,3 +116,45 @@ def crop_atlas_hexes(atlas, width: int, col0: int, row0: int, cols: int, rows: i
         clipped = {int(k): bool((lab[~inside] == k).any()) for k in ids.tolist()}
         out["regions"][lv] = {"labels": sub, "clipped": clipped}
     return out
+
+
+def quadratic_curvature(x_m, y_m, z_m, min_points: int = 6, max_cond: float = 1e8):
+    """Second-order surface ``z = a + b x + c y + d x² + e x y + f y²`` fitted in metric
+    coordinates (P1, T23): Hessian ``[[2d, e], [e, 2f]]`` in 1/m, its invariants (trace =
+    Laplacian, determinant), the mean curvature sign (positive = bowl / concave up) and the
+    profile / plan curvature along the fitted gradient. Fewer than six points or a
+    degenerate design gives ``status = invalid`` (never a zero curvature)."""
+    x = np.asarray(x_m, dtype=np.float64)
+    y = np.asarray(y_m, dtype=np.float64)
+    z = np.asarray(z_m, dtype=np.float64)
+    if x.size < min_points:
+        return {"status": "invalid", "reason": "fewer than 6 points"}
+    xc, yc = x - x.mean(), y - y.mean()
+    s = max(np.abs(xc).max(), np.abs(yc).max(), 1e-12)
+    u, v = xc / s, yc / s
+    A = np.column_stack([np.ones_like(u), u, v, u * u, u * v, v * v])
+    cond = np.linalg.cond(A)
+    if not np.isfinite(cond) or cond > max_cond:
+        return {"status": "invalid", "reason": "degenerate point layout"}
+    coef, *_ = np.linalg.lstsq(A, z, rcond=None)
+    b, c = coef[1] / s, coef[2] / s
+    d, e, f = coef[3] / s**2, coef[4] / s**2, coef[5] / s**2
+    H = np.array([[2 * d, e], [e, 2 * f]])
+    g = math.hypot(b, c)
+    out = {
+        "status": "ok",
+        "hessian_per_m": H,
+        "laplacian_per_m": float(np.trace(H)),
+        "det_per_m2": float(np.linalg.det(H)),
+        "eigen_per_m": np.linalg.eigvalsh(H),
+        "gradient": (float(b), float(c)),
+    }
+    if g > 1e-12:
+        t = np.array([b, c]) / g  # along the gradient
+        nrm = np.array([-c, b]) / g  # across it
+        out["profile_curvature_per_m"] = float(t @ H @ t)
+        out["plan_curvature_per_m"] = float(nrm @ H @ nrm)
+    else:
+        out["profile_curvature_per_m"] = None  # undefined direction on a flat point
+        out["plan_curvature_per_m"] = None
+    return out

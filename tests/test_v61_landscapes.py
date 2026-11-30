@@ -744,3 +744,67 @@ def test_t84_background_build_cancel_keeps_last_valid_state(world):
     assert cached_atlas(p) is not None  # finished: swapped in whole
     assert w.view.view_id == "landscapes"
     w.close()
+
+
+# -- closed leftovers (6.0.1 session)  -------------------------------------------------------------
+
+
+def test_t12_joint_units_aligned_with_terrain_units(world):
+    """Biome units 5.0 are the terrain units 4.7 one-to-one (hex and weight): the joint
+    association of slope / cover is preserved, never rebuilt from marginal shares."""
+    p, atlas, _ = world
+    sup = atlas.supports
+    tu = sup["tu"]
+    has = tu >= 0
+    T = p.topo.units
+    assert has.sum() == T["unit_hex"].size
+    assert np.array_equal(sup["hex"][has], np.asarray(T["unit_hex"])[tu[has]])
+    w_tu = np.asarray(T["unit_weight_hex"], dtype=np.float64)[tu[has]]
+    assert np.allclose(sup["area_km2"][has], w_tu * atlas.hex_area_km2, rtol=1e-5)
+
+
+def test_t23_hessian_units_signs_and_rotation():
+    from hexworld.landscape.numerics import quadratic_curvature
+
+    ang = np.radians(np.arange(0, 360, 60))
+    r = 1000.0  # m: a hex neighbourhood of 1 km
+    x = np.concatenate([[0.0], r * np.cos(ang), 2 * r * np.cos(ang)])
+    y = np.concatenate([[0.0], r * np.sin(ang), 2 * r * np.sin(ang)])
+    bowl = 1e-6 * x**2 + 3e-6 * y**2 + 0.01 * x  # concave up, 1/m units
+    q = quadratic_curvature(x, y, bowl)
+    assert q["status"] == "ok"
+    assert q["hessian_per_m"][0, 0] == pytest.approx(2e-6, rel=1e-6)
+    assert q["hessian_per_m"][1, 1] == pytest.approx(6e-6, rel=1e-6)
+    assert q["laplacian_per_m"] > 0  # bowl: positive
+    dome = quadratic_curvature(x, y, -bowl)
+    assert dome["laplacian_per_m"] < 0
+    # a 60° rotation of the sample points keeps the invariants (form preserved)
+    c, s = math.cos(math.radians(60)), math.sin(math.radians(60))
+    xr, yr = c * x - s * y, s * x + c * y
+    rot = quadratic_curvature(xr, yr, bowl)
+    assert rot["laplacian_per_m"] == pytest.approx(q["laplacian_per_m"], rel=1e-6)
+    assert rot["det_per_m2"] == pytest.approx(q["det_per_m2"], rel=1e-6)
+    assert quadratic_curvature(x[:5], y[:5], bowl[:5])["status"] == "invalid"
+    flat = quadratic_curvature(x, y, np.zeros_like(x))
+    assert flat["profile_curvature_per_m"] is None  # undefined, not zero
+
+
+def test_t76_cross_section_known_values_only(world):
+    from hexworld.landscape.analysis import cross_section
+
+    p, atlas, _ = world
+    lay = p.layout
+    hx, hy = lay.centers()
+    a = (float(hx.ravel()[lay.width * 10 + 5]), float(hy.ravel()[lay.width * 10 + 5]))
+    b = (float(hx.ravel()[lay.width * 80 + 90]), float(hy.ravel()[lay.width * 80 + 90]))
+    sec = cross_section(p, atlas, a, b)
+    d = [s_["distance_km"] for s_ in sec]
+    assert d == sorted(d) and len(sec) >= 2
+    for s_ in sec:
+        if s_["hex"] is None:
+            continue
+        h = s_["hex"]
+        assert s_["dominant_class"] == int(
+            atlas.hex["dominant"][h]
+        )  # the hex value, not interpolated
+        assert s_["status"] == "hex_value"

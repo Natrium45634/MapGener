@@ -152,6 +152,15 @@ def role_access(ctx, topo, g, era: dict, lots: list, roles=None) -> dict:
 
     roles = roles or sorted({r for x in lots for r in x["roles"]})
     out = {}
+    if ctx.contracts.get("C16", {}).get("status") == "missing":  # 5.5.1 not computed
+        for role in roles:
+            out[role] = {
+                "cost_h": None,
+                "index": np.full(ctx.n, np.nan),
+                "sources": 0,
+                "status": "missing",
+            }
+        return out
     for role in roles:
         src = {}
         for x in lots:

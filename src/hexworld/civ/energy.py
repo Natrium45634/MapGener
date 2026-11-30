@@ -80,6 +80,8 @@ def hydro(ctx, links, eta_key: str = "mill") -> dict:
 def biomass(ctx) -> np.ndarray:
     """Sustainable fuelwood power, W per hex (5.5 harvest cap × LHV)."""
     lay = ctx.bio.get("layers", {})
+    if not lay:
+        return np.full(ctx.n, np.nan)  # biosphere 5.5 missing: unknown, not zero
     t = np.asarray(lay.get("fuelwood_harvest_t_cap_yr", np.zeros(ctx.n)), dtype=np.float64)
     return t * 1000.0 * WOOD_LHV_J_PER_KG / (365.0 * 86400.0)
 

@@ -495,37 +495,51 @@ def edge_costs(topo: Topology, ctx, prof: Profile, month: int) -> tuple[np.ndarr
     # -- fords / ferries ------------------------------------------------------------------------
     mf = topo.kind == FORD
     if mf.any():
-        li = topo.aux[mf]
-        w, dpt = nv.central_depth(links)
-        qm = links.q_monthly[li, month]
-        wm, dm = w[li, month], dpt[li, month]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            u = np.where(qm > 0, qm / np.maximum(wm * dm, 1e-9), 0.0)
-        dry_bed = qm < nv.Q_DRY
-        hi_d = 1.2 * dm  # ford depth interval: deepest crossing line within the proxy
-        lo_d = 0.5 * dm
-        best = np.full(li.size, np.inf)
-        st_best = np.full(li.size, 2, dtype=np.int8)
-        frozen_m = tm[cs[mf]] < nv.ICE_T_C[0]
-        for mode in prof.land_modes:
-            lim, vlim = FORD_DEPTH_M[mode], FORD_VEL_MS[mode]
-            feas = dry_bed | ((hi_d <= lim) & (u <= vlim) & ~frozen_m)
-            # under ice: a frost is no evidence of a load-bearing ice crossing (R27)
-            cond = ~feas & (((lo_d <= lim) & (u <= vlim)) | frozen_m)
-            okk = feas | (cond & (not prof.strict))
-            c = np.where(okk, (EFFORT["transfer"] if effort else 0.5 + wm / 1000.0 / 2.0), np.inf)
-            best = np.minimum(best, c)
-            st_best = np.where(okk, np.minimum(st_best, np.where(feas, 0, 1)), st_best)
-        if prof.river_vessel is not None or prof.sea_vessel is not None:
-            # boat / ferry crossing with the permitted craft: open water, current limit
-            frozen = tm[cs[mf]] < nv.ICE_T_C[1]
-            okf = ~dry_bed & ~frozen & (u <= 2.0)
-            c = np.where(okf, EFFORT["transfer"] if effort else HANDLING_H["ferry"], np.inf)
-            st_best = np.where(okf & ~np.isfinite(best), 0, st_best)
-            best = np.minimum(best, c)
-        cost[mf] = best
-        status[mf] = np.where(np.isfinite(best), st_best, 2)
+        c_f, s_f = ford_costs(topo, ctx, prof, month, mf)
+        cost[mf] = c_f
+        status[mf] = s_f
     return cost, status
+
+
+def ford_costs(topo: Topology, ctx, prof: Profile, month: int, mf=None):
+    """Costs and statuses of the river-crossing edges only (fords on foot / pack / cart by
+    a depth and velocity interval of the arm; ferry with a permitted craft). Used by the
+    graph and, alone, by the crossing summaries (no full graph per month)."""
+    links = topo.links
+    mf = (topo.kind == FORD) if mf is None else mf
+    li = topo.aux[mf]
+    effort = prof.objective == "effort"
+    T = ctx.monthly.get("temperature_monthly_c")
+    cs = topo.cell[topo.src[mf]]
+    tm = np.asarray(T[month], dtype=np.float64)[cs] if T is not None else np.full(cs.size, 10.0)
+    w, dpt = nv.central_depth(links)
+    qm = links.q_monthly[li, month]
+    wm, dm = w[li, month], dpt[li, month]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        u = np.where(qm > 0, qm / np.maximum(wm * dm, 1e-9), 0.0)
+    dry_bed = qm < nv.Q_DRY
+    hi_d = 1.2 * dm  # ford depth interval: deepest crossing line within the proxy
+    lo_d = 0.5 * dm
+    best = np.full(li.size, np.inf)
+    st_best = np.full(li.size, 2, dtype=np.int8)
+    frozen_m = tm < nv.ICE_T_C[0]
+    for mode in prof.land_modes:
+        lim, vlim = FORD_DEPTH_M[mode], FORD_VEL_MS[mode]
+        feas = dry_bed | ((hi_d <= lim) & (u <= vlim) & ~frozen_m)
+        # under ice: a frost is no evidence of a load-bearing ice crossing (R27)
+        cond = ~feas & (((lo_d <= lim) & (u <= vlim)) | frozen_m)
+        okk = feas | (cond & (not prof.strict))
+        c = np.where(okk, (EFFORT["transfer"] if effort else 0.5 + wm / 1000.0 / 2.0), np.inf)
+        best = np.minimum(best, c)
+        st_best = np.where(okk, np.minimum(st_best, np.where(feas, 0, 1)), st_best)
+    if prof.river_vessel is not None or prof.sea_vessel is not None:
+        # boat / ferry crossing with the permitted craft: open water, current limit
+        frozen = tm < nv.ICE_T_C[1]
+        okf = ~dry_bed & ~frozen & (u <= 2.0)
+        c = np.where(okf, EFFORT["transfer"] if effort else HANDLING_H["ferry"], np.inf)
+        st_best = np.where(okf & ~np.isfinite(best), 0, st_best)
+        best = np.minimum(best, c)
+    return best, np.where(np.isfinite(best), st_best, 2).astype(np.int8)
 
 
 def to_csr(topo: Topology, cost: np.ndarray):

@@ -40,6 +40,7 @@ SHELTERED_COASTS = {
 ACCESS_REF_H = (0.0, 72.0)  # time to a transport connector, reference [К]
 HYDRO_REF = {"x0": 1e3, "x_ref": 1e7}  # W, log reference of hydro energy [К]
 FUEL_REF = (0.0, 2e5)  # W / km² sustainable wood power reference [К]
+WITHIN_CELL_SHARE = 0.25
 CULTIVATION = {"hand_cultivation", "plough", "mechanized_farm"}
 PASTORAL_LIVES = {"pastoral", "mixed_farm"}
 
@@ -149,8 +150,13 @@ class CivAnalysis:
             "graph_key": (prof.key(), month),
             "seconds": time.perf_counter() - t0,
         }
-        if len(self.eras) > 6:
-            self.eras.pop(next(iter(self.eras)))
+        era_keys = [
+            k
+            for k in self.eras
+            if isinstance(k[0], str) and k[0] not in ("rivers", "strategy", "water")
+        ]
+        if len(era_keys) >= 3:  # bounded: the last three epoch layers stay cached
+            self.eras.pop(era_keys[0])
         self.eras[key] = out
         return out
 
@@ -217,7 +223,9 @@ class CivAnalysis:
         kinds = (np.isfinite(t_conn).astype(float) + b["coastal"].astype(float) + 1.0) / 3.0
         fac["redundancy"] = kinds
         fac["catchment_opportunity"] = SC.ring_mean(ctx, fac["food"], 2)
-        return fac
+        return {
+            k: (np.asarray(v, dtype=np.float32) if np.ndim(v) == 1 else v) for k, v in fac.items()
+        }
 
     # -- rivers ---------------------------------------------------------------------------------
     def rivers(
@@ -244,10 +252,7 @@ class CivAnalysis:
         lon = RV.longitudinal(links, scr, month, strict)
         ifc = RV.interfaces(self.ctx, self.topo, links, scr, self.base["habitat"], month)
         por = RV.portage_candidates(self.ctx, self.topo, links, scr, month)
-        tables = {}
-        for m in range(12):
-            tables[m] = self.graph(G.Profile(land_modes=("foot",)), m)["status"]
-        cross = RV.crossings(self.ctx, self.topo, links, tables)
+        cross = RV.crossings(self.ctx, self.topo, links)
         sig = RV.significance(self.ctx, self.topo, links, self.base, scr, lon, era_id, ifc, cross)
         out = {
             "vessel": vessel,
@@ -278,8 +283,10 @@ class CivAnalysis:
             return got
         e = self.era(era_id, month=month)
         g = self.graph(e["profile"], month)["csr"]
-        score = np.nan_to_num(e["development"]["base"], nan=0.0)
-        anc = ST.anchors(self.ctx, self.topo, score, k=k)
+        dev = e["development"]
+        # anchors: the base score; where unknown, the middle of the interval (labelled)
+        score = np.where(np.isfinite(dev["base"]), dev["base"], 0.5 * (dev["lower"] + dev["upper"]))
+        anc = ST.anchors(self.ctx, self.topo, np.nan_to_num(score, nan=0.0), k=k)
         links = self.topo.links
         nav = None
         if e["profile"].river_vessel is not None:
@@ -392,6 +399,46 @@ class CivAnalysis:
             res["blocked_reason"] = "no path in this month for the profile (strict graph)"
         return res
 
+    def water_scenario(self, crop: str = "temperate_grain", eta_key: str = "ancient") -> dict:
+        """P1 BasinWaterScenario (§3.2, §24, T31, R35): every hex requests its local gross
+        irrigation need of the crop's critical month; the requests are allocated down the
+        receiver graph (upstream first, environmental reserve kept in the river, returns
+        counted once). A hypothetical ledger, never written into the hydrology."""
+        from . import livelihood as LV
+        from . import water as WA
+
+        key = ("water", crop, eta_key)
+        got = self.eras.get(key)
+        if got is not None:
+            return got
+        ctx = self.ctx
+        c = self.base["crops"]["crops"][crop]
+        eta = LV.IRR_ETA[eta_key]
+        # request: every cultivable hectare where the crop's window works is irrigated; gross
+        # need over the critical month in m³/s (area × deficit / η / month seconds)
+        area_m2 = self.base["crops"]["cultivable_km2"] * 1e6 * (c["index_irrigated"] > 0.3)
+        need = area_m2 * c["critical_month_deficit_mm"] / 1000.0 / eta / (30.0 * 86400.0)
+        q = np.nan_to_num(np.asarray(ctx.f["discharge_m3_s"], dtype=np.float64))
+        rc = np.asarray(ctx.f["flow_receiver"]).ravel()
+        land = np.asarray(ctx.f["land_mask"]).ravel()
+        rc = np.where(land & (rc >= 0), rc, np.arange(ctx.n))
+        al = WA.allocate(rc, q, np.where(land, need, 0.0))
+        out = {
+            "crop": crop,
+            "request_m3s": float(need.sum()),
+            "withdrawn_m3s": float(al["withdrawal"].sum()),
+            "consumptive_m3s": float(al["consumptive"].sum()),
+            "unmet_m3s": float(al["unmet"].sum()),
+            "ledger_residual_max": al["ledger_residual_max"],
+            "outflow": al["outflow"],
+            "unmet": al["unmet"],
+            "basis": "request = all suitable cultivable land irrigated in the critical month; "
+            "supply = annual-mean routed flow (proxy); upstream priority; 30 % reserve; 30 % "
+            "return; hypothetical, not a withdrawal",
+        }
+        self.eras[key] = out
+        return out
+
     def _edge_kinds(self, path, g):
         t = self.topo
         key = t.src * t.n_nodes + t.dst
@@ -474,7 +521,10 @@ def analyze(project, month: int = 6, hydrography=None, report=None) -> CivAnalys
     acc_h = np.full(ctx.n, np.inf)
     ok = hn >= 0
     acc_h[ok] = wa["hours_node"][hn[ok]]
-    half = 0.5 * ctx.spacing_km / (6.0 * G.OFFPATH * 0.8)  # within-cell unresolved: half a hex
+    # a source inside the hex: "within-cell unresolved"; the base time is the walk over a
+    # quarter of the hex spacing (streams with routed flow are dense) [К], the interval
+    # reaches half a hex
+    half = WITHIN_CELL_SHARE * ctx.spacing_km / (6.0 * G.OFFPATH)
     acc_h = np.where(wa["within_cell"], half, acc_h)
     step("water_access", 0.65)
     org = OR.environmental_screen(ctx, hab, water, food)
@@ -538,7 +588,8 @@ def analyze(project, month: int = 6, hydrography=None, report=None) -> CivAnalys
     cnt = np.bincount(topo.cell[topo.src[m]], minlength=ctx.n)
     speed = np.where(cnt > 0, sp / np.maximum(cnt, 1), 0.0)
     timber = np.asarray(
-        ctx.bio.get("layers", {}).get("timber_harvest_m3_cap_yr", np.zeros(ctx.n)), dtype=np.float64
+        ctx.bio.get("layers", {}).get("timber_harvest_m3_cap_yr", np.full(ctx.n, np.nan)),
+        dtype=np.float64,
     )
     crop_idx = crops["best_rainfed_index"]
     cult_frac = np.where(land, crops["cultivable_km2"] / area, 0.0)

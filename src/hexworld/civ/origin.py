@@ -196,7 +196,13 @@ def environmental_screen(
                 c["conditional_mass"] = v
             prior = "conditional on an origin somewhere in the eligible domain and the "
             prior += f"assumed lineage; not a probability of speciation (γ = {prof['gamma']})"
+    missing = (
+        []
+        if getattr(ctx, "bio", None)
+        else ["biosphere 5.5 (wild food): screen incomplete, no candidates"]
+    )
     return {
+        "missing_inputs": missing,
         "mode": mode,
         "profile": profile_id,
         "lineage_status": lineage_status,

@@ -45,7 +45,13 @@ def combine_arrays(weights: dict, factors: dict, lam: float, gate=None) -> dict:
         base = np.where(closed, 0.0, np.where(ung, np.nan, base))
         lo = np.where(closed | ung, 0.0, lo)
         hi = np.where(closed, 0.0, hi)
-    return {"base": base, "lower": lo, "upper": hi, "coverage": cov}
+    f32 = np.float32
+    return {
+        "base": base.astype(f32),
+        "lower": lo.astype(f32),
+        "upper": hi.astype(f32),
+        "coverage": np.asarray(cov, dtype=f32),
+    }
 
 
 def gate_from(*essentials):

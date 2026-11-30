@@ -62,6 +62,18 @@ def wild_food(ctx) -> dict:
     marine pools; each pool kept separately (alternatives are not summed into one)."""
     lay = ctx.bio.get("layers", {})
     n = ctx.n
+    if not lay:  # biosphere 5.5 not computed: unknown, never zero (T04)
+        nan = np.full(n, np.nan)
+        return {
+            "terrestrial_kcal": nan,
+            "game_kcal": nan,
+            "fruit_kcal": nan,
+            "freshwater_kcal": nan,
+            "marine_shore_kcal": nan,
+            "marine_unreached_kcal": float("nan"),
+            "status": "missing",
+            "basis": "biosphere 5.5 not computed for this world",
+        }
 
     def pool(key, kind):
         t = np.asarray(lay.get(key, np.zeros(n)), dtype=np.float64)
@@ -196,17 +208,18 @@ def crops(ctx, hab) -> dict:
             f_w = np.where(f_w >= 0.95, f_w, 0.0)
         idx_rain = np.where(land & window_ok, np.nan_to_num(f_w) * f_edaphic * f_drain, 0.0)
         idx_irr = np.where(land & window_ok, f_edaphic * f_drain, 0.0)  # water not limiting
+        f32 = np.float32
         out["crops"][cid] = {
-            "window_days": days,
-            "gdd": gdd,
+            "window_days": days.astype(f32),
+            "gdd": gdd.astype(f32),
             "window_ok": window_ok,
-            "f_water_rainfed": f_w,
-            "index_rainfed": idx_rain,
-            "index_irrigated": idx_irr,
-            "deficit_mm": deficit,
-            "critical_month_deficit_mm": crit,
-            "window_start": start,
-            "window_months": length,
+            "f_water_rainfed": f_w.astype(f32),
+            "index_rainfed": idx_rain.astype(f32),
+            "index_irrigated": idx_irr.astype(f32),
+            "deficit_mm": deficit.astype(f32),
+            "critical_month_deficit_mm": crit.astype(f32),
+            "window_start": start.astype(np.int8),
+            "window_months": length.astype(np.int8),
         }
     for cid in CROPS_UNKNOWN:
         out["crops"][cid] = {
@@ -299,6 +312,12 @@ def pasture(ctx, hab, water) -> dict:
 
 def domestication(ctx) -> dict:
     lay = ctx.bio.get("layers", {})
+    if not lay:
+        return {
+            "opportunity": np.full(ctx.n, np.nan),
+            "status": "missing",
+            "basis": "biosphere 5.5 not computed for this world",
+        }
     s = np.asarray(lay.get("wild_precursor_score", np.zeros(ctx.n)), dtype=np.float64)
     return {
         "opportunity": s,

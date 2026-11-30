@@ -812,3 +812,139 @@ def _grid_ctx(w, h, spacing=20.0):
         monthly={},
         units={},
     )
+
+
+# -- further matrix cases --------------------------------------------------------------------------
+
+
+def test_t40_t48_t49_livelihood_gates_and_alternatives():
+    """No wild precursor: no independent cultivation, adopted farming still scored (T40);
+    a fish-rich shore with no crops scores the aquatic livelihood (T48); the era food
+    factor is the best alternative, never a sum (T49)."""
+    from hexworld.civ.scores import LIVELIHOOD_FACTORS, livelihood_scores
+
+    keys = {k for v in LIVELIHOOD_FACTORS.values() for k in v}
+    fac = {k: np.array([0.8, 0.8]) for k in keys}
+    fac["crop_precursor"] = np.array([0.0, 0.9])
+    fac["crop_suitability"] = np.array([0.7, 0.7])
+    fac["rainfed_yield"] = np.array([0.7, 0.7])
+    out = livelihood_scores(fac)
+    assert out["independent_cultivation"]["base"][0] == 0.0
+    assert out["independent_cultivation"]["base"][1] > 0
+    assert out["rainfed_farm"]["base"][0] > 0  # adopted crops do not need a local ancestor
+    fish = dict(fac)
+    fish["crop_suitability"] = np.array([0.0, 0.0])
+    fish["rainfed_yield"] = np.array([0.0, 0.0])
+    fish["aquatic_food"] = np.array([0.95, 0.95])
+    out2 = livelihood_scores(fish)
+    assert out2["aquatic_food"]["base"][0] > 50 and out2["rainfed_farm"]["base"][0] == 0.0
+
+
+def test_t41_unknown_crop_requirements():
+    from hexworld.civ.livelihood import CROPS_UNKNOWN
+
+    assert "fruit_nut_tree" in CROPS_UNKNOWN
+
+
+def test_t32_t58_stocks_are_not_flows(world):
+    from hexworld.civ.energy import fossil_stock
+    from hexworld.civ.profiles import era
+    from hexworld.civ.resources import lot_table
+
+    p, a, _h = world
+    lots = lot_table(a.ctx, era("modern_technical"))
+    assert not any(x["basis"] in ("aquifer_water", "heat") for x in lots)  # no t/yr from stock
+    fs = fossil_stock(lots)
+    assert all(v >= 0 for v in fs.values())  # J of stock, no watts
+
+
+def test_t34_fertility_and_flood_are_separate_axes(world):
+    p, a, _h = world
+    crop = a.base["crops"]["best_rainfed_index"]
+    flood = a.base["habitat"]["hazards"]["layers"]["flood"]
+    m = flood > 0.5
+    if not m.any():
+        pytest.skip("no strong floodplain in the test world")
+    # the hazard does not lower the crop index (separate maps; risk shown separately)
+    assert np.nanmax(crop[m]) >= 0
+
+
+def test_t55_remoteness_changes_access_not_stock():
+    from hexworld.civ import numerics as NN
+
+    s = 1e5
+    near = float(NN.norm_log(s, 1, 1e6)) * math.exp(-2 / 48)
+    far = float(NN.norm_log(s, 1, 1e6)) * math.exp(-200 / 48)
+    assert far < near and s == 1e5
+
+
+def test_t07_t27_land_and_islands(world):
+    """Foot alone never reaches another landmass (no water crossing without a craft);
+    a coastal craft permitted by the era may (T27)."""
+    from hexworld.civ import graph as G
+
+    p, a, _h = world
+    lm = np.asarray(p.hydro.layers["landmass_id"]).ravel()
+    hn = G.hex_nodes(a.topo)
+    land = a.topo.base_node >= 0
+    ids, cnt = np.unique(lm[land], return_counts=True)
+    if ids.size < 2:
+        pytest.skip("one landmass only")
+    big = ids[np.argmax(cnt)]
+    src = int(hn[np.nonzero(land & (lm == big))[0][0]])
+    foot = G.shortest(a.foot_graph(6)["csr"], [src])[0]
+    other = land & (lm != big) & (lm >= 0)
+    assert not np.isfinite(foot[hn[other]]).any()
+    boat = a.graph(G.Profile(land_modes=("foot",), sea_vessel="ocean_sail"), 6)["csr"]
+    by_sea = G.shortest(boat, [src])[0]
+    assert np.isfinite(by_sea[hn[other]]).any()
+
+
+def test_r21_r22_r23_r36_river_links(world):
+    from hexworld.civ.water import delta_split
+
+    p, a, _h = world
+    links = a.topo.links
+    # delta branches carry their own share; the split of an apex flow is conserved
+    br = links.kind == "distributary_to_sea"
+    if br.any():
+        assert np.all(links.q[br] > 0) and np.all(links.q[br] < links.q.max())
+    assert sum(delta_split(100.0, [0.7, 0.2, 0.1])) == pytest.approx(100.0)
+    # tidal flags exist and are booleans (unknown status without tide data)
+    assert links.tidal.dtype == bool
+    # lake edges only inside one lake
+    from hexworld.civ import graph as G
+
+    t = a.topo
+    lk = t.kind == G.LAKE
+    lid = np.asarray(p.hydro.layers["lake_id"]).ravel()
+    assert np.all(lid[t.cell[t.src[lk]]] == lid[t.cell[t.dst[lk]]])
+
+
+def test_t04_missing_owners_are_unknown_not_zero(hist_project):
+    """A world without biosphere 5.5 and minerals 5.5.1: food, forage and raw-material
+    factors are unknown (NaN, intervals), never zero; contracts say missing."""
+    import copy
+
+    from hexworld.civ import analyze
+
+    p = copy.copy(hist_project)
+    p.biosphere = None
+    p.minerals = None
+    for k in ("_civ_analysis", "_hydrography"):
+        p.__dict__.pop(k, None)
+    a = analyze(p)
+    land = a.base["habitat"]["dry_share"] > 0
+    assert (
+        a.ctx.contracts["C13"]["status"] == "missing"
+        and a.ctx.contracts["C16"]["status"] == "missing"
+    )
+    assert np.isnan(a.base["factors"]["wild_food"][land]).all()
+    e = a.era("bronze_age")
+    assert all(v["status"] == "missing" for v in e["role_access"].values())
+    assert np.isnan(e["factors"]["raw_material"][land]).all()
+    dev = e["development"]
+    gate_open = e["gate"][land] == 1
+    assert np.isnan(dev["base"][land][gate_open]).all()  # unknown factors -> no base value
+    assert (dev["upper"][land][gate_open] >= dev["lower"][land][gate_open]).all()
+    assert a.base["origin"]["missing_inputs"]

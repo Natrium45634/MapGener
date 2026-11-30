@@ -24,6 +24,7 @@ from .habitat import RESIDENCE_RU
 
 NOTE = "Аналитический сценарий — цивилизации не созданы"
 RES_RGB = {0: None, 1: (235, 240, 248), 2: (196, 170, 130), 3: (230, 200, 90), 4: (70, 160, 80)}
+MIN_Q_DRAWN = 5.0  # m³/s
 STATUS_RGB = {0: (40, 170, 70), 1: (235, 170, 40), 2: (200, 50, 40)}
 
 
@@ -105,7 +106,9 @@ def _legend_habitat(project, mode):
         )
     elif mode == "water_access":
         items = _ramp_legend("время пешком до пресного источника", 0, 24, "ч")
-        items.append(LegendItem("источник в гексе: «внутри гекса, не разрешено» (полгекса пути)"))
+        items.append(
+            LegendItem("источник в гексе: «внутри гекса, не разрешено» (четверть шага пути)")
+        )
     elif mode == "hazards":
         items = _ramp_legend("наибольшая опасность (прокси экспозиции, не вероятность)", 0, 1)
     else:
@@ -285,9 +288,10 @@ def _vectors_transport(project, mode, overlays):
     links = ana.topo.links
     cx, cy = ana.ctx.x_km, ana.ctx.y_km
     st = np.minimum(r["screen"]["status_down"][:, m], r["screen"]["status_up"][:, m])
+    shown = links.q >= MIN_Q_DRAWN  # display choice only: small streams are not drawn
     out = []
     for code, col in STATUS_RGB.items():
-        sel = np.nonzero(st == code)[0]
+        sel = np.nonzero((st == code) & shown)[0]
         if not sel.size:
             continue
         xs = [np.array([cx[links.src[i]], cx[links.dst[i]]]) for i in sel.tolist()]
@@ -361,6 +365,9 @@ def _legend_transport(project, mode):
         ]
         if mode == "portages":
             items.append(LegendItem("пунктир: возможный волок (не водный путь)", (120, 60, 30)))
+        items.append(
+            LegendItem(f"русла с Q < {MIN_Q_DRAWN:g} м³/с не показаны (только отображение)")
+        )
         items.append(LegendItem("гидравлика — прокси (нет промеров, фарватера и порогов)"))
     items.append(LegendItem(NOTE))
     return items

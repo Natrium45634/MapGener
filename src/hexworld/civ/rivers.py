@@ -50,10 +50,18 @@ def navigation_by_link(links, vessel_id: str) -> dict:
     """Monthly screen of every link for a vessel with open-season summaries."""
     scr = nv.screen_river(links, nv.vessel(vessel_id))
     best = np.minimum(scr["status_down"], scr["status_up"])
-    rows = [nv.season_summary(best[i]) for i in range(best.shape[0])]
-    scr["open_lower"] = np.array([r["open_lower"] for r in rows])
-    scr["open_upper"] = np.array([r["open_upper"] for r in rows])
-    scr["longest_open_days"] = np.array([r["longest_open_days"] for r in rows])
+    d = DAYS[None, :]
+    scr["open_lower"] = (d * (best == 0)).sum(axis=1) / DAYS.sum()
+    scr["open_upper"] = (d * (best != 2)).sum(axis=1) / DAYS.sum()
+    # longest contiguous open run (days), wrapping December -> January
+    op = np.concatenate([best == 0, best == 0], axis=1)
+    run = np.zeros(best.shape[0])
+    longest = np.zeros(best.shape[0])
+    dd = np.concatenate([DAYS, DAYS])
+    for m in range(24):
+        run = np.where(op[:, m], run + dd[m], 0.0)
+        longest = np.maximum(longest, run)
+    scr["longest_open_days"] = np.minimum(longest, DAYS.sum())
     return scr
 
 
@@ -103,7 +111,9 @@ def interfaces(ctx, topo, links, scr, hab, month: int, radius_km: float | None =
     nav_cell = np.zeros(ctx.n, dtype=bool)
     nav_cell[links.src[st_best == 0]] = True
     build = hab["buildable_share"] / np.maximum(hab["dry_share"], 1e-12)
-    flood = np.asarray(ctx.f.get("floodplain_potential", np.zeros(ctx.n)), dtype=np.float64)
+    flood = np.nan_to_num(
+        np.asarray(ctx.f.get("floodplain_potential", np.zeros(ctx.n)), dtype=np.float64)
+    )
     grade = topo.path_grade
     out = []
 
@@ -143,85 +153,85 @@ def interfaces(ctx, topo, links, scr, hab, month: int, radius_km: float | None =
         ups = up_of.get(int(links.src[k]), [])
         if ups and all(st_best[u] != 0 for u in ups):
             cand(int(links.src[k]), "head_of_navigation", "верхний предел судоходства судна")
-    # deduplicate by role within the radius (keep the best bank)
+    # deduplicate by role within the radius (keep the best bank), greedy on a KD-tree
+    from scipy.spatial import cKDTree
+
     keep = []
-    for c in sorted(out, key=lambda c: (c["role"], -c["buildable_share"], c["hex"])):
-        if any(
-            k["role"] == c["role"]
-            and np.hypot(
-                ctx.x_km[k["hex"]] - ctx.x_km[c["hex"]], ctx.y_km[k["hex"]] - ctx.y_km[c["hex"]]
-            )
-            < radius_km
-            for k in keep
-        ):
-            continue
-        keep.append(c)
+    for role in sorted({c["role"] for c in out}):
+        cs_ = sorted(
+            (c for c in out if c["role"] == role), key=lambda c: (-c["buildable_share"], c["hex"])
+        )
+        hx = np.array([c["hex"] for c in cs_], dtype=np.int64)
+        pts = np.column_stack([ctx.x_km[hx], ctx.y_km[hx]])
+        tree = cKDTree(pts)
+        taken = np.zeros(len(cs_), dtype=bool)
+        for i, c in enumerate(cs_):
+            if taken[i]:
+                continue
+            keep.append(c)
+            taken[tree.query_ball_point(pts[i], radius_km)] = True
     for c in keep:
         c["id"] = f"RI-{c['role'][:4]}-{c['hex']:07d}"
     return keep
 
 
 def portage_candidates(ctx, topo, links, scr, month: int, max_hex_steps: int = 2) -> list:
-    """Short land crossings between navigable links of *different* systems (or around a
-    blocked link of the same river); a candidate, never a natural water link (§22)."""
+    """Short land crossings between navigable links of *different* systems within two hex
+    steps; a candidate, never a natural water link (§22). Vectorized over the 2-ring."""
     st_best = np.minimum(scr["status_down"][:, month], scr["status_up"][:, month])
     nav = np.nonzero(st_best == 0)[0]
     if nav.size == 0:
         return []
     sys_of = np.asarray(ctx.hg.system_of_cell).ravel()
     cells = np.unique(links.src[nav])
-    navset = set(cells.tolist())
+    navmask = np.zeros(ctx.n, dtype=bool)
+    navmask[cells] = True
     nbr = np.asarray(ctx.nbr)
     z = np.asarray(ctx.f["elevation_m"], dtype=np.float64)
-    out = []
-    seen = set()
-    for c in cells.tolist():
-        frontier = {c}
-        dist = {c: 0}
-        for step in range(1, max_hex_steps + 1):
-            nxt = set()
-            for v in frontier:
-                for w in nbr[v].tolist():
-                    if w >= 0 and w not in dist:
-                        dist[w] = step
-                        nxt.add(w)
-            frontier = nxt
-        for w, dsteps in dist.items():
-            if (
-                w in navset
-                and w != c
-                and sys_of[w] != sys_of[c]
-                and sys_of[w] >= 0
-                and sys_of[c] >= 0
-            ):
-                key = (min(c, w), max(c, w))
-                if key in seen:
-                    continue
-                seen.add(key)
-                lift = abs(float(z[w] - z[c]))
-                out.append(
-                    {
-                        "id": f"PT-{key[0]:07d}-{key[1]:07d}",
-                        "from_hex": key[0],
-                        "to_hex": key[1],
-                        "land_km": dsteps * ctx.spacing_km,
-                        "lift_m": lift,
-                        "systems": (int(sys_of[key[0]]), int(sys_of[key[1]])),
-                        "status": "scenario_portage (not a water link)",
-                    }
-                )
+    ring1 = nbr[cells]  # (m, 6)
+    r1 = np.where(ring1 >= 0, ring1, cells[:, None])
+    ring2 = nbr[r1.ravel()].reshape(cells.size, 36)
+    cand = np.concatenate([ring1, ring2], axis=1)
+    steps = np.concatenate([np.ones((cells.size, 6)), 2 * np.ones((cells.size, 36))], axis=1)
+    a = np.repeat(cells, cand.shape[1])
+    b = cand.ravel()
+    st = steps.ravel()
+    ok = (b >= 0) & (b != a)
+    ok[ok] &= navmask[b[ok]]
+    ok[ok] &= (sys_of[a[ok]] >= 0) & (sys_of[b[ok]] >= 0) & (sys_of[a[ok]] != sys_of[b[ok]])
+    a, b, st = a[ok], b[ok], st[ok]
+    lo, hi = np.minimum(a, b), np.maximum(a, b)
+    key = lo * ctx.n + hi
+    order = np.lexsort((st, key))
+    key, lo, hi, st = key[order], lo[order], hi[order], st[order]
+    first = np.ones(key.size, dtype=bool)
+    first[1:] = key[1:] != key[:-1]
+    out = [
+        {
+            "id": f"PT-{int(x):07d}-{int(y):07d}",
+            "from_hex": int(x),
+            "to_hex": int(y),
+            "land_km": float(k) * ctx.spacing_km,
+            "lift_m": abs(float(z[y] - z[x])),
+            "systems": (int(sys_of[x]), int(sys_of[y])),
+            "status": "scenario_portage (not a water link)",
+        }
+        for x, y, k in zip(lo[first].tolist(), hi[first].tolist(), st[first].tolist(), strict=True)
+    ]
     out.sort(key=lambda p: (p["land_km"], p["lift_m"], p["id"]))
     return out
 
 
-def crossings(ctx, topo, links, month_table: dict) -> dict:
-    """Per link: months in which the arm is fordable on foot (from the graph statuses of
-    the ford edges) -> the transverse-barrier share of a river."""
+def crossings(ctx, topo, links) -> dict:
+    """Per link: months in which the arm is fordable on foot (statuses of the ford edges
+    only) -> the transverse-barrier share of a river."""
     fords = topo.kind == G.FORD
     li = topo.aux[fords]
     out = np.zeros((links.src.size, 12), dtype=bool)
-    for m, st in month_table.items():
-        ok = st[fords] == 0
+    prof = G.Profile(land_modes=("foot",))
+    for m in range(12):
+        _c, st = G.ford_costs(topo, ctx, prof, m, fords)
+        ok = st == 0
         np.logical_or.at(out[:, m], li[ok], True)
     return {"fordable_months": out.sum(axis=1), "fordable_by_month": out}
 
@@ -230,96 +240,112 @@ def significance(
     ctx, topo, links, base: dict, scr, lon: dict, era_id: str, ifaces=None, cross=None
 ) -> list:
     """Passports of the river systems with raw metrics, independent indices (fixed
-    references, intervals when unknown) and measurable roles (§26)."""
+    references, intervals when unknown) and measurable roles (§26). Vectorized with
+    per-system bincounts (no loop over the map)."""
     hg = ctx.hg
     sys_of = np.asarray(hg.system_of_cell).ravel()
+    nsys = len(hg.systems)
     area = ctx.hex_area_km2
     hab = base["habitat"]
     water = base["water"]
     crops = base["crops"]
     food = base["food"]
     irr = base["irrigation"]
-    flood = np.asarray(ctx.f.get("floodplain_potential", np.zeros(ctx.n)), dtype=np.float64)
+    flood = np.nan_to_num(
+        np.asarray(ctx.f.get("floodplain_potential", np.zeros(ctx.n)), dtype=np.float64)
+    )
     weights = next(
         p for p in load("river_navigation_profiles")["era_river_profiles"] if p["era_id"] == era_id
     )["river_composite_weights"]
     hydro = base["hydro"]["turbine"]
+    ok = sys_of >= 0
+    sid = sys_of[ok]
+
+    def per_sys(v):
+        return np.bincount(sid, weights=np.asarray(v, dtype=np.float64)[ok], minlength=nsys)
+
+    dry = hab["dry_share"]
+    land_km2 = per_sys(dry * area)
+    valley = per_sys(np.clip(flood, 0, 1) * dry * area)
+    crop = per_sys(crops["cultivable_km2"] * (crops["best_rainfed_index"] > 0.3))
+    wild_v = np.nan_to_num(food["terrestrial_kcal"] + food["freshwater_kcal"])
+    wild = per_sys(wild_v)
+    wsum = per_sys(np.maximum(dry, 1e-9))
+    rel = per_sys(water["reliability_lower"] * np.maximum(dry, 1e-9)) / np.maximum(wsum, 1e-12)
+    irr_max = np.zeros(nsys)
+    np.maximum.at(irr_max, sid, np.asarray(irr["irrigable_ha"], dtype=np.float64)[ok])
     sys_link = sys_of[links.src]
+    lk = sys_link >= 0
+    ls = sys_link[lk]
+    L = links.length_m[lk]
+
+    def per_link(v):
+        return np.bincount(ls, weights=np.asarray(v, dtype=np.float64), minlength=nsys)
+
+    net_km = per_link(L) / 1000.0
+    nav_km = per_link(L * lon["two_way"][lk]) / 1000.0
+    open_frac = per_link(L * scr["open_lower"][lk]) / np.maximum(per_link(L), 1e-9)
+    hyd_w = per_link(hydro["firm_w"][lk])
+    in_sea = np.isin(lon["component_of_link"], lon["components_with_sea"]) & (
+        lon["component_of_link"] >= 0
+    )
+    sea = per_link(in_sea[lk].astype(float)) > 0
+    has_links = per_link(np.ones(ls.size)) > 0
+    if ifaces is not None:
+        good = np.zeros(nsys)
+        for c in ifaces:
+            if c["status"] == "candidate" and sys_of[c["hex"]] >= 0:
+                good[sys_of[c["hex"]]] += 1
+    if cross is not None:
+        unford = per_link(L * (cross["fordable_months"][lk] == 0))
+        barrier = 100.0 * unford / np.maximum(per_link(L), 1e-9)
     out = []
-    for s in hg.systems:
-        sid = s["id"]
-        m = sys_of == sid
-        if not m.any():
+    for s_ in hg.systems:
+        i = s_["id"]
+        if land_km2[i] <= 0 and not has_links[i]:
             continue
-        lm = sys_link == sid
-        land_km2 = float((hab["dry_share"][m] * area).sum())
-        q_out = float(s.get("outlet_q_m3s") or 0.0)
-        nav_km = float(links.length_m[lm & lon["two_way"]].sum() / 1000.0)
-        net_km = float(links.length_m[lm].sum() / 1000.0)
-        sea = bool(np.isin(lon["component_of_link"][lm], lon["components_with_sea"]).any())
-        open_frac = (
-            float(np.average(scr["open_lower"][lm], weights=links.length_m[lm]))
-            if lm.any()
-            else 0.0
-        )
-        valley = float((np.clip(flood[m], 0, 1) * hab["dry_share"][m] * area).sum())
-        crop = float((crops["cultivable_km2"][m] * (crops["best_rainfed_index"][m] > 0.3)).sum())
-        irr_ha = float(irr["irrigable_ha"][m].max()) if m.any() else 0.0
-        wild = float((food["terrestrial_kcal"][m] + food["freshwater_kcal"][m]).sum())
-        hyd_w = float(hydro["firm_w"][lm].sum())
-        rel = float(
-            np.average(water["reliability_lower"][m], weights=np.maximum(hab["dry_share"][m], 1e-9))
-        )
-        if ifaces is not None:
-            good = sum(1 for c in ifaces if c["status"] == "candidate" and sys_of[c["hex"]] == sid)
-            f_if = float(N.norm(good, 0.0, 10.0))
-        else:
-            f_if = None
-        if cross is not None and lm.any():
-            unford = links.length_m[lm] * (cross["fordable_months"][lm] == 0)
-            barrier = 100.0 * float(unford.sum() / links.length_m[lm].sum())
-        else:
-            barrier = None
+        q_out = float(s_.get("outlet_q_m3s") or 0.0)
         idx = {
-            "water_support": 100.0 * rel * float(N.norm_log(q_out, 1.0, 1e4)),
-            "food_valley": 100.0 * float(N.norm(valley + crop, 0.0, 2e5)),
-            "navigation_local": 100.0 * float(N.norm(nav_km, 0.0, 2000.0)) * open_frac,
+            "water_support": 100.0 * float(rel[i]) * float(N.norm_log(q_out, 1.0, 1e4)),
+            "food_valley": 100.0 * float(N.norm_log(valley[i] + crop[i], 1e3, 1e6)),
+            "navigation_local": 100.0 * float(N.norm(nav_km[i], 0.0, 2000.0)) * float(open_frac[i]),
             "navigation_maritime_access": 100.0
-            * (1.0 if sea else 0.0)
-            * float(N.norm(nav_km, 0.0, 500.0)),
-            "resource_energy_access": 100.0 * float(N.norm_log(hyd_w, 1e5, 1e10)),
-            "river_interface": None if f_if is None else 100.0 * f_if,
-            "resilience": 100.0 * rel,
+            * (1.0 if sea[i] else 0.0)
+            * float(N.norm(nav_km[i], 0.0, 500.0)),
+            "resource_energy_access": 100.0 * float(N.norm_log(hyd_w[i], 1e5, 1e10)),
+            "river_interface": None
+            if ifaces is None
+            else 100.0 * float(N.norm(good[i], 0.0, 50.0)),
+            "resilience": 100.0 * float(rel[i]),
         }
+        tb = None if (cross is None or not has_links[i]) else float(barrier[i])
         out.append(
             {
-                "system_id": sid,
-                "terminal": s["terminal"],
-                "partial": bool(s.get("partial")),
-                "trunk_river": s.get("trunk_river"),
-                "area_land_km2": land_km2,
+                "system_id": i,
+                "terminal": s_["terminal"],
+                "partial": bool(s_.get("partial")),
+                "trunk_river": s_.get("trunk_river"),
+                "area_land_km2": float(land_km2[i]),
                 "outlet_q_m3s": q_out,
-                "network_km": net_km,
-                "navigable_km": nav_km,
-                "sea_access": sea,
-                "open_fraction": open_frac,
-                "valley_km2": valley,
-                "crop_suitable_km2": crop,
-                "irrigable_ha_local_max": irr_ha,
-                "wild_kcal_yr": wild,
-                "hydro_firm_w": hyd_w,
-                "water_reliability": rel,
+                "network_km": float(net_km[i]),
+                "navigable_km": float(nav_km[i]),
+                "sea_access": bool(sea[i]),
+                "open_fraction": float(open_frac[i]),
+                "valley_km2": float(valley[i]),
+                "crop_suitable_km2": float(crop[i]),
+                "irrigable_ha_local_max": float(irr_max[i]),
+                "wild_kcal_yr": float(wild[i]),
+                "hydro_firm_w": float(hyd_w[i]),
+                "water_reliability": float(rel[i]),
                 "indices": idx,
-                "transverse_barrier": barrier,
-                "scope": "regional_incomplete" if s.get("partial") else "basin_complete",
+                "transverse_barrier": tb,
+                "scope": "regional_incomplete" if s_.get("partial") else "basin_complete",
             }
         )
-    # composite with an unknown river_interface axis -> interval (N40)
     for rec in out:
         known = {k: v / 100.0 for k, v in rec["indices"].items() if v is not None}
         f = {k: (known.get(k)) for k in weights}
-        res = N.combine(weights, f, 0.0)
-        rec["composite"] = res
+        rec["composite"] = N.combine(weights, f, 0.0)
         rec["roles"] = _roles(rec)
     return out
 

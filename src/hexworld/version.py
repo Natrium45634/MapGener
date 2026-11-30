@@ -1,7 +1,7 @@
 """Version identifiers written into every saved project."""
 
 #: Version of the application people install (installer, window title, «О программе»).
-PRODUCT_VERSION = "1.14.0"
+PRODUCT_VERSION = "1.15.0"
 #: Version of the generator algorithms and data format (internal history 1.0 … 5.x).
 GENERATOR_VERSION = "5.16.0"
 #: Bumped whenever a change alters generated geology for the same seed + config.

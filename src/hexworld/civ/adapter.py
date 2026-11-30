@@ -54,9 +54,12 @@ def natural_hash(project) -> str:
 
 
 def _ro(a, dtype=None):
-    a = np.array(a, dtype=dtype, copy=True)
-    a.setflags(write=False)
-    return a
+    """A read-only *view* of an owner array (no copy when the dtype already matches); the
+    owner's own array stays writeable for its owner, the analysis cannot write through it."""
+    a = np.asarray(a, dtype=dtype)
+    v = a.view()
+    v.setflags(write=False)
+    return v
 
 
 def neighbour_table(layout) -> np.ndarray:
@@ -425,7 +428,7 @@ def contracts(project, ctx: Context) -> dict:
     put(
         "C05",
         "scenario_proxy",
-        "hydrography reaches: width_m/depth_m from hydraulic_geometry(Q)",
+        "owner width W(Q) + Manning depth on a slope interval (civ.navigation)",
         "m",
         "no surveyed sections, bed profile, rapids or fairway: method C/D proxy",
     )

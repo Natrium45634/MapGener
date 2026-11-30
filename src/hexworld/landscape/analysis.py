@@ -145,3 +145,49 @@ def invalidation_plan(changed) -> set:
             raise KeyError(f"unknown input family {c!r}")
         out.update(INVALIDATION[c])
     return out
+
+
+def cross_section(project, atlas, p0_km, p1_km, step_km: float | None = None) -> list:
+    """P1 (T76): a section through the atlas along a straight line in world km. Each sample
+    reports the hex it falls in and that hex's known values (height, domain, dominant
+    class, terrain class, L3 region); nothing is interpolated between hexes and no
+    sub-hex micro-geometry is invented (resolution: one hex)."""
+    lay = project.layout
+    step_km = step_km or 0.5 * lay.spacing_km
+    x0, y0 = map(float, p0_km)
+    x1, y1 = map(float, p1_km)
+    length = float(np.hypot(x1 - x0, y1 - y0))
+    k = max(int(length // step_km) + 1, 2)
+    t = np.linspace(0.0, 1.0, k)
+    xs, ys = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+    col, row = lay.world_to_offset(xs, ys)
+    col, row = np.asarray(col), np.asarray(row)
+    ok = (col >= 0) & (col < lay.width) & (row >= 0) & (row < lay.height)
+    z = np.asarray(project.hydro.layers["elevation_m"], dtype=np.float64).ravel()
+    terr = atlas.morph["terrain"].ravel()
+    lab = atlas.regions.get("labels", {}).get("land", {}).get(3)
+    recs = atlas.regions.get("levels", {}).get(3, {}).get("records", [])
+    out = []
+    for i in range(k):
+        if not ok[i]:
+            out.append(
+                {"distance_km": float(t[i] * length), "hex": None, "status": "outside window"}
+            )
+            continue
+        h = int(row[i]) * lay.width + int(col[i])
+        reg = None
+        if lab is not None and lab[h] >= 0:
+            reg = recs[int(lab[h])]["id"]
+        out.append(
+            {
+                "distance_km": float(t[i] * length),
+                "hex": h,
+                "z_m": float(z[h]),
+                "dominant_class": int(atlas.hex["dominant"][h]),
+                "label": atlas.class_label(int(atlas.hex["dominant"][h])),
+                "terrain_class": int(terr[h]),
+                "region_L3": reg,
+                "status": "hex_value",
+            }
+        )
+    return out
