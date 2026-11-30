@@ -586,7 +586,7 @@ register_view(
                 (5, "природные страны"),
             )
         ),
-        overlays=(Option("parent", "Границы уровня выше", True), Option("coast", "Берег", True)),
+        overlays=(Option("parent", "Границы уровня выше", False), Option("coast", "Берег", True)),
         note="Связные вложенные природные районы L1–L5 (аналитические, не административные)",
         render=_render_regions,
         legend=_legend_regions,
