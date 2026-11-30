@@ -692,6 +692,10 @@ def build(
             v = np.where(water_s, v, NOT_APPLICABLE)
         elif f_ == "feat_tidal_flat":
             v = np.where(dom == D["estuary_water"], v, NOT_APPLICABLE)
+        elif f_ in ("feat_vent", "feat_kelp", "feat_seagrass", "feat_coral_reef"):
+            # benthic evidence belongs to the seafloor view (its own supports): on surface
+            # supports of any domain it is not applicable (never a land or sea-surface key)
+            v = np.full(S, NOT_APPLICABLE)
         codes[f_] = v.astype(np.uint8)
 
     # -- inland water ----------------------------------------------------------------------

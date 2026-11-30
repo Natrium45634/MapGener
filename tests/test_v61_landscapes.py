@@ -645,3 +645,19 @@ def test_unknown_axes_without_owner_are_never_no(world):
         "feat_marine_terrace",
     ):
         assert np.all(codes[f][land] == UNKNOWN)
+
+
+def test_t38_actual_and_potential_differ_only_where_disturbed(world):
+    from hexworld.landscape import build_atlas
+
+    p, atlas, _ = world
+    pot = build_atlas(p, view="potential", regions=False)
+    s, q = atlas.supports, pot.supports
+    land = s["domain"] == 1
+    diff = land & (s["cls"] != q["cls"])
+    n = s["n_hex"]
+    burn = np.asarray(p.biomes.layers["burn_fraction_last_decade"]).ravel()
+    barren = np.asarray(p.volcanism.layers["volcanic_barren_fraction"]).ravel()
+    disturbed = (burn >= 0.5) | (barren >= 0.5)
+    assert not (diff & ~disturbed[s["hex"]]).any()
+    del n
