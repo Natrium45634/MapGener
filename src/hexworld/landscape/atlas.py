@@ -418,6 +418,13 @@ def diagnostics(atlas, tim) -> dict:
         "shoreline_edges": int(atlas.shoreline["land_hex"].size),
         "coast_stretches": atlas.shoreline["n_stretches"],
         "morphometry": atlas.morph["status"],
+        "water_column": "disabled: the ocean owner has surface fields only (SST, sea ice, "
+        "upwelling); no deep temperature / salinity / oxygen, so no 3D classes (T70)",
+        "views": {
+            "surface": "supports",
+            "seafloor": "marine hexes (projected footprint)",
+            "shoreline": "wet/dry shared hex edges (coarse)",
+        },
         "timings_s": {k: round(v, 3) for k, v in tim.items()},
     }
     if atlas.regions:
@@ -475,6 +482,22 @@ TOKEN_RU = {
         "seasonal_lake": "пересыхающий водоём",
         "river": "река",
         "estuary": "эстуарий",
+    },
+    "genesis": {
+        "fluvial": "речное",
+        "lacustrine": "озёрное",
+        "glacial": "ледниковое",
+        "glaciofluvial": "водно-ледниковое",
+        "aeolian": "эоловое",
+        "marine": "морское",
+        "tectonic": "тектоническое",
+        "volcanic": "вулканическое",
+        "karst": "карстовое",
+        "periglacial": "мерзлотное",
+        "mass_movement": "склоновое",
+        "weathering": "выветривания",
+        "biogenic": "биогенное",
+        "mixed": "смешанное",
     },
     "ocean_thermal": {
         "polar": "полярные воды",

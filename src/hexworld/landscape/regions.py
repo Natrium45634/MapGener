@@ -30,6 +30,9 @@ from scipy.sparse.csgraph import connected_components
 from . import axes as ax
 
 ALGORITHM = "regions-6.1-agglomerative-1"
+#: neighbours of a merged region are re-pushed at once up to this degree; above it their
+#: stale pairs are re-evaluated lazily when they surface (bounded heap growth, §16)
+EAGER_DEGREE = 24
 REALMS = ("land", "inland_water", "marine")
 #: numeric features (name, group, lower, upper) on fixed physical scales of the profile
 NUMERIC = {
@@ -145,51 +148,73 @@ def _tv(h1: dict, h2: dict) -> float | None:
     t1, t2 = sum(h1.values()), sum(h2.values())
     if t1 <= 0 or t2 <= 0:
         return None
-    keys = set(h1) | set(h2)
-    return 0.5 * sum(abs(h1.get(k, 0.0) / t1 - h2.get(k, 0.0) / t2) for k in keys)
+    acc = 0.0
+    for k, v in h1.items():
+        acc += abs(v / t1 - h2.get(k, 0.0) / t2)
+    for k, v in h2.items():
+        if k not in h1:
+            acc += v / t2
+    return 0.5 * acc
 
 
 def _distance(r1, r2, spec, weights):
-    """Group-weighted feature distance, its coverage and the interval (T58)."""
+    """Group-weighted feature distance, its coverage and the interval (T58). Groups of
+    weight 0 (the class label) are not evaluated."""
     groups: dict[str, list] = {}
     for j, (_name, g, _lo, _hi) in enumerate(spec["numeric"]):
+        if weights.get(g, 0.0) <= 0:
+            continue
+        lst = groups.setdefault(g, [])
         if r1.ak[j] > 0 and r2.ak[j] > 0:
-            m1, m2 = r1.s1[j] / r1.ak[j], r2.s1[j] / r2.ak[j]
-            groups.setdefault(g, []).append(abs(m1 - m2))
-        else:
-            groups.setdefault(g, [])
+            lst.append(abs(r1.s1[j] / r1.ak[j] - r2.s1[j] / r2.ak[j]))
     for j, (_name, g) in enumerate(spec["categorical"]):
+        if weights.get(g, 0.0) <= 0:
+            continue
+        lst = groups.setdefault(g, [])
         d = _tv(r1.hist[j], r2.hist[j])
-        groups.setdefault(g, [])
         if d is not None:
-            groups[g].append(d)
-    tot_w = sum(weights.get(g, 0.0) for g in groups)
-    known_w = sum(weights.get(g, 0.0) for g, v in groups.items() if v)
+            lst.append(d)
+    tot_w = sum(weights[g] for g in groups)
+    known_w = sum(weights[g] for g, v in groups.items() if v)
     if tot_w <= 0 or known_w <= 0:
         return None, 0.0, (0.0, 1.0)
-    num = sum(weights.get(g, 0.0) * (sum(v) / len(v)) for g, v in groups.items() if v)
-    d = num / known_w
+    num = sum(weights[g] * (sum(v) / len(v)) for g, v in groups.items() if v)
     lo = num / tot_w
-    return d, known_w / tot_w, (lo, lo + (tot_w - known_w) / tot_w)
+    return num / known_w, known_w / tot_w, (lo, lo + (tot_w - known_w) / tot_w)
 
 
-def _dispersion(r, spec, weights):
-    """Area-weighted heterogeneity of a region in [0, 1]: scaled variance of the numeric
-    features and the Gini impurity of the compositions, group-weighted."""
+def _dispersion(r, spec, weights, other=None):
+    """Area-weighted heterogeneity in [0, 1] of a region (or of its union with ``other``,
+    computed from the summed statistics without building the union): scaled variance of
+    the numeric features and the Gini impurity of the compositions, group-weighted."""
     vals: dict[str, list] = {}
     for j, (_n, g, _lo, _hi) in enumerate(spec["numeric"]):
-        if r.ak[j] > 0:
-            m = r.s1[j] / r.ak[j]
-            var = max(r.s2[j] / r.ak[j] - m * m, 0.0)
-            vals.setdefault(g, []).append(min(4.0 * var, 1.0))
+        if weights.get(g, 0.0) <= 0:
+            continue
+        ak = r.ak[j] + (other.ak[j] if other is not None else 0.0)
+        if ak > 0:
+            s1 = r.s1[j] + (other.s1[j] if other is not None else 0.0)
+            s2 = r.s2[j] + (other.s2[j] if other is not None else 0.0)
+            m = s1 / ak
+            vals.setdefault(g, []).append(min(4.0 * max(s2 / ak - m * m, 0.0), 1.0))
     for j, (_n, g) in enumerate(spec["categorical"]):
-        t = sum(r.hist[j].values())
+        if weights.get(g, 0.0) <= 0:
+            continue
+        h1 = r.hist[j]
+        h2 = other.hist[j] if other is not None else {}
+        t = sum(h1.values()) + sum(h2.values())
         if t > 0:
-            vals.setdefault(g, []).append(1.0 - sum((v / t) ** 2 for v in r.hist[j].values()))
-    tw = sum(weights.get(g, 0.0) for g in vals)
+            sq = 0.0
+            for k, v in h1.items():
+                sq += ((v + h2.get(k, 0.0)) / t) ** 2
+            for k, v in h2.items():
+                if k not in h1:
+                    sq += (v / t) ** 2
+            vals.setdefault(g, []).append(1.0 - sq)
+    tw = sum(weights[g] for g in vals)
     if tw <= 0:
         return 0.0
-    return sum(weights.get(g, 0.0) * (sum(v) / len(v)) for g, v in vals.items()) / tw
+    return sum(weights[g] * (sum(v) / len(v)) for g, v in vals.items()) / tw
 
 
 def _merge(r1, r2, new_id):
@@ -353,6 +378,9 @@ def _regionalize_realm(project, atlas, realm, out, prof, weights, mw, q, n, nbr,
 
     prev_lab = None
     prev_recs = None
+    # pair terms depend only on the two regions (a merged region gets a new id), so they
+    # are computed once and reused by every level; only the level's gates differ
+    pair_cache: dict[tuple, tuple] = {}
     for lvdef in prof["levels"]:
         level = lvdef["level"]
         max_cost = float(lvdef["max_merge_cost"])
@@ -361,12 +389,24 @@ def _regionalize_realm(project, atlas, realm, out, prof, weights, mw, q, n, nbr,
 
         def push(x, y, heap=heap, max_disp=max_disp):
             rx, ry = regions[x], regions[y]
-            d, cov, _iv = _distance(rx, ry, spec, weights)
-            if d is None or cov < prof["min_pair_coverage"]:
+            key = (x, y) if x < y else (y, x)
+            got = pair_cache.get(key)
+            if got is None:
+                d, cov, _iv = _distance(rx, ry, spec, weights)
+                if d is None or cov < prof["min_pair_coverage"]:
+                    pair_cache[key] = got = (None, cov, 0.0, 0.0)
+                else:
+                    e = adj[x][y]
+                    got = (
+                        d,
+                        cov,
+                        e[1] / max(e[0], 1e-12),
+                        _dispersion(rx, spec, weights, other=ry),
+                    )
+                    pair_cache[key] = got
+            d, cov, bmean, cand_disp = got
+            if d is None:
                 return
-            e = adj[x][y]
-            bmean = e[1] / max(e[0], 1e-12)
-            cand_disp = _dispersion(_merge(rx, ry, -1), spec, weights)
             cost = (
                 mw["centroid"] * d
                 + mw["boundary"] * bmean
@@ -380,10 +420,28 @@ def _regionalize_realm(project, atlas, realm, out, prof, weights, mw, q, n, nbr,
             for y in sorted(adj[x]):
                 if x < y:
                     push(x, y)
+        alias: dict[int, int] = {}
+
+        def find(r, alias=alias):
+            root = r
+            while root in alias:
+                root = alias[root]
+            while r in alias and alias[r] != root:  # path compression
+                alias[r], r = root, alias[r]
+            return root
+
+        done: set = set()
         while heap:
             cq, _lo, _hi, x, y, vx, vy, cand_disp = heapq.heappop(heap)
             rx, ry = regions.get(x), regions.get(y)
             if rx is None or ry is None or not rx.alive or not ry.alive:
+                # a stale pair of a region merged without re-pushing all its neighbours
+                # (high degree, §16): re-evaluate the successors once, when it surfaces
+                a2, b2 = find(x), find(y)
+                key2 = (min(a2, b2), max(a2, b2))
+                if a2 != b2 and key2 not in done and b2 in adj.get(a2, {}):
+                    done.add(key2)
+                    push(a2, b2)
                 continue
             if rx.ver != vx or ry.ver != vy:
                 continue
@@ -411,8 +469,11 @@ def _regionalize_realm(project, atlas, realm, out, prof, weights, mw, q, n, nbr,
             adj[new.rid] = nb
             for z, e in nb.items():
                 adj[z][new.rid] = list(e)
-            for z in sorted(nb):
-                push(new.rid, z)
+            alias[x] = alias[y] = new.rid
+            if len(nb) <= EAGER_DEGREE:
+                for z in sorted(nb):
+                    push(new.rid, z)
+                    done.add((min(new.rid, z), max(new.rid, z)))
             del regions[x], regions[y]
         lab_h, recs = emit(level)
         # parent links of the previous level (each child inside exactly one parent)

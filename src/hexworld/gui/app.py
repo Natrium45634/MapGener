@@ -447,6 +447,8 @@ class MainWindow(QMainWindow):
             "Все реки мира: поиск, расход, длина, бассейн; двойной щелчок — показать")  # fmt: skip
         act(view, "Экспорт гидрографии…", self.export_hydrography, None,
             "Граф рек, реки, системы в JSON и CSV (все реки, не только видимые)")  # fmt: skip
+        act(view, "🗺 Атлас ландшафтов…", self.open_landscape_atlas, "Ctrl+Shift+L",
+            "Природные районы L1–L5, паспорта, сравнение и экспорт (6.1)")  # fmt: skip
         act(view, "📍 Скопировать гекс для отчёта", self.hex_panel.copy_report, "Ctrl+Shift+R",
             "Код мира, координаты выбранного гекса, вкладка и главное о нём")  # fmt: skip
         view.addSeparator()
@@ -2215,6 +2217,38 @@ class MainWindow(QMainWindow):
         self.river_panel.show_selection(self.project, hg, sel)
         self.river_dock.show()
         self.river_dock.raise_()
+
+    def open_landscape_atlas(self):
+        if self.project is None or getattr(self.project, "biomes", None) is None:
+            QMessageBox.information(self, "Атлас ландшафтов",
+                                    "Нужны биомы 5.0 и топоклимат 4.7 этого мира.")  # fmt: skip
+            return
+        from ..landscape import get_atlas
+        from .atlas_dialog import AtlasDialog
+
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            atlas = get_atlas(self.project)
+        finally:
+            QApplication.restoreOverrideCursor()
+        dlg = AtlasDialog(self.project, atlas, self._hydrography(), self)
+        dlg.regionChosen.connect(self._goto_region)
+        dlg.show()
+        self._atlas_dialog = dlg
+
+    def _goto_region(self, level: int, index: int):
+        from ..landscape import get_atlas
+
+        atlas = get_atlas(self.project)
+        rec = atlas.regions["levels"][level]["records"][index]
+        lab = atlas.regions["labels"][rec["realm"]][level]
+        hexes = np.nonzero(lab == index)[0]
+        lay = self.project.layout
+        hx, hy = lay.centers()
+        xs, ys = hx.ravel()[hexes], hy.ravel()[hexes]
+        w = max(float(xs.max() - xs.min()), float(ys.max() - ys.min()), lay.spacing_km * 4)
+        k_px = 1.15 * w / max(1, min(self.view.width(), self.view.height()))
+        self.view.center_on(0.5 * (xs.min() + xs.max()), 0.5 * (ys.min() + ys.max()), k_px)
 
     def open_river_catalog(self):
         hg = self._hydrography()

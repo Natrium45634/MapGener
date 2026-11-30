@@ -535,6 +535,8 @@ def hex_report(project: Project, col: int, row: int) -> HexReport:
         _minerals_section(project, col, row, sections)
     if getattr(project, "biosphere", None) is not None:
         _biosphere_section(project, col, row, sections)
+    if getattr(project, "biomes", None) is not None:
+        _landscape_section(project, col, row, sections)
 
     # -- coast and sea floor -------------------------------------------------------------------
     s = Section("sea", "Берег и дно моря")
@@ -883,6 +885,46 @@ def _biosphere_section(project, col, row, sections) -> None:
     if parts:
         s.add("Возобновляемые ресурсы", "; ".join(parts) + " (потенциал, не добыча)")
     s.add("Качество", f"история {rep['quality']}; параметры предварительные; аналоги — не виды")
+    sections.append(s)
+
+
+def _landscape_section(project, col, row, sections) -> None:
+    """TZ 6.1: composition of the hex (statistical terrain units, no position inside the
+    hex), its natural regions L1-L5 and the province summary — from the cached atlas only
+    (the atlas is computed by the «Ландшафты» / «Районирование» tabs, never on a click)."""
+    s = Section("landscape", "Ландшафт и природный район (6.1)")
+    cache = getattr(project, "_landscape_atlas", None) or {}
+    atlas = next((a for k, a in cache.items() if k[0] == "actual"), None)
+    if atlas is None:
+        s.add("Атлас", "ещё не рассчитан: откройте вкладку «Ландшафты» или «Районирование»")
+        sections.append(s)
+        return
+    h = int(row) * project.layout.width + int(col)
+    comp = atlas.hex_composition(h)
+    tot = sum(a for _c, a in comp) or 1.0
+    for c, a in comp[:5]:
+        s.add(f"{100 * a / tot:.0f} %", atlas.class_label(int(c)))
+    if len(comp) > 5:
+        rest = sum(a for _c, a in comp[5:])
+        s.add(f"{100 * rest / tot:.0f} %", f"ещё {len(comp) - 5} типов")
+    hs = atlas.hex
+    if hs["mosaic"][h]:
+        s.add("Мозаика", "лидер < 60 % площади или близок ко второму")
+    if hs["unknown_km2"][h] > 0:
+        s.add("Нет данных", f"{100 * hs['unknown_km2'][h] / tot:.0f} % площади")
+    s.add("Разнообразие", f"exp(H) = {hs['effective_types'][h]:.2f} типа")
+    from .landscape.passport import LEVEL_RU, region_title
+
+    for realm in ("land", "inland_water", "marine"):
+        lab = atlas.regions.get("labels", {}).get(realm, {})
+        for lv in (1, 3, 5):
+            if lv in lab and lab[lv][h] >= 0:
+                rec = atlas.regions["levels"][lv]["records"][int(lab[lv][h])]
+                s.add(
+                    f"L{lv} {LEVEL_RU[lv]}",
+                    f"{region_title(atlas, rec)}; {rec['area_km2']:,.0f} км²".replace(",", " "),
+                )
+    s.add("Носитель", "доли терраин-юнитов 4.7: положение участков внутри гекса не разрешено")
     sections.append(s)
 
 
