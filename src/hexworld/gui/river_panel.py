@@ -151,7 +151,11 @@ class RiverPanel(QWidget):
             ("длина главного русла", _n(L / 1000, unit="км") + " (по графу; ± шаг гекса)"),
             ("расход в устье", _n(r["q_m3s"], "{:,.1f}", "м³/с")),
             ("площадь бассейна", _n(r["area_km2"], unit="км²")),
-            ("исток", f"x {_n(hx[head])} км, y {_n(hy[head])} км, {_n(r['z_head_m'])} м"),
+            (
+                "исток",
+                f"x {_n(hx[head])} км, y {_n(hy[head])} км, {_n(r['z_head_m'])} м"
+                + (", втекает из-за края карты" if r.get("head_kind") == "boundary_inlet" else ""),
+            ),
             (
                 "устье",
                 f"x {_n(hx[mouth])} км, y {_n(hy[mouth])} км, "
@@ -174,6 +178,9 @@ class RiverPanel(QWidget):
                 + (" — неполный бассейн, без мирового ранга" if r["partial"] else ""),
             ),
         ]
+        if r.get("imported_m3s"):
+            rows.append(("приток воды из-за края карты", _n(r["imported_m3s"], "{:,.1f}", "м³/с")
+                         + " (учтён один раз, уже входит в расход)"))  # fmt: skip
         if delta:
             rows.append(("рукава дельты", f"{len(delta['branches']) + 1} (главный "
                          f"{100 * delta['main_fraction']:.0f} % расхода)"))  # fmt: skip
@@ -214,6 +221,15 @@ class RiverPanel(QWidget):
             "<p style='color:gray'>геометрия русел — схема по гексам (пересечения на "
             "общих сторонах гексов), не измеренная долина; параметры предварительные</p>"
         )
+        prov = hg.quality.get("provenance", "")
+        if prov.startswith("legacy"):
+            parts.append("<p style='color:gray'>старое сохранение (до 6.1.2): сеть пересобрана "
+                         "из сохранённых направлений стока и расхода, сохранённые данные не "
+                         "изменены; старые линии — оверлей «Старые линии рек»</p>")  # fmt: skip
+        planform = rec.get("planform")
+        if planform == "unresolved":
+            parts.append("<p style='color:gray'>меандры этого участка мельче гекса — форма в "
+                         "плане не разрешена, линия схематична</p>")  # fmt: skip
         self.text.setHtml("".join(parts))
 
 

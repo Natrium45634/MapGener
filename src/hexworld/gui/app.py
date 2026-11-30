@@ -348,8 +348,9 @@ class MainWindow(QMainWindow):
         self._river_mode = "system"
         self.view.riverClicked.connect(self._on_river_clicked)
         self.river_panel.modeChanged.connect(self._on_river_mode)
-        self.river_panel.onlyTributary.connect(lambda: self._on_river_mode("tributary"))
-        self.river_panel.clearRequested.connect(lambda: self._on_river_clicked(-1, -1))
+        # bound methods, not lambdas over ``self`` (PySide6 corrupted the heap at exit)
+        self.river_panel.onlyTributary.connect(self._on_only_tributary)
+        self.river_panel.clearRequested.connect(self._on_river_clear)
         self.river_panel.catalogRequested.connect(self.open_river_catalog)
         self.river_panel.profileRequested.connect(self.open_river_profile)
         self.river_panel.exportRequested.connect(self.export_hydrography)
@@ -2180,6 +2181,12 @@ class MainWindow(QMainWindow):
             return
         self._river_click = (int(reach), int(cell))
         self._apply_river_selection()
+
+    def _on_only_tributary(self):
+        self._on_river_mode("tributary")
+
+    def _on_river_clear(self):
+        self._on_river_clicked(-1, -1)
 
     def _on_river_mode(self, mode: str):
         self._river_mode = mode

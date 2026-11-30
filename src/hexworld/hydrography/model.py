@@ -64,6 +64,7 @@ FORMS_RU = {"straight_confined": "прямое в ущелье", "step_pool_moun
 MOUTH_RU = {"simple_mouth": "простое устье", "delta": "дельта",
             "delta_candidate": "возможная дельта (мало данных)", "estuary": "эстуарий",
             "lake_mouth": "впадает в озеро", "inland_sink": "бессточная котловина",
+             "boundary_inlet": "втекает из-за края карты",
             "terminal_lake": "бессточное озеро", "boundary_exit": "уходит за край карты",
             "confluence": "впадает в реку", "unknown": "нет данных"}  # fmt: skip
 
@@ -171,6 +172,7 @@ class Hydrography:
     sea: np.ndarray | None = None
     lake: np.ndarray | None = None
     index: object = None
+    q: np.ndarray | None = None  # owner discharge per cell, m³/s (read-only copy)
     version: str = HYDROGRAPHY_VERSION
 
     # -- queries --------------------------------------------------------------------------
@@ -397,6 +399,19 @@ def build_hydrography(inp: dict) -> Hydrography:
             }
         )
 
+    # -- water entering the window across its edge (T13, contract C07) -------------------
+    # the owner already added it to its discharge exactly once; the network only marks the
+    # inlet ports and how much of a reach's water comes from outside (never adds it again)
+    inflow = np.asarray(inp.get("external_inflow", np.zeros(n)), dtype=np.float64).ravel()
+    inflow = np.where(land & np.isfinite(inflow), np.maximum(inflow, 0.0), 0.0)
+    imported = accumulate_levels(lv, rc, inflow) if inflow.any() else np.zeros(n)
+    for rec in reaches:
+        cells = reach_cells[reach_ptr[rec["id"]] : reach_ptr[rec["id"] + 1]]
+        rec["inlet_m3s"] = float(inflow[cells].sum())
+        rec["imported_upstream_m3s"] = float(imported[rec["last_cell"]])
+        if not rec["upstream"] and inflow[rec["first_cell"]] > 0 and rec["head_kind"] == "source":
+            rec["head_kind"] = "boundary_inlet"
+
     # -- systems = the owner's basin partition (terminal per basin) ------------------------
     sys_ids = np.unique(basin[land & (basin >= 0)])
     sys_index = {int(b): i for i, b in enumerate(sys_ids.tolist())}
@@ -463,6 +478,7 @@ def build_hydrography(inp: dict) -> Hydrography:
                 "system": int(system_of_cell[mouth_cell]),
                 "z_head_m": float(z[head]),
                 "z_mouth_m": float(z[mouth_cell]),
+                "imported_m3s": float(mouth_r["imported_upstream_m3s"]),
             }
         )
     for r in rivers:
@@ -628,6 +644,8 @@ def build_hydrography(inp: dict) -> Hydrography:
                                           for t in rivers[k]["trunk"]))  # fmt: skip
     for r in rivers:
         r["partial"] = bool(systems[r["system"]]["partial"]) if r["system"] >= 0 else True
+        # water from beyond the window: the basin continues outside, no world rank (T14)
+        r["partial"] = r["partial"] or r["imported_m3s"] > 0.0
         r["size_class"] = size_class(r["q_m3s"])
         r["size_label"] = Q_LABELS[r["size_class"]]
         trunk_regimes = [reaches[k]["regime"] for k in r["trunk"]]
@@ -648,6 +666,9 @@ def build_hydrography(inp: dict) -> Hydrography:
         if monthly
         else "unknown (no 4.5 monthly water balance)",
         "monthly_missing_land_cells": missing_cells,
+        # inflow across the window edge, counted once at its inlet cells (C07, T13)
+        "imported_inflow_m3s": float(inflow.sum()),
+        "inlet_cells": int((inflow > 0).sum()),
     }
     quality = {
         "channels": int(channel.sum()),
@@ -662,7 +683,7 @@ def build_hydrography(inp: dict) -> Hydrography:
     return Hydrography(shape, spacing, rc, channel, below, reach_of, reach_ptr, reach_cells,
                        reaches, rivers, systems, system_of_cell, catchment_river, lakes, ptr,
                        idx, monthly, ledger, quality, dict(inp.get("overrides", {})),
-                       z=z, sea=~land, lake=lake)  # fmt: skip
+                       z=z, sea=~land, lake=lake, q=q)  # fmt: skip
 
 
 def _hydraulic(q):
@@ -825,6 +846,7 @@ def inputs_from_project(project) -> dict:
         "wave_exposure": L.get("wave_exposure"),
         "tidal_range": L.get("tidal_range_m"),
         "snowmelt_share": L.get("snowmelt_share"),
+        "external_inflow": L.get("external_inflow_m3_s"),
         "landmass_id": L.get("landmass_id"),
         "lakes": h.lakes,
         "overrides": dict(getattr(h, "river_name_overrides", {}) or {}),
@@ -848,6 +870,16 @@ def get_hydrography(project) -> Hydrography | None:
         hg.overrides = dict(getattr(project.hydro, "river_name_overrides", {}) or {})
         return hg
     hg = build_hydrography(inputs_from_project(project))
+    saved = getattr(project.hydro, "hydrography_saved_version", None)
+    if saved is None:
+        hg.quality["provenance"] = "built from the hydrology owner fields of this session"
+    elif saved == "pre-6.1.2":
+        hg.quality["provenance"] = (
+            "legacy save (older than 6.1.2): network rebuilt from the saved receivers and "
+            "discharge; saved data unchanged"
+        )
+    else:
+        hg.quality["provenance"] = f"rebuilt from saved owner fields (saved with {saved})"
     from .geometry import build_geometry
 
     build_geometry(hg, project.layout)

@@ -51,6 +51,9 @@ class VectorLayer:
     size_km: float = 0.0
     #: Line style: "solid", "dash" (seasonal / drying rivers), "dot" (unknown data).
     style: str = "solid"
+    #: Display levels of detail of the lines (TZ 6.1.2 T51): ``((tol_km, xs, ys), ...)``,
+    #: simplified with fixed anchors; the map picks the coarsest level below one pixel.
+    lod: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -1928,14 +1931,25 @@ def _river_vectors(project: Project, min_discharge: float = 0.0) -> list[VectorL
     if hg is None:
         return []
     groups: dict[tuple[float, str], tuple[list, list]] = {}
+    lods: dict[tuple[float, str], list] = {}
+
+    def put(key, xs, ys, lod):
+        g = groups.setdefault(key, ([], []))
+        g[0].append(xs)
+        g[1].append(ys)
+        levels = lods.setdefault(key, [])
+        for i, (tol, lx, ly) in enumerate(lod or ()):
+            if i == len(levels):
+                levels.append((tol, [], []))
+            levels[i][1].append(lx)
+            levels[i][2].append(ly)
+
     for rec in hg.reaches:
         if rec["q_m3s"] < min_discharge or rec.get("xs") is None or len(rec["xs"]) < 2:
             continue
         style = _river_style(rec["regime"])
         w = round(float(rec["stroke_px"]) * 4.0) / 4.0
-        g = groups.setdefault((w, style), ([], []))
-        g[0].append(rec["xs"])
-        g[1].append(rec["ys"])
+        put((w, style), rec["xs"], rec["ys"], rec.get("lod"))
     for r in hg.rivers:
         d = r.get("delta")
         if not d or r["q_m3s"] < min_discharge:
@@ -1944,22 +1958,34 @@ def _river_vectors(project: Project, min_discharge: float = 0.0) -> list[VectorL
         style = _river_style(hg.reaches[r["trunk"][-1]]["regime"])
         for br in d["branches"]:
             w = round(float(stroke_px(br["q_m3s"])) * 4.0) / 4.0
-            g = groups.setdefault((w, style), ([], []))
-            g[0].append(br["xs"])
-            g[1].append(br["ys"])
+            put((w, style), br["xs"], br["ys"], br.get("lod"))
     out = []
     for (w, style), (xs, ys) in sorted(groups.items()):
         color = RIVER_RGB if style == "solid" else RIVER_DRY_RGB
+        lod = lods.get((w, style), [])
+        lod = tuple(lv for lv in lod if len(lv[1]) == len(xs))  # every line at every level
         out.append(VectorLayer("lines", xs, ys, color, w, True, f"rivers_{w:g}_{style}",
-                               style=style))  # fmt: skip
+                               style=style, lod=lod))  # fmt: skip
     return out
 
 
-def _vectors_hydrology(project, mode, overlays):
-    if "rivers" not in overlays:
+def _legacy_river_vectors(project) -> list[VectorLayer]:
+    """The pre-6.1.2 river segments of the hydrology owner, as saved (T84 legacy view):
+    centre-to-centre polylines, one grey width, only for comparison."""
+    segs = getattr(project.hydro, "rivers", None) or []
+    xs = [np.asarray(s["x_km"], dtype=np.float64) for s in segs if len(s.get("x_km", ())) >= 2]
+    ys = [np.asarray(s["y_km"], dtype=np.float64) for s in segs if len(s.get("x_km", ())) >= 2]
+    if not xs:
         return []
+    return [VectorLayer("lines", xs, ys, (120, 120, 120), 1.0, True, "legacy_rivers")]
+
+
+def _vectors_hydrology(project, mode, overlays):
+    out = _legacy_river_vectors(project) if "legacy_rivers" in overlays else []
+    if "rivers" not in overlays:
+        return out
     minimum = 0.0 if "small_rivers" in overlays else 100.0
-    return _river_vectors(project, minimum)
+    return out + _river_vectors(project, minimum)
 
 
 def _legend_hydrology(project: Project, mode: str) -> list[LegendItem]:
@@ -2193,6 +2219,7 @@ register_view(
         overlays=(
             Option("rivers", "Реки", True),
             Option("small_rivers", "Малые реки", True),
+            Option("legacy_rivers", "Старые линии рек (до 6.1.2, для сравнения)", False),
             Option("lakes", "Озёра", True),
             Option("coast", "Берег", True),
         ),

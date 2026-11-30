@@ -40,6 +40,12 @@ def _bez(a, c, b):
     return (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t**2 * b
 
 
+def _near(a, b) -> bool:
+    return abs(a[0] - b[0]) <= 1e-8 + 1e-5 * abs(b[0]) and abs(a[1] - b[1]) <= 1e-8 + 1e-5 * abs(
+        b[1]
+    )
+
+
 def reach_polyline(cells, start, end, cx, cy):
     """Points (x, y km) of a reach through ``cells`` from point ``start`` to ``end``."""
     pts = [np.asarray(start, dtype=np.float64)]
@@ -53,10 +59,10 @@ def reach_polyline(cells, start, end, cx, cy):
             b = 0.5 * (centre + np.array([cx[n2], cy[n2]]))
         else:
             b = np.asarray(end, dtype=np.float64)
-            if np.allclose(b, centre):
+            if _near(b, centre):
                 pts.append(b)
                 break
-        if np.allclose(a, centre):
+        if _near(a, centre):
             pts.append(b)  # from the centre (source / junction) straight to the side
         else:
             pts.extend(_bez(a, centre, b))
@@ -104,10 +110,87 @@ def build_geometry(hg, layout) -> None:
             if rec["mouth_kind"] == "boundary_exit":
                 xs, ys = np.append(xs, end[0]), np.append(ys, end[1])
         rec["xs"], rec["ys"] = xs.astype(np.float64), ys.astype(np.float64)
-        rec["length_geometry_m"] = float(np.hypot(np.diff(xs), np.diff(ys)).sum() * 1000.0)
         rec["geometry_quality"] = "illustrative"
+        _meanders(hg, layout, r, rec)
+        rec["length_geometry_m"] = float(
+            np.hypot(np.diff(rec["xs"]), np.diff(rec["ys"])).sum() * 1000.0
+        )
     _deltas(hg, layout, cx, cy)
+    from .lod import build_lod, validate_crossings
+
+    validate_crossings(hg, layout)
+    build_lod(hg, layout.spacing_km)
     hg.index = SegmentIndex(hg, layout.spacing_km)
+
+
+# -- channel planform (T71, T72) ---------------------------------------------------------------
+#: meander wavelength in channel widths (Leopold & Wolman: 10-14) and amplitude / wavelength [К]
+MEANDER_WAVELENGTH_W = 11.0
+MEANDER_AMPLITUDE = 0.3
+#: meanders are drawn only when one wavelength spans at least this share of a hex [К]
+MEANDER_MIN_WAVELENGTH_HEX = 0.6
+
+
+def _meanders(hg, layout, r, rec):
+    """Meanders of a low-gradient alluvial reach, only where they are resolvable.
+
+    The wavelength is physical (``11 * width``, the owner's hydraulic width), never a free
+    sine: on a coarse grid (wavelength below ~0.6 hex) the planform is not resolvable and
+    the line stays the illustrative path, flagged ``planform: unresolved``. Confined
+    canyons and mountain reaches always stay straight in their corridor (T72). The offset
+    is zero at the anchors and never leaves the reach's own hexes (no divide crossing, T71).
+    """
+    form = rec.get("form")
+    if form in ("straight_confined", "step_pool_mountain"):
+        rec["planform"] = "confined"
+        return
+    if form != "meandering_alluvial":
+        rec["planform"] = "not_meandering"
+        return
+    lam = MEANDER_WAVELENGTH_W * float(rec.get("width_m") or 0.0) / 1000.0  # km
+    rec["meander_wavelength_km"] = lam
+    if lam < MEANDER_MIN_WAVELENGTH_HEX * layout.spacing_km or len(rec["xs"]) < 2:
+        rec["planform"] = "unresolved"
+        return
+    xs, ys = rec["xs"], rec["ys"]
+    seg = np.hypot(np.diff(xs), np.diff(ys))
+    s = np.r_[0.0, np.cumsum(seg)]
+    total = float(s[-1])
+    if total < lam:
+        rec["planform"] = "unresolved"
+        return
+    step = lam / 10.0
+    ss = np.linspace(0.0, total, max(int(total / step) + 1, 3))
+    bx, by = np.interp(ss, s, xs), np.interp(ss, s, ys)
+    tx, ty = np.gradient(bx), np.gradient(by)
+    norm = np.maximum(np.hypot(tx, ty), 1e-12)
+    nx, ny = -ty / norm, tx / norm
+    phase = (int(rec["first_cell"]) % 997) / 997.0 * 2.0 * math.pi  # fixed per reach
+    taper = np.clip(np.sin(np.pi * ss / total), 0.0, 1.0) ** 0.5  # anchors fixed
+    amp = MEANDER_AMPLITUDE * lam * np.sin(2.0 * math.pi * ss / lam + phase) * taper
+    allowed = set(hg.reach_cells_of(r).tolist())
+    if rec["next_reach"] >= 0:
+        allowed.add(int(hg.reach_cells_of(rec["next_reach"])[0]))
+    t = int(hg.receiver[rec["last_cell"]])
+    allowed.add(t)
+    w = layout.width
+    for _ in range(4):  # shrink the offset until every point stays in the reach's hexes
+        px, py = bx + nx * amp, by + ny * amp
+        col, row = layout.world_to_offset(px, py)
+        col, row = np.asarray(col, dtype=np.int64), np.asarray(row, dtype=np.int64)
+        okc = layout.inside(col, row)
+        cell = np.where(okc, row * w + col, -1)
+        bad = np.array([c not in allowed for c in cell.tolist()])
+        if not bad.any():
+            break
+        amp = np.where(bad, amp * 0.5, amp)
+    else:
+        amp = np.where(bad, 0.0, amp)
+        px, py = bx + nx * amp, by + ny * amp
+    px[0], py[0], px[-1], py[-1] = xs[0], ys[0], xs[-1], ys[-1]
+    rec["xs"], rec["ys"] = px, py
+    rec["planform"] = "meandering"
+    rec["geometry_quality"] = "illustrative_meanders"
 
 
 # -- deltas ------------------------------------------------------------------------------------
@@ -212,8 +295,15 @@ def _deltas(hg, layout, cx, cy):
                       "storage_change_kg_yr": 0.0,
                       "deposited_bulk_m3_yr": dep / (SEDIMENT_DENSITY * (1.0 - POROSITY)),
                       "trapping_fraction": DELTA_TRAPPING, "status": "proxy [К]"}  # fmt: skip
+        # one shared catchment (T75): every branch carries a share of the apex basin, the
+        # union is the apex basin itself, counted once (never the sum of the branches)
+        a_apex = float(hg.reaches[last]["area_km2"])
+        for br in branches:
+            br["effective_area_km2"] = a_apex * br["fraction"]
         r["delta"] = {"apex_cell": int(apex), "branches": branches, "main_fraction": main_f,
                       "q_apex_m3s": q_apex, "sediment": budget,
+                      "union_area_km2": a_apex,
+                      "main_effective_area_km2": a_apex * main_f,
                       "geometry": "illustrative on existing land; shoreline unchanged"}  # fmt: skip
 
 

@@ -503,7 +503,8 @@ class GlobeDialog(QDialog):
         for key, title in PREVIEW_VIEWS:
             if views.VIEWS[key].availability(project)[0]:
                 self.view.addItem(title, key)
-        self.view.currentIndexChanged.connect(lambda _i: self.redraw())
+        # a bound method, not a lambda over ``self`` (PySide6 corrupted the heap at exit)
+        self.view.currentIndexChanged.connect(self._on_layer)
         top.addWidget(self.view)
         top.addStretch(1)
         lay.addLayout(top)
@@ -531,6 +532,9 @@ class GlobeDialog(QDialog):
                 self.project, key, spec.default_mode(), spec.default_overlays()
             )
         return self._rgb_cache[key]
+
+    def _on_layer(self, _i: int):
+        self.redraw()
 
     def redraw(self):
         from ..globe import render_globe

@@ -366,6 +366,9 @@ class HydroData:
     timings: dict[str, float] = field(default_factory=dict)
     #: User names of rivers (TZ 6.1.2): {river key: name}; display only, saved with the world.
     river_name_overrides: dict = field(default_factory=dict)
+    #: version of the river network the save was written with (None: older than 6.1.2,
+    #: the network is rebuilt from the saved owner fields, T84)
+    hydrography_saved_version: str | None = None
 
     def content_hashes(self) -> dict[str, str]:
         return {

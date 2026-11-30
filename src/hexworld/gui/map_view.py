@@ -133,6 +133,7 @@ class MapView(QWidget):
         self._vector_paths: list | None = None
         self._boundary_paths: list | None = None
         self._level_cache: dict = {}  # zoom-dependent paths (points, arrows)
+        self._lod_cache: dict = {}  # river lines per level of detail (kept across zooms)
         self._drag = None
         self._moved = False
         self._hover_hex = None
@@ -187,6 +188,7 @@ class MapView(QWidget):
         self._vector_paths = None
         self._boundary_paths = None
         self._level_cache.clear()
+        self._lod_cache.clear()
         self._hover_hex = None
 
     def select_hex(self, hexagon: tuple[int, int] | None):
@@ -671,7 +673,7 @@ class MapView(QWidget):
                     pen.setStyle(Qt.PenStyle.DotLine)
                 painter.setPen(pen)
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-                self._vector_paths[i].draw(painter, view)
+                self._lod_paths(i, layer, bounds).draw(painter, view)
             else:
                 path = self._points_path(i, layer, grow, view)
                 if path is None:
@@ -683,6 +685,33 @@ class MapView(QWidget):
                 painter.drawPath(path)
         painter.restore()
         painter.setBrush(Qt.BrushStyle.NoBrush)
+
+    def _lod_paths(self, i, layer, bounds):
+        """Chunked paths of a line layer at the coarsest level of detail whose error stays
+        below half a pixel (T51); every line exists at every level, anchors fixed."""
+        lod = getattr(layer, "lod", ()) or ()
+        half_px = 0.5 * self._km_per_px
+        level = -1
+        for j, (tol, _xs, _ys) in enumerate(lod):
+            if tol <= half_px:
+                level = j
+        if level < 0:
+            return self._vector_paths[i]
+        key = (i, level)
+        cached = self._lod_cache.get(key)
+        if cached is None:
+            _tol, xs, ys = lod[level]
+            cached = _chunk_lines(zip(xs, ys, strict=True), bounds)
+            self._lod_cache[key] = cached
+        return cached
+
+    def lod_level(self, layer) -> int:
+        """Index of the level of detail drawn now (-1 = full geometry)."""
+        level = -1
+        for j, (tol, _xs, _ys) in enumerate(getattr(layer, "lod", ()) or ()):
+            if tol <= 0.5 * self._km_per_px:
+                level = j
+        return level
 
     def _points_path(self, i, layer, grow, view: QRectF):
         """Circles of a point layer for the current zoom; cached per zoom level."""

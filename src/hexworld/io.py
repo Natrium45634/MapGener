@@ -235,9 +235,16 @@ def _write_v4_data(project: Project, path: Path) -> None:
             "basins": h.basins,
             "landmasses": h.landmasses,
             "river_name_overrides": dict(getattr(h, "river_name_overrides", {}) or {}),
+            "hydrography_version": _hydrography_version(),
         },
     )
     _write_json(path / "rivers.geojson", rivers_geojson(project))
+
+
+def _hydrography_version() -> str:
+    from .hydrography.model import HYDROGRAPHY_VERSION
+
+    return HYDROGRAPHY_VERSION
 
 
 def rivers_geojson(project: Project) -> dict:
@@ -1905,6 +1912,7 @@ def _load_hydro(project: Project, path: Path, manifest: dict, config, verify) ->
         warnings=list(doc.get("warnings", [])),
         timings=dict(doc.get("timings_s", {})),
         river_name_overrides=dict(doc.get("river_name_overrides", {}) or {}),
+        hydrography_saved_version=doc.get("hydrography_version") or "pre-6.1.2",
     )
     if verify:
         actual = hydro.content_hashes()
