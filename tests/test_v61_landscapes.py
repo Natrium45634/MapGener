@@ -708,3 +708,39 @@ def test_t57_gradual_chain_is_stopped_by_the_dispersion_gate():
             break
         acc = _merge(acc, r, 100 + k)
     assert blocked_at is not None and blocked_at < 10  # A is not merged with Z
+
+
+def test_t84_background_build_cancel_keeps_last_valid_state(world):
+    pytest.importorskip("PySide6")
+    import os
+    import time
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    os.environ["HEXWORLD_NO_START_DIALOG"] = "1"
+    from PySide6.QtWidgets import QApplication
+
+    from hexworld.gui.app import MainWindow
+    from hexworld.landscape import cached_atlas
+
+    app = QApplication.instance() or QApplication([])
+    p, _atlas, _ = world
+    p._landscape_atlas = {}
+    w = MainWindow()
+    w._show_project(p, "test")
+
+    def wait():
+        t0 = time.time()
+        while getattr(w, "_atlas_worker", None) is not None and time.time() - t0 < 300:
+            app.processEvents()
+            time.sleep(0.01)
+
+    w.tabs.setCurrentIndex(w._view_ids.index("landscapes"))
+    assert w._atlas_worker is not None  # computed in the background, the window stays live
+    w._atlas_worker.cancel()
+    wait()
+    assert cached_atlas(p) is None  # cancelled: nothing half-built is stored
+    w._apply_view()
+    wait()
+    assert cached_atlas(p) is not None  # finished: swapped in whole
+    assert w.view.view_id == "landscapes"
+    w.close()

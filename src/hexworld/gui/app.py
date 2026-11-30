@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QProgressBar,
+    QProgressDialog,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -877,9 +878,86 @@ class MainWindow(QMainWindow):
         (overlays.add if on else overlays.discard)(overlay_id)
         self._apply_view()
 
+    LANDSCAPE_VIEWS = ("landscapes", "natural_regions", "coasts_marine")
+
+    def _atlas_views_missing(self, spec, mode) -> list:
+        """Atlas views a landscape tab needs that are not cached yet."""
+        if spec.id not in self.LANDSCAPE_VIEWS or self.project is None:
+            return []
+        if getattr(self.project, "biomes", None) is None:
+            return []
+        from ..landscape import cached_atlas
+
+        need = ["actual"] + (["potential"] if mode == "potential" else [])
+        return [v for v in need if cached_atlas(self.project, v) is None]
+
+    def _build_atlas_then_apply(self, views_needed):
+        """Build the atlas in the background (progress, cancel); the map keeps showing the
+        last valid state until the new atlas is swapped in whole (TZ 6.1 §§14-16)."""
+        if getattr(self, "_atlas_worker", None) is not None:
+            return
+        from ..landscape import build_for, store_atlas
+
+        project = self.project
+
+        def job(report):
+            out = {}
+            for i, v in enumerate(views_needed):
+
+                def sub(stage, frac, i=i):
+                    report(stage, (i + frac) / len(views_needed))
+
+                out[v] = build_for(project, v, report=sub)
+            return out
+
+        dlg = QProgressDialog("Расчёт ландшафтного атласа…", "Отмена", 0, 1000, self)
+        dlg.setWindowTitle("Ландшафты (6.1)")
+        dlg.setMinimumDuration(0)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        worker = Worker(job, self)
+        self._atlas_worker = worker
+        names = {"landscape_hydrography": "реки", "landscape_morphometry": "рельеф",
+                 "landscape_axes": "оси природы", "landscape_classes": "классы",
+                 "landscape_composition": "состав гексов", "landscape_regions": "районирование",
+                 "landscape_thematic": "тематические связи"}  # fmt: skip
+
+        def on_progress(stage, frac):
+            dlg.setLabelText(f"Расчёт ландшафтного атласа: {names.get(stage, stage)}…")
+            dlg.setValue(int(1000 * frac))
+
+        def done():
+            self._atlas_worker = None
+            dlg.close()
+
+        def ok(result):
+            done()
+            if self.project is project:
+                for v, a in result.items():
+                    store_atlas(project, v, a)
+                self._apply_view()
+
+        def cancelled():
+            done()
+            self.statusBar().showMessage("Расчёт атласа отменён: карта не изменилась", 6000)
+
+        def failed(msg):
+            done()
+            QMessageBox.warning(self, "Ландшафты", msg)
+
+        worker.progress.connect(on_progress)
+        worker.succeeded.connect(ok)
+        worker.cancelled.connect(cancelled)
+        worker.failed.connect(failed)
+        dlg.canceled.connect(worker.cancel)
+        worker.start()
+
     def _apply_view(self):
         spec = self.current_view()
         mode, overlays = self._view_state[spec.id]
+        missing = self._atlas_views_missing(spec, mode)
+        if missing:
+            self._build_atlas_then_apply(missing)
+            return
         if getattr(spec, "months", False):
             overlays = set(overlays) | {f"month:{int(self.month_box.currentData() or 0)}"}
         self.view.set_view(spec.id, mode, overlays)
@@ -2223,14 +2301,16 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Атлас ландшафтов",
                                     "Нужны биомы 5.0 и топоклимат 4.7 этого мира.")  # fmt: skip
             return
-        from ..landscape import get_atlas
+        from ..landscape import cached_atlas
         from .atlas_dialog import AtlasDialog
 
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            atlas = get_atlas(self.project)
-        finally:
-            QApplication.restoreOverrideCursor()
+        atlas = cached_atlas(self.project)
+        if atlas is None:
+            # computed in the background first; open the atlas again when it is ready
+            self._build_atlas_then_apply(["actual"])
+            self.statusBar().showMessage("Атлас рассчитывается; откройте его снова после расчёта",
+                                         8000)  # fmt: skip
+            return
         dlg = AtlasDialog(self.project, atlas, self._hydrography(), self)
         dlg.regionChosen.connect(self._goto_region)
         dlg.show()

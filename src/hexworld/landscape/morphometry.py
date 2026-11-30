@@ -22,6 +22,8 @@ from scipy import ndimage
 from scipy.signal import fftconvolve
 
 BIN_M = 50.0
+#: height bins convolved together (memory: BIN_CHUNK x grid x 16 bytes)
+BIN_CHUNK = 12
 TERRAIN_CLASSES = (
     "plain",
     "hills",
@@ -97,15 +99,27 @@ def window_stats(z, land, spacing_km, radius_km, min_spacings=2.0, quantiles=(0.
     hist = hist.reshape(nb, hc, wc)
     # physical size of a block: columns 1.5 * side = 0.866 spacing, rows = spacing
     k = _disc_kernel(radius_km, f * spacing_km * math.sqrt(3.0) / 2.0, f * spacing_km)
-    conv = fftconvolve(hist, k[None, :, :], mode="same", axes=(1, 2))
-    conv = np.maximum(conv, 0.0)
-    total = conv.sum(axis=0)
-    cum = np.cumsum(conv, axis=0)
+    # the merged histograms are convolved a few bins at a time (bounded memory on large
+    # worlds); the running cumulative count gives each quantile's bin exactly as one pass
+    total = np.maximum(fftconvolve(hist.sum(axis=0), k, mode="same"), 0.0)
+    cum = np.zeros((hc, wc))
+    idx = {q: np.full((hc, wc), nb - 1, dtype=np.int64) for q in quantiles}
+    found = {q: np.zeros((hc, wc), dtype=bool) for q in quantiles}
+    for b0 in range(0, nb, BIN_CHUNK):
+        part = np.maximum(
+            fftconvolve(hist[b0 : b0 + BIN_CHUNK], k[None], mode="same", axes=(1, 2)), 0.0
+        )
+        for j in range(part.shape[0]):
+            cum += part[j]
+            for q in quantiles:
+                hit = ~found[q] & (cum >= q * total - 1e-6)
+                idx[q][hit] = b0 + j
+                found[q] |= hit
+        del part
     centres = lo + (np.arange(nb) + 0.5) * BIN_M
     out_q = {}
     for q in quantiles:
-        idx = (cum < (q * total - 1e-6)[None]).sum(axis=0)
-        val = centres[np.clip(idx, 0, nb - 1)].astype(np.float32)
+        val = centres[idx[q]].astype(np.float32)
         val = np.where(total > 0.5, val, np.nan)
         out_q[q] = np.repeat(np.repeat(val, f, 0), f, 1)[:h, :w]
     # land-weighted mean and land share (block-exact sums, same disc)

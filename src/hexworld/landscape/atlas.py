@@ -312,9 +312,19 @@ def shoreline(project, cat, hydrography=None) -> dict:
 
 # -- the atlas -----------------------------------------------------------------------------------
 def build_atlas(
-    project, view: str = "actual", profile=None, catalog=None, regions=True, hydrography=None
+    project,
+    view: str = "actual",
+    profile=None,
+    catalog=None,
+    regions=True,
+    hydrography=None,
+    report=None,
 ) -> LandscapeAtlas:
+    """Build the atlas. ``report(stage, fraction)`` (optional) is called between stages; it
+    may raise to cancel (the GUI worker does), nothing is stored until the build ends."""
+    report = report or (lambda _stage, _fraction: None)
     t0 = time.perf_counter()
+    report("landscape_hydrography", 0.0)
     cat = catalog or load_catalog()
     prof = profile or load_profile()
     tim = {}
@@ -323,12 +333,15 @@ def build_atlas(
 
         hydrography = get_hydrography(project)
     tim["hydrography"] = time.perf_counter() - t0
+    report("landscape_morphometry", 0.05)
     t = time.perf_counter()
     morph = morphometry(project, prof)
     tim["morphometry"] = time.perf_counter() - t
+    report("landscape_axes", 0.15)
     t = time.perf_counter()
     sup = ax.build(project, morph, prof, cat, view=view, hydrography=hydrography)
     tim["axes"] = time.perf_counter() - t
+    report("landscape_classes", 0.22)
     t = time.perf_counter()
     primary, accepted, unres, unres_first = _classify_surface(cat, sup)
     codes = sup["codes"]
@@ -350,6 +363,7 @@ def build_atlas(
         }
     )
     tim["classify"] = time.perf_counter() - t
+    report("landscape_composition", 0.35)
     t = time.perf_counter()
     n = sup["n_hex"]
     comp = composition_csr(sup["hex"], cls, sup["area_km2"], n)
@@ -383,11 +397,13 @@ def build_atlas(
     if regions:
         from .regions import regionalize
 
+        report("landscape_regions", 0.4)
         t = time.perf_counter()
         atlas.regions = regionalize(project, atlas)
         tim["regions"] = time.perf_counter() - t
         from .thematic import thematic_links
 
+        report("landscape_thematic", 0.95)
         t = time.perf_counter()
         atlas.thematic = thematic_links(project, atlas, hydrography)
         tim["thematic"] = time.perf_counter() - t
