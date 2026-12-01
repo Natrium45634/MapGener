@@ -1226,6 +1226,38 @@ def cmd_civ_potential(args) -> int:
     return 0
 
 
+def cmd_ai_export(args) -> int:
+    """TZ 6.1.4: passport 00_WORLD.md + thematic PNG maps for AI analysis (read only)."""
+    import json as _json
+
+    from .aiexport import ExportRequest, run_export
+
+    project = load_project(args.project)
+    scope = None
+    if args.landmass is not None:
+        scope = {"kind": "landmass", "id": args.landmass}
+    elif args.bbox:
+        scope = {"kind": "bbox", "km": args.bbox}
+    req = ExportRequest(profile=args.profile, era_a=args.era_a, era_b=args.era_b, scope=scope,
+                        maps=args.maps or None, include_seed=args.seed, include_zip=args.zip,
+                        include_json=args.json, folder_name=args.name)  # fmt: skip
+    s = run_export(project, req, args.out)
+    print(s["folder"])
+    for f in s["files"]:
+        print(f"  {f}  {s['bytes'][f]:,} B".replace(",", " "))
+    print(
+        f"passport: {s['chars']} chars, {s['utf8_bytes']} UTF-8 bytes; maps {s['maps']} x "
+        f"{s['frame'][0]}x{s['frame'][1]} px; {s['seconds']:.1f} s"
+    )
+    if s["warnings"]:
+        print("warnings: " + "; ".join(s["warnings"]))
+    print(f"natural hash unchanged: {s['hash_before'] == s['hash_after']}")
+    if args.summary:
+        keep = {k: v for k, v in s.items() if k != "passport"}
+        print(_json.dumps(keep, ensure_ascii=False, default=str))
+    return 0
+
+
 def cmd_origin_screen(args) -> int:
     """TZ 6.0.1: the environmental screen of the cradle (no probability without lineage)."""
     from .civ import analyze
@@ -1527,6 +1559,29 @@ def build_parser() -> argparse.ArgumentParser:
     og.add_argument("project")
     og.add_argument("--top", type=int, default=10)
     og.set_defaults(func=cmd_origin_screen)
+    ai = sub.add_parser("ai-export", help="passport + maps for AI analysis (6.1.4)")
+    ai.add_argument("project")
+    ai.add_argument("out", help="parent folder of the package")
+    ai.add_argument(
+        "--profile", default="standard", choices=("quick", "standard", "regional", "extended")
+    )
+    ai.add_argument("--era-a", default="classical_iron")
+    ai.add_argument("--era-b", default="early_industrial")
+    ai.add_argument("--landmass", type=int, default=None, help="scope: one land mass id")
+    ai.add_argument(
+        "--bbox",
+        type=float,
+        nargs=4,
+        metavar=("X0", "Y0", "X1", "Y1"),
+        help="scope: window in world km",
+    )
+    ai.add_argument("--maps", nargs="*", default=None, help="map file names to draw")
+    ai.add_argument("--name", default=None, help="package folder name")
+    ai.add_argument("--zip", action="store_true")
+    ai.add_argument("--seed", action="store_true", help="write the seed into the passport")
+    ai.add_argument("--json", action="store_true", help="also 99_DATA.json (P1)")
+    ai.add_argument("--summary", action="store_true", help="print the summary as JSON")
+    ai.set_defaults(func=cmd_ai_export)
     se = sub.add_parser("section", help="vertical cross-section along a line (v4.6)")
     se.add_argument("project")
     for name in ("x0", "y0", "x1", "y1"):

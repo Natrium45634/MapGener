@@ -449,9 +449,22 @@ class CivDialog(QDialog):
         b = QPushButton("Экспорт анализа (JSON, CSV, GeoJSON в координатах мира)…")
         b.clicked.connect(self._export)
         v.addWidget(b)
+        ai = QPushButton("🤖 Экспорт для анализа ИИ (паспорт + карты)…")
+        ai.clicked.connect(self._ai_export)
+        v.addWidget(ai)
         self.eout = QTextBrowser()
         v.addWidget(self.eout, 1)
         self.tabs.addTab(w, "Экспорт")
+
+    def _ai_export(self):
+        from .ai_export_dialog import AIExportDialog
+
+        era = self.era.currentData()
+        dlg = AIExportDialog(self.project, self)
+        if era and era != dlg.era_a.currentData():
+            dlg.era_a.setCurrentIndex(max(0, dlg.era_a.findData(era)))
+        dlg.show()
+        self._ai_dialog = dlg
 
     def _export(self):
         folder = QFileDialog.getExistingDirectory(self, "Папка для экспорта анализа")

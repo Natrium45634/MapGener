@@ -428,6 +428,8 @@ class MainWindow(QMainWindow):
             tip="Контуры тел, лоты с единицами и ключами, план и журнал масс")  # fmt: skip
         act(world, "🌿 Экспорт природы 5.5 (JSON, CSV)…", self.export_biosphere,
             tip="Сводка, гексы, аналоги и ареалы, ресурсы, выбранный гекс")  # fmt: skip
+        act(world, "🤖 Экспорт для анализа ИИ…", self.open_ai_export, "Ctrl+Alt+E",
+            tip="Паспорт мира 00_WORLD.md и тематические PNG с общей рамкой и ID")  # fmt: skip
         act(world, "PNG этой вкладки…", self.export_png)
         act(world, "PNG всех вкладок…", self.export_all_png)
         world.addSeparator()
@@ -1761,6 +1763,18 @@ class MainWindow(QMainWindow):
         folder = Path(dlg.folder.text())
         sw.set_snapshot_dir(folder)
         return self.snapshot(folder, dlg.choice())
+
+    def open_ai_export(self):
+        """TZ 6.1.4: one-button export of the world for AI analysis."""
+        if self.project is None:
+            return None
+        from .ai_export_dialog import AIExportDialog
+
+        sel = getattr(self.view, "selected_hex", None)
+        dlg = AIExportDialog(self.project, self, selected_hex=sel)
+        dlg.show()
+        self._ai_dialog = dlg
+        return dlg
 
     def export_minerals(self, folder: str | None = None) -> list[str]:
         from ..minerals.export import export_minerals

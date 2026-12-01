@@ -25,6 +25,7 @@ where = ["src"]
 "hexworld.biosphere" = ["data/*.json"]
 "hexworld.landscape" = ["data/*.json"]
 "hexworld.civ" = ["data/*.json"]
+"hexworld.aiexport" = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

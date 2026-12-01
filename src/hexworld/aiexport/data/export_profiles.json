@@ -1,0 +1,194 @@
+{
+ "schema_version": "1.0",
+ "defaults": {
+  "profile": "standard",
+  "locale": "ru",
+  "include_seed": false,
+  "include_zip": false,
+  "include_json": false,
+  "season": "annual_normals",
+  "scenario": "natural_baseline",
+  "era_labels": [
+   "Античность",
+   "Ранняя индустриальная эпоха"
+  ],
+  "era_resolution": "labels resolved to the 6.0.1 era registry ids (civ/data/era_profiles.json)",
+  "sector_columns": 8,
+  "sector_rows": 6,
+  "coordinate_origin": "owner_geometry",
+  "min_id_px_at_1280": 12,
+  "min_legend_px_at_1280": 13,
+  "era_ids": [
+   "classical_iron",
+   "early_industrial"
+  ]
+ },
+ "profiles": {
+  "quick": {
+   "maps": [
+    "01_RELIEF.png",
+    "02_OVERVIEW.png"
+   ],
+   "max_maps": 2,
+   "long_side_px": 1600,
+   "max_total_pixels": 5120000,
+   "text_target_chars": 8000,
+   "text_cap_chars": 12000,
+   "region_rows": 8,
+   "river_rows": 8,
+   "resource_rows": 8,
+   "gateway_rows": 8,
+   "relation_rows": 10,
+   "wonder_rows": 3,
+   "target_seconds": 10
+  },
+  "standard": {
+   "maps": [
+    "01_RELIEF.png",
+    "02_NATURE.png",
+    "03_RESOURCES.png",
+    "04_ANCIENT.png",
+    "05_INDUSTRIAL.png"
+   ],
+   "max_maps": 5,
+   "long_side_px": 1920,
+   "short_side_max_px": 1440,
+   "max_total_pixels": 13824000,
+   "text_target_chars": 16000,
+   "text_cap_chars": 24000,
+   "region_rows": 14,
+   "river_rows": 12,
+   "resource_rows": 12,
+   "gateway_rows": 12,
+   "relation_rows": 16,
+   "wonder_rows": 6,
+   "landmass_rows": 8,
+   "water_rows": 8,
+   "soft_size_warning_mib": 8,
+   "target_seconds": 30
+  },
+  "regional": {
+   "maps": [
+    "01_RELIEF.png",
+    "02_NATURE_RESOURCES.png",
+    "03_STRATEGY.png"
+   ],
+   "max_maps": 3,
+   "long_side_px": 1800,
+   "max_total_pixels": 9720000,
+   "text_target_chars": 10000,
+   "text_cap_chars": 18000,
+   "region_rows": 10,
+   "river_rows": 10,
+   "resource_rows": 10,
+   "gateway_rows": 10,
+   "relation_rows": 14,
+   "wonder_rows": 5,
+   "target_seconds": 15
+  },
+  "extended": {
+   "maps": [],
+   "max_maps": 8,
+   "long_side_px": 2400,
+   "max_total_pixels": 32000000,
+   "text_target_chars": 28000,
+   "text_cap_chars": 40000,
+   "region_rows": 24,
+   "river_rows": 24,
+   "resource_rows": 24,
+   "gateway_rows": 24,
+   "relation_rows": 32,
+   "wonder_rows": 12,
+   "requires_explicit_selection": true,
+   "optional_maps": [
+    "06_AGRICULTURE.png",
+    "07_NAVIGATION.png",
+    "08_ORIGIN.png"
+   ]
+  }
+ },
+ "quality_symbols": {
+  "unknown": "?",
+  "not_applicable": "—",
+  "approximate": "~",
+  "known_zero": "0",
+  "lower_bound": "≥"
+ },
+ "short_id_prefixes": {
+  "region": "R",
+  "river": "V",
+  "basin": "B",
+  "mineral_district": "M",
+  "gateway": "G",
+  "wonder": "W",
+  "origin": "O",
+  "sea": "S",
+  "lake": "L",
+  "landmass": "C"
+ },
+ "resource_groups": [
+  {
+   "id": "ferrous",
+   "label": "Fe / легирующие"
+  },
+  {
+   "id": "base_metals",
+   "label": "Цветные металлы"
+  },
+  {
+   "id": "precious",
+   "label": "Благородные"
+  },
+  {
+   "id": "critical",
+   "label": "Редкие / критические"
+  },
+  {
+   "id": "fuels",
+   "label": "Топливо"
+  },
+  {
+   "id": "chem_agro",
+   "label": "Химическое / агросырьё"
+  },
+  {
+   "id": "gems",
+   "label": "Ювелирные / поделочные"
+  },
+  {
+   "id": "industrial_building",
+   "label": "Промышленные / строительные"
+  }
+ ],
+ "relation_statuses": [
+  "natural_passable",
+  "natural_blocked",
+  "unknown",
+  "hypothetical_portage",
+  "hypothetical_engineering",
+  "outside_scope"
+ ],
+ "selection_protect": [
+  "user_selected",
+  "essential_boundary_link",
+  "documented_unique_or_critical_resource",
+  "critical_gateway",
+  "critical_water_source",
+  "data_quality_exception"
+ ],
+ "default_output": "folder_with_markdown_and_png",
+ "provisional": true,
+ "map_titles": {
+  "01_RELIEF.png": "Рельеф, реки и воды",
+  "02_NATURE.png": "Природа: группы биомов",
+  "03_RESOURCES.png": "Минеральные районы",
+  "04_ANCIENT.png": "Эпоха A: пригодность к освоению",
+  "05_INDUSTRIAL.png": "Эпоха B: пригодность к освоению",
+  "02_OVERVIEW.png": "Обзор: освоение, сырьё, узлы",
+  "02_NATURE_RESOURCES.png": "Природа и сырьё",
+  "03_STRATEGY.png": "Связи и узлы",
+  "06_AGRICULTURE.png": "Земледелие (индекс)",
+  "07_NAVIGATION.png": "Доступ к водным путям",
+  "08_ORIGIN.png": "Экран среды (происхождение)"
+ }
+}
