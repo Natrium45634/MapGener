@@ -283,3 +283,50 @@ def test_a48_dialog_offscreen(hist_project, tmp_path):
     assert dlg.last is not None and Path(dlg.last["folder"]).exists()
     dlg._copy_passport()
     assert QApplication.clipboard().text().startswith("# Паспорт мира")
+
+
+def test_a04_stale_analysis_excluded(hist_project, tmp_path):
+    from hexworld.aiexport import ExportRequest, run_export
+    from hexworld.civ import get_analysis, store_analysis
+
+    ana = get_analysis(hist_project)
+    stale = copy.copy(ana)
+    stale.manifest = {**ana.manifest, "source_hash": "0" * 64}
+    p = copy.copy(hist_project)
+    store_analysis(p, stale)
+    s = run_export(p, ExportRequest(profile="standard", compute_missing=False), tmp_path)
+    assert s["inputs"]["E07"][0] == "stale"
+    assert not any(f in s["files"] for f in ("04_ANCIENT.png", "05_INDUSTRIAL.png"))
+    assert "устаревший" in _text(s)
+
+
+def test_a12_extended_with_explicit_maps(hist_project, tmp_path):
+    from hexworld.aiexport import ExportRequest, run_export
+
+    maps = ["01_RELIEF.png", "06_AGRICULTURE.png", "07_NAVIGATION.png", "08_ORIGIN.png"]
+    s = run_export(hist_project, ExportRequest(profile="extended", maps=maps), tmp_path)
+    pngs = [f for f in s["files"] if f.endswith(".png")]
+    assert set(pngs) <= set(maps) and 1 <= len(pngs) <= 8
+    assert s["chars"] <= core.profile("extended")["text_cap_chars"]
+
+
+def test_a07_boundary_rivers_not_terminal(hist_project, tmp_path):
+    """A crop that cuts rivers marks their source or mouth as outside the scope."""
+    from hexworld.aiexport import ExportRequest, run_export
+
+    b = hist_project.geometry.viewport_bounds
+    box = [b.xmin, b.ymin, b.xmin + 0.5 * b.width, b.ymax]
+    req = ExportRequest(profile="regional", scope={"kind": "bbox", "km": box})
+    s = run_export(hist_project, req, tmp_path)
+    t = _text(s)
+    rows = [ln for ln in t.split("## Реки", 1)[-1].split("## ", 1)[0].splitlines()
+            if ln.startswith("| V")]  # fmt: skip
+    from hexworld.hydrography.model import get_hydrography
+
+    hg = get_hydrography(hist_project)
+    cx, _cy = hist_project.layout.centers()
+    cx = np.asarray(cx).ravel()
+    cut = [r for r in hg.rivers if r.get("parent", -1) == -1 and r.get("name")
+           and (cx[r["mouth_cell"]] <= box[2]) != (cx[r["head_cell"]] <= box[2])]  # fmt: skip
+    if cut and rows:
+        assert "вне охвата" in t

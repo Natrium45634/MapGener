@@ -50,7 +50,7 @@ def run_export(project, req: ExportRequest, output_dir, report=None, cancel=None
     rep = report or (lambda stage, frac: None)
     t0 = time.perf_counter()
     before = natural_hash(project)
-    b = collect(project, req, report=rep, cancel=cancel)
+    b = collect(project, req, report=rep, cancel=cancel, nat=before)
     for k, v in b.counts.copy().items():
         b.counts[k] = v
     specs, skipped = plan_maps(b)

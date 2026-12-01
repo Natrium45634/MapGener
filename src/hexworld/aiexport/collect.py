@@ -176,7 +176,7 @@ def _short(s: str, n: int = 8) -> str:
 # -- snapshot --------------------------------------------------------------------------------
 
 
-def freeze(project, req: ExportRequest, report=None, cancel=None) -> dict:
+def freeze(project, req: ExportRequest, report=None, cancel=None, nat=None) -> dict:
     """Owners of the snapshot and their revisions; missing / stale inputs are recorded."""
     from ..civ import available, cached_analysis
     from ..civ.adapter import natural_hash
@@ -186,7 +186,7 @@ def freeze(project, req: ExportRequest, report=None, cancel=None) -> dict:
     rep = report or (lambda stage, frac: None)
     inputs: dict = {}
     warnings: list = []
-    nat = natural_hash(project)
+    nat = nat or natural_hash(project)
     inputs["E01"] = ("ok", "геометрия и сетка владельца")
     inputs["E02"] = ("ok", "рельеф, вода, массивы суши")
     inputs["E03"] = (
@@ -319,10 +319,10 @@ def _scope(project, req, atlas, cx, cy, land):
 # -- the collection --------------------------------------------------------------------------
 
 
-def collect(project, req: ExportRequest, report=None, cancel=None) -> Bundle:
+def collect(project, req: ExportRequest, report=None, cancel=None, nat=None) -> Bundle:
     rep = report or (lambda stage, frac: None)
     prof = core.profile(req.profile)
-    snap = freeze(project, req, report=rep, cancel=cancel)
+    snap = freeze(project, req, report=rep, cancel=cancel, nat=nat)
     lay = project.layout
     cx, cy = lay.centers()
     cx, cy = np.asarray(cx, float).ravel(), np.asarray(cy, float).ravel()
@@ -1120,9 +1120,9 @@ class _Ctx:
                     fmt_num(v.data["rv"]["length_m"] / 1000.0, 3, "км"),
                 )
             )
-            d = [o for o in self.obj["V"] if o.data["rv"].get("delta")]
+            d = [o for o in self.obj["V"] if (o.data["rv"].get("delta") or {}).get("branches")]
             if d:
-                v = max(d, key=lambda o: o.data["rv"]["delta"]["union_area_km2"])
+                v = max(d, key=lambda o: o.data["rv"]["delta"].get("union_area_km2") or 0.0)
                 recs.append(
                     (
                         "delta",
@@ -1496,7 +1496,7 @@ class _Ctx:
             dest += " (вне охвата)"
         src = o.data["head_sec"] + ("" if o.data["head_in"] else " (вне охвата)")
         q = rv["q_m3s"]
-        if rv.get("delta"):
+        if (rv.get("delta") or {}).get("q_apex_m3s") is not None:
             q = core.outlet_discharge([rv["delta"]["q_apex_m3s"]])
         if nav is None:
             navs = UNKNOWN

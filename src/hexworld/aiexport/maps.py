@@ -387,7 +387,6 @@ def render_map(bundle, spec: MapSpec, frame: Frame, cancel=None):
     vec = views.view_vectors(project, spec.view, spec.mode, spec.overlays - {"rivers"})
     if "rivers" in spec.overlays:
         vec += views._river_vectors(project, spec.min_q)
-    views.draw_vectors(img, vec, x0, y0, frame.km_per_px)
     if cancel is not None and cancel():
         return None, []
     img = np.ascontiguousarray(img, dtype=np.uint8)
@@ -426,6 +425,9 @@ def render_map(bundle, spec: MapSpec, frame: Frame, cancel=None):
     )
     # the map and its frame
     p.drawImage(frame.map_x, frame.map_y, q)
+    p.setClipRect(QRectF(frame.map_x, frame.map_y, frame.map_w, frame.map_h))
+    _draw_vectors(p, vec, frame)
+    p.setClipping(False)
     p.setPen(QPen(QColor(40, 40, 40), 1.2))
     p.setBrush(Qt.BrushStyle.NoBrush)
     p.drawRect(QRectF(frame.map_x, frame.map_y, frame.map_w, frame.map_h))
@@ -438,6 +440,45 @@ def render_map(bundle, spec: MapSpec, frame: Frame, cancel=None):
     _legend(p, bundle, spec, frame)
     p.end()
     return out, hidden
+
+
+def _draw_vectors(p, layers, frame):
+    """Vector overlays of the tab (rivers by discharge, lines, points) drawn by QPainter in
+    the shared frame: the same geometry and widths as the window, antialiased."""
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QColor, QPen, QPolygonF
+
+    styles = {"solid": Qt.PenStyle.SolidLine, "dash": Qt.PenStyle.DashLine,
+              "dot": Qt.PenStyle.DotLine}  # fmt: skip
+    for layer in layers:
+        if layer.kind == "lines":
+            pen = QPen(QColor(*layer.color), max(1.0, float(layer.size)))
+            pen.setStyle(styles.get(getattr(layer, "style", "solid"), Qt.PenStyle.SolidLine))
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            for xs, ys in zip(layer.x, layer.y, strict=True):
+                px, py = frame.to_px(np.asarray(xs, float), np.asarray(ys, float))
+                if px.size < 2:
+                    continue
+                # vertices closer than ~0.7 px add nothing at this scale: keep the ends
+                step = np.hypot(np.diff(px), np.diff(py))
+                keep = np.ones(px.size, bool)
+                if px.size > 2:
+                    acc = np.cumsum(step)
+                    bins = np.floor(acc / 0.7)
+                    keep[1:] = np.r_[bins[1:] != bins[:-1], True]
+                    keep[-1] = True
+                xs_, ys_ = px[keep].tolist(), py[keep].tolist()
+                p.drawPolyline(QPolygonF([QPointF(a, b) for a, b in zip(xs_, ys_, strict=True)]))
+        else:
+            px, py = frame.to_px(np.asarray(layer.x, float), np.asarray(layer.y, float))
+            r = max(1.0, float(layer.size), float(layer.size_km) / frame.km_per_px)
+            p.setPen(QPen(QColor(20, 20, 20), 1.0))
+            p.setBrush(QColor(*layer.color) if layer.filled else Qt.BrushStyle.NoBrush)
+            for a, b in zip(np.ravel(px).tolist(), np.ravel(py).tolist(), strict=True):
+                p.drawEllipse(QPointF(a, b), r, r)
 
 
 def _sectors(p, grid, frame):
@@ -623,7 +664,6 @@ def _legend(p, bundle, spec, frame):
     fm = QFontMetricsF(font)
     row = LEGEND_PX_1280 * s * 1.45
     top = frame.legend_y + 8 * s
-    left_w = frame.width * 0.56
     p.setPen(QPen(QColor(190, 190, 190), 1.0))
     p.drawLine(
         int(frame.map_x), int(frame.legend_y), int(frame.map_x + frame.map_w), int(frame.legend_y)
@@ -640,7 +680,11 @@ def _legend(p, bundle, spec, frame):
     x = frame.map_x
     y = top
     # short labels in a grid of columns, labels that would be cut get a full row
-    col_w = min(max([fm.horizontalAdvance(it.label) for it in sw[:24]] + [80]) + row, left_w / 2)
+    # many classes (biomes): the colour key takes more of the strip than the id key
+    left_w = frame.width * (0.72 if len(sw) > 2 * (LEGEND_ROWS - 1) else 0.56)
+    widths = [fm.horizontalAdvance(it.label) for it in sw[:24]]
+    short = [w for w in widths if w + row <= left_w / 2]
+    col_w = (max(short + [80]) if short else left_w / 2 - row) + row * 1.2
     ncol = max(1, int(left_w // col_w))
     fits = [it for it in sw if fm.horizontalAdvance(it.label) + row <= col_w]
     wide = [it for it in sw if it not in fits]
@@ -680,7 +724,7 @@ def _legend(p, bundle, spec, frame):
     keys = []
     kind_ru = {
         "R": "R — природный район",
-        "V": "V — река (метка у середины русла)",
+        "V": "V — река (метка у русла)",
         "L": "L — озеро",
         "S": "S — море / океан",
         "M": "M — сырьевой район",
@@ -736,5 +780,5 @@ def _legend(p, bundle, spec, frame):
 
 
 def save_png(img, path) -> None:
-    if not img.save(str(path), "PNG", 1):
+    if not img.save(str(path), "PNG", -1):
         raise OSError(f"cannot write {path}")

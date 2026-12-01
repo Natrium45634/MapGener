@@ -231,7 +231,8 @@ def select(candidates: list, cap: int, metrics: list, protect=lambda c: False, s
             groups: dict = {}
             for i in lst:
                 groups.setdefault(stratum(by_id[i]), []).append(i)
-            keys = sorted(groups, key=lambda g: lst.index(groups[g][0]))
+            first = {i: k for k, i in enumerate(lst)}
+            keys = sorted(groups, key=lambda g: first[groups[g][0]])
             out, k = [], 0
             while any(groups[g] for g in keys):
                 g = keys[k % len(keys)]
