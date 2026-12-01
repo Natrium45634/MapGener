@@ -219,8 +219,10 @@ class MainWindow(QMainWindow):
             "двойной щелчок — приблизить · правая кнопка — разрез"
         )
         self.hover.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
-        self.hover.setMinimumHeight(54)
         self.hover.setStyleSheet("padding: 2px 6px;")
+        # a fixed height for HOVER_LINES lines: a longer hover text (a river, a lake) never
+        # changes the layout, so the map does not jump under the cursor
+        self._fix_hover_height()
         hover_row = QHBoxLayout()
         hover_row.addStretch(1)
         hover_row.addWidget(self.hover)
@@ -465,6 +467,24 @@ class MainWindow(QMainWindow):
         self.names_action = act(view, "Названия на карте", self._toggle_names, "Ctrl+T")
         self.names_action.setCheckable(True)
         self.names_action.setChecked(True)
+        # which kinds of names are shown: one checkbox per kind, remembered between runs
+        from .. import saved_worlds as sw
+        from .map_view import LABEL_KIND_RU
+
+        hidden = set(sw.load_prefs().get("hidden_label_kinds", []))
+        self.view.hidden_label_kinds = set(hidden)
+        labels_menu = view.addMenu("Подписи на карте: что показывать")
+        self.label_actions = {}
+        for kind, title in LABEL_KIND_RU.items():
+            a = labels_menu.addAction(title)
+            a.setCheckable(True)
+            a.setChecked(kind not in hidden)
+            a.setData(kind)
+            a.toggled.connect(self._on_label_kind)
+            self.label_actions[kind] = a
+        labels_menu.addSeparator()
+        labels_menu.addAction("Показать все", self._labels_all_on)
+        labels_menu.addAction("Скрыть все", self._labels_all_off)
         view.addSeparator()
         act(view, "Шрифт крупнее (весь интерфейс)", lambda: self.zoom_ui(1), "Ctrl+=")
         act(view, "Шрифт мельче (весь интерфейс)", lambda: self.zoom_ui(-1), "Ctrl+-")
@@ -501,6 +521,30 @@ class MainWindow(QMainWindow):
         else:
             self.hex_panel.clear()
             self.hex_dock.show()
+
+    def _on_label_kind(self, _checked: bool = False):
+        from .. import saved_worlds as sw
+
+        hidden = {k for k, a in self.label_actions.items() if not a.isChecked()}
+        self.view.hidden_label_kinds = hidden
+        prefs = sw.load_prefs()
+        prefs["hidden_label_kinds"] = sorted(hidden)
+        sw.save_prefs(prefs)
+        self.view.update()
+
+    def _labels_all_on(self):
+        for a in self.label_actions.values():
+            a.blockSignals(True)
+            a.setChecked(True)
+            a.blockSignals(False)
+        self._on_label_kind()
+
+    def _labels_all_off(self):
+        for a in self.label_actions.values():
+            a.blockSignals(True)
+            a.setChecked(False)
+            a.blockSignals(False)
+        self._on_label_kind()
 
     def _toggle_names(self):
         self.view.show_names = self.names_action.isChecked()
@@ -742,6 +786,8 @@ class MainWindow(QMainWindow):
         self.note.setStyleSheet("font-weight: bold;")
         if hasattr(self, "hex_panel"):
             self.hex_panel._apply_font()  # the panel keeps its own (larger) size
+        if hasattr(self, "hover"):
+            self._fix_hover_height()
         prefs = sw.load_prefs()
         if prefs.get("ui_scale_percent") != percent:
             prefs["ui_scale_percent"] = int(percent)
@@ -751,8 +797,17 @@ class MainWindow(QMainWindow):
         """Whole interface larger / smaller (Ctrl + = / Ctrl + -), 0 = back to 100 %."""
         self.ui_scale.setValue(100 if step == 0 else self.ui_scale.value() + 10 * step)
 
+    HOVER_LINES = 4
+
+    def _fix_hover_height(self):
+        fm = self.hover.fontMetrics()
+        self.hover.setFixedHeight(fm.lineSpacing() * self.HOVER_LINES + 8)
+
     def _on_hover(self, text: str):
-        self.hover.setText(text)
+        lines = text.split("\n")
+        if len(lines) > self.HOVER_LINES:  # keep the panel height constant
+            lines = lines[: self.HOVER_LINES - 1] + ["  ·  ".join(lines[self.HOVER_LINES - 1 :])]
+        self.hover.setText("\n".join(lines))
 
     def _fill_epochs(self):
         self.epoch_box.blockSignals(True)

@@ -101,7 +101,10 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
         area_km2 = idx.size * pc.area_km2
         cx, cy = float(ctx.x_km[idx].mean()), float(ctx.y_km[idx].mean())
         pid = stable_id("P", ctx.seed, "PETROLEUM", round(cx / 100), round(cy / 100), p)
-        burial = float(np.median(ctx.basin_fill_m[idx]))
+        # burial: the basin fill on land, the marine sediment wedge offshore
+        burial = float(
+            np.median(np.maximum(ctx.basin_fill_m[idx], ctx.marine_sed_m[idx] * ctx.ocean[idx]))
+        )
         src_frac = np.nanmean(np.nan_to_num(F["reduced_facies"][idx]))
         toc = 0.02 + 0.03 * stable_u(ctx.seed, pid, "toc")  # mass fraction [К]
         src_thick = 50.0 + 150.0 * stable_u(ctx.seed, pid, "src_thick")
@@ -324,7 +327,10 @@ def unconventional(plan, pc) -> list:
     lab = lab.ravel()
     for p in range(1, min(k, 12) + 1):
         idx = np.nonzero(lab == p)[0]
-        burial = float(np.median(ctx.basin_fill_m[idx]))
+        # burial: the basin fill on land, the marine sediment wedge offshore
+        burial = float(
+            np.median(np.maximum(ctx.basin_fill_m[idx], ctx.marine_sed_m[idx] * ctx.ocean[idx]))
+        )
         sid = stable_id("D", ctx.seed, "UNCONVENTIONAL", int(idx[0]))
         dur = min(pc.history_ma, 40.0) + 60.0 * stable_u(ctx.seed, sid, "age")
         tr = 1.0 - math.exp(-maturity_index(burial, dur))

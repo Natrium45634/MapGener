@@ -158,6 +158,10 @@ class GeoContext:
     ocean_crust_age_ma: np.ndarray
     volcano_systems: list = field(default_factory=list)
     unknown_fields: list = field(default_factory=list)
+    #: continental-margin type of a sea hex (0 none, 1 passive, 2 active, 3 transform) and
+    #: the distance to the continental-crust edge (km, negative = seaward); None = unknown
+    margin_type: np.ndarray | None = None
+    crust_edge_km: np.ndarray | None = None
 
     @property
     def n(self) -> int:
@@ -238,12 +242,15 @@ def context_from_project(project) -> GeoContext:
         seamount = f(T.get("seamount_type", np.zeros(shape)), np.int64) > 0
         marine_sed = f(T.get("marine_sediment_thickness_m", np.zeros(shape)))
         oc_age = f(T.get("oceanic_crust_age_ma", np.full(shape, np.nan)))
+        margin_type = f(T["margin_type"], np.int64) if "margin_type" in T else None
+        crust_edge = f(T["crust_edge_distance_km"]) if "crust_edge_distance_km" in T else None
     else:
         basin_type = np.zeros(rock.size, np.uint8)
         basin_fill = np.zeros(rock.size)
         seamount = np.zeros(rock.size, bool)
         marine_sed = np.zeros(rock.size)
         oc_age = crust_age.copy()
+        margin_type = crust_edge = None
         unknown += ["basins (v4.6)", "sea-floor provinces (v4.6)"]
     mx = f(H["material_x_km"])
     my = f(H["material_y_km"])
@@ -302,6 +309,8 @@ def context_from_project(project) -> GeoContext:
         ocean_crust_age_ma=oc_age,
         volcano_systems=systems,
         unknown_fields=unknown,
+        margin_type=margin_type,
+        crust_edge_km=crust_edge,
     )
 
 
@@ -424,6 +433,14 @@ def tract_suitability(ctx: GeoContext) -> dict:
         _sig((fill - 2200.0) / 600.0),
         "P1: source, burial, reservoir, seal assumed",
     )
+    # offshore: the sediment wedge of a continental margin (shelf / slope) above 3.5 km of
+    # water — most offshore oil and gas (passive margins, deltas, forearcs)
+    from ..minerals.features import offshore_wedge
+
+    wedge = offshore_wedge(ctx) & (ctx.marine_sed_m > 1500.0)
+    m_land, s_land, prov = out["R25"]
+    s_sea = np.where(wedge, np.clip(_sig((ctx.marine_sed_m - 2200.0) / 600.0), 0.0, 1.0), 0.0)
+    out["R25"] = (m_land | wedge, np.maximum(s_land, s_sea), prov + "; offshore margin wedges")
     put(
         "R26",
         (L == LITH["red_beds_evaporitic"]) & (fill > 1000.0),

@@ -54,6 +54,26 @@ def _category_of(system) -> str | None:
     return None
 
 
+def group_counts(project) -> dict:
+    """Deposits per group, split by where the system lies: {group: (land, sea)}. Sea counts
+    the shelf, slope and deep floor together (offshore oil, gas, hydrates, nodules)."""
+    land = np.asarray(project.hydro.layers["land_mask"], bool).ravel()
+    out: dict = {}
+    for s in project.minerals.plan.systems:
+        g = _category_of(s)
+        if g is None:
+            continue
+        a, b = out.get(g, (0, 0))
+        out[g] = (a + 1, b) if land[int(s["hex"])] else (a, b + 1)
+    return out
+
+
+def group_label(title: str, n: tuple | None) -> str:
+    if not n or n[0] + n[1] == 0:
+        return f"{title}: нет"
+    return f"{title}: {n[0] + n[1]} (суша {n[0]}, море {n[1]})"
+
+
 def _max_depth(overlays) -> float:
     ds = [d for k, d in DEPTHS if k in overlays]
     return min(ds) if ds else float("inf")
@@ -132,9 +152,10 @@ def _legend_minerals(project, mode):
     items = [LegendItem(f"5.5.1: систем {s['systems']}, лотов {s['lots']}, журнал масс "
                         f"{'сходится' if s['ledger_ok'] else 'НЕ сходится'}; параметры "
                         "предварительные (provisional)")]  # fmt: skip
+    cnt = group_counts(project)
     for k, t, _c in GROUPS[1:]:
         if mode in ("all", k):
-            items.append(LegendItem(t, _COLORS[k]))
+            items.append(LegendItem(group_label(t, cnt.get(k)), _COLORS[k]))
     items += [LegendItem("гекс подкрашен — его пересекает тело (проекция, не сплошная руда)"),
               LegendItem("метка: крупнее — трубка / штокверк / залежь флюида, мельче — жила"),
               LegendItem("линии — контур проекции жил и пластов в истинную длину"),

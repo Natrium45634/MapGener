@@ -125,8 +125,10 @@ def _legend(project, mode):
         else:
             from ..minerals import views551 as v551
 
+            cnt = v551.group_counts(project)
             for k, t, _c in v551.GROUPS[1:]:
-                items.append(LegendItem(f"минеральные: {t}", v551._COLORS[k]))
+                items.append(LegendItem("минеральные: " + v551.group_label(t, cnt.get(k)),
+                                        v551._COLORS[k]))  # fmt: skip
             items.append(LegendItem("значок крупнее — трубка / штокверк / залежь флюида, мельче "
                                     "— жила; фильтр глубины — флажки «кровля ≤ …»"))  # fmt: skip
     return items

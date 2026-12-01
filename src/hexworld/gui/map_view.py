@@ -55,6 +55,10 @@ _MAX_POINTS = 8000
 #: Label drawing order (earlier wins a place) and style:
 #: (point size, bold, italic, RGB, minimum size of the feature on screen px, capitals).
 _LABEL_ORDER = ("ocean", "landmass", "sea", "mountains", "desert", "ice", "lake", "river")
+#: titles of the label kinds for the «Подписи на карте» menu
+LABEL_KIND_RU = {"ocean": "Океаны", "landmass": "Материки и острова", "sea": "Моря и заливы",
+                 "mountains": "Горы", "desert": "Пустыни", "ice": "Ледники и ледяные щиты",
+                 "lake": "Озёра", "river": "Реки"}  # fmt: skip
 _LABEL_STYLE = {
     "ocean": (15.0, False, True, (30, 60, 130), 150, True),
     "landmass": (13.0, True, False, (45, 32, 22), 70, True),
@@ -142,6 +146,8 @@ class MapView(QWidget):
         self.tiles_rendered = 0  # statistics for tests / diagnostics
         #: Place names on the map (oceans, continents, mountains, rivers ...).
         self.show_names = True
+        #: label kinds the user switched off («Вид → Подписи на карте»), display only
+        self.hidden_label_kinds: set = set()
         self.labels_drawn: list[str] = []
         #: Selected river system / river (TZ 6.1.2): dict with "lines" [(xs, ys, width)],
         #: "basin" (bool hexes) and "outline" ((k, 2) starts, ends) in world km.
@@ -558,6 +564,8 @@ class MapView(QWidget):
             return (order.get(b.kind, 9), -getattr(b, "priority", 0.0), -b.size_km)
 
         for lab in sorted(labels, key=rank):
+            if lab.kind in self.hidden_label_kinds:
+                continue
             pt, bold, italic, color, min_px, caps = _LABEL_STYLE[lab.kind]
             if lab.size_km / k < min_px:
                 continue

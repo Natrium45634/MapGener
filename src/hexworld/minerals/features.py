@@ -27,6 +27,7 @@ FEATURES_RU = {
     "greenstone": "зеленокаменный пояс",
     "preserved_strata": "сохранившаяся стратиграфия (эрозия < 3 км)",
     "sedimentary_basin": "осадочный бассейн (мощность > 300 м)",
+    "offshore_wedge": "осадочный клин континентальной окраины (шельф и склон, > 800 м осадков)",
     "deep_burial": "погребение > 1,5 км (зрелость органики)",
     "marine_facies": "морские фации (шельф, карбонаты, чёрные сланцы)",
     "carbonate": "карбонатные толщи",
@@ -97,6 +98,34 @@ def _f(mask, missing=None) -> np.ndarray:
     return out
 
 
+#: offshore sedimentary wedge: margin types, water depth and marine sediment thresholds [К]
+WEDGE_MAX_DEPTH_M = 3500.0
+WEDGE_MIN_SED_M = 800.0
+WEDGE_MAX_EDGE_KM = 400.0
+
+
+def offshore_wedge(ctx) -> np.ndarray:
+    """Sea hexes of a continental margin with a thick marine sediment wedge."""
+    mt = getattr(ctx, "margin_type", None)
+    if mt is None:
+        return np.zeros(ctx.n, dtype=bool)
+    mt = np.asarray(mt).ravel()
+    edge = getattr(ctx, "crust_edge_km", None)
+    near = (
+        np.ones(ctx.n, bool)
+        if edge is None
+        else np.abs(np.nan_to_num(np.asarray(edge).ravel(), nan=1e9)) <= WEDGE_MAX_EDGE_KM
+    )
+    margin = (mt > 0) | ctx.shelf
+    return (
+        ctx.ocean
+        & margin
+        & near
+        & (ctx.water_depth_m <= WEDGE_MAX_DEPTH_M)
+        & (ctx.marine_sed_m >= WEDGE_MIN_SED_M)
+    )
+
+
 def build_features(ctx, climate=None, hydro=None) -> dict:
     """Feature arrays (n,) of 1 / 0 / NaN. ``climate``: dict with ``t_ann_c``, ``p_ann_mm``,
     ``aridity``, ``waterlogging_months`` (or None: climate features unresolved). ``hydro``:
@@ -116,9 +145,18 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     F["greenstone"] = _f(lith("greenstone_belt"), unknown_lith)
     F["preserved_strata"] = _f(ctx.erosion_total_m < 3000.0)
     basins_missing = "basins (v4.6)" in ctx.unknown_fields
-    basin = (ctx.basin_type > 0) & (ctx.basin_fill_m > 300.0)
+    # offshore sedimentary wedges of continental margins (shelf and slope above 3.5 km
+    # water, thick marine sediment of the terrain owner): the setting of most offshore
+    # oil and gas (passive margins, deltas, forearcs); never the abyssal plain
+    wedge = offshore_wedge(ctx)
+    basin = ((ctx.basin_type > 0) & (ctx.basin_fill_m > 300.0)) | wedge
     F["sedimentary_basin"] = _f(basin, np.full(ctx.n, basins_missing))
-    F["deep_burial"] = _f(basin & (ctx.basin_fill_m > 1500.0), np.full(ctx.n, basins_missing))
+    F["deep_burial"] = _f(
+        ((ctx.basin_type > 0) & (ctx.basin_fill_m > 1500.0))
+        | (wedge & (ctx.marine_sed_m > 1500.0)),
+        np.full(ctx.n, basins_missing),
+    )
+    F["offshore_wedge"] = _f(wedge, np.full(ctx.n, basins_missing))
     F["carbonate"] = _f(lith("carbonate_platform"), unknown_lith)
     F["marine_facies"] = _f(
         lith("carbonate_platform", "black_shale", "platform_siliciclastic") | ctx.shelf,
@@ -198,11 +236,13 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     )
     F["submarine_hydrothermal"] = _f(_near(ridge, sh, km) & ocean, vm)
     F["volcanic_ash"] = _f(_near(vmask & ctx.arc_side, sh, 2 * NEAR_KM), vm)
+    # a thick marine wedge holds its own sands (reservoir) and marine shales (seal) [К]
     F["porous_host"] = _f(
         lith("platform_siliciclastic", "carbonate_platform", "unconsolidated_sediment",
-             "red_beds_evaporitic"), unknown_lith)  # fmt: skip
+             "red_beds_evaporitic") | wedge, unknown_lith & ~wedge)  # fmt: skip
     F["seal_rock"] = _f(
-        _near(lith("red_beds_evaporitic", "black_shale"), sh, km) & basin, unknown_lith
+        (_near(lith("red_beds_evaporitic", "black_shale"), sh, km) & basin) | wedge,
+        unknown_lith & ~wedge,
     )
     F["heat_source"] = _f(magm | (ctx.basin_type == 3), vm)
     depth = ctx.water_depth_m
