@@ -24,6 +24,8 @@ def test_hover_panel_height_is_constant(qapp, hist_project):
     os.environ["HEXWORLD_NO_START_DIALOG"] = "1"
     w = MainWindow()
     w._show_project(hist_project, "test")
+    for _ in range(20):  # deferred start-up work (a remembered interface scale) settles first
+        qapp.processEvents()
     h0 = w.hover.height()
     map_h = w.view.height()
     w._on_hover("одна строка")
