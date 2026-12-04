@@ -415,7 +415,9 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
                             for k, v in feats.__dict__.items()})  # fmt: skip
         suit = pft.suitability(f)
         prod = pft.productivity(f, suit)
-        v, cov = pft.allocate_cover(suit, prod, open_frac[sel], bp.pft_tau, bp.cover_v_ref)
+        v, cov = pft.allocate_cover(
+            suit, prod, open_frac[sel], bp.pft_tau, bp.cover_v_ref, pft.cover_score(f, prod)
+        )
         cover[:, sel] = cov
         veg[sel] = v
         prod_best[sel] = prod.max(axis=0)

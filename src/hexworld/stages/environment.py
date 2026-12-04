@@ -276,15 +276,33 @@ class SoilInputs:
     texture_noise: np.ndarray  # (3, ...) smooth noise -1..1, fixed in world coordinates
 
 
-def parent_material(inp: SoilInputs) -> np.ndarray:
-    """Dominant parent material of each land hex (``PARENT_MATERIALS`` codes).
+#: half-widths of the ramps of the aeolian sand cover (share 0.5 at the class threshold)
+AEOLIAN_RAMPS = {"humidity": 0.04, "sediment_m": 50.0, "slope_m_km": 1.5, "elevation_m": 150.0}
 
-    Bedrock from the rock type; transported materials override it where the surface
-    history says so: young volcanic rock (< 2 Ma), fresh river deposits on gentle ground,
-    glacial till under the ice of the last glacial maximum, wind-blown sand in dry
-    lowlands with loose sediment, loess at the dry margins of the old ice, lake and sea
-    deposits in low coastal plains and closed basins, debris on steep slopes.
-    """
+
+def aeolian_share(inp: SoilInputs) -> np.ndarray:
+    """Share 0..1 of the hex under wind-blown sand: the smallest of four ramps (dryness,
+    loose sediment, gentle ground, lowland), each 0.5 exactly at its class threshold, so the
+    dominant class is unchanged while the texture changes gradually across the boundary
+    (GEO-07: a sand sheet does not end at a hard line of a threshold)."""
+    r = AEOLIAN_RAMPS
+
+    def ramp(x, edge, half, below):
+        t = (edge - x) if below else (x - edge)
+        return np.clip(0.5 + 0.5 * t / half, 0.0, 1.0)
+
+    return np.minimum.reduce(
+        [
+            ramp(inp.humidity, 0.2, r["humidity"], True),
+            ramp(inp.sediment_m, 150.0, r["sediment_m"], False),
+            ramp(inp.slope_m_km, 6.0, r["slope_m_km"], True),
+            ramp(inp.elevation_above_sea_m, 1500.0, r["elevation_m"], True),
+        ]
+    )
+
+
+def _parent_layers(inp: SoilInputs):
+    """(final material, material without the aeolian rule, mask of the later rules)."""
     rock = np.asarray(inp.rock_type)
     pm = np.full(rock.shape, PM["sedimentary_bedrock"], dtype=np.uint8)
     pm[rock == 1] = PM["crystalline_bedrock"]
@@ -295,7 +313,6 @@ def parent_material(inp: SoilInputs) -> np.ndarray:
     age = np.nan_to_num(inp.volcanic_age_ma, nan=999.0)
     gentle = inp.slope_m_km < 6.0
     loose = inp.sediment_m > 150.0
-    dry = inp.humidity < 0.2
     rules = [
         ("weathered_volcanic", (rock == 4) & (age >= 2.0)),
         ("young_volcanic", age < 2.0),
@@ -303,7 +320,12 @@ def parent_material(inp: SoilInputs) -> np.ndarray:
          & (inp.elevation_above_sea_m < 120.0) & loose & gentle),
         ("loess", ~inp.lgm_ice & (inp.humidity < 0.75) & (inp.humidity >= 0.2) & gentle
          & (inp.t_annual < 14.0) & loose),
-        ("aeolian_sand", dry & loose & gentle & (inp.elevation_above_sea_m < 1500.0)),
+    ]  # fmt: skip
+    for name, mask in rules:  # later rules win
+        pm[mask] = PM[name]
+    base = pm.copy()
+    pm[aeolian_share(inp) > 0.5] = PM["aeolian_sand"]
+    late_rules = [
         ("glacial_till", inp.lgm_ice & (inp.slope_m_km < 15.0)),
         # fresh deposits thick enough to be the soil's material, or a large lowland river
         (
@@ -312,11 +334,25 @@ def parent_material(inp: SoilInputs) -> np.ndarray:
             & (inp.slope_m_km < 3.0),
         ),
         ("colluvium", inp.slope_m_km > 25.0),
-    ]  # fmt: skip
-    for name, mask in rules:  # later rules win
+    ]
+    late = np.zeros(rock.shape, dtype=bool)
+    for name, mask in late_rules:
         pm[mask] = PM[name]
+        late |= mask
     pm[~inp.land] = PM["none"]
-    return pm
+    return pm, base, late
+
+
+def parent_material(inp: SoilInputs) -> np.ndarray:
+    """Dominant parent material of each land hex (``PARENT_MATERIALS`` codes).
+
+    Bedrock from the rock type; transported materials override it where the surface
+    history says so: young volcanic rock (< 2 Ma), fresh river deposits on gentle ground,
+    glacial till under the ice of the last glacial maximum, wind-blown sand in dry
+    lowlands with loose sediment, loess at the dry margins of the old ice, lake and sea
+    deposits in low coastal plains and closed basins, debris on steep slopes.
+    """
+    return _parent_layers(inp)[0]
 
 
 def soil_properties(inp: SoilInputs, pm: np.ndarray, params) -> dict:
@@ -324,6 +360,15 @@ def soil_properties(inp: SoilInputs, pm: np.ndarray, params) -> dict:
     land = inp.land
     base = np.array([TEXTURE[name] for name in PARENT_MATERIALS])  # (n_pm, 4)
     sand, silt, clay, coarse = (base[pm, k] for k in range(4))
+    # the wind-blown sand cover grades into the material beneath it across its edge (GEO-07)
+    _pm, under, late = _parent_layers(inp)
+    share = np.where(late | ~land, 0.0, aeolian_share(inp))
+    blend = share > 0.0
+    if blend.any():
+        aeo = base[PM["aeolian_sand"]]
+        mix = share[..., None] * aeo + (1.0 - share[..., None]) * base[under]
+        sand, silt, clay, coarse = (np.where(blend, mix[..., k], v) for k, v in
+                                    enumerate((sand, silt, clay, coarse)))  # fmt: skip
     # weathering intensity: warm, humid and stable ground turns rock to clay
     warm = np.clip((inp.t_annual + 5.0) / 30.0, 0.0, 1.0)
     wet = np.clip(inp.humidity / 1.5, 0.0, 1.0)

@@ -155,7 +155,9 @@ def seasonal_inputs(config, project) -> dict:
     entry = project.cache.get("v4_climate")
     wc = entry.get("world") if isinstance(entry, dict) else None
     if wc is None:
-        latitude = resolve_latitude(config.climate, project.geometry.simulation_bounds)
+        latitude = resolve_latitude(
+            config.climate, project.geometry.simulation_bounds, project.geometry.viewport_bounds
+        )
         wc = world_climate(
             config.climate, hist.world["grid"], hist.world["elevation_m"], hist.sea_level_m,
             latitude, earth=config.earth, atmosphere=atmosphere_settings(config),
@@ -176,7 +178,9 @@ def _atmosphere_world(config, project):
         from .stages.climate import resolve_latitude, world_climate
 
         hist = project.hist
-        latitude = resolve_latitude(config.climate, project.geometry.simulation_bounds)
+        latitude = resolve_latitude(
+            config.climate, project.geometry.simulation_bounds, project.geometry.viewport_bounds
+        )
         wc = world_climate(config.climate, hist.world["grid"], hist.world["elevation_m"],
                            hist.sea_level_m, latitude, earth=config.earth,
                            atmosphere=atmosphere_settings(config))  # fmt: skip
@@ -191,6 +195,25 @@ def _neighbour_any(mask, layout):
         nb, valid = raster_stage.neighbor_index(layout, d)
         out |= np.where(valid, mask.ravel()[nb.ravel()].reshape(mask.shape), False)
     return out
+
+
+def _surface_mean(values, land, layout, radius_km=75.0):
+    """Land-only mean of ``values`` over the hex and its rings within ``radius_km``.
+
+    The basin fill thickness is piecewise constant over geological provinces (straight
+    province edges); the loose surface cover that makes sand sheets and loess does not end
+    at those buried edges, so the soil rules read it averaged over a few tens of km (GEO-07)."""
+    rounds = int(np.clip(round(radius_km / max(layout.spacing_km, 1e-6)), 1, 6))
+    v = np.where(land, np.nan_to_num(values), 0.0)
+    wgt = land.astype(np.float64)
+    nbs = [raster_stage.neighbor_index(layout, d) for d in range(6)]
+    for _ in range(rounds):
+        sv, sw = v.copy(), wgt.copy()
+        for nb, valid in nbs:
+            sv += np.where(valid, v.ravel()[nb.ravel()].reshape(v.shape), 0.0)
+            sw += np.where(valid, wgt.ravel()[nb.ravel()].reshape(v.shape), 0.0)
+        v, wgt = sv / np.maximum(sw, 1e-9) * land, land.astype(np.float64)
+    return np.where(land, v, np.asarray(values, dtype=np.float64))
 
 
 def _distance_km(mask, layout):
@@ -310,7 +333,7 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     inp = env.SoilInputs(
         land=land & ~lake,
         rock_type=H["rock_type"],
-        sediment_m=L["sediment_thickness_m"].astype(np.float64),
+        sediment_m=_surface_mean(L["sediment_thickness_m"].astype(np.float64), land, layout),
         deposition_m=L["v4_deposition_m"].astype(np.float64),
         slope_m_km=slope,
         elevation_above_sea_m=np.maximum(z - sea_level, 0.0),

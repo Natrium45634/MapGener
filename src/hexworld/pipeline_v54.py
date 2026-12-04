@@ -55,7 +55,9 @@ def world_with_normals(config, project):
     from .stages.climate import resolve_latitude, world_climate
 
     hist = project.hist
-    latitude = resolve_latitude(config.climate, project.geometry.simulation_bounds)
+    latitude = resolve_latitude(
+        config.climate, project.geometry.simulation_bounds, project.geometry.viewport_bounds
+    )
     wc = world_climate(
         config.climate,
         hist.world["grid"],

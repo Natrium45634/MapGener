@@ -19,7 +19,8 @@ def lonlat_of_world(project):
     """Functions world km -> (lon, lat) and back, from the project's latitude model."""
     from .stages.climate import resolve_latitude
 
-    lat_model = resolve_latitude(project.config.climate, project.geometry.simulation_bounds)
+    g = project.geometry
+    lat_model = resolve_latitude(project.config.climate, g.simulation_bounds, g.viewport_bounds)
     b = project.geometry.viewport_bounds
     x_mid = 0.5 * (b.xmin + b.xmax)
     kpd = lat_model.km_per_deg

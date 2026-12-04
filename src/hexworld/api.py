@@ -304,7 +304,9 @@ def generate_climate(project: Project, config: Config | None = None):
         raise LookupError("the climate needs the v3.0 epoch surface; run the history first")
     cfg = project.config if config is None else config
     hist = project.hist
-    latitude = resolve_latitude(cfg.climate, project.geometry.simulation_bounds)
+    latitude = resolve_latitude(
+        cfg.climate, project.geometry.simulation_bounds, project.geometry.viewport_bounds
+    )
     wc = world_climate(
         cfg.climate,
         hist.world["grid"],

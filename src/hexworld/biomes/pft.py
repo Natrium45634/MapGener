@@ -579,17 +579,42 @@ def productivity(f: Features, suit: np.ndarray) -> np.ndarray:
     return out
 
 
-def allocate_cover(suit, prod, open_frac, tau=0.08, v_ref=0.25):
+#: Cold-adapted perennial forms (tundra and alpine): long-lived plants with stored reserves
+#: whose ground cover is set by the growth rate they reach *within* the short thermal season,
+#: not by the annual sum - a closed sedge or dwarf-shrub tundra fixes a tenth of a tropical
+#: forest's carbon a year (GEO-12). Their cover score is the annual productivity scaled to a
+#: year-round rate: × 12 / max(thermal months, COLD_SEASON_MIN).
+COLD_PERENNIAL = ("MOSS_LICHEN", "SHRUB_DWARF_COLD", "SEDGE_RUSH", "FORB_ALPINE")
+COLD_SEASON_MIN = 4.0
+
+
+def cover_score(f: Features, prod: np.ndarray) -> np.ndarray:
+    """(P, U) score that sets the ground cover: the productivity, season-normalised for the
+    cold perennial forms (``COLD_PERENNIAL``); all other PFTs unchanged."""
+    out = prod.copy()
+    for k, t in enumerate(TRAITS):
+        if t.id not in COLD_PERENNIAL:
+            continue
+        months = (f.t_m > t.gdd_base).sum(axis=0).astype(np.float64)
+        out[k] = prod[k] * 12.0 / np.maximum(months, COLD_SEASON_MIN)
+    return out
+
+
+def allocate_cover(suit, prod, open_frac, tau=0.08, v_ref=0.25, cover_score=None):
     """Vegetation fraction V and PFT cover fractions (P, U); the rest stays bare.
 
     ``open_frac`` = share of the unit physically open to plants (not ice, rock, salt crust).
+    ``cover_score`` (optional, see :func:`cover_score`) sets the amount of cover only.
     ``V = open * clip(best productivity / v_ref, 0, 1)``: a desert keeps ``V ~ 0`` - no
     softmax fills it with forest. Weights ``exp(score / tau)`` among PFTs with suitability
     > 0.05 only.
     """
     score = prod
     best = score.max(axis=0)
-    v = np.clip(open_frac, 0.0, 1.0) * np.clip(best / v_ref, 0.0, 1.0)
+    # the amount of cover may come from a season-normalised score (``cover_score``); the
+    # competition between the PFTs stays on the productivity
+    best_cover = best if cover_score is None else np.maximum(best, cover_score.max(axis=0))
+    v = np.clip(open_frac, 0.0, 1.0) * np.clip(best_cover / v_ref, 0.0, 1.0)
     ok = suit > 0.05
     z = np.where(ok, (score - best[None, :]) / tau, -np.inf)
     e = np.exp(z)

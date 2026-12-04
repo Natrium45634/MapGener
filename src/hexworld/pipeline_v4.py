@@ -237,7 +237,9 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
     report("v4_climate", 0.986)
     climate_entry = cached("v4_climate")
     if climate_entry is None:
-        latitude = resolve_latitude(config.climate, geometry.simulation_bounds)
+        latitude = resolve_latitude(
+            config.climate, geometry.simulation_bounds, geometry.viewport_bounds
+        )
         wc = world_climate(
             config.climate,
             hist.world["grid"],

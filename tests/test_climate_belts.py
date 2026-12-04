@@ -89,3 +89,25 @@ def test_pole_to_pole_world_is_cold_at_both_edges():
     t = p.env.monthly["temperature_monthly_c"].astype(float).mean(axis=0)
     north, middle, south = t[:4].mean(), t[30:34].mean(), t[-4:].mean()
     assert north < 0.0 and south < 0.0 and middle > 18.0
+
+
+@pytest.mark.parametrize("layout", ["pole_to_pole", "north_hemisphere", "south_hemisphere"])
+def test_belts_are_laid_on_the_visible_map_not_the_geology_buffer(layout):
+    """GEO-12: a regional world generates geology far beyond the window; the belts must still
+    span the window (the map), not the outer simulation edges."""
+    from hexworld.geometry import resolve_geometry
+
+    cfg = Config(seed="Belt3", width=200, height=160, hex_spacing_km=50.0)
+    assert cfg.mode == "regional"
+    g = resolve_geometry(cfg)
+    assert g.simulation_bounds.height > 1.5 * g.viewport_bounds.height
+    lat = resolve_latitude(_climate(layout), g.simulation_bounds, g.viewport_bounds)
+    top, bottom = float(lat.at(g.viewport_bounds.ymin)), float(lat.at(g.viewport_bounds.ymax))
+    want = {"pole_to_pole": (89.0, -89.0), "north_hemisphere": (89.0, 0.0)}
+    want["south_hemisphere"] = (0.0, -89.0)
+    assert (top, bottom) == pytest.approx(want[layout])
+    # beyond the window the latitude stops at the pole
+    assert -90.0 <= float(lat.at(g.simulation_bounds.ymin)) <= 90.0
+    # the old part-of-the-planet layout keeps using the simulation area (unchanged worlds)
+    old = resolve_latitude(Config().climate, g.simulation_bounds, g.viewport_bounds)
+    assert old == resolve_latitude(Config().climate, g.simulation_bounds)

@@ -131,13 +131,20 @@ class Latitude:
 POLE_EDGE_DEG = 89.0
 
 
-def resolve_latitude(params, sim_bounds) -> Latitude:
-    """Real scale (111.2 km per degree) unless the area would cross a pole."""
-    height = sim_bounds.height
-    yc = 0.5 * (sim_bounds.ymin + sim_bounds.ymax)
+def resolve_latitude(params, sim_bounds, view_bounds=None) -> Latitude:
+    """Real scale (111.2 km per degree) unless the area would cross a pole.
+
+    The belt layouts promise that the *map* spans whole belts, so they are laid on
+    ``view_bounds`` (the visible window) when it is given: a regional world generates its
+    geology well beyond the window, and laying the poles on those outer edges left the map
+    itself between about ±35° and ±50° (GEO-12). Beyond the window the latitude is clipped at
+    the pole."""
     layout = getattr(params, "latitude_layout", "custom")
+    belt_bounds = view_bounds if (layout != "custom" and view_bounds is not None) else sim_bounds
+    height = belt_bounds.height
+    yc = 0.5 * (belt_bounds.ymin + belt_bounds.ymax)
     if layout != "custom":
-        # climate belts: the area spans whole latitude belts, its edges 1 degree off the poles
+        # climate belts: the map spans whole latitude belts, its edges 1 degree off the poles
         # (pole to pole) or off the pole and on the equator (a hemisphere)
         if layout == "pole_to_pole":
             return Latitude(0.0, yc, height / (2.0 * POLE_EDGE_DEG), False)
