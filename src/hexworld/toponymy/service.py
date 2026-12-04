@@ -26,6 +26,8 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from importlib import resources
 
+import numpy as np
+
 GENERATOR_VERSION = "toponymy/v6.1.3"
 VOWELS = set("аеёиоуыэюя")
 
@@ -74,6 +76,43 @@ def near(a: str, b: str, threshold: float = 0.15) -> bool:
         return False
     d = edit_distance(a, b, cap=max(1, int(threshold * max(len(a), len(b)))) + 1)
     return d <= 1 or d / max(len(a), len(b)) <= threshold
+
+
+def _deletions(k: str) -> set:
+    return {k} | {k[:i] + k[i + 1 :] for i in range(len(k))}
+
+
+class NearIndex:
+    """Candidates for :func:`near` without comparing every pair.
+
+    Two names within edit distance 1 share a key of their one-deletion neighbourhoods
+    (symmetric delete); a larger distance can only pass the normalised threshold when both
+    names are long (``long_min``), and those few are compared directly. The index returns
+    a superset of the near names; the caller still applies :func:`near`."""
+
+    def __init__(self, threshold: float = 0.15):
+        two = math.ceil(2.0 / threshold) if threshold > 0 else 10**9
+        self.long_min = max(5, two - 2)
+        self.keys: dict = defaultdict(list)
+        self.longs: list = []
+
+    def add(self, k: str, item) -> None:
+        for d in _deletions(k):
+            self.keys[d].append((k, item))
+        if len(k) >= self.long_min:
+            self.longs.append((k, item))
+
+    def candidates(self, k: str) -> list:
+        out, seen = [], set()
+        pools = [self.keys.get(d, ()) for d in _deletions(k)]
+        if len(k) >= self.long_min:
+            pools.append(self.longs)
+        for pool in pools:
+            for k2, item in pool:
+                if id(item) not in seen:
+                    seen.add(id(item))
+                    out.append((k2, item))
+        return out
 
 
 class Stream:
@@ -134,7 +173,7 @@ class NameService:
         n = int(s.weighted(counts or {lo: 1})) + extra
         out = []
         prev_coda = False
-        singles = [o for o in p["onsets"] if len(o) == 1] or [""]
+        singles = [o for o in p["onsets"] if len(o) == 1 and o != "й"] or [""]
         for i in range(n):
             ok = False
             for _try in range(8):
@@ -151,8 +190,10 @@ class NameService:
                 syl = onset + nucleus + coda
                 if out and syl == out[-1]:
                     continue  # no repeated syllable
-                if onset == "й" and nucleus in ("и", "ы"):
-                    continue
+                if onset == "й" and nucleus != "о":
+                    continue  # «йа», «йу», «йе» read as я, ю, е: never written that way
+                if out and out[-1].endswith("й") and (syl[0] in VOWELS or syl[0] == "й"):
+                    continue  # no «йй», no «й» + vowel across syllables
                 ok = True
                 break
             if not ok:  # bounded: a plain open syllable that differs from the previous one
@@ -176,17 +217,16 @@ class NameService:
         reserve their names. Returns ``{object_id: entry}`` for the new objects only."""
         registry = registry or {}
         used: dict = {}  # normalised -> object id
-        spots = defaultdict(list)  # (class, cell) -> [(norm, x, y)]
-        major: list = []
-        cell = max(radius_km, 1.0)
+        nearby = NearIndex(self.threshold)  # items: (class, x, y)
+        major = NearIndex(self.threshold)  # items: (key,)
 
         def reserve(oid, name, cls, x, y, is_major):
             k = norm(name)
             used.setdefault(k, oid)
             if x is not None and y is not None:
-                spots[(cls, int(x // cell), int(y // cell))].append((k, x, y))
+                nearby.add(k, (cls, float(x), float(y)))
             if is_major:
-                major.append(k)
+                major.add(k, (k,))
 
         for oid, e in sorted(registry.items()):
             reserve(
@@ -202,15 +242,14 @@ class NameService:
             if k in used:
                 return "exact"
             if x is not None and y is not None:
-                cx, cy = int(x // cell), int(y // cell)
-                for dx in (-1, 0, 1):
-                    for dy in (-1, 0, 1):
-                        for k2, x2, y2 in spots.get((cls, cx + dx, cy + dy), ()):
-                            if math.hypot(x - x2, y - y2) <= radius_km and near(
-                                k, k2, self.threshold
-                            ):
-                                return "near_neighbour"
-            for k2 in major:
+                for k2, (c2, x2, y2) in nearby.candidates(k):
+                    if (
+                        c2 == cls
+                        and math.hypot(x - x2, y - y2) <= radius_km
+                        and near(k, k2, self.threshold)
+                    ):
+                        return "near_neighbour"
+            for k2, _item in major.candidates(k):
                 if abs(len(k2) - len(k)) <= 1 and near(k, k2, self.threshold):
                     return "near_major"
             return None
@@ -284,39 +323,58 @@ def quality(entries, radius_km: float = 2500.0, threshold: float = 0.15) -> dict
     rows = [e for e in entries if e.get("name")]
     keys = [norm(e["name"]) for e in rows]
     n = len(rows)
-    exact = n - len(set(keys))
-    # near duplicates among neighbouring pairs of the same class (bucketed, not all-pairs)
-    cell = max(radius_km, 1.0)
-    grid = defaultdict(list)
-    for i, e in enumerate(rows):
-        if e.get("x_km") is None:
+    # a declared child (the delta of a river) shares its parent's root on purpose
+    own = [k for e, k in zip(rows, keys, strict=True) if not e.get("related_to")]
+    exact = len(own) - len(set(own))
+    # neighbouring pairs of the same class (counted with a k-d tree, not all-pairs) and the
+    # near duplicates among them (candidates from the deletion index)
+    from scipy.spatial import cKDTree
+
+    placed = [i for i, e in enumerate(rows) if e.get("x_km") is not None]
+    related = set()
+    for i in placed:
+        if rows[i].get("related_to"):
+            related.add((str(rows[i]["object_id"]), str(rows[i]["related_to"])))
+    by_cls = defaultdict(list)
+    for i in placed:
+        by_cls[rows[i].get("class")].append(i)
+    pairs = 0
+    for members in by_cls.values():
+        if len(members) < 2:
             continue
-        grid[(e.get("class"), int(e["x_km"] // cell), int(e["y_km"] // cell))].append(i)
-    pairs = near_pairs = 0
+        xy = np.array([[rows[i]["x_km"], rows[i]["y_km"]] for i in members], float)
+        tree = cKDTree(xy)
+        pairs += (int(tree.count_neighbors(tree, radius_km)) - len(members)) // 2
+    pos = {str(e["object_id"]): i for i, e in enumerate(rows) if e.get("object_id") is not None}
+    for a, b in related:
+        i, j = pos.get(a), pos.get(b)
+        if i is None or j is None or rows[i].get("class") != rows[j].get("class"):
+            continue
+        if rows[j].get("x_km") is None:
+            continue
+        d = math.hypot(rows[i]["x_km"] - rows[j]["x_km"], rows[i]["y_km"] - rows[j]["y_km"])
+        if d <= radius_km:
+            pairs -= 1
+    index = NearIndex(threshold)
+    near_pairs = 0
     examples = []
-    for (cls, gx, gy), members in grid.items():
-        for dx in (0, 1):
-            for dy in (-1, 0, 1):
-                if dx == 0 and dy < 0:
-                    continue
-                other = grid.get((cls, gx + dx, gy + dy), [])
-                for i in members:
-                    for j in other:
-                        if (dx, dy) == (0, 0) and j <= i:
-                            continue
-                        a, b = rows[i], rows[j]
-                        if math.hypot(a["x_km"] - b["x_km"], a["y_km"] - b["y_km"]) > radius_km:
-                            continue
-                        if (
-                            a.get("related_to") == b["object_id"]
-                            or b.get("related_to") == (a["object_id"])
-                        ):
-                            continue
-                        pairs += 1
-                        if near(keys[i], keys[j], threshold):
-                            near_pairs += 1
-                            if len(examples) < 10:
-                                examples.append((a["name"], b["name"]))
+    for i in placed:
+        a = rows[i]
+        for k2, j in index.candidates(keys[i]):
+            b = rows[j]
+            if b.get("class") != a.get("class"):
+                continue
+            if math.hypot(a["x_km"] - b["x_km"], a["y_km"] - b["y_km"]) > radius_km:
+                continue
+            if a.get("related_to") == b.get("object_id") or b.get("related_to") == a.get(
+                "object_id"
+            ):
+                continue
+            if near(keys[i], k2, threshold):
+                near_pairs += 1
+                if len(examples) < 10:
+                    examples.append((b["name"], a["name"]))
+        index.add(keys[i], i)
     groups = defaultdict(list)
     for e, k in zip(rows, keys, strict=True):
         groups[(e.get("style", "legacy"), e.get("class", ""))].append(k)
@@ -335,6 +393,7 @@ def quality(entries, radius_km: float = 2500.0, threshold: float = 0.15) -> dict
     return {
         "names": n,
         "exact_duplicates": exact,
+        "shared_parent_roots": n - len(own),
         "unique_share": (len(set(keys)) / n) if n else 1.0,
         "neighbour_pairs": pairs,
         "near_duplicate_pairs": near_pairs,

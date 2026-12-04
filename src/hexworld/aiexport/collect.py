@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from ..wonders.catalog import title as wtitle
 from . import core
 from .core import UNKNOWN, Section, fmt_mass_t, fmt_num, fmt_share
 
@@ -1144,7 +1145,48 @@ class _Ctx:
             )
             o.data = {"value": val, "hex": h}
             self.obj["W"].append(o)
-        self.cand_total["W"] = len(recs)
+        wonders = self._catalogue_wonders()
+        for f, val in wonders[: max(0, cap - len(self.obj["W"])) + cap // 2]:
+            h = int(f["hex"])
+            o = Obj(
+                "W",
+                "wonder:" + f["id"],
+                wtitle(f),
+                f["x_km"],
+                f["y_km"],
+                self.sec(h),
+                group=f["type"],
+            )
+            o.data = {"value": val, "hex": h}
+            self.obj["W"].append(o)
+        self.cand_total["W"] = len(recs) + len(wonders)
+
+    def _catalogue_wonders(self) -> list:
+        """Outstanding actual features of the 6.1.3 catalogue inside the scope, best rank
+        first (an empty list when the catalogue cannot be built for this world)."""
+        try:
+            from ..wonders.catalog import build
+
+            cat = build(self.p)
+        except Exception:  # noqa: BLE001 - a world without the owners has no catalogue
+            self.wonder_scope = None
+            return []
+        self.wonder_scope = cat["scope"]
+        out = []
+        for f in cat["features"]:
+            if f["status"] != "actual" or not f["display"] or not self.scope[int(f["hex"])]:
+                continue
+            k = min(f["ranks"], key=lambda k: (f["ranks"][k]["rank"], k), default=None)
+            if k is None:
+                continue
+            r = f["ranks"][k]
+            val = (
+                f"{k} {fmt_num(f['metrics'][k], 3, f['units'].get(k, ''))}, "
+                f"ранг {r['rank']}/{r['of']}"
+            )
+            out.append((r["rank"], -(r.get("percentile") or 0.0), f["id"], f, val))
+        out.sort(key=lambda t: t[:3])
+        return [(f, val) for *_k, f, val in out]
 
     # -- short ids --
     def assign_ids(self):
@@ -1946,8 +1988,18 @@ class _Ctx:
             "features",
             "Особенности",
             head=[
-                "Каталог чудес 6.1.3 в программе отсутствует; ниже — физические рекорды "
-                "охвата из владельцев (значения по гексу, не по точке)."
+                "Физические рекорды охвата из владельцев (значения по гексу, не по точке)"
+                + (
+                    "; затем выдающиеся объекты каталога чудес 6.1.3 (ранг ≤ 3 по типу, "
+                    + (
+                        "охват рангов — весь мир"
+                        if self.wonder_scope == "world"
+                        else "охват рангов — окно карты, не мир"
+                    )
+                    + ")."
+                    if getattr(self, "wonder_scope", None)
+                    else "; каталог чудес 6.1.3 для этого мира недоступен."
+                )
             ],
             header=["ID", "Что", "Сектор", "Значение"],
             rows=rows,
