@@ -195,6 +195,8 @@ def rank_features(features: list, scope: str) -> None:
             desc = k not in ASCENDING
             r = geom.competition_rank(v, descending=desc)
             n = int(ok.sum())
+            vals, cnt = np.unique(v[ok], return_counts=True)
+            ties = dict(zip(vals.tolist(), cnt.tolist(), strict=True))
             pct = None
             if n >= MIN_PERCENTILE_N:
                 vv = v[ok] if desc else -v[ok]
@@ -210,6 +212,7 @@ def rank_features(features: list, scope: str) -> None:
                     "scope": scope,
                     "percentile": None if pct is None else float(pct[i]),
                     "direction": "desc" if desc else "asc",
+                    "ties": int(ties[float(v[i])]),
                 }
 
 
@@ -371,14 +374,10 @@ def build(project) -> dict:
                     f["tags"].append("prominence_unknown_crop")
     rank_features(features, scope)
     for f in features:
-        best = min((r["rank"] for r in f["ranks"].values()), default=None)
-        pmax = max((r["percentile"] or 0.0 for r in f["ranks"].values()), default=0.0)
         f["category"] = category_of(f["type"])
-        f["display"] = f["status"] == ACTUAL and (
-            (best is not None and best <= DISPLAY_RANK) or pmax >= DISPLAY_P
-        )
+        f["display"] = f["status"] == ACTUAL and any(outstanding(r) for r in f["ranks"].values())
         cats = [f["category"]]
-        if best == 1:
+        if any(r["rank"] == 1 and r["ties"] <= DISPLAY_RANK for r in f["ranks"].values()):
             cats.append("records")
         f["categories"] = cats
     names_report = assign_names(project, features, world)
@@ -405,6 +404,15 @@ def build(project) -> dict:
     except AttributeError:
         pass
     return cat
+
+
+def outstanding(r: dict) -> bool:
+    """A rank that makes a feature stand out: top ``DISPLAY_RANK`` or P ≥ ``DISPLAY_P``,
+    and a value shared by at most ``DISPLAY_RANK`` features (a «record» held jointly by
+    hundreds of one-hex fields of the same area is not a record)."""
+    if r.get("ties", 1) > DISPLAY_RANK:
+        return False
+    return r["rank"] <= DISPLAY_RANK or (r.get("percentile") or 0.0) >= DISPLAY_P
 
 
 def type_status(status: dict, world) -> dict:

@@ -8,7 +8,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..views import LegendItem, Option, VectorLayer, ViewSpec, _relief_gray, register_view
+from ..views import (
+    LegendItem,
+    Option,
+    VectorLayer,
+    ViewSpec,
+    _relief_gray,
+    id_rim,
+    register_view,
+)
 from .catalog import CATEGORY_RU, build, visible
 
 CATEGORY_RGB = {
@@ -37,20 +45,36 @@ def _features(project, mode, overlays):
     )
 
 
+#: polygons larger than this many hexes are drawn as a pale tint with an outline, so a
+#: plateau or a mountain system never hides the relief and the smaller wonders inside it
+BIG_POLYGON = 40
+
+
 def _render(project, mode, overlays):
     rgb = _relief_gray(project).astype(np.float64)
     h, w = rgb.shape[:2]
     flat = rgb.reshape(-1, 3)
-    for f in _features(project, mode, overlays):
-        if f["support"] != "polygon":
-            continue
+    polys = [f for f in _features(project, mode, overlays) if f["support"] == "polygon"]
+    polys.sort(key=lambda f: -np.asarray(f["hexes"]).size)  # small ones on top
+    ids = np.full(flat.shape[0], -1, dtype=np.int64)
+    alpha = np.zeros(flat.shape[0])
+    for i, f in enumerate(polys):
         hx = np.asarray(f["hexes"], dtype=np.int64)
         hx = hx[(hx >= 0) & (hx < flat.shape[0])]
-        col = np.asarray(CATEGORY_RGB.get(f["category"], (200, 200, 200)), float)
         a = 0.6 if f["display"] else 0.35
-        if f["status"] != "actual":
+        if hx.size > BIG_POLYGON:
             a = 0.2
-        flat[hx] = (1 - a) * flat[hx] + a * col
+        if f["status"] != "actual":
+            a = 0.15
+        ids[hx] = i
+        alpha[hx] = a
+    if polys:
+        cols = np.array([CATEGORY_RGB.get(f["category"], (200, 200, 200)) for f in polys], float)
+        rim = id_rim(ids.reshape(h, w), project.layout).ravel() & (ids >= 0)
+        alpha = np.where(rim, np.maximum(alpha, 0.85), alpha)
+        sel = ids >= 0
+        a = alpha[sel][:, None]
+        flat[sel] = (1 - a) * flat[sel] + a * cols[ids[sel]]
     return np.clip(flat, 0, 255).astype(np.uint8).reshape(h, w, 3)
 
 

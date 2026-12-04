@@ -154,11 +154,25 @@ def test_w06_every_record_metric_has_a_unit_and_a_scope(cat):
 
 def test_display_rule_marks_only_top_ranks_or_high_percentiles(cat):
     for f in cat["features"]:
-        best = min((r["rank"] for r in f["ranks"].values()), default=None)
-        pmax = max((r["percentile"] or 0 for r in f["ranks"].values()), default=0)
-        if f["display"]:
-            assert f["status"] == "actual"
-            assert (best is not None and best <= DISPLAY_RANK) or pmax >= 0.99
+        ok = [
+            r
+            for r in f["ranks"].values()
+            if r["ties"] <= DISPLAY_RANK
+            and (r["rank"] <= DISPLAY_RANK or (r["percentile"] or 0) >= 0.99)
+        ]
+        assert f["display"] == (f["status"] == "actual" and bool(ok)), f["id"]
+
+
+def test_shared_record_is_not_outstanding():
+    from hexworld.wonders.catalog import outstanding
+
+    fs = [_f(i, 5.0) for i in range(10)] + [_f(10, 1.0)]
+    rank_features(fs, "window")
+    assert fs[0]["ranks"]["m"]["rank"] == 1 and fs[0]["ranks"]["m"]["ties"] == 10
+    assert not outstanding(fs[0]["ranks"]["m"])
+    solo = [_f(0, 9.0), _f(1, 5.0), _f(2, 5.0)]
+    rank_features(solo, "window")
+    assert outstanding(solo[0]["ranks"]["m"]) and outstanding(solo[1]["ranks"]["m"])
 
 
 def test_w05_crop_summit_touching_the_edge_has_no_prominence(cat, hist_project):
