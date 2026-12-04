@@ -5473,3 +5473,4 @@ from .civ import views60 as _views60  # noqa: E402,F401
 from .heritage import views611 as _views611  # noqa: E402,F401
 from .landscape import views61 as _views61  # noqa: E402,F401
 from .minerals import views551 as _views551  # noqa: E402,F401
+from .wonders import views613 as _views613  # noqa: E402,F401

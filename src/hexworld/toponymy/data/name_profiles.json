@@ -1,0 +1,357 @@
+{
+  "version": "6.1.3",
+  "seed_namespace": "geoname/v6.1.3",
+  "profiles": [
+    {
+      "id": "flowing",
+      "onsets": [
+        "м",
+        "н",
+        "л",
+        "р",
+        "в",
+        "с",
+        "й",
+        "ф"
+      ],
+      "nuclei": [
+        "а",
+        "е",
+        "и",
+        "о",
+        "у",
+        "я"
+      ],
+      "codas": [
+        "н",
+        "л",
+        "р",
+        "с",
+        "й"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "hard",
+      "onsets": [
+        "к",
+        "г",
+        "т",
+        "д",
+        "б",
+        "р",
+        "кр",
+        "гр",
+        "ст",
+        "тр"
+      ],
+      "nuclei": [
+        "а",
+        "о",
+        "у",
+        "ы",
+        "е"
+      ],
+      "codas": [
+        "к",
+        "т",
+        "р",
+        "г",
+        "н"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "open",
+      "onsets": [
+        "м",
+        "н",
+        "л",
+        "с",
+        "х",
+        "т",
+        "п"
+      ],
+      "nuclei": [
+        "а",
+        "и",
+        "у",
+        "о",
+        "э"
+      ],
+      "codas": [
+        "н",
+        "й"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "hissing",
+      "onsets": [
+        "ш",
+        "ж",
+        "ч",
+        "з",
+        "с",
+        "ц",
+        "в"
+      ],
+      "nuclei": [
+        "а",
+        "е",
+        "и",
+        "о",
+        "у"
+      ],
+      "codas": [
+        "ш",
+        "ж",
+        "з",
+        "н",
+        "р"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "cluster",
+      "onsets": [
+        "бр",
+        "др",
+        "кл",
+        "фл",
+        "ск",
+        "тв",
+        "гр",
+        "пр"
+      ],
+      "nuclei": [
+        "а",
+        "о",
+        "е",
+        "и",
+        "у"
+      ],
+      "codas": [
+        "р",
+        "л",
+        "ст",
+        "н",
+        "к"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "sonorous",
+      "onsets": [
+        "л",
+        "р",
+        "м",
+        "н",
+        "в",
+        "й"
+      ],
+      "nuclei": [
+        "а",
+        "э",
+        "и",
+        "о",
+        "у"
+      ],
+      "codas": [
+        "м",
+        "н",
+        "ль",
+        "р",
+        "й"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "short",
+      "onsets": [
+        "к",
+        "п",
+        "т",
+        "м",
+        "н",
+        "с",
+        "в"
+      ],
+      "nuclei": [
+        "а",
+        "и",
+        "о",
+        "у",
+        "е"
+      ],
+      "codas": [
+        "к",
+        "т",
+        "м",
+        "н",
+        "с",
+        "р"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 8,
+        "3": 2
+      },
+      "notes": "invented editorial style; not a real language"
+    },
+    {
+      "id": "vocalic",
+      "onsets": [
+        "б",
+        "д",
+        "г",
+        "л",
+        "р",
+        "н",
+        "ф"
+      ],
+      "nuclei": [
+        "а",
+        "э",
+        "о",
+        "и",
+        "у"
+      ],
+      "codas": [
+        "й",
+        "н",
+        "л"
+      ],
+      "patterns": {
+        "CV": 5,
+        "CVC": 3,
+        "V": 1,
+        "VC": 1
+      },
+      "syllable_counts": {
+        "2": 5,
+        "3": 3,
+        "4": 1
+      },
+      "notes": "invented editorial style; not a real language"
+    }
+  ],
+  "object_classes": {
+    "river": [
+      2,
+      4
+    ],
+    "summit": [
+      2,
+      4
+    ],
+    "massif": [
+      2,
+      5
+    ],
+    "continent": [
+      2,
+      5
+    ],
+    "ocean": [
+      2,
+      5
+    ],
+    "sea": [
+      2,
+      4
+    ],
+    "lake": [
+      2,
+      4
+    ],
+    "desert": [
+      2,
+      4
+    ],
+    "region": [
+      2,
+      5
+    ],
+    "wonder": [
+      2,
+      5
+    ]
+  },
+  "max_retries": 32,
+  "manual_lock_default": true,
+  "exact_uniqueness": "normalized_specific_name_except_declared_alias_or_related_qualifier",
+  "near_duplicate_threshold": 0.15,
+  "dominant_ending_target": 0.15
+}

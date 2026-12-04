@@ -771,6 +771,7 @@ def save_project(project: Project, path: str | Path, overwrite: bool = True) -> 
         if nothing_new:
             stored_config = json.loads((path / "config.json").read_text(encoding="utf-8"))
             if stored_config == project.config.to_dict() or project.geo is None:
+                _save_toponymy(project, path)
                 return path  # nothing new to store
         old_schema = existing.get("schema_version", "")
         if old_schema in ("hexworld-project-1", "hexworld-project-2", "hexworld-project-3"):
@@ -1129,7 +1130,17 @@ def save_project(project: Project, path: str | Path, overwrite: bool = True) -> 
         "file_hashes": {name: _file_hash(path / name) for name in files},
     }
     _write_json(manifest_path, manifest)
+    _save_toponymy(project, path)
     return path
+
+
+def _save_toponymy(project, path: Path) -> None:
+    """The name registry is user data next to the project (not a physics layer): written
+    whenever it holds entries, never part of the physics hashes (6.1.3)."""
+    from .toponymy import registry
+
+    if registry.save(project, path) is None:
+        (path / registry.FILE).unlink(missing_ok=True)
 
 
 def load_project(path: str | Path, verify: bool = True) -> Project:
@@ -1308,6 +1319,9 @@ def load_project(path: str | Path, verify: bool = True) -> Project:
     _load_resources(project, path, manifest, config, verify)
     _load_minerals(project, path, manifest, config, verify)
     _load_biosphere(project, path, manifest, config, verify)
+    from .toponymy import registry
+
+    registry.load(project, path)
     return project
 
 

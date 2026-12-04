@@ -454,6 +454,8 @@ class MainWindow(QMainWindow):
             "Граф рек, реки, системы в JSON и CSV (все реки, не только видимые)")  # fmt: skip
         act(view, "🗺 Атлас ландшафтов…", self.open_landscape_atlas, "Ctrl+Shift+L",
             "Природные районы L1–L5, паспорта, сравнение и экспорт (6.1)")  # fmt: skip
+        act(view, "⛰ Чудеса природы и топонимика…", self.open_wonders, "Ctrl+Shift+W",
+            "Рекорды и редкие ландшафты, поиск, имена, экспорт (6.1.3)")  # fmt: skip
         act(view, "🏛 Цивилизационный потенциал…", self.open_civ_dialog, "Ctrl+Alt+C",
             "Эпоха и уклад, реки, геостратегия, маршрут A→B, экспорт (6.0.1)")  # fmt: skip
         act(view, "📍 Скопировать гекс для отчёта", self.hex_panel.copy_report, "Ctrl+Shift+R",
@@ -2485,6 +2487,34 @@ class MainWindow(QMainWindow):
         w = max(float(xs.max() - xs.min()), float(ys.max() - ys.min()), lay.spacing_km * 4)
         k_px = 1.15 * w / max(1, min(self.view.width(), self.view.height()))
         self.view.center_on(0.5 * (xs.min() + xs.max()), 0.5 * (ys.min() + ys.max()), k_px)
+
+    def open_wonders(self):
+        if self.project is None or getattr(self.project, "hydro", None) is None:
+            QMessageBox.information(self, "Чудеса природы", "Сначала создайте мир.")
+            return
+        from .wonders_dialog import WondersDialog
+
+        dlg = WondersDialog(self.project, self)
+        dlg.featureChosen.connect(self._goto_wonder)
+        dlg.namesChanged.connect(self._on_wonder_names)
+        dlg.show()
+        self._wonders_dialog = dlg
+
+    def _goto_wonder(self, fid: str):
+        from ..wonders.catalog import build
+
+        f = next((f for f in build(self.project)["features"] if f["id"] == fid), None)
+        if f is None:
+            return
+        x0, y0, x1, y1 = (float(v) for v in f["bbox_km"])
+        w = max(x1 - x0, y1 - y0, self.project.layout.spacing_km * 6)
+        k_px = 1.3 * w / max(1, min(self.view.width(), self.view.height()))
+        self.project._wonder_highlight = fid
+        self.view.center_on(0.5 * (x0 + x1), 0.5 * (y0 + y1), k_px)
+        self.view.set_view(self.view.view_id, self.view.mode, self.view.overlays)
+
+    def _on_wonder_names(self):
+        self.view.set_view(self.view.view_id, self.view.mode, self.view.overlays)
 
     def open_river_catalog(self):
         hg = self._hydrography()

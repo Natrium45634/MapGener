@@ -1,0 +1,1151 @@
+{
+  "version": "6.1.3",
+  "rules": [
+    {
+      "id": "summit",
+      "label_ru": "Горная вершина",
+      "category": "relief",
+      "mode": "detect",
+      "required": [
+        "summit_geometry",
+        "land"
+      ],
+      "metrics": [
+        "elevation_m",
+        "prominence_m",
+        "isolation_km"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "mountain_massif",
+      "label_ru": "Горный массив",
+      "category": "relief",
+      "mode": "detect",
+      "required": [
+        "massif_geometry",
+        "relief_metrics"
+      ],
+      "metrics": [
+        "area_km2",
+        "max_elevation_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "plateau",
+      "label_ru": "Высокое плато",
+      "category": "relief",
+      "mode": "detect",
+      "required": [
+        "plateau_geometry",
+        "relief_metrics"
+      ],
+      "metrics": [
+        "area_km2",
+        "mean_elevation_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "below_sea_basin",
+      "label_ru": "Сухая впадина ниже моря",
+      "category": "relief",
+      "mode": "detect",
+      "required": [
+        "closed_land_basin",
+        "negative_elevation",
+        "not_ocean"
+      ],
+      "metrics": [
+        "min_elevation_m",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "sandstone_pillars",
+      "label_ru": "Лес песчаниковых столбов",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "resistant_sandstone",
+        "joint_families",
+        "incision_history",
+        "local_relief",
+        "preservation"
+      ],
+      "metrics": [
+        "pillar_count",
+        "height_range_m",
+        "footprint_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "river_canyon",
+      "label_ru": "Глубокий речной каньон",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "incising_river",
+        "valley_profile",
+        "erosion_history",
+        "available_relief"
+      ],
+      "metrics": [
+        "depth_m",
+        "length_km",
+        "width_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "karst_towers",
+      "label_ru": "Башенный карст",
+      "category": "karst",
+      "mode": "local",
+      "required": [
+        "soluble_rock",
+        "dissolution_history",
+        "fractures",
+        "local_relief"
+      ],
+      "metrics": [
+        "height_m",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "karst_pinnacles",
+      "label_ru": "Карстовый каменный лес",
+      "category": "karst",
+      "mode": "local",
+      "required": [
+        "soluble_rock",
+        "dissolution_history",
+        "exposed_pinnacles"
+      ],
+      "metrics": [
+        "height_m",
+        "count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "karst_doline",
+      "label_ru": "Гигантская карстовая воронка",
+      "category": "karst",
+      "mode": "local",
+      "required": [
+        "soluble_rock",
+        "dissolution_or_collapse",
+        "local_depression"
+      ],
+      "metrics": [
+        "depth_m",
+        "diameter_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "polje",
+      "label_ru": "Карстовая котловина",
+      "category": "karst",
+      "mode": "detect",
+      "required": [
+        "karst_basin_geometry",
+        "karst_history"
+      ],
+      "metrics": [
+        "area_km2",
+        "depth_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "cave",
+      "label_ru": "Пещерная система",
+      "category": "karst",
+      "mode": "detect",
+      "required": [
+        "explicit_cavity_geometry",
+        "known_host_rock"
+      ],
+      "metrics": [
+        "mapped_length_m",
+        "vertical_range_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "blue_hole",
+      "label_ru": "Голубая дыра",
+      "category": "karst",
+      "mode": "detect",
+      "required": [
+        "submerged_cavity",
+        "karst_history"
+      ],
+      "metrics": [
+        "diameter_m",
+        "depth_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "rock_arch",
+      "label_ru": "Каменная арка",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "coherent_rock",
+        "joint_or_layer_control",
+        "erosion_history",
+        "local_opening",
+        "stable_support"
+      ],
+      "metrics": [
+        "span_m",
+        "height_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "natural_bridge",
+      "label_ru": "Природный мост",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "coherent_rock",
+        "fluvial_erosion",
+        "local_opening",
+        "stable_support"
+      ],
+      "metrics": [
+        "span_m",
+        "height_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "hoodoo",
+      "label_ru": "Каменные шпили с шапками",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "contrasting_erosion_resistance",
+        "caprock",
+        "dissection_history"
+      ],
+      "metrics": [
+        "height_m",
+        "count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "mesa_butte",
+      "label_ru": "Столовые горы",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "resistant_cap",
+        "erodible_underlayer",
+        "denudation_history"
+      ],
+      "metrics": [
+        "height_m",
+        "cap_area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "red_cliffs",
+      "label_ru": "Красные скальные массивы",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "red_sedimentary_rock",
+        "exposed_cliff",
+        "erosion_history"
+      ],
+      "metrics": [
+        "height_m",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "banded_hills",
+      "label_ru": "Многоцветные слоистые холмы",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "contrasting_exposed_strata",
+        "erosion_history"
+      ],
+      "metrics": [
+        "area_km2",
+        "relief_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "badlands",
+      "label_ru": "Бедленд",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "erodible_material",
+        "runoff_dissection",
+        "sparse_cover"
+      ],
+      "metrics": [
+        "area_km2",
+        "relief_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "inselberg",
+      "label_ru": "Островная гора-останец",
+      "category": "relief",
+      "mode": "local",
+      "required": [
+        "resistant_remnant",
+        "denudation_history",
+        "isolated_relief"
+      ],
+      "metrics": [
+        "height_m",
+        "prominence_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "columnar_lava",
+      "label_ru": "Столбчатая отдельность лав",
+      "category": "volcanic",
+      "mode": "local",
+      "required": [
+        "cooled_lava_body",
+        "cooling_joint_model",
+        "exposure"
+      ],
+      "metrics": [
+        "column_height_m",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "caldera",
+      "label_ru": "Кальдера",
+      "category": "volcanic",
+      "mode": "detect",
+      "required": [
+        "caldera_object",
+        "volcanic_collapse_history"
+      ],
+      "metrics": [
+        "diameter_km",
+        "depth_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "volcanic_cone",
+      "label_ru": "Вулканический конус",
+      "category": "volcanic",
+      "mode": "detect",
+      "required": [
+        "volcano_geometry",
+        "volcanic_history"
+      ],
+      "metrics": [
+        "elevation_m",
+        "relative_height_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "lava_lake",
+      "label_ru": "Лавовое озеро",
+      "category": "volcanic",
+      "mode": "detect",
+      "required": [
+        "lava_lake_object",
+        "vent_geometry",
+        "magma_supply"
+      ],
+      "metrics": [
+        "area_km2",
+        "activity"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "lava_tube",
+      "label_ru": "Лавовая пещера",
+      "category": "volcanic",
+      "mode": "detect",
+      "required": [
+        "lava_flow_history",
+        "explicit_tube_geometry"
+      ],
+      "metrics": [
+        "mapped_length_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "geothermal_field",
+      "label_ru": "Геотермальное поле",
+      "category": "volcanic",
+      "mode": "detect",
+      "required": [
+        "heat_source",
+        "hydrothermal_objects"
+      ],
+      "metrics": [
+        "area_km2",
+        "site_count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "geyser",
+      "label_ru": "Гейзерное поле",
+      "category": "volcanic",
+      "mode": "detect",
+      "required": [
+        "heat_source",
+        "water_recharge",
+        "constricted_plumbing",
+        "geyser_objects"
+      ],
+      "metrics": [
+        "site_count",
+        "eruption_height_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "travertine",
+      "label_ru": "Травертиновые террасы",
+      "category": "water",
+      "mode": "local",
+      "required": [
+        "carbonate_rich_spring",
+        "precipitation_history",
+        "local_terrace_geometry"
+      ],
+      "metrics": [
+        "area_km2",
+        "relief_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "impact_crater",
+      "label_ru": "Ударный кратер",
+      "category": "relief",
+      "mode": "detect",
+      "required": [
+        "explicit_impact_event",
+        "crater_geometry"
+      ],
+      "metrics": [
+        "diameter_km",
+        "depth_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "quartz_erg",
+      "label_ru": "Песчаное море",
+      "category": "aeolian",
+      "mode": "detect",
+      "required": [
+        "dune_field",
+        "sediment_source",
+        "wind_transport"
+      ],
+      "metrics": [
+        "area_km2",
+        "dune_height_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "gypsum_dunes",
+      "label_ru": "Белые гипсовые дюны",
+      "category": "aeolian",
+      "mode": "local",
+      "required": [
+        "gypsum_source",
+        "mobile_sediment",
+        "wind_transport",
+        "trap"
+      ],
+      "metrics": [
+        "area_km2",
+        "dune_height_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "yardangs",
+      "label_ru": "Ярданги",
+      "category": "aeolian",
+      "mode": "local",
+      "required": [
+        "erodible_bedrock",
+        "wind_abrasion_history",
+        "directional_forms"
+      ],
+      "metrics": [
+        "length_m",
+        "relief_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "salt_pan",
+      "label_ru": "Соляная равнина",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "terminal_basin",
+        "evaporite_deposition",
+        "pan_geometry"
+      ],
+      "metrics": [
+        "area_km2",
+        "seasonal_water_fraction"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "waterfall",
+      "label_ru": "Водопад",
+      "category": "water",
+      "mode": "local",
+      "required": [
+        "channel_step_geometry",
+        "flow",
+        "bedrock_or_glacial_control"
+      ],
+      "metrics": [
+        "single_drop_m",
+        "discharge_m3_s"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "cascade",
+      "label_ru": "Каскад водопадов",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "connected_channel_steps",
+        "flow"
+      ],
+      "metrics": [
+        "total_drop_m",
+        "step_count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "river_system",
+      "label_ru": "Великая речная система",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "named_river_system",
+        "valid_hydrology"
+      ],
+      "metrics": [
+        "mainstem_length_km",
+        "mean_discharge_m3_s",
+        "basin_area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "delta",
+      "label_ru": "Речная дельта",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "distributary_graph",
+        "sediment_deposition",
+        "mouth_geometry"
+      ],
+      "metrics": [
+        "area_km2",
+        "branch_count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "inland_delta",
+      "label_ru": "Внутренняя дельта",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "inland_distributary_graph",
+        "sediment_deposition",
+        "inland_sink"
+      ],
+      "metrics": [
+        "area_km2",
+        "branch_count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "lake",
+      "label_ru": "Выдающееся озеро",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "lake_object",
+        "valid_lake_metrics"
+      ],
+      "metrics": [
+        "area_km2",
+        "max_depth_m",
+        "volume_km3",
+        "surface_elevation_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "saline_lake",
+      "label_ru": "Солёное озеро",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "lake_object",
+        "salinity_model"
+      ],
+      "metrics": [
+        "salinity_g_kg",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "spring",
+      "label_ru": "Мощный природный источник",
+      "category": "water",
+      "mode": "detect",
+      "required": [
+        "spring_object",
+        "discharge_model"
+      ],
+      "metrics": [
+        "discharge_m3_s"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "wetland",
+      "label_ru": "Обширное болото",
+      "category": "bio",
+      "mode": "detect",
+      "required": [
+        "wetland_geometry",
+        "hydrology"
+      ],
+      "metrics": [
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "fjord",
+      "label_ru": "Фьорд",
+      "category": "coast",
+      "mode": "detect",
+      "required": [
+        "glacial_valley_history",
+        "marine_inundation",
+        "fjord_geometry"
+      ],
+      "metrics": [
+        "length_km",
+        "depth_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "sea_stack",
+      "label_ru": "Морской останец",
+      "category": "coast",
+      "mode": "local",
+      "required": [
+        "resistant_coastal_rock",
+        "wave_erosion_history",
+        "local_relief"
+      ],
+      "metrics": [
+        "height_m",
+        "footprint_m2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "black_beach",
+      "label_ru": "Чернопесчаный пляж",
+      "category": "coast",
+      "mode": "local",
+      "required": [
+        "dark_mineral_sand_source",
+        "coastal_sorting",
+        "beach_geometry"
+      ],
+      "metrics": [
+        "length_km",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "calibration_required"
+    },
+    {
+      "id": "sea_cliff",
+      "label_ru": "Высокий морской обрыв",
+      "category": "coast",
+      "mode": "detect",
+      "required": [
+        "coastal_cliff_profile",
+        "land_sea_boundary"
+      ],
+      "metrics": [
+        "height_m",
+        "length_km"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "atoll",
+      "label_ru": "Коралловый атолл",
+      "category": "marine",
+      "mode": "detect",
+      "required": [
+        "reef_growth_history",
+        "ring_reef_geometry",
+        "shallow_light"
+      ],
+      "metrics": [
+        "reef_area_km2",
+        "lagoon_area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "reef",
+      "label_ru": "Крупный коралловый риф",
+      "category": "marine",
+      "mode": "detect",
+      "required": [
+        "realized_reef_habitat",
+        "reef_geometry"
+      ],
+      "metrics": [
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "trench",
+      "label_ru": "Глубоководный желоб",
+      "category": "marine",
+      "mode": "detect",
+      "required": [
+        "trench_geometry",
+        "bathymetry"
+      ],
+      "metrics": [
+        "max_depth_m",
+        "length_km"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "seamount",
+      "label_ru": "Подводная гора",
+      "category": "marine",
+      "mode": "detect",
+      "required": [
+        "seamount_geometry",
+        "bathymetry"
+      ],
+      "metrics": [
+        "relative_height_m",
+        "summit_depth_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "submarine_canyon",
+      "label_ru": "Подводный каньон",
+      "category": "marine",
+      "mode": "detect",
+      "required": [
+        "submarine_valley_geometry",
+        "incision_history"
+      ],
+      "metrics": [
+        "depth_m",
+        "length_km"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "vent_field",
+      "label_ru": "Гидротермальные источники дна",
+      "category": "marine",
+      "mode": "detect",
+      "required": [
+        "submarine_vent_objects",
+        "heat_and_fluid_source"
+      ],
+      "metrics": [
+        "site_count",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "glacier",
+      "label_ru": "Крупный ледник",
+      "category": "ice",
+      "mode": "detect",
+      "required": [
+        "grounded_glacier_geometry",
+        "ice_state"
+      ],
+      "metrics": [
+        "area_km2",
+        "length_km",
+        "max_thickness_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "ice_sheet",
+      "label_ru": "Ледниковый щит",
+      "category": "ice",
+      "mode": "detect",
+      "required": [
+        "grounded_ice_sheet_geometry",
+        "ice_state"
+      ],
+      "metrics": [
+        "area_km2",
+        "volume_km3"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "ice_shelf",
+      "label_ru": "Шельфовый ледник",
+      "category": "ice",
+      "mode": "detect",
+      "required": [
+        "floating_ice_shelf_geometry",
+        "ice_state"
+      ],
+      "metrics": [
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "ice_cave",
+      "label_ru": "Ледниковая пещера",
+      "category": "ice",
+      "mode": "detect",
+      "required": [
+        "explicit_ice_cavity",
+        "ice_state"
+      ],
+      "metrics": [
+        "mapped_length_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "cirque",
+      "label_ru": "Ледниковый цирк",
+      "category": "ice",
+      "mode": "detect",
+      "required": [
+        "cirque_geometry",
+        "glacial_erosion_history"
+      ],
+      "metrics": [
+        "area_km2",
+        "relief_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "thermokarst",
+      "label_ru": "Термокарстовый комплекс",
+      "category": "ice",
+      "mode": "detect",
+      "required": [
+        "ground_ice_thaw_history",
+        "thermokarst_geometry"
+      ],
+      "metrics": [
+        "area_km2",
+        "lake_count"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "species_richness",
+      "label_ru": "Очаг биоразнообразия",
+      "category": "bio",
+      "mode": "detect",
+      "required": [
+        "realized_richness",
+        "reference_area",
+        "coverage"
+      ],
+      "metrics": [
+        "richness_index",
+        "reference_area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "endemism",
+      "label_ru": "Центр эндемизма",
+      "category": "bio",
+      "mode": "detect",
+      "required": [
+        "complete_taxon_ranges",
+        "realized_occupancy"
+      ],
+      "metrics": [
+        "endemic_taxon_count",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "ancient_forest",
+      "label_ru": "Реликтовый лес",
+      "category": "bio",
+      "mode": "detect",
+      "required": [
+        "stand_history",
+        "forest_geometry",
+        "age_model"
+      ],
+      "metrics": [
+        "area_km2",
+        "stand_age_years"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "giant_grove",
+      "label_ru": "Роща исполинских деревьев",
+      "category": "bio",
+      "mode": "detect",
+      "required": [
+        "explicit_stand_height_model",
+        "stand_geometry"
+      ],
+      "metrics": [
+        "max_tree_height_m",
+        "area_km2"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "bioluminescent_bay",
+      "label_ru": "Светящийся залив",
+      "category": "bio",
+      "mode": "detect",
+      "required": [
+        "realized_luminous_taxa",
+        "concentration_model",
+        "bay_geometry"
+      ],
+      "metrics": [
+        "area_km2",
+        "active_months"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "crystal_cavity",
+      "label_ru": "Кристаллическая полость",
+      "category": "geology",
+      "mode": "detect",
+      "required": [
+        "explicit_crystal_cavity",
+        "mineralization_history"
+      ],
+      "metrics": [
+        "volume_m3",
+        "crystal_size_m"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    },
+    {
+      "id": "fossil_site",
+      "label_ru": "Местонахождение ископаемых",
+      "category": "geology",
+      "mode": "detect",
+      "required": [
+        "explicit_fossil_object",
+        "sedimentary_history"
+      ],
+      "metrics": [
+        "area_km2",
+        "age_ma"
+      ],
+      "unknown_policy": "potential_or_unknown_not_actual",
+      "density_per_km2": null,
+      "default_local_generation": "not_applicable"
+    }
+  ]
+}

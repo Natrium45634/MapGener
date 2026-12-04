@@ -115,6 +115,14 @@ def place_labels(project) -> list[Label]:
     if cached is not None:
         return cached
     labels = _build(project)
+    # names chosen in the name registry (6.1.3: manual renames, applied regenerations)
+    from .toponymy.registry import label_override
+
+    for lab in labels:
+        if lab.kind != "river":  # river names belong to the 6.1.2 river identities
+            name = label_override(project, lab.kind, lab.ref)
+            if name:
+                lab.name = name
     try:
         project._place_labels = labels
     except AttributeError:

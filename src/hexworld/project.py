@@ -655,6 +655,9 @@ class Project:
     minerals: object | None = None
     #: TZ 5.5 biosphere (``hexworld.biosphere.stage.BioData``); ``None`` if absent.
     biosphere: object | None = None
+    #: TZ 6.1.3 name registry (persisted names, manual locks, aliases); ``None`` = every
+    #: name is the legacy derived one. Saved as ``toponymy.json``.
+    toponymy: dict | None = None
     #: Stage objects kept for cheap partial regeneration; never saved.
     cache: dict = field(default_factory=dict, repr=False)
 
