@@ -192,3 +192,17 @@ def test_min24_active_weathering_profile_is_not_stripped(hist_project):
     assert _profile_exhumation(pc, "NI_LATERITE", 0, 0, "P", 5.0) == 0.0
     e = _profile_exhumation(pc, "NI_LATERITE", 1, 0, "P", 5.0)
     assert 0.0 <= e <= 3000.0 / 30.0 * 5.0  # only erosion since it stopped, ≤ age × rate
+
+
+def test_t55_min25_clay_hosted_ree_is_dispersed_not_a_placer(hist_project):
+    from hexworld.minerals.placers import NO_HEAVY_MINERAL_SOURCES
+    from hexworld.minerals.stage import run_minerals
+
+    m = run_minerals(hist_project.config, hist_project)
+    assert "dispersed_mobile_t" in m.plan.report
+    model = {s["system_id"]: s["model_id"] for s in m.plan.systems}
+    model.update({r["system_id"]: r.get("model_id") for r in m.plan.eroded})
+    for lot in m.plan.lots:
+        for src in lot.get("source_mix", {}) or {}:
+            sid = str(src).split("-B")[0].replace("mobile:", "")
+            assert model.get(sid) not in NO_HEAVY_MINERAL_SOURCES

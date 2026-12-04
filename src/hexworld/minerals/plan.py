@@ -522,6 +522,8 @@ def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None):
         "exposed": bool(depth_top <= 0), "hex": int(i), "x_m": x, "y_m": y,
         "morphology": morph, "strike_deg": round(strike % 360.0, 2), "dip_deg": round(dip, 2),
         "strike_source": strike_src, "host": _host_of(ctx, i), "principal": principal,
+        "host_role": "country rock intruded by the ore-forming magma" if mid in INTRUSIVE
+        else "host rock",
         "body_ids": [body.body_id], "volume_m3": vol,
         "rock_t": sum(lot["rock_t"] for lot in lots),
         "calibration_status": "provisional", "sampler": {"z": round(zt, 4), "truncated": trunc},
@@ -738,6 +740,24 @@ def close_phases(grades: dict, cat) -> dict | None:
 
 
 REGIONAL_REPRESENTATIVES = 60
+#: magmatic models: the host lithology is the intruded country rock, not the ore source
+#: (MIN-27: an alkaline complex in coal measures is an intrusion into them)
+INTRUSIVE = {
+    "ALKALINE",
+    "CARBONATITE",
+    "NYF_PEG",
+    "LCT_PEG",
+    "GREISEN",
+    "PORPHYRY",
+    "SKARN",
+    "KIMBERLITE",
+    "NI_SULFIDE",
+    "CHROM_LAYER",
+    "CHROM_POD",
+    "PGE_REEF",
+    "FE_TI_V",
+    "MICA_FELDSPAR",
+}
 #: regional units: (usable share range of the eligible area, thickness range m) [К];
 #: peat: peatland share of the waterlogged land and the deposit thickness
 REGIONAL_SHAPE = {

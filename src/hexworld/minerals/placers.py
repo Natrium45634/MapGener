@@ -23,6 +23,8 @@ GRAIN = {"Au": (19.3, 0.0), "Pt": (21.0, 0.0), "Pd": (12.0, 0.0), "Sn": (6.9, 0.
          "W": (7.3, 0.05), "diamond": (3.52, 0.0), "corundum": (4.0, 0.01),
          "garnet": (4.0, 0.08), "Ti": (4.7, 0.02), "Zr": (4.6, 0.01), "Ce": (5.1, 0.03),
          "La": (5.1, 0.03), "Nd": (5.1, 0.03)}  # fmt: skip
+#: weathering-profile models: their metals are not carried by resistant heavy grains
+NO_HEAVY_MINERAL_SOURCES = {"REE_CLAY", "NI_LATERITE", "BAUXITE", "KAOLIN", "VERMICULITE"}
 #: minimum contained mass (t) of a placer lot [К]; less stays a dispersed store
 MIN_LOT_T = {"Au": 0.05, "Pt": 0.05, "Pd": 0.05, "diamond": 2e-4, "corundum": 0.5}
 
@@ -45,16 +47,35 @@ def route_placers(plan, ctx, receiver: np.ndarray, slope_m_km: np.ndarray, river
     n = ctx.n
     order = np.argsort(-ctx.surface_m, kind="stable")  # receivers are lower: upstream first
     report = {}
+    sys_model = {s["system_id"]: s["model_id"] for s in plan.systems}
+    for rec in plan.eroded:
+        sys_model[rec["system_id"]] = rec.get("model_id")
+    lot_sys = {lot["lot_id"]: lot["system_id"] for lot in plan.lots}
+
+    def model_of(owner: str):
+        key = owner[len("mobile:") :]
+        return sys_model.get(lot_sys.get(key, key))
+
+    # MIN-25: elements held in clays or weathering products (ion-adsorbed REE, Ni in
+    # garnierite, Al in gibbsite) have no heavy-mineral carrier: they leave in solution or
+    # as fine suspended sediment, dispersed; they are reported, never turned into placers
+    dispersed: dict = {}
+    for (o, b), v in led.balances.items():
+        if not o.startswith("mobile:") or v <= 0:
+            continue
+        if b not in PLACER_COMMODITIES or model_of(o) in NO_HEAVY_MINERAL_SOURCES:
+            dispersed[b] = dispersed.get(b, 0.0) + float(v)
+    plan.report["dispersed_mobile_t"] = dict(sorted(dispersed.items()))
     mobiles = sorted(
         (o, b) for (o, b), v in led.balances.items()
         if o.startswith("mobile:") and b in PLACER_COMMODITIES and v > 0
+        and model_of(o) not in NO_HEAVY_MINERAL_SOURCES
     )  # fmt: skip
     if not mobiles:
         return report
     sys_hex = {s["system_id"]: s["hex"] for s in plan.systems}
     for rec in plan.eroded:
         sys_hex[rec["system_id"]] = rec["hex"]
-    lot_sys = {lot["lot_id"]: lot["system_id"] for lot in plan.lots}
     for com in sorted({b for _o, b in mobiles}):
         dens, abr = GRAIN.get(com, (4.0, 0.02))
         src = np.zeros(n)
