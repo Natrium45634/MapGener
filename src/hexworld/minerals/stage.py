@@ -61,14 +61,18 @@ def run_minerals(config, project, report=lambda f: None) -> MineralData:
     pc = PlanContext(ctx, F, project.layout, float(project.hist.duration_ma))
     report(0.2)
     plan = build_plan(pc, lambda_scale=config.minerals.lambda_scale)
-    # deeper than the modelled window: kept out of the plan, recorded
-    keep = []
+    # deeper than the modelled window: out of the active inventory with its bodies and lots
+    # (MIN-14), kept as a diagnostic record with the same IDs
+    keep, dropped = [], {}
     for s in plan.systems:
         if s["depth_top_m"] > config.minerals.max_depth_m:
-            plan.rejected.append({"system_id": s["system_id"], "reason": "below max_depth_m"})
+            plan.rejected.append({"system_id": s["system_id"], "reason": "below max_depth_m",
+                                  "depth_top_m": s["depth_top_m"]})  # fmt: skip
+            dropped[s["system_id"]] = s
         else:
             keep.append(s)
     plan.systems = keep
+    drop_inventory(plan, dropped, "below max_depth_m")
     t1 = time.perf_counter()
     report(0.55)
     H = project.hydro.layers
@@ -97,7 +101,9 @@ def run_minerals(config, project, report=lambda f: None) -> MineralData:
         fluids.geothermal(plan, pc)
         fluids.hydrates(plan, pc)
         fluids.unconventional(plan, pc)
+    set_environment(plan, ctx, project)
     plan.report["ledger"] = plan.ledger.validate()
+    plan.report["consistency"] = audit_plan(plan)
     t3 = time.perf_counter()
     report(0.95)
     layers = _layers(plan, ctx)
@@ -113,7 +119,110 @@ def run_minerals(config, project, report=lambda f: None) -> MineralData:
     )  # fmt: skip
     if not plan.report["ledger"]["ok"]:
         data.warnings.append("5.5.1: the resource ledger does not close (see the report)")
+    for mid, nh in sorted(plan.unresolved.items()):
+        if nh:
+            why = plan.report.get("unresolved_inputs", {}).get(mid, [])
+            data.warnings.append(f"5.5.1: {mid} — {nh} hexes unresolved (missing input: "
+                                 f"{', '.join(why) or '?'}); not treated as absent")  # fmt: skip
+    bad = {k: v for k, v in plan.report["consistency"].items() if isinstance(v, int) and v}
+    if bad:
+        data.warnings.append(f"5.5.1: consistency check failed: {bad}")
     return data
+
+
+def drop_inventory(plan, dropped: dict, reason: str) -> None:
+    """Remove the bodies, lots and estimates of rejected systems from the active plan; their
+    mass moves to a ``rejected:`` account so the ledger still closes, and a diagnostic
+    record keeps the IDs (no silent deletion)."""
+    if not dropped:
+        return
+    keep_lots = []
+    for lot in plan.lots:
+        sid = lot["system_id"]
+        if sid not in dropped:
+            keep_lots.append(lot)
+            continue
+        for com, m in lot.get("contained", {}).items():
+            if m > 0 and plan.ledger.balance(lot["lot_id"], com) > 0:
+                plan.ledger.transfer(f"reject/{lot['lot_id']}/{com}", lot["lot_id"],
+                                     f"rejected:{sid}", com,
+                                     min(m, plan.ledger.balance(lot["lot_id"], com)))  # fmt: skip
+        plan.rejected_inventory.append({
+            "system_id": sid, "lot_id": lot["lot_id"], "body_id": lot.get("body_id"),
+            "model_id": lot.get("model_id"), "reason": reason,
+            "depth_top_m": dropped[sid].get("depth_top_m"),
+            "contained": dict(lot.get("contained", {}))})  # fmt: skip
+    plan.lots = keep_lots
+    for bid in [b for b, body in plan.bodies.items() if body.system_id in dropped]:
+        plan.bodies.pop(bid)
+    lot_ids = {r["lot_id"] for r in plan.rejected_inventory}
+    plan.estimates = [e for e in plan.estimates if e["lot_id"] not in lot_ids]
+
+
+def set_environment(plan, ctx, project) -> None:
+    """Where every system lies (MIN-05/12): land, under ice, shelf or deep sea floor, with
+    the water column and the ice cover separate from the depth below the solid surface."""
+    ice = None
+    for owner, key in (("earth", "land_ice_thickness_m"), ("biomes", "ice_thickness_m")):
+        o = getattr(project, owner, None)
+        if o is not None and key in getattr(o, "layers", {}):
+            ice = np.nan_to_num(np.asarray(o.layers[key], float).ravel())
+            break
+    for s in plan.systems:
+        h = int(s["hex"])
+        water = float(ctx.water_depth_m[h]) if ctx.ocean[h] else 0.0
+        ice_m = float(ice[h]) if ice is not None and not ctx.ocean[h] else 0.0
+        if ctx.ocean[h]:
+            env = "shelf_seabed" if ctx.shelf[h] else "deep_seabed"
+        elif ice_m > 1.0:
+            env = "subglacial"
+        else:
+            env = "land"
+        s["environment"] = env
+        s["water_column_m"] = round(water, 1)
+        s["ice_cover_m"] = round(ice_m, 1)
+        s["depth_below_solid_m"] = s.get("depth_top_m", 0.0)
+
+
+def audit_plan(plan) -> dict:
+    """Independent physical checks above the ledger (MIN-01/03/14): phase fractions, grade ×
+    rock = contained, lot / system volume agreement, orphan lots and bodies."""
+    from .catalog import load
+    from .plan import MIN_RESIDUAL_ROCK
+
+    cat = load()
+    sys_ids = {s["system_id"] for s in plan.systems}
+    sys_vol = {s["system_id"]: s.get("volume_m3") for s in plan.systems}
+    lots_by: dict = {}
+    over = mismatch = 0
+    for lot in plan.lots:
+        lots_by.setdefault(lot["system_id"], []).append(lot)
+        rock = lot.get("rock_t") or 0.0
+        if lot.get("unit_basis") == "dry_rock" and rock > 0:
+            by_basis: dict = {}
+            for com, g in lot.get("grades", {}).items():
+                c = cat.commodities.get(com)
+                b = c.basis if c is not None else com
+                by_basis[b] = max(by_basis.get(b, 0.0), g)
+            if sum(by_basis.values()) > 1.0 - MIN_RESIDUAL_ROCK + 1e-9:
+                over += 1
+            for com, g in lot.get("grades", {}).items():
+                m = lot.get("contained", {}).get(com)
+                if m is not None and abs(m - g * rock) > 1e-6 * max(m, g * rock, 1.0):
+                    mismatch += 1
+                    break
+    vol_mismatch = 0
+    for sid, lots in lots_by.items():
+        v = sys_vol.get(sid)
+        lv = sum(float(x.get("volume_m3") or 0.0) for x in lots)
+        if v is not None and lv > 0 and abs(v - lv) > 1e-6 * max(v, lv):
+            vol_mismatch += 1
+    orphan_lots = sum(1 for lot in plan.lots if lot["system_id"] not in sys_ids)
+    orphan_bodies = sum(1 for b in plan.bodies.values() if b.system_id not in sys_ids)
+    return {"phase_overflow": over, "grade_mass_mismatch": mismatch,
+            "volume_mismatch": vol_mismatch, "orphan_lots": orphan_lots,
+            "orphan_bodies": orphan_bodies,
+            "basis": "independent checks above the ledger"}  # fmt: skip
 
 
 def _layers(plan, ctx) -> dict:
@@ -179,6 +288,7 @@ def to_json(data: MineralData) -> dict:
         "seed": p.seed, "provinces": p.provinces, "systems": p.systems,
         "bodies": [body_to_dict(b) for _k, b in sorted(p.bodies.items())],
         "lots": p.lots, "estimates": p.estimates, "rejected": p.rejected, "eroded": p.eroded,
+        "rejected_inventory": p.rejected_inventory,
         "unresolved": p.unresolved, "report": p.report,
         "ledger": {"balances": [[o, b, v] for (o, b), v in sorted(p.ledger.balances.items())],
                    "totals": {b: dict(t) for b, t in sorted(p.ledger.totals.items())},
@@ -201,6 +311,7 @@ def from_json(doc: dict, layers: dict) -> MineralData:
                        bodies={d["body_id"]: body_from_dict(d) for d in doc["bodies"]},
                        lots=doc["lots"], estimates=doc["estimates"], ledger=led,
                        rejected=doc["rejected"], eroded=doc["eroded"],
+                       rejected_inventory=doc.get("rejected_inventory", []),
                        unresolved=doc["unresolved"], report=doc["report"])  # fmt: skip
     return MineralData(plan=plan, layers=layers, summary=doc["summary"],
                        stage_keys=doc["stage_keys"], provenance=doc["provenance"],

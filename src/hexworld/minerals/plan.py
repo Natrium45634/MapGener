@@ -102,6 +102,8 @@ class MineralPlan:
     estimates: list = field(default_factory=list)
     ledger: ResourceLedger = field(default_factory=ResourceLedger)
     rejected: list = field(default_factory=list)  # candidates refused, with the reason
+    #: bodies / lots of rejected systems, out of the active inventory (MIN-14), with IDs
+    rejected_inventory: list = field(default_factory=list)
     eroded: list = field(default_factory=list)  # wholly eroded systems (mass -> mobile)
     unresolved: dict = field(default_factory=dict)  # model -> unresolved hex count
     report: dict = field(default_factory=dict)
@@ -179,6 +181,11 @@ def build_plan(pc: PlanContext, models=None, lambda_scale: float = 1.0) -> Miner
 #: growth rates of the sea-floor accretions [К] (BOEM sanity ranges: nodules 2–10, crusts
 #: 1–4 mm/Ma) and their thickness caps
 MARINE_GROWTH = {"MARINE_NODULE": (5.0, 0.12), "MARINE_CRUST": (2.5, 0.25)}
+NODULE_DRY_RHO = 1350.0  # kg/m³ of a dry nodule [К]
+#: accretions of the sea floor: formed and kept under water, never eroded subaerially
+SEAFLOOR_MODELS = ("MARINE_NODULE", "MARINE_CRUST", "MARINE_PHOS", "SMS")
+#: weathering profiles formed at the surface: active while the climate still forms them
+WEATHERING_PROFILES = ("NI_LATERITE", "BAUXITE", "REE_CLAY", "KAOLIN", "VERMICULITE")
 
 
 def _post_process(plan, pc) -> None:
@@ -203,11 +210,16 @@ def _post_process(plan, pc) -> None:
             if mid == "MARINE_NODULE":
                 side = (20.0 + 60.0 * stable_u(ctx.seed, s["system_id"], "patch")) * 1000.0
                 coverage = 0.2 + 0.4 * stable_u(ctx.seed, s["system_id"], "cov")
-                areal = thick * 2000.0  # kg per m² of occupied floor (porosity included)
+                # discrete nodules, not a solid layer (MIN-04): a monolayer of spheres of
+                # mean diameter d holds ρ·π·d/6 kg per m² of fully covered floor; dry nodule
+                # density 1350 kg/m³ [К]; d = half the grown size, 2–6 cm
+                d_mean = min(max(0.5 * thick, 0.02), 0.06)
+                areal = NODULE_DRY_RHO * math.pi * d_mean / 6.0  # kg/m² of covered floor
                 area = side * side
                 new_t = nodule_mass_t(area, coverage, areal)
-                geom = {"length_m": side, "down_dip_m": side, "true_thickness_m": thick,
-                        "coverage": coverage}  # fmt: skip
+                geom = {"length_m": side, "down_dip_m": side, "true_thickness_m": d_mean,
+                        "coverage": coverage, "dry_abundance_kg_m2": coverage * areal,
+                        "basis": "dry mass of a nodule monolayer (A × abundance)"}  # fmt: skip
             else:
                 side = (2.0 + 8.0 * stable_u(ctx.seed, s["system_id"], "patch")) * 1000.0
                 slope = math.radians(15.0)
@@ -222,6 +234,7 @@ def _post_process(plan, pc) -> None:
             lot["growth"] = {"rate_mm_per_ma": rate, "age_ma": age, "thickness_m": thick,
                              "area_m2": area, "basis": "growth x substrate age"}  # fmt: skip
             s["rock_t"] = lot["rock_t"]
+            s["volume_m3"] = lot["volume_m3"]
         if (
             "Cu" in s.get("principal", [])
             and lots
@@ -245,27 +258,65 @@ def _post_process(plan, pc) -> None:
 
 
 def _rescale_lot(plan, lot, scale: float) -> None:
-    """Resize a lot after its geometry changed; the difference goes back to (or comes from)
-    its province source, never from nowhere."""
+    """Resize a lot after its geometry changed (MIN-03). Sourced commodities move to or
+    from their province source (never from nowhere; a short source caps the growth and
+    the grade follows the real mass). Byproducts are re-derived from their host with the
+    stored ratio, so trace elements never keep a stale pre-resize mass; every
+    representation (grades, typed grades, estimates, rock and volume) is rewritten."""
     sid = lot["system_id"]
     prov = next((s["province_id"] for s in plan.systems if s["system_id"] == sid), None)
+    old_rock = lot["rock_t"]
+    lot["rock_t"] = old_rock * scale
+    lot["volume_m3"] *= scale
+    typed = lot.get("typed_grades", {})
+    src = f"source:{prov}"
     for com, m in list(lot["contained"].items()):
+        if typed.get(com, {}).get("primary_host"):
+            continue  # byproducts below
         new = m * scale
-        src = f"source:{prov}"
+        sourced = (src, com) in plan.ledger.balances
         if new < m:
-            plan.ledger.transfer(f"resize/{lot['lot_id']}/{com}", lot["lot_id"], src, com, m - new)
+            plan.ledger.transfer(
+                f"resize/{lot['lot_id']}/{com}",
+                lot["lot_id"],
+                src if sourced else f"generated:{lot['lot_id']}",
+                com,
+                m - new,
+            )
         elif new > m:
-            have = plan.ledger.balance(src, com)
-            add = min(new - m, have)
-            if add > 0:
-                plan.ledger.transfer(f"resize/{lot['lot_id']}/{com}", src, lot["lot_id"], com, add)
-            new = m + add
+            if sourced:
+                add = min(new - m, plan.ledger.balance(src, com))
+                if add > 0:
+                    plan.ledger.transfer(f"resize/{lot['lot_id']}/{com}", src, lot["lot_id"],
+                                         com, add)  # fmt: skip
+                new = m + add
+            else:
+                plan.ledger.open(f"resize/{lot['lot_id']}/{com}", lot["lot_id"], com, new - m,
+                                 "generated")  # fmt: skip
         lot["contained"][com] = new
+    for com, t in list(typed.items()):
+        host = t.get("primary_host")
+        if not host or host not in lot["contained"]:
+            continue
+        m = lot["contained"].get(com, 0.0)
+        new = lot["contained"][host] * float(t.get("trace_ratio", 0.0))
+        if new > m:
+            plan.ledger.open(f"resize/{lot['lot_id']}/{com}", lot["lot_id"], com, new - m,
+                             "generated")  # fmt: skip
+        elif new < m:
+            plan.ledger.transfer(f"resize/{lot['lot_id']}/{com}", lot["lot_id"],
+                                 f"generated:{lot['lot_id']}", com, m - new)  # fmt: skip
+        lot["contained"][com] = new
+    if lot["rock_t"] > 0:
+        for com, m in lot["contained"].items():
+            if com in lot.get("grades", {}):
+                g = m / lot["rock_t"]
+                if com in typed and typed[com].get("value") is not None and lot["grades"][com]:
+                    typed[com]["value"] *= g / lot["grades"][com]
+                lot["grades"][com] = g
     for e in plan.estimates:
         if e["lot_id"] == lot["lot_id"]:
             e["quantity"] = lot["contained"].get(e["commodity_id"], e["quantity"])
-    lot["rock_t"] *= scale
-    lot["volume_m3"] *= scale
 
 
 def _counts(plan) -> dict:
@@ -280,6 +331,10 @@ def _plan_model(plan, pc, cat, mid, lambda_scale):
     rule = RULES[mid]
     eligible, unresolved, S = evaluate(rule, F)
     plan.unresolved[mid] = int(unresolved.sum())
+    if unresolved.any():  # which inputs are missing there (MIN-11)
+        plan.report.setdefault("unresolved_inputs", {})[mid] = [
+            g for g in rule.gates if np.isnan(np.asarray(F[g], float)[unresolved]).any()
+        ]
     if not eligible.any():
         return
     if rule.anchor == "object":
@@ -297,8 +352,14 @@ def _plan_model(plan, pc, cat, mid, lambda_scale):
     starts = np.searchsorted(lab[order], np.arange(k + 2))
     regional = rule.anchor == "regional"
     if regional:
-        # one unit per real lithology region, the largest first (not one per hex)
-        ranked = sorted(range(1, k + 1), key=lambda p: -sums[p])[:12]
+        # MIN-26: the physical inventory covers every region (area × usable share ×
+        # thickness); representative slabs are drawn for the regions of at least 3 hexes,
+        # largest first, at most REGIONAL_REPRESENTATIVES of them (a display cap, the
+        # inventory is not capped)
+        _regional_inventory(plan, pc, mid, lab, k, sums)
+        sizes = np.bincount(lab, minlength=k + 1)
+        ranked = [p for p in sorted(range(1, k + 1), key=lambda p: -sums[p]) if sizes[p] >= 3]
+        ranked = ranked[:REGIONAL_REPRESENTATIVES]
     else:
         ranked = range(1, k + 1)
     used: set = set()
@@ -386,11 +447,31 @@ def _depth_and_age(pc, mid, i, slot, pid, age_ma=None):
             provenance = "simulated_history"
     else:
         provenance = "simulated_history"
-    # exhumation since formation: the simulated erosion (a lower bound for old bodies)
+    # exhumation since formation: the simulated erosion (a lower bound for old bodies);
+    # only the erosion *after* the formation event removes rock above a body (MIN-24)
     exhum = float(ctx.erosion_total_m[i]) * min(1.0, age_ma / max(pc.history_ma, 1e-9))
     if provenance == "inherited_province":
         exhum = float(ctx.erosion_total_m[i]) + form_depth * 0.6 * ua_safe(ctx, mid, pid, slot)
+    if mid in SEAFLOOR_MODELS and ctx.ocean[i]:
+        exhum = 0.0  # still on the sea floor: no subaerial denudation (MIN-29)
+    elif mid in WEATHERING_PROFILES:
+        exhum = _profile_exhumation(pc, mid, i, slot, pid, age_ma)
     return form_depth, form_depth - exhum, age_ma, provenance
+
+
+def _profile_exhumation(pc, mid, i, slot, pid, age_ma) -> float:
+    """A weathering profile keeps forming while its climate lasts: the weathering front
+    descends as the surface is lowered. Only the erosion since the profile stopped forming
+    strips it (MIN-24). Where the present climate still forms it, it is active (0 m);
+    otherwise it stopped at an unknown time after formation (a share of its age, inherited
+    climate as an approximation [А])."""
+    ctx, F = pc.ctx, pc.F
+    gate = "weathering_long" if mid in ("NI_LATERITE", "BAUXITE", "REE_CLAY") else "weathering_any"
+    if np.nan_to_num(F.get(gate, np.zeros(ctx.n))[i]) == 1.0:
+        return 0.0
+    stopped_ma = age_ma * stable_u(ctx.seed, mid, pid, slot, "stopped")
+    rate = float(ctx.erosion_total_m[i]) / max(pc.history_ma, 1e-9)  # m per Ma
+    return rate * stopped_ma
 
 
 def ua_safe(ctx, mid, pid, slot) -> float:
@@ -425,7 +506,7 @@ def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None):
                        ctx, i)  # fmt: skip
     body.formation_age_ma = age_ma
     eroded_m3 = 0.0
-    if depth_top < 0 or mid in ("NI_LATERITE", "BAUXITE", "REE_CLAY", "KAOLIN"):
+    if depth_top < 0:
         eroded_m3 = body.erode_above(lambda xx, yy: np.full(np.shape(xx), surface), n=10)
     plan.bodies[body.body_id] = body
     lots = _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t, pr, eroded_m3, i)
@@ -533,6 +614,16 @@ def _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t_sampled, pr, eroded_m3
         grades[com] = g
         contained[com] = rock_t * g  # t
         typed[com] = {"value": g / GRADE_UNITS[unit][1], "unit": unit}
+    closure = close_phases(grades, cat)
+    if closure is not None:
+        f = closure["factor"]
+        for com in closure["phases"]:
+            grades[com] *= f
+            contained[com] = rock_t * grades[com]
+            typed[com]["value"] *= f
+        if field_params is not None:
+            field_params = dict(field_params, achieved=field_params["achieved"] * f,
+                                closure_factor=f)  # fmt: skip
     for byp, (host, ratio) in BYPRODUCTS.items():
         if host in contained and byp not in contained and byp in cat.commodities:
             contained[byp] = contained[host] * ratio
@@ -600,6 +691,7 @@ def _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t_sampled, pr, eroded_m3
            "grades": grades, "typed_grades": typed, "contained": contained,
            "grade_field": field_params, "gem": gem_info, "eroded_m3": eroded_m3,
            "eroded_contained": eroded, "bearing": bearing, "unit_basis": "dry_rock",
+           "phase_closure": closure,
            "balance_owner_id": lot_id,
            "quality": dict(pr.quality), "calibration_status": "provisional"}  # fmt: skip
     plan.lots.append(lot)
@@ -611,6 +703,86 @@ def _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t_sampled, pr, eroded_m3
                                "not_additive_group": cat.commodities[com].basis
                                if com in cat.commodities else com})  # fmt: skip
     return [lot]
+
+
+#: rock that is not one of the listed phases: never less than this share of the dry mass [К]
+MIN_RESIDUAL_ROCK = 0.03
+
+
+def close_phases(grades: dict, cat) -> dict | None:
+    """Compositional closure (MIN-01): the mass fractions of mutually exclusive phases of
+    one dry rock cannot exceed 1 − residual. Alternative views of one physical inventory
+    (gem varieties of feldspar, …) share a ``basis`` and are counted once (the largest).
+    Independently sampled grades are scaled *together* (ratios kept), so a sample over
+    the budget is closed like a logistic-normal draw with a residual rock; no grade is
+    clipped on its own. Returns the closure record or ``None`` when nothing exceeds."""
+    by_basis: dict = {}
+    for com, g in grades.items():
+        c = cat.commodities.get(com)
+        basis = c.basis if c is not None else com
+        if g > by_basis.get(basis, (None, -1.0))[1]:
+            by_basis[basis] = (com, g)
+    total = sum(g for _c, g in by_basis.values())
+    limit = 1.0 - MIN_RESIDUAL_ROCK
+    if total <= limit:
+        return None
+    f = limit / total
+    phases = [c for c in grades]  # every view of a scaled basis scales with it
+    return {
+        "sum_before": total,
+        "factor": f,
+        "residual_rock_fraction": MIN_RESIDUAL_ROCK,
+        "phases": phases,
+        "method": "joint scaling of the phase fractions (ratios kept)",
+    }
+
+
+REGIONAL_REPRESENTATIVES = 60
+#: regional units: (usable share range of the eligible area, thickness range m) [К];
+#: peat: peatland share of the waterlogged land and the deposit thickness
+REGIONAL_SHAPE = {
+    "PEAT": ((0.10, 0.40), (0.5, 4.0)),
+    "SAND_GRAVEL": ((0.02, 0.10), (3.0, 15.0)),
+    "CLAY": ((0.05, 0.25), (5.0, 25.0)),
+    "AQUIFER": ((0.2, 0.6), (20.0, 100.0)),
+}
+REGIONAL_DEFAULT = ((0.05, 0.30), (20.0, 100.0))  # quarry rock: usable share, workable depth
+
+
+def _regional_inventory(plan, pc, mid, lab, k, sums) -> None:
+    """Physical inventory of a regional model over all its regions (MIN-26): eligible
+    area × usable share × thickness × dry density × grade, per region and in total; stored
+    beside the representative lots (not additive with them)."""
+    ctx = pc.ctx
+    pr = PRIORS[mid]
+    (u0, u1), (t0, t1) = REGIONAL_SHAPE.get(mid, REGIONAL_DEFAULT)
+    grade = 1.0
+    if pr.g:
+        val, unit, _sd = next(iter(pr.g.values()))
+        grade = to_internal(val, unit) if GRADE_UNITS[unit][0] == "mass" else 1.0
+    sizes = np.bincount(lab, minlength=k + 1)
+    _u, first_idx = np.unique(lab, return_index=True)
+    first = np.zeros(k + 1, dtype=np.int64)
+    first[_u] = first_idx
+    tot = {"regions": int(k), "eligible_km2": 0.0, "usable_km2": 0.0, "volume_m3": 0.0,
+           "mass_t": 0.0}  # fmt: skip
+    for p in range(1, k + 1):
+        if sizes[p] == 0:
+            continue
+        area_km2 = float(sizes[p] * pc.area_km2)
+        key = ("region", mid, int(p), int(first[p]))
+        usable = u0 + (u1 - u0) * stable_u(ctx.seed, *key, "usable")
+        thick = t0 + (t1 - t0) * stable_u(ctx.seed, *key, "thick")
+        vol = area_km2 * 1e6 * usable * thick
+        tot["eligible_km2"] += area_km2
+        tot["usable_km2"] += area_km2 * usable
+        tot["volume_m3"] += vol
+        tot["mass_t"] += 0.0 if mid == "AQUIFER" else vol * pr.rho / 1000.0 * grade
+    tot.update({"dry_bulk_density_kg_m3": pr.rho, "grade": grade,
+                "basis": "eligible area × usable share × thickness (provisional [К])",
+                "note": "physical regional inventory; the representative lots are samples of "
+                        "it, not additive", "calibration_status": "provisional"})  # fmt: skip
+    plan.report.setdefault("regional_inventory", {})[mid] = tot
 
 
 def _make_regional(plan, pc, cat, mid, pid, i, idx):

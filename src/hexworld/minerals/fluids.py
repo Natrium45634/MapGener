@@ -314,6 +314,53 @@ def hydrates(plan, pc) -> list:
 
 
 # -- unconventional accumulations (P1) -------------------------------------------------------------
+ROCK_DENSITY_T_M3 = 2.5
+OIL_DENSITY_T_M3 = 0.85  # stock-tank oil
+GAS_DENSITY_T_M3 = 0.00072  # methane at standard conditions
+#: hydrogen index of an oil-prone (type II) kerogen, kg hydrocarbon per kg TOC [К]
+HYDROGEN_INDEX = 0.45
+UNCONVENTIONAL_MAX = 40
+
+
+def unconventional_in_place(
+    sub: str, rock_t: float, tr: float, u_toc: float, u_phi: float, u_gc: float
+) -> dict:
+    """Hydrocarbons in place of a source-rock reservoir (MIN-02), the smaller of two
+    independent limits:
+
+    * source: generated = rock × TOC × HI × transformation ratio; a shale keeps only a part
+      (retention) — the rest migrated to conventional traps and is not counted again;
+    * storage: oil fills pore space = rock volume × porosity × oil saturation × ρ_oil;
+      shale gas: rock × gas content (standard m³ per t, adsorbed + free) × ρ_gas.
+
+    Every intermediate is returned with its unit; nothing is clamped at the end."""
+    toc = 0.02 + 0.06 * u_toc  # mass fraction 2–8 %
+    generated_t = rock_t * toc * HYDROGEN_INDEX * tr
+    pore_m3 = rock_t / ROCK_DENSITY_T_M3 * (0.03 + 0.07 * u_phi)  # porosity 3–10 %
+    if sub == "tight_oil":
+        retention = 0.25
+        saturation = 0.6
+        source_t = generated_t * retention * (1.0 - 0.6 * tr)  # gas share grows with tr
+        storage_t = pore_m3 * saturation * OIL_DENSITY_T_M3
+        mass_t = min(source_t, storage_t)
+        return {"mass_t": mass_t, "standard_m3": mass_t / OIL_DENSITY_T_M3, "toc": toc,
+                "hydrogen_index_kg_kg": HYDROGEN_INDEX, "generated_t": generated_t,
+                "retention": retention, "porosity": pore_m3 * ROCK_DENSITY_T_M3 / rock_t,
+                "oil_saturation": saturation, "source_limit_t": source_t,
+                "storage_limit_t": storage_t,
+                "limited_by": "source" if source_t <= storage_t else "storage",
+                "mass_fraction_of_rock": mass_t / rock_t}  # fmt: skip
+    gc = 1.0 + 3.0 * u_gc  # standard m³ per t
+    storage_t = rock_t * gc * GAS_DENSITY_T_M3
+    source_t = generated_t * 0.5 * tr  # gas share of the generated mass at high maturity
+    mass_t = min(source_t, storage_t)
+    return {"mass_t": mass_t, "standard_m3": mass_t / GAS_DENSITY_T_M3, "toc": toc,
+            "hydrogen_index_kg_kg": HYDROGEN_INDEX, "generated_t": generated_t,
+            "gas_content_m3_per_t": gc, "source_limit_t": source_t, "storage_limit_t": storage_t,
+            "limited_by": "source" if source_t <= storage_t else "storage",
+            "mass_fraction_of_rock": mass_t / rock_t}  # fmt: skip
+
+
 def unconventional(plan, pc) -> list:
     """Shale gas / tight oil in mature organic-rich basins (no trap needed, the source is the
     reservoir) and coal-bed methane in bituminous / anthracite seams. Immature sources give
@@ -325,7 +372,11 @@ def unconventional(plan, pc) -> list:
     out = []
     lab, k = ndimage.label(elig.reshape(ctx.shape), structure=np.ones((3, 3), bool))
     lab = lab.ravel()
-    for p in range(1, min(k, 12) + 1):
+    sizes = np.bincount(lab, minlength=k + 1)
+    # the largest basins first (not the first ones met in raster order); every basin of at
+    # least 3 hexes, at most UNCONVENTIONAL_MAX accumulations
+    order = [p for p in sorted(range(1, k + 1), key=lambda p: (-sizes[p], p)) if sizes[p] >= 3]
+    for p in order[:UNCONVENTIONAL_MAX]:
         idx = np.nonzero(lab == p)[0]
         # burial: the basin fill on land, the marine sediment wedge offshore
         burial = float(
@@ -341,17 +392,20 @@ def unconventional(plan, pc) -> list:
         sub = "tight_oil" if tr < 0.7 else "shale_gas"
         area = min(idx.size * pc.area_km2, 5e4) * 1e6
         net = 20.0 + 60.0 * stable_u(ctx.seed, sid, "net")
-        rock_t = area * net * 2.5
-        gc = 1.0 + 3.0 * stable_u(ctx.seed, sid, "gc")  # m³ gas (or oil-equivalent) per t
-        std_m3 = rock_t * gc * (0.25 if sub == "tight_oil" else 1.0)
-        mass_t = std_m3 * (0.85 if sub == "tight_oil" else 0.00072)
+        rock_t = area * net * ROCK_DENSITY_T_M3
+        hc = unconventional_in_place(sub, rock_t, tr, stable_u(ctx.seed, sid, "toc"),
+                                     stable_u(ctx.seed, sid, "phi"),
+                                     stable_u(ctx.seed, sid, "gc"))  # fmt: skip
+        mass_t = hc["mass_t"]
+        std_m3 = hc["standard_m3"]
         plan.ledger.open(f"unconv/{sid}", f"{sid}-L0", sub, mass_t, "initial")
         i = int(idx[len(idx) // 2])
         _system(plan, ctx, sid, "UNCONVENTIONAL", "нетрадиционные нефть и газ", i, [sub],
                 burial * 0.8, "organic-rich shale")  # fmt: skip
         lot = {"lot_id": f"{sid}-L0", "system_id": sid, "model_id": "UNCONVENTIONAL",
                "subtype": sub, "transformation_ratio": tr, "rock_t": rock_t,
-               "gas_content_m3_per_t": gc, "standard_m3": std_m3,
+               "standard_m3": std_m3, **{k: v for k, v in hc.items()
+                                          if k not in ("mass_t", "standard_m3")},
                "contained": {sub: mass_t}, "unit_basis": "fluid_phase_mass",
                "note": "source rock is the reservoir; no trap",
                "calibration_status": "provisional"}  # fmt: skip

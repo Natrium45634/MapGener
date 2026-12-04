@@ -127,9 +127,28 @@ def evaporate(plan, basin_id: str, dissolved_kg: dict, volume_m3: float,
 
 
 # -- discovery ------------------------------------------------------------------------------------
+#: how an exposed system can be seen, by environment (MIN-05): geological exposure on the
+#: sea floor is not a find of a surface prospector
+DISCOVERY_METHODS = {
+    "land": ("outcrop", "float / stream sediment"),
+    "subglacial": ("nunatak / moraine boulders",),
+    "shelf_seabed": ("dredge / grab sample (marine survey)",),
+    "deep_seabed": ("deep-sea survey (ROV / box core)",),
+}
+#: the earliest technology that can observe each environment [К]
+DISCOVERY_EPOCH = {
+    "land": "any",
+    "subglacial": "early_modern",
+    "shelf_seabed": "industrial",
+    "deep_seabed": "modern",
+}
+
+
 def discovery_view(plan, seed: str, sigma_log: float = 0.6) -> list[dict]:
-    """What a surveyor sees: systems with a surface occurrence only, with an independent
-    estimate (log-normal error, deterministic per system) — never the ground truth."""
+    """What a surveyor could see: systems with a geological exposure, with an independent
+    estimate (log-normal error, deterministic per system) — never the ground truth. The
+    method and the earliest observing technology follow the environment (land, under ice,
+    shelf, deep sea floor); the scenario does not change ``discovery_state`` of the world."""
     out = []
     lots = {}
     for lot in plan.lots:
@@ -144,8 +163,14 @@ def discovery_view(plan, seed: str, sigma_log: float = 0.6) -> list[dict]:
         est = {com: m * math.exp(sigma_log * stable_normal(seed, s["system_id"], com, "est")
                                  - 0.5 * sigma_log**2)
                for com, m in truth.items()}  # fmt: skip
+        env = s.get("environment", "land")
+        methods = DISCOVERY_METHODS.get(env, DISCOVERY_METHODS["land"])
+        k = 0 if len(methods) == 1 or stable_u(seed, s["system_id"], "f") < 0.7 else 1
         out.append({"system_id": s["system_id"], "model_id": s["model_id"],
                     "estimate_t": est, "confidence": "reconnaissance",
-                    "found_by": "outcrop" if stable_u(seed, s["system_id"], "f") < 0.7
-                    else "float / stream sediment"})  # fmt: skip
+                    "environment": env, "found_by": methods[k],
+                    "observable_from_epoch": DISCOVERY_EPOCH.get(env, "any"),
+                    "water_column_m": s.get("water_column_m", 0.0),
+                    "ice_cover_m": s.get("ice_cover_m", 0.0),
+                    "scenario": "survey overlay, not the world state"})  # fmt: skip
     return out

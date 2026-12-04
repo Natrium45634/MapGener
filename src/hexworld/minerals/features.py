@@ -268,7 +268,9 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
             F[k] = np.full(ctx.n, np.nan)
     else:
         t, p = np.asarray(climate["t_ann_c"], float), np.asarray(climate["p_ann_mm"], float)
-        ar = np.asarray(climate["aridity"], float)
+        # a water body has no soil aridity of its own: its basin climate is the land around
+        # it (MIN-11: salt lakes of arid basins must not be «unresolved»)
+        ar = fill_from_neighbours(np.asarray(climate["aridity"], float), ctx.shape, ~ocean)
         wl = np.asarray(climate["waterlogging_months"], float)
         F["weathering_long"] = _f(
             land & (t >= 18.0) & (p >= 1200.0) & (ctx.slope_m_km < 40.0), ~np.isfinite(t)
@@ -292,6 +294,26 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     if missing:
         raise KeyError(f"features not built: {sorted(missing)}")
     return F
+
+
+def fill_from_neighbours(v: np.ndarray, shape, where: np.ndarray, rounds: int = 6):
+    """Fill NaN cells inside ``where`` with the mean of their finite neighbours (a few
+    rounds, so a lake takes the climate of its shores); other NaN stay unknown."""
+    from scipy import ndimage
+
+    v = np.array(v, float).ravel()
+    where = np.asarray(where, bool).ravel()
+    k = np.ones((3, 3))
+    for _ in range(rounds):
+        hole = np.isnan(v) & where
+        if not hole.any():
+            break
+        ok = np.isfinite(v)
+        s = ndimage.convolve(np.where(ok, v, 0.0).reshape(shape), k, mode="nearest").ravel()
+        c = ndimage.convolve(ok.astype(float).reshape(shape), k, mode="nearest").ravel()
+        fill = hole & (c > 0)
+        v[fill] = s[fill] / c[fill]
+    return v
 
 
 def features_from_project(project, ctx) -> dict:
