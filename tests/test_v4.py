@@ -306,8 +306,14 @@ def test_v4_project_layers_are_consistent(hist_project):
     assert abs(b["closure_error_m3"]) <= 1e-6 * max(b["fluvial_eroded_m3"], 1.0) + 1.0
 
 
-def test_erosion_cuts_valleys_and_depends_on_rock(hist_project):
-    p = hist_project
+@pytest.fixture(scope="module")
+def legacy_project(hist_config):
+    """The same world on the pre-1.23 engine: the stream-power checks below are its physics."""
+    return generate(replace(hist_config, erosion=replace(hist_config.erosion, engine="legacy")))
+
+
+def test_erosion_cuts_valleys_and_depends_on_rock(legacy_project):
+    p = legacy_project
     L = p.hydro.layers
     land = L["land_mask"]
     # water cuts: erosion follows stream power (discharge and slope), not slope alone
@@ -359,9 +365,13 @@ def test_river_threshold_reuses_climate_and_evolution(hist_config, hist_project)
     p = generate(cfg, reuse=hist_project)
     reused = set(p.stats["reused_stages"])
     assert {"v4_climate", "v4_evolution"} <= reused and "v4_network" not in reused
-    assert np.array_equal(
-        p.hydro.layers["post_erosion_elevation_m"], hist_project.hydro.layers["elevation_m"]
-    )
+    # the evolved land is reused as is; on the sea floor only the submarine canyons and fans
+    # follow the river mouths, which move with the threshold
+    z_new = p.hydro.layers["post_erosion_elevation_m"]
+    z_old = hist_project.hydro.layers["elevation_m"]
+    ocean = hist_project.hydro.layers["ocean_mask"].astype(bool)
+    assert np.array_equal(z_new[~ocean], z_old[~ocean])
+    assert (z_new != z_old).sum() <= 0.01 * z_old.size
     assert p.hydro.layers["river_mask"].sum() <= hist_project.hydro.layers["river_mask"].sum()
     assert p.hist.hist_hash() == hist_project.hist.hist_hash()
 

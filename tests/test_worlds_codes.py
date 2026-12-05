@@ -34,7 +34,8 @@ def test_code_restores_every_setting_and_is_short():
     back, through = wt.parse_world_code(code)
     assert back == cfg and through == "v4"
     assert back.to_dict() == cfg.to_dict()
-    assert len(wt.world_code(Config(seed="Ab12"))) < 80  # 6.1.1 relief model: +14 chars
+    # 6.1.1 relief model: +14 chars; 1.23 TG2 engine by default: +14 chars
+    assert len(wt.world_code(Config(seed="Ab12"))) < 100
 
 
 def test_code_does_not_depend_on_this_builds_defaults(monkeypatch):
