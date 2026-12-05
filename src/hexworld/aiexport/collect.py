@@ -1984,6 +1984,9 @@ class _Ctx:
                 f"вид — главный): {dom}; это не оценка риска, "
                 "отсутствие данных — не безопасность."
             )
+        line = _subbiome_line(self.p)
+        if line:
+            tail.append(line)
         return Section(
             "features",
             "Особенности",
@@ -2239,6 +2242,45 @@ _HAZ_RU = {
 }
 _LINEAGE_RU = {"unknown": "неизвестна", "absent": "отсутствует", "known": "задана"}
 _LIMIT_RU = {"forage_water": "вода и корм", "area_support": "площадь", "shelter_mosaic": "укрытия"}
+
+
+def _subbiome_line(project) -> str | None:
+    """TZ 6.1.5 §11: one protected line - polar barrens vs grounded ice and the largest
+    cold / geothermal sub-types (no patches, no per-hex rows)."""
+    if getattr(project, "biomes", None) is None:
+        return None
+    try:
+        from ..subbiomes import registry as SR
+        from ..subbiomes.catalog import build
+        from ..subbiomes.classify import REALM_CODE
+
+        cat = build(project)
+    except Exception:  # noqa: BLE001 - the atlas never fails on a derived summary
+        return None
+    s = cat["summary"]
+    U = cat["unit"]
+    w = np.asarray(project.biomes.units["unit_weight_hex"], float)
+    A = float(project.layout.hex_area_km2)
+    ice_km2 = float(w[U["realm"] == REALM_CODE["grounded_ice"]].sum()) * A
+    names = {t["id"]: t["name_ru"] for t in SR.types()}
+    top = sorted(
+        ((v["actual_area_km2"] or 0.0, t) for t, v in s["types"].items() if v["actual_hexes"]),
+        reverse=True,
+    )[:4]
+    geo = sum(
+        v["actual_hexes"]
+        for t, v in s["types"].items()
+        if t.startswith("GEO_") and v["actual_hexes"]
+    )
+    tops = "; ".join(f"{names[t]} {fmt_num(a)} км²" for a, t in top) or "нет"
+    sub_share = fmt_share(s["polar_barren_with_subtype_share"])
+    return (
+        f"Холодные пустыни и лёд (6.1.5, производные подтипы): полярные пустоши "
+        f"{fmt_num(s['polar_barren_area_km2'])} км² (с подтипом {sub_share}), "
+        f"лёд на суше {fmt_num(ice_km2)} км²; крупнейшие подтипы: {tops}; гексов с "
+        f"геотермальными местообитаниями {geo}; нет моделей для: "
+        f"{', '.join(s['blocked_inputs'][:4])}."
+    )  # fmt: skip
 
 
 def _owner_labels():
