@@ -35,7 +35,10 @@ One step of length ``dt``:
    what reaches the sea or the window edge leaves (``M_out``; marine deposition is M5).
 6. **Regional isostasy** of the net load change (eroded rock minus deposited sediment):
    ``w = G_alpha * (-dsigma) / rho_m``, a Gaussian flexural kernel of width ``alpha``
-   (codex 114). It moves ridge and valley; it creates no mass.
+   (codex 114). It moves ridge and valley; it creates no mass. The prescribed uplift is
+   *rock uplift* and already contains the isostatic response of the active belt, so with
+   ``uplift_includes_isostasy`` a hex rises by ``max(u dt, w)``, not ``u dt + w``; where
+   nothing is prescribed (an ancient belt) the rebound acts in full.
 
 Ledger in kg of solids, float64 (codex 123, 125, TZ T15)::
 
@@ -60,7 +63,7 @@ YEAR_S = 365.25 * 86400.0
 class Params:
     """[К] engineering values of the prototype; the legacy v4 values where they overlap."""
 
-    k_stream: float = 3.0e-6  # m^(1-2m)/yr on valley floors; chosen by steady relief (ADR-002)
+    k_stream: float = 1.0e-6  # m^(1-2m)/yr on valley floors; Alps-like relief (ADR-TG2-002)
     m_exponent: float = 0.5
     incision_threshold_m_yr: float = 0.0  # E_c
     reference_runoff_mm_yr: float = 300.0  # A = Q / q_ref (legacy v4)
@@ -81,6 +84,7 @@ class Params:
     # tectonic ceiling of the *uplift* (crustal strength, the legacy soft knee at 0.82 cap);
     # 0 = none. Applied to the uplift input only - erosion and the result are never clipped
     uplift_limit_m: float = 0.0
+    uplift_includes_isostasy: bool = True  # rise = max(u dt, w): no double counting
     steps: int = 8
     duration_yr: float = 2.0e6
 
@@ -307,6 +311,8 @@ def step(
     if p.flexure_km > 0 and shape is not None:
         w = _gauss_flexure(-dsig / p.rho_mantle, shape, spacing_m, p.flexure_km)
         w = np.where(sea, 0.0, w)
+        if p.uplift_includes_isostasy:
+            w = np.where(w > 0, np.maximum(w - np.maximum(u, 0.0), 0.0), w)
         state.z_ridge = state.z_ridge + w
         state.z_valley = state.z_valley + w
     ledger.eroded_bedrock_kg += float(m_rock.sum() + m_hill.sum())

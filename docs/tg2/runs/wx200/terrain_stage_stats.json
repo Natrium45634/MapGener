@@ -1,0 +1,648 @@
+{
+ "reference_mask": "published land (hydro.land_mask)",
+ "reference_land_hexes": 17034,
+ "hex_area_km2": 13531.646934131855,
+ "checkpoints": [
+  {
+   "id": "v2_macro",
+   "owner": "geo",
+   "field": "macro_elevation_m",
+   "process": "v2 continents and macro relief",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.5601666666666667,
+   "ref_land_mean_m": -677.18173530676,
+   "ref_land_max_m": 2859.47265625,
+   "ref_land": {
+    "p01": -4618.6520166015625,
+    "p10": -4401.72001953125,
+    "p50": 131.6007080078125,
+    "p90": 429.21297302246103,
+    "p99": 2368.550205078123
+   },
+   "ocean_depth_p50_m": 3748.8537265625,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 2.203808040655806,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 193.69262077860097,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 198.96294250248232,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 323.8478086853428,
+     "reliable": true
+    }
+   }
+  },
+  {
+   "id": "v3_base",
+   "owner": "hist",
+   "field": "base_component_m",
+   "process": "v2 surface carried to the epoch (new floor in gaps)",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.5272,
+   "ref_land_mean_m": -273.0052745907841,
+   "ref_land_max_m": 2860.6044921875,
+   "ref_land": {
+    "p01": -4325.418344726562,
+    "p10": -3338.4046630859375,
+    "p50": 151.18289947509766,
+    "p90": 412.64215087890625,
+    "p99": 2049.5622387695244
+   },
+   "ocean_depth_p50_m": 3653.426236328125,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 2.765779952940013,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 242.571828761137,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 198.43555273578727,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 258.9840951265315,
+     "reliable": true
+    }
+   },
+   "delta_from": "v2_macro",
+   "delta": {
+    "mean_m": 404.17646071597596,
+    "mean_abs_m": 1589.6189560696969,
+    "p01": -4570.54471359253,
+    "p10": -3451.912452697754,
+    "p50": 19.67330551147461,
+    "p90": 4549.006350708008,
+    "p99": 5635.648032226561,
+    "land_volume_change_km3": 93161895.70105207,
+    "land_sea_flips": 9493
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 1.2550003911034722,
+    "200-500": 1.252354518133177,
+    "500-1000": 0.9973493065589917,
+    "1000-2000": 0.7997092713947179
+   }
+  },
+  {
+   "id": "v3_epoch",
+   "owner": "hist",
+   "field": "elevation_m",
+   "process": "v3 geohistory window: uplift, v3 erosion, deposition, heritage",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.5343333333333333,
+   "ref_land_mean_m": -6.947895255948208,
+   "ref_land_max_m": 6597.4072265625,
+   "ref_land": {
+    "p01": -4201.1530859375,
+    "p10": -3136.66416015625,
+    "p50": 145.42507934570312,
+    "p90": 1599.605847167969,
+    "p99": 3952.3298803710736
+   },
+   "ocean_depth_p50_m": 3597.50460546875,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 2.6276017911778746,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 230.61335364492078,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 185.75899802328564,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 250.29434808501392,
+     "reliable": true
+    }
+   },
+   "delta_from": "v3_base",
+   "delta": {
+    "mean_m": 266.0573793348359,
+    "mean_abs_m": 347.0789719151139,
+    "p01": -393.78356288909913,
+    "p10": -110.79333763122558,
+    "p50": 12.617378234863281,
+    "p90": 1226.304138183594,
+    "p99": 3254.9687509155196,
+    "land_volume_change_km3": 61325713.477176495,
+    "land_sea_flips": 260
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 0.9500400740068798,
+    "200-500": 0.9507013028788605,
+    "500-1000": 0.9361175226025137,
+    "1000-2000": 0.9664467926600975
+   }
+  },
+  {
+   "id": "v46_surface",
+   "owner": "terrain",
+   "field": "surface_elevation_m",
+   "process": "v4.6: bathymetry, basins, canyons, fans",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.6039,
+   "ref_land_mean_m": 400.16559296970064,
+   "ref_land_max_m": 6597.4072265625,
+   "ref_land": {
+    "p01": -474.4610919189453,
+    "p10": -284.8831115722655,
+    "p50": 148.6530532836914,
+    "p90": 1596.0011962890626,
+    "p99": 3952.3298803710736
+   },
+   "ocean_depth_p50_m": 4440.18331640625,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 1.4889734993138866,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 132.5559226491469,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 109.0863694874778,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 130.21094243986747,
+     "reliable": true
+    }
+   },
+   "delta_from": "v3_epoch",
+   "delta": {
+    "mean_m": 407.11348822564884,
+    "mean_abs_m": 423.3325613008197,
+    "p01": -54.89753585815429,
+    "p10": -0.16777572631835916,
+    "p50": 0.0,
+    "p90": 2844.113500976563,
+    "p99": 3845.448811340329,
+    "land_volume_change_km3": 93838874.88495249,
+    "land_sea_flips": 2725
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 0.566666343550643,
+    "200-500": 0.5747972550333987,
+    "500-1000": 0.5872467586943131,
+    "1000-2000": 0.5202312534665807
+   }
+  },
+  {
+   "id": "v4_pre",
+   "owner": "hydro",
+   "field": "pre_erosion_elevation_m",
+   "process": "input of the v4 erosion",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.6039,
+   "ref_land_mean_m": 400.16559296970064,
+   "ref_land_max_m": 6597.4072265625,
+   "ref_land": {
+    "p01": -474.4610919189453,
+    "p10": -284.8831115722655,
+    "p50": 148.6530532836914,
+    "p90": 1596.0011962890626,
+    "p99": 3952.3298803710736
+   },
+   "ocean_depth_p50_m": 4440.18331640625,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 1.4889734993138866,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 132.5559226491469,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 109.0863694874778,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 130.21094243986747,
+     "reliable": true
+    }
+   },
+   "delta_from": "v46_surface",
+   "delta": {
+    "mean_m": 0.0,
+    "mean_abs_m": 0.0,
+    "p01": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0,
+    "land_volume_change_km3": 0.0,
+    "land_sea_flips": 0
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 1.0,
+    "200-500": 1.0,
+    "500-1000": 1.0,
+    "1000-2000": 1.0
+   }
+  },
+  {
+   "id": "v4_post",
+   "owner": "hydro",
+   "field": "post_erosion_elevation_m",
+   "process": "v4 climate erosion (stream power, diffusion, sediment)",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.5673333333333334,
+   "ref_land_mean_m": 332.2112464288572,
+   "ref_land_max_m": 6213.73974609375,
+   "ref_land": {
+    "p01": -581.7559796142579,
+    "p10": -408.5429260253906,
+    "p50": 122.22734832763672,
+    "p90": 1556.274536132816,
+    "p99": 3868.462026367186
+   },
+   "ocean_depth_p50_m": 4267.807828125,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 1.1972050792883673,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 110.21490012273237,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 110.22415011407519,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 143.89545652268419,
+     "reliable": true
+    }
+   },
+   "delta_from": "v4_pre",
+   "delta": {
+    "mean_m": -67.95434654084347,
+    "mean_abs_m": 123.0323898921588,
+    "p01": -999.6914726257323,
+    "p10": -314.4983425140381,
+    "p50": -9.181480407714844,
+    "p90": 32.00672607421878,
+    "p99": 629.3413452148415,
+    "land_volume_change_km3": -15663345.989166783,
+    "land_sea_flips": 1147
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 0.8040472713853101,
+    "200-500": 0.8314596429949989,
+    "500-1000": 1.010430089771463,
+    "1000-2000": 1.1050949622696753
+   }
+  },
+  {
+   "id": "v51_volcanic",
+   "owner": "volcanism",
+   "field": "post_volcanic_elevation_m",
+   "process": "v5.1 volcanic deposits",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.5674,
+   "ref_land_mean_m": 332.2172820007578,
+   "ref_land_max_m": 6213.73974609375,
+   "ref_land": {
+    "p01": -581.2703070068359,
+    "p10": -408.5429260253906,
+    "p50": 122.22734832763672,
+    "p90": 1556.274536132816,
+    "p99": 3868.462026367186
+   },
+   "ocean_depth_p50_m": 4268.119595703125,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 1.197201868890029,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 110.2141645448093,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 110.22270838543082,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 143.89393715461486,
+     "reliable": true
+    }
+   },
+   "delta_from": "v4_post",
+   "delta": {
+    "mean_m": 0.006035571900614414,
+    "mean_abs_m": 0.006035571900614414,
+    "p01": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.01513671875,
+    "land_volume_change_km3": 1391.187697831743,
+    "land_sea_flips": 2
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 0.9999973184223874,
+    "200-500": 0.9999933259666137,
+    "500-1000": 0.9999869200293867,
+    "1000-2000": 0.9999894411671776
+   }
+  },
+  {
+   "id": "final",
+   "owner": "hydro",
+   "field": "elevation_m",
+   "process": "published elevation",
+   "sea_level_m": -626.866,
+   "finite_share": 1.0,
+   "land_fraction_own": 0.5673333333333334,
+   "ref_land_mean_m": 332.2112464288572,
+   "ref_land_max_m": 6213.73974609375,
+   "ref_land": {
+    "p01": -581.7559796142579,
+    "p10": -408.5429260253906,
+    "p50": 122.22734832763672,
+    "p90": 1556.274536132816,
+    "p99": 3868.462026367186
+   },
+   "ocean_depth_p50_m": 4267.807828125,
+   "R150_land_p50_m": "unavailable: window below 2 spacings",
+   "bands": {
+    "50-100": {
+     "rms_m": 0.0,
+     "reliable": false
+    },
+    "100-200": {
+     "rms_m": 1.1972050792883673,
+     "reliable": false
+    },
+    "200-500": {
+     "rms_m": 110.21490012273237,
+     "reliable": false
+    },
+    "500-1000": {
+     "rms_m": 110.22415011407519,
+     "reliable": true
+    },
+    "1000-2000": {
+     "rms_m": 143.89545652268419,
+     "reliable": true
+    }
+   },
+   "delta_from": "v51_volcanic",
+   "delta": {
+    "mean_m": -0.006035571900614414,
+    "mean_abs_m": 0.006035571900614414,
+    "p01": -0.01513671875,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0,
+    "land_volume_change_km3": -1391.187697831743,
+    "land_sea_flips": 2
+   },
+   "band_retention": {
+    "50-100": null,
+    "100-200": 1.0000026815848035,
+    "200-500": 1.0000066740779292,
+    "500-1000": 1.000013080141701,
+    "1000-2000": 1.0000105589443125
+   }
+  }
+ ],
+ "processes": [
+  {
+   "owner": "hist",
+   "field": "uplift_total_m",
+   "meaning": "v3 tectonic uplift of the window",
+   "land_mean_m": 464.22483381483937,
+   "p01": -105.75111572265621,
+   "p10": -2.3460798042177687e-21,
+   "p50": 2.151638965597723e-17,
+   "p90": 2277.202783203127,
+   "p99": 4847.618383789058,
+   "land_volume_km3": 107002930.03972761
+  },
+  {
+   "owner": "hist",
+   "field": "erosion_total_m",
+   "meaning": "v3 erosion of the window",
+   "land_mean_m": 302.1379401163219,
+   "p01": 0.0,
+   "p10": 0.0,
+   "p50": 56.52682304382324,
+   "p90": 666.2353210449222,
+   "p99": 4942.753857421846,
+   "land_volume_km3": 69642213.24167503
+  },
+  {
+   "owner": "hist",
+   "field": "sediment_thickness_m",
+   "meaning": "v3 deposition",
+   "land_mean_m": 119.78398872241874,
+   "p01": 3.41953099489212,
+   "p10": 8.283913230895996,
+   "p50": 37.899742126464844,
+   "p90": 281.8838623046875,
+   "p99": 1380.7081249999912,
+   "land_volume_km3": 27609978.681702267
+  },
+  {
+   "owner": "hist",
+   "field": "heritage_relief_m",
+   "meaning": "6.1.1 inherited relief added at the epoch",
+   "land_mean_m": 0.0,
+   "p01": 0.0,
+   "p10": 0.0,
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "land_volume_km3": 0.0
+  },
+  {
+   "owner": "hist",
+   "field": "trench_relief_m",
+   "meaning": "v3 trench relief",
+   "land_mean_m": -8.10439555041568,
+   "p01": -221.91839370727538,
+   "p10": 0.0,
+   "p50": 0.0,
+   "p90": 4.3631888466816824e-12,
+   "p99": 44.56651538848801,
+   "land_volume_km3": -1868047.5643000551
+  },
+  {
+   "owner": "terrain",
+   "field": "bathymetry_delta_m",
+   "meaning": "v4.6 sea floor change",
+   "land_mean_m": 410.6515974369466,
+   "p01": 0.0,
+   "p10": 0.0,
+   "p50": 0.0,
+   "p90": 2844.1134765625006,
+   "p99": 3845.4488623046846,
+   "land_volume_km3": 94654402.24331956
+  },
+  {
+   "owner": "terrain",
+   "field": "basin_delta_m",
+   "meaning": "v4.6 basin fill",
+   "land_mean_m": -3.5381090894195335,
+   "p01": -35.58092868804931,
+   "p10": -0.10326469987630837,
+   "p50": 0.0,
+   "p90": 0.01577696762979032,
+   "p99": 3.484312305450408,
+   "land_volume_km3": -815527.3302743778
+  },
+  {
+   "owner": "terrain",
+   "field": "canyon_depth_m",
+   "meaning": "v4.6 submarine canyons",
+   "land_mean_m": 0.0,
+   "p01": 0.0,
+   "p10": 0.0,
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "land_volume_km3": 0.0
+  },
+  {
+   "owner": "terrain",
+   "field": "foreland_deflection_m",
+   "meaning": "v4.6 foreland flexure",
+   "land_mean_m": 10.75828921612671,
+   "p01": -6.595603084564209,
+   "p10": -0.0311703210696578,
+   "p50": 0.0,
+   "p90": 12.056021404266387,
+   "p99": 280.6194717407192,
+   "land_volume_km3": 2479764.9425181705
+  },
+  {
+   "owner": "hydro",
+   "field": "v4_erosion_m",
+   "meaning": "v4 erosion depth",
+   "land_mean_m": 124.79165291220134,
+   "p01": 0.0,
+   "p10": 0.006716018635779648,
+   "p50": 17.70270538330078,
+   "p90": 384.41611022949223,
+   "p99": 1361.5558996581947,
+   "land_volume_km3": 28764235.632064987
+  },
+  {
+   "owner": "hydro",
+   "field": "v4_delta_elevation_m",
+   "meaning": "v4 net change",
+   "land_mean_m": -67.95434658897516,
+   "p01": -999.6914471435547,
+   "p10": -314.49835205078125,
+   "p50": -9.181480407714844,
+   "p90": 32.00672607421878,
+   "p99": 629.3413452148415,
+   "land_volume_km3": -15663346.00026104
+  },
+  {
+   "owner": "volcanism",
+   "field": "volcanic_deposit_delta_m",
+   "meaning": "v5.1 volcanic deposits",
+   "land_mean_m": 0.006035789898047723,
+   "p01": 0.0,
+   "p10": 0.0,
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.015181662058457666,
+   "land_volume_km3": 1391.2379458202308
+  },
+  {
+   "owner": "earth",
+   "field": "bedrock_deflection_m",
+   "meaning": "v5.3 ice-load isostasy",
+   "land_mean_m": -18.78734409930631,
+   "p01": -524.0468377685546,
+   "p10": -8.512647819519037,
+   "p50": -0.0,
+   "p90": -0.0,
+   "p99": -0.0,
+   "land_volume_km3": -4330446.628135776
+  }
+ ],
+ "v4_diffusion": {
+  "D_m2_yr": 800.0,
+  "duration_ma": 2.0,
+  "Dt_km2": 1600.0,
+  "predicted_retention": {
+   "50": 1.0642270448216475e-11,
+   "100": 0.0018061697851464134,
+   "200": 0.20615299242398238,
+   "500": 0.7767304712289156,
+   "1000": 0.9387881212869448,
+   "2000": 0.9843326628692644
+  }
+ },
+ "diagnostics_s": 0.05
+}
