@@ -519,12 +519,13 @@ def _polar(project, land):
                 _r(-(p * np.log(p)).sum() / np.log(len(p))) if len(p) > 1 else 0.0
             )
         out[key] = row
-    try:
-        from .biomes import subbiomes  # noqa: F401  (6.1.5; optional)
+    if getattr(project, "biomes", None) is not None:
+        try:
+            from .subbiomes import catalog
 
-        out["subbiomes"] = _jsonable(subbiomes.summary(project))
-    except Exception:  # noqa: BLE001 - absent before 6.1.5
-        pass
+            out["subbiomes"] = _jsonable(catalog.summary(project))
+        except Exception as exc:  # noqa: BLE001 - the log must not fail on one section
+            out["subbiomes_error"] = f"{type(exc).__name__}: {exc}"
     return out
 
 
@@ -750,6 +751,8 @@ def render_markdown(d: dict) -> str:
     if "subbiomes" in p:
         sub = json.dumps(p["subbiomes"], ensure_ascii=False)[:3000]
         L += ["Подбиомы 6.1.5:", "", "```", sub, "```", ""]
+    if "subbiomes_error" in p:
+        L += [f"Подбиомы 6.1.5: ошибка {p['subbiomes_error']}", ""]
     wd = d.get("wonders", {})
     if wd:
         L += [

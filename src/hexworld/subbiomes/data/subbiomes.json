@@ -1,0 +1,1228 @@
+{
+  "schema_version": "6.1.5.1",
+  "status": "provisional semantic registry; map to existing fields; no calibrated frequencies",
+  "truth_semantics": {
+    "false_required_or_true_forbidden": "ineligible",
+    "otherwise_missing": "unresolved",
+    "all_satisfied": "eligible"
+  },
+  "defaults": {
+    "land_display_dominance": 0.55,
+    "dominance_enter": 0.6,
+    "dominance_keep": 0.45,
+    "local_legend_fraction": 0.02,
+    "local_conductive_length_m_range": [
+      10,
+      300
+    ],
+    "threshold_status": "Provisional UI and reduced-order settings, not natural boundaries. Calibrate per substrate and climate profile; sparse cover does not by itself define a polar desert.",
+    "substrate_dominance_within_patch": 0.55,
+    "sparse_vascular_cover_candidate_range": [
+      0.1,
+      0.2
+    ]
+  },
+  "parent_gates": {
+    "polar_barren": "Existing 5.0 polar barren/sparse polar desert on ice-free land. Subtype never forces base biome.",
+    "polar_environment": "Cold polar context including tundra, barrens, glaciated surroundings; complex requires appropriate anchor.",
+    "continental_cold_desert": "Existing desert_temperate_cold or audited equivalent.",
+    "alpine_cold_barren": "Existing desert_high_mountain_cold or audited equivalent.",
+    "cold_environment": "Polar or alpine cryogenic environment, not latitude alone.",
+    "any": "No extra climate parent gate; required predicates remain mandatory."
+  },
+  "predicates": {
+    "ablation_or_wind_exposure": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "acidic_substrate_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "actual_mineral_terraces": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Existing or causally generated terrace geometry and mineral precipitation evidence, not every hot spring."
+    },
+    "actual_water_body": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "actual_water_mosaic": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Hydrology-owned water patches and intervening land area, not simply visual texture."
+    },
+    "aerial_thermal_suitable": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Air/canopy seasonal temperature permits actual vascular plant survival; heat at root alone insufficient."
+    },
+    "angular_block_cover": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Dominant exposed angular coarse blocks per sediment size profile, not gravel or boulders randomly placed on top."
+    },
+    "basal_melt_or_margin_anomaly_supported": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "bedrock_exposed": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Actual exposed bedrock fraction among ice-free patch substrate. Use owner geometry and dominance threshold, not rock at depth."
+    },
+    "blockfield_genesis_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "coastal_context": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Actual coastal geometry / marine access within defined physical range, not latitude."
+    },
+    "cold_plant_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "connected_outflow": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "cryptogam_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "dark_particles_on_ice": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "debris_on_ice": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "fumarole_present": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "geyser_or_hydrothermal_mudpot_present": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "glacial_history_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Owner-supplied glacier occupancy/retreat/deposition history, no present-day climate-only inference."
+    },
+    "glacier_present": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "gravel_cover": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Dominant gravel/rock fragments at surface with grain-size distinction from sand and block cover."
+    },
+    "groundwater_supply": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "hot_water_supported": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "hydrothermal_alteration_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "hydrothermal_supply_supported": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "ice_free_anchor": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "ice_rich_ground": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Measured or modeled current or pre-thaw ground-ice stock/volume fraction; no inference from annual air temperature alone."
+    },
+    "late_snow_edge": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "life_disabled": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Profile-level actual life disabled flag; unknown never silently false."
+    },
+    "liquid_meltwater": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "liquid_water_or_film": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "marine_food_supported": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "meltwater_supply": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "microbial_energy_supported": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "OR phototrophic pathway with light, water and appropriate guild OR chemo pathway with known available electron donor/acceptor and energy; no metabolic energy from heat alone."
+    },
+    "microbial_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "microbial_thermal_chemistry_suitable": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Guild-specific local temperature and chemical limits (pH, salinity etc); no single universal threshold."
+    },
+    "moisture_supported": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "moss_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "nutrient_transfer_supported": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Source-linked marine nutrient transfer, actual mass if modeled or explicit proxy; no automatic coastal bonus."
+    },
+    "patterned_ground_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "OR of supported sorted pattern (material sorting/freeze-thaw/history) and ice-wedge pattern (long-term permafrost/cracking/water/ice history). Store subtype and actual vs potential."
+    },
+    "persistent_exposed_ice": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "photic_active_window": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Existence of a season with simultaneous sufficient PAR, liquid water and suitable local temperature; evaluate by guild; not positive simply from warm ground."
+    },
+    "plant_or_cryptogam_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "post_melt_active_window": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "precipitation_history_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "relative_refuge_supported": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Ice-free or less limiting local environment compared against adjacent matrix on same time/scale; need documented physical evidence, not visual contrast."
+    },
+    "rock_emerges_from_grounded_ice": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Actual exposed rock patch intersects/within surrounding grounded ice geometry; summit above neighboring ice surface."
+    },
+    "root_zone_thermal_suitable": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Soil/root temperature and season fit group; does not satisfy aerial thermal gate automatically."
+    },
+    "salt_crust_present": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "salt_source_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "sand_cover": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Dominant exposed sand fraction from sediments; wind mobility is separate from existence of sand."
+    },
+    "saturated_ground": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "seabird_colony_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "sediment_origin_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "sedimentary_basin_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "sparse_cover": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Actual or explicitly potential vegetation cover classified as barren/sparse according to audited parent profile; record which, keep actual and potential results separate."
+    },
+    "sparse_vascular_cover": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Fraction of vascular cover below configured provisional threshold, not cryptogam cover."
+    },
+    "subglacial_heat_supported": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "suitable_chemistry": {
+      "type": "tri_state",
+      "owner_hint": "topoclimate/ecology",
+      "missing": "unknown",
+      "note": "Water/soil chemistry (pH, salts, gas stress where relevant) passes niche gate for specified group; unknown if required chemistry missing."
+    },
+    "sulfur_deposit_or_sulfataric_evidence": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "surface_thermal_source": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Actual surface flux/temperature anomaly and source reference with physical support; not subsurface resource potential."
+    },
+    "talus_supported": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "temperature_gradient_supported": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "thaw_history_supported": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "thermal_habitat_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "thin_or_absent_soil": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "till_present": {
+      "type": "tri_state",
+      "owner_hint": "geology/geomorphology",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "vascular_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "warm_ground_supported": {
+      "type": "tri_state",
+      "owner_hint": "volcanism/hydrothermal",
+      "missing": "unknown",
+      "note": "Root/ground anomaly derived from available surface energy with actual area and baseline temperature; no global air-temperature patch."
+    },
+    "water_supply": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Documented input from source/reservoir and balance; not a guessed liquid volume."
+    },
+    "wet_stable_bank": {
+      "type": "tri_state",
+      "owner_hint": "hydrology/soil",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "wetland_occupied": {
+      "type": "tri_state",
+      "owner_hint": "biosphere",
+      "missing": "unknown",
+      "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    }
+  },
+  "types": [
+    {
+      "id": "POLAR_BEDROCK_DESERT",
+      "name_ru": "Скальная полярная пустыня",
+      "origin": "user",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "bedrock_exposed",
+        "thin_or_absent_soil",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#8A9196",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_BLOCKFIELD",
+      "name_ru": "Полярное каменное поле",
+      "origin": "user",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "angular_block_cover",
+        "blockfield_genesis_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#767E88",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_GRAVEL_DESERT",
+      "name_ru": "Щебнистая полярная пустыня",
+      "origin": "user",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "gravel_cover",
+        "sediment_origin_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#A7A39B",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_PATTERNED_GROUND",
+      "name_ru": "Полигональная мерзлотная пустыня",
+      "origin": "user",
+      "axis": "overlay",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "patterned_ground_supported"
+      ],
+      "forbidden_any": [],
+      "color": "#9A849D",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "sorted polygons/rings or ice-wedge pathway; latter needs persistent frozen ground, water and cracking history. No blanket permafrost hard gate.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_SAND_DESERT",
+      "name_ru": "Песчаная полярная пустыня",
+      "origin": "user",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "sand_cover",
+        "sediment_origin_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#C7B79A",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Sand desert may be inherited; dune tag additionally requires active transport or preserved dune evidence.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_SALT_DESERT",
+      "name_ru": "Полярная солончаковая пустыня",
+      "origin": "user",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "salt_crust_present",
+        "salt_source_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#DDCFDC",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_MORAINE_DESERT",
+      "name_ru": "Моренная полярная пустыня",
+      "origin": "user",
+      "axis": "overlay",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "till_present",
+        "glacial_history_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#9C8C7A",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_CRYPTOGAM_BARREN",
+      "name_ru": "Лишайниково-моховая полярная полупустыня",
+      "origin": "user",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "required_all": [
+        "sparse_vascular_cover",
+        "cryptogam_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#83946D",
+      "scale": "local_or_regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "aliases": [
+        "POLAR_CRYPT0GAM_BARREN"
+      ],
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_OASIS",
+      "name_ru": "Полярный оазис",
+      "origin": "user",
+      "axis": "complex",
+      "realm_any": [
+        "ice_free_land",
+        "inland_water"
+      ],
+      "parent_gate": "polar_environment",
+      "required_all": [
+        "ice_free_anchor",
+        "relative_refuge_supported"
+      ],
+      "forbidden_any": [],
+      "color": "#638D85",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "union_children_and_geometry_no_double_count",
+      "implementation_note": "Complex requires relative environmental refuge, no requirement for vascular vegetation. It may include lakes.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_MELTWATER_MOSS",
+      "name_ru": "Моховая долина талых вод",
+      "origin": "user",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_environment",
+      "required_all": [
+        "meltwater_supply",
+        "wet_stable_bank",
+        "photic_active_window",
+        "moss_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#4D8A59",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_SNOWBED_COMMUNITY",
+      "name_ru": "Снежниковое сообщество",
+      "origin": "user",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_environment",
+      "required_all": [
+        "late_snow_edge",
+        "post_melt_active_window",
+        "cold_plant_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#A1BD8D",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_PERMAFROST_LAKE_MOSAIC",
+      "name_ru": "Мерзлотно-озёрная мозаика",
+      "origin": "user",
+      "axis": "complex",
+      "realm_any": [
+        "ice_free_land",
+        "inland_water"
+      ],
+      "parent_gate": "polar_environment",
+      "required_all": [
+        "ice_rich_ground",
+        "thaw_history_supported",
+        "actual_water_mosaic"
+      ],
+      "forbidden_any": [],
+      "color": "#81AAB8",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "union_children_and_geometry_no_double_count",
+      "implementation_note": "ice_rich_ground may refer to pre-thaw history, not necessarily current ice everywhere.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_ORNITHOGENIC_OASIS",
+      "name_ru": "Орнитогенный прибрежный оазис",
+      "origin": "user",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_environment",
+      "required_all": [
+        "coastal_context",
+        "seabird_colony_occupied",
+        "marine_food_supported",
+        "nutrient_transfer_supported",
+        "photic_active_window",
+        "plant_or_cryptogam_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#AFAD5C",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Nutrient flux may be proxy, not kg unless actual mass budget; excess guano can inhibit plants.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_GEOTHERMAL_OASIS",
+      "name_ru": "Геотермальный полярный оазис",
+      "origin": "user",
+      "axis": "complex",
+      "realm_any": [
+        "ice_free_land",
+        "inland_water"
+      ],
+      "parent_gate": "polar_environment",
+      "required_all": [
+        "surface_thermal_source",
+        "relative_refuge_supported",
+        "thermal_habitat_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#B28D68",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "union_children_and_geometry_no_double_count",
+      "implementation_note": "Complex of biologically occupied thermal habitats; abiotic warmed ice-free patches remain GEO_WARM_GROUND_BARREN or physical feature.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "COLD_CONTINENTAL_BASIN_BARREN",
+      "name_ru": "Холодная континентальная пустыня бассейна",
+      "origin": "extension",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "continental_cold_desert",
+      "required_all": [
+        "sedimentary_basin_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#B9A17F",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "ALPINE_COLD_TALUS_DESERT",
+      "name_ru": "Высокогорная осыпная пустыня",
+      "origin": "extension",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "alpine_cold_barren",
+      "required_all": [
+        "talus_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#847F8D",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "POLAR_NUNATAK_PATCH",
+      "name_ru": "Нунатак",
+      "origin": "extension",
+      "axis": "overlay",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_environment",
+      "required_all": [
+        "rock_emerges_from_grounded_ice"
+      ],
+      "forbidden_any": [],
+      "color": "#555C67",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "existing_parent_alias_candidate": "barren_nunatak",
+      "area_policy": "overlay_not_additive",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "ICE_DEBRIS_COVER",
+      "name_ru": "Обломочный покров ледника",
+      "origin": "extension",
+      "axis": "overlay",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "glacier_present",
+        "debris_on_ice"
+      ],
+      "forbidden_any": [],
+      "color": "#897D72",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "ICE_BLUE_ABLATION",
+      "name_ru": "Голубой лёд",
+      "origin": "extension",
+      "axis": "overlay",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "glacier_present",
+        "persistent_exposed_ice",
+        "ablation_or_wind_exposure"
+      ],
+      "forbidden_any": [],
+      "color": "#75B9D2",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "ICE_CRYOCONITE_HABITAT",
+      "name_ru": "Криоконитовые микроместообитания",
+      "origin": "extension",
+      "axis": "habitat",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "glacier_present",
+        "dark_particles_on_ice",
+        "liquid_meltwater",
+        "photic_active_window",
+        "microbial_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#506C77",
+      "scale": "micro_only",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_WARM_GROUND_BARREN",
+      "name_ru": "Тёплая грунтовая пустошь",
+      "origin": "geothermal",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "warm_ground_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#B3977B",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_FUMAROLE_SULFUR_FIELD",
+      "name_ru": "Фумарольно-серная пустошь",
+      "origin": "geothermal",
+      "axis": "overlay",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "fumarole_present",
+        "sulfur_deposit_or_sulfataric_evidence",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#C4B449",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_ACID_ALTERED_BARREN",
+      "name_ru": "Кислая гидротермальная пустошь",
+      "origin": "geothermal",
+      "axis": "surface",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "hydrothermal_alteration_supported",
+        "acidic_substrate_supported",
+        "sparse_cover"
+      ],
+      "forbidden_any": [],
+      "color": "#BA8977",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Relict altered terrain allowed without active heat; distinguish current and historical status.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_THERMAL_MOSS_HEATH",
+      "name_ru": "Термальное моховое сообщество",
+      "origin": "geothermal",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "warm_ground_supported",
+        "moisture_supported",
+        "suitable_chemistry",
+        "photic_active_window",
+        "cryptogam_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#6E985D",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_WARM_GRASS_HERB",
+      "name_ru": "Геотермальный травяной луг",
+      "origin": "geothermal",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "root_zone_thermal_suitable",
+        "aerial_thermal_suitable",
+        "moisture_supported",
+        "suitable_chemistry",
+        "photic_active_window",
+        "vascular_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#9DB55D",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_WARM_FEN",
+      "name_ru": "Геотермальное болото",
+      "origin": "geothermal",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "groundwater_supply",
+        "saturated_ground",
+        "root_zone_thermal_suitable",
+        "suitable_chemistry",
+        "photic_active_window",
+        "wetland_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#5C9982",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "No automatic wetland from heat; actual saturation needed.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_HOT_SPRING_POOL",
+      "name_ru": "Термальный бассейн",
+      "origin": "geothermal",
+      "axis": "habitat",
+      "realm_any": [
+        "inland_water"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "actual_water_body",
+        "hot_water_supported",
+        "water_supply"
+      ],
+      "forbidden_any": [],
+      "color": "#4BA9AA",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_THERMAL_OUTFLOW",
+      "name_ru": "Термальная протока и береговая полоса",
+      "origin": "geothermal",
+      "axis": "complex",
+      "realm_any": [
+        "ice_free_land",
+        "inland_water"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "connected_outflow",
+        "temperature_gradient_supported"
+      ],
+      "forbidden_any": [],
+      "color": "#74B6B5",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "union_children_and_geometry_no_double_count",
+      "implementation_note": "Separate water and bank patch. Do not equate thermal water temperature with air temperature.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_THERMOPHILE_MAT",
+      "name_ru": "Термальные микробные маты",
+      "origin": "geothermal",
+      "axis": "habitat",
+      "realm_any": [
+        "ice_free_land",
+        "inland_water"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "liquid_water_or_film",
+        "microbial_thermal_chemistry_suitable",
+        "microbial_energy_supported",
+        "microbial_occupied"
+      ],
+      "forbidden_any": [
+        "life_disabled"
+      ],
+      "color": "#D18D4F",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Phototrophic energy requires light; chemotrophic energy requires donor/acceptor pathway. Heat alone is not metabolic substrate.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_GEYSER_MUDPOT_FIELD",
+      "name_ru": "Гейзерно-грязевой комплекс",
+      "origin": "geothermal",
+      "axis": "complex",
+      "realm_any": [
+        "ice_free_land",
+        "inland_water"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "surface_thermal_source",
+        "geyser_or_hydrothermal_mudpot_present",
+        "hydrothermal_supply_supported"
+      ],
+      "forbidden_any": [],
+      "color": "#D0A36A",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "union_children_and_geometry_no_double_count",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_MINERAL_TERRACES",
+      "name_ru": "Гидротермальные минеральные террасы",
+      "origin": "geothermal",
+      "axis": "overlay",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "actual_mineral_terraces",
+        "precipitation_history_supported"
+      ],
+      "forbidden_any": [],
+      "color": "#E0D3B7",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Actual precipitation history, carbonate vs siliceous distinguished; relict allowed.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "id": "GEO_SUBGLACIAL_MARGIN",
+      "name_ru": "Подледная и краевая геотермальная зона",
+      "origin": "geothermal",
+      "axis": "overlay",
+      "realm_any": [
+        "grounded_ice",
+        "ice_free_land"
+      ],
+      "parent_gate": "any",
+      "required_all": [
+        "glacier_present",
+        "subglacial_heat_supported",
+        "basal_melt_or_margin_anomaly_supported"
+      ],
+      "forbidden_any": [],
+      "color": "#BAA5C3",
+      "scale": "local_default",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Do not infer photosynthesis under opaque grounded ice; do not generate cavity from heat alone.",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    }
+  ],
+  "potential_policy": "For actual biological types, occupancy/colony/actual supply predicates must be true. Potential records use a separately declared suitability scenario and keep missing/absent actual occupancy distinct; never simply set occupied predicates to true. Habitat potential must not count in actual area totals."
+}
