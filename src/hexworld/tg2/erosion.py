@@ -1,0 +1,416 @@
+"""TG2 M1: Erosion & Sediment 2.0 prototype (TZ TG2 §5.4; codex 88, 111-115, 122-125).
+
+Each hex keeps a **sub-hex hypsometry** instead of one height: an interfluve surface
+``z_ridge`` and a valley floor ``z_valley`` that covers the fixed share ``f_v`` of the hex
+(codex 115). The mean surface is ``(1 - f_v) z_ridge + f_v z_valley``; with a fixed
+``f_v`` an incision ``dz`` of the valley lowers the mean by ``f_v dz`` and removes the
+volume ``A f_v dz`` (TZ T05: 1000 m of incision at f = 0.08 on 1000 km^2 is 80 m of mean
+and 80 km^3).
+
+One step of length ``dt``:
+
+1. **Uplift** ``U dt`` lifts ridge and valley alike (no erosion, no mass).
+2. **Routing** of the valley floors by priority flood; the flooded surface is only a
+   routing surface (lakes), the physical heights are never filled (TZ §5.4).
+3. **River incision** of the valley floors: ``E = max(0, K A^m S - E_c)``, n = 1, solved
+   implicitly from the outlets up (Braun & Willett 2013; codex 88, 124)::
+
+       a = K A^m / d,  z* = z + U dt
+       dz = dt max(0, a (z* - z_receiver_new) - E_c) / (1 + a dt),  z_new = z* - dz
+
+   ``A`` is the discharge-equivalent area ``Q / q_ref`` in m^2; ``K`` therefore has units
+   m^(1-2m)/yr. Sediment on the valley floor is taken first and lowers the bedrock
+   erodibility by ``exp(-H_s / H*)`` (codex 113). Nothing is cut inside a lake.
+4. **Sub-hex hillslopes**: the interfluve relaxes towards the valley floor by linear creep
+   over the ridge-to-valley length ``l_h`` (``d(z_r - z_v)/dt = -2 D_h (z_r - z_v) / l_h^2``
+   with a physical ``D_h`` in m^2/yr); relief above the threshold ``S_c l_h`` fails at once
+   (landslides, codex 90), so in an active belt the mean surface follows the valley
+   incision. The removed rock becomes sediment in the valley and joins the river load.
+   Mean-surface slopes between hexes above ``S_hex`` fail into the lower neighbour's load.
+   No hex-to-hex smoothing: the neighbouring hexes are coupled by the rivers (optional
+   conservative edge diffusion ``D_hex`` with a stability limit).
+5. **Sediment routing**: the load moves down the receivers with capacity
+   ``Q_c = k_t A S`` (m^3/yr of solids); the excess is deposited on the valley floor, never
+   above the receiver's level (no new pits); lakes keep everything up to their spill level;
+   what reaches the sea or the window edge leaves (``M_out``; marine deposition is M5).
+6. **Regional isostasy** of the net load change (eroded rock minus deposited sediment):
+   ``w = G_alpha * (-dsigma) / rho_m``, a Gaussian flexural kernel of width ``alpha``
+   (codex 114). It moves ridge and valley; it creates no mass.
+
+Ledger in kg of solids, float64 (codex 123, 125, TZ T15)::
+
+    M_eroded_bedrock + M_eroded_sediment + M_in = M_deposited + M_out + dM_in_transport
+
+Bulk sediment volume and solid mass are kept apart through the porosity ``phi``.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, replace
+
+import numpy as np
+
+from ..stages.hydrology import Graph, accumulate, route
+
+YEAR_S = 365.25 * 86400.0
+
+
+@dataclass(frozen=True)
+class Params:
+    """[К] engineering values of the prototype; the legacy v4 values where they overlap."""
+
+    k_stream: float = 3.0e-6  # m^(1-2m)/yr on valley floors; chosen by steady relief (ADR-002)
+    m_exponent: float = 0.5
+    incision_threshold_m_yr: float = 0.0  # E_c
+    reference_runoff_mm_yr: float = 300.0  # A = Q / q_ref (legacy v4)
+    valley_fraction: float = 0.08  # f_v, codex 115 example
+    hillslope_d_m2_yr: float = 0.01  # D_h, soil-creep order (not a 25-km effective value)
+    hillslope_length_m: float = 1500.0  # l_h, ridge-to-valley distance
+    critical_slope: float = 0.6  # S_c (~31 deg): relief above S_c l_h fails (codex 90)
+    hex_diffusivity_m2_yr: float = 0.0  # D_hex between hexes (0: none)
+    hex_critical_slope: float = 0.05  # S_hex between hex means; 0.05: same relief at 25/75 km
+    k_transport: float = 0.2  # Q_c = k_t A S, m/yr; 10x legacy: no hex diffusion carries load
+    cover_scale_m: float = 2.0  # H* of the sediment cover
+    sediment_k_factor: float = 2.0  # K of loose sediment / K of default rock
+    rho_rock: float = 2700.0
+    rho_grain: float = 2650.0
+    porosity: float = 0.35
+    rho_mantle: float = 3300.0
+    flexure_km: float = 60.0  # 0: no isostatic response
+    steps: int = 8
+    duration_yr: float = 2.0e6
+
+
+@dataclass
+class SurfaceState:
+    """Sub-hex surface; all arrays 1-D over the graph cells."""
+
+    z_ridge: np.ndarray
+    z_valley: np.ndarray
+    sediment_m: np.ndarray  # bulk thickness on the valley floor
+    valley_fraction: float
+    area_m2: float
+
+    @property
+    def z_mean(self) -> np.ndarray:
+        f = self.valley_fraction
+        return (1.0 - f) * self.z_ridge + f * self.z_valley
+
+    @classmethod
+    def from_mean(cls, z_mean, area_m2, valley_fraction=0.08, valley_depth_m=0.0, sediment_m=None):
+        """A hex with a known mean and a valley ``valley_depth_m`` below the interfluve."""
+        z = np.asarray(z_mean, dtype=np.float64)
+        f = float(valley_fraction)
+        d = np.broadcast_to(np.asarray(valley_depth_m, dtype=np.float64), z.shape)
+        zr = z + f * d
+        zv = zr - d
+        sed = np.zeros_like(z) if sediment_m is None else np.asarray(sediment_m, np.float64).copy()
+        return cls(zr.copy(), zv.copy(), sed, f, float(area_m2))
+
+    def incise_valley(self, dz_m) -> float:
+        """Lower the valley floors by ``dz_m`` (fixed ``f_v``); returns the bulk volume, m^3."""
+        dz = np.asarray(dz_m, dtype=np.float64)
+        self.z_valley = self.z_valley - dz
+        return float(np.sum(self.area_m2 * self.valley_fraction * dz))
+
+
+@dataclass
+class Ledger:
+    eroded_bedrock_kg: float = 0.0
+    eroded_sediment_kg: float = 0.0
+    hillslope_kg: float = 0.0  # rock moved from interfluves into the valleys (part of bedrock)
+    inflow_kg: float = 0.0
+    deposited_kg: float = 0.0
+    out_sea_kg: float = 0.0
+    out_edge_kg: float = 0.0
+    in_transport_kg: float = 0.0
+    isostatic_volume_m3: float = 0.0  # geometry only, no mass
+    steps: list = field(default_factory=list)
+
+    def residual_kg(self) -> float:
+        lhs = self.eroded_bedrock_kg + self.eroded_sediment_kg + self.inflow_kg
+        rhs = self.deposited_kg + self.out_sea_kg + self.out_edge_kg + self.in_transport_kg
+        return lhs - rhs
+
+    def relative_residual(self) -> float:
+        moved = self.eroded_bedrock_kg + self.eroded_sediment_kg + self.inflow_kg
+        return abs(self.residual_kg()) / moved if moved > 0 else abs(self.residual_kg())
+
+
+def implicit_incision(z_star, receiver, order, a_dt, ec_dt, skip):
+    """The implicit threshold pass of the docstring; downstream first. Returns new heights.
+
+    ``a_dt = K A^m dt / d`` per cell, ``ec_dt = E_c dt``. A cell never ends below its
+    receiver's new height because ``a_dt (z* - z_r) - ec_dt <= a_dt (z* - z_r)``.
+    """
+    zs = np.asarray(z_star, dtype=np.float64).tolist()
+    zn = list(zs)
+    al = np.asarray(a_dt, dtype=np.float64).tolist()
+    rc = np.asarray(receiver).tolist()
+    sk = np.asarray(skip).tolist()
+    ec = float(ec_dt)
+    for c in np.asarray(order).tolist():
+        r = rc[c]
+        if sk[c] or r == c:
+            continue
+        drop = zs[c] - zn[r]
+        cut = al[c] * drop - ec
+        if drop > 0.0 and cut > 0.0:
+            zn[c] = zs[c] - cut / (1.0 + al[c])
+    return np.asarray(zn)
+
+
+def _gauss_flexure(load, shape, spacing_m, alpha_km):
+    from scipy.ndimage import gaussian_filter
+
+    if alpha_km <= 0:
+        return load
+    sig_y = alpha_km * 1000.0 / spacing_m
+    sig_x = alpha_km * 1000.0 / (spacing_m * math.sqrt(3.0) / 2.0)
+    g = gaussian_filter(load.reshape(shape), (sig_y, sig_x), mode="constant", truncate=3.0)
+    return g.ravel()
+
+
+def step(
+    state: SurfaceState,
+    graph: Graph,
+    outlet,
+    runoff_mm_yr,
+    uplift_m_yr,
+    p: Params,
+    dt: float,
+    ledger: Ledger,
+    shape=None,
+    spacing_m=None,
+    resistance=None,
+    sea=None,
+):
+    """Advance ``state`` by ``dt`` years in place; returns a dict of step diagnostics."""
+    n = state.z_ridge.size
+    A = state.area_m2
+    f = state.valley_fraction
+    sea = np.zeros(n, bool) if sea is None else np.asarray(sea, bool)
+    # 1. uplift
+    u = np.asarray(uplift_m_yr, dtype=np.float64) * dt
+    state.z_ridge = state.z_ridge + u
+    state.z_valley = state.z_valley + u
+    # 2. routing on the valley floors
+    rt = route(state.z_valley, np.asarray(outlet, bool), graph)
+    q = np.maximum(np.asarray(runoff_mm_yr, dtype=np.float64), 0.0) * 1e-3 * A  # m^3/yr
+    Q = accumulate(rt, q)
+    a_eff = Q / max(p.reference_runoff_mm_yr * 1e-3, 1e-9)  # m^2
+    dist = graph.dist[:, 0]
+    lake = rt.routing_m > state.z_valley + 1e-6
+    skip = rt.outlet | lake | sea  # no incision: no receiver, under water
+    still = lake | sea  # no hillslope / failure only under water; window-edge hexes erode
+    # 3. implicit incision with the sediment cover
+    k_rock = p.k_stream * (
+        1.0 if resistance is None else np.exp(3.0 * (0.62 - np.asarray(resistance)))
+    )
+    # SPACE-like cover: the bedrock is shielded by exp(-H/H*), the loose cover itself is
+    # entrained with its own (higher) coefficient; the mix is the effective K of the step
+    cover = np.exp(-state.sediment_m / max(p.cover_scale_m, 1e-9))
+    k = k_rock * cover + p.k_stream * p.sediment_k_factor * (1.0 - cover)
+    a_dt = k * np.power(np.maximum(a_eff, 0.0), p.m_exponent) * dt / dist
+    z_old = state.z_valley.copy()
+    z_new = implicit_incision(
+        z_old, rt.receiver, rt.order, a_dt, p.incision_threshold_m_yr * dt, skip
+    )
+    cut = np.maximum(z_old - z_new, 0.0)
+    from_sed = np.minimum(cut, state.sediment_m)
+    from_rock = cut - from_sed
+    state.sediment_m = state.sediment_m - from_sed
+    state.z_valley = z_new
+    solid_sed = p.rho_grain * (1.0 - p.porosity)  # kg of solids per m^3 of bulk sediment
+    m_sed = A * f * from_sed * solid_sed
+    m_rock = A * f * from_rock * p.rho_rock
+    # 4. sub-hex hillslopes (rock from the interfluve into the valley load)
+    rel = np.maximum(state.z_ridge - state.z_valley, 0.0)
+    lam = 2.0 * p.hillslope_d_m2_yr / max(p.hillslope_length_m, 1.0) ** 2
+    drel = rel * (1.0 - math.exp(-lam * dt))
+    # threshold hillslopes: relief above S_c l_h fails into the valley (landslides)
+    rel_max = p.critical_slope * p.hillslope_length_m
+    drel = np.maximum(drel, rel - rel_max)
+    drel = np.where(still, 0.0, np.maximum(drel, 0.0))
+    state.z_ridge = state.z_ridge - drel  # the valley does not rise: the load leaves by river
+    m_hill = A * (1.0 - f) * drel * p.rho_rock
+    # optional conservative hex-to-hex creep of the mean surface (D_hex, m^2/yr)
+    if p.hex_diffusivity_m2_yr > 0:
+        _edge_diffusion(state, graph, p.hex_diffusivity_m2_yr, dt, still)
+    # 4b. threshold failure between hexes (conservative, into the lower hex's river load)
+    m_fail_out, m_fail_in = _hex_failure(state, graph, p.hex_critical_slope, still, p.rho_rock)
+    # 5. sediment routing, downstream: load in kg of solids
+    load = m_sed + m_rock + m_hill + m_fail_in
+    m_hill = m_hill + m_fail_out  # bookkeeping: failed rock counts as hillslope erosion
+    deposited = np.zeros(n)
+    s_rec = np.maximum(state.z_valley - state.z_valley[rt.receiver], 0.0) / dist
+    cap = p.k_transport * a_eff * s_rec * dt * solid_sed  # kg per step
+    out_sea = out_edge = 0.0
+    zl = state.z_valley.tolist()
+    zr_l = state.z_ridge.tolist()
+    lvl = rt.routing_m.tolist()
+    rc = rt.receiver.tolist()
+    ld = load.tolist()
+    cp = cap.tolist()
+    dep = deposited.tolist()
+    sea_l = sea.tolist()
+    lake_l = lake.tolist()
+    vol_per_kg = 1.0 / (A * f * solid_sed)  # bulk metres of valley fill per kg
+    donor_min = [math.inf] * n  # lowest final height of the cells draining into a cell
+    for c in rt.order[::-1].tolist():  # upstream first: every donor is final before c
+        m = ld[c]
+        r = rc[c]
+        if r == c:  # outlet: the load leaves the window or enters the sea
+            if sea_l[c]:
+                out_sea += m
+            else:
+                out_edge += m
+            ld[c] = 0.0
+            continue
+        if m > 0.0:
+            want = m if lake_l[c] else max(m - cp[c], 0.0)
+            # never above a donor (no new pits upstream) nor above the hex's own ridge
+            top = min(donor_min[c] - 1e-3, zr_l[c])
+            if lake_l[c]:
+                top = min(top, lvl[c])  # a lake fills up to its spill level
+            room = max(top - zl[c], 0.0) / vol_per_kg
+            put = min(want, room)
+            if put > 0.0:
+                dep[c] += put
+                zl[c] += put * vol_per_kg
+                m -= put
+        ld[c] = 0.0
+        ld[r] += m
+        if zl[c] < donor_min[r]:
+            donor_min[r] = zl[c]
+    deposited = np.asarray(dep)
+    state.z_valley = np.asarray(zl)
+    state.sediment_m = state.sediment_m + deposited * vol_per_kg
+    # 6. regional isostasy of the net load change (kg/m^2 of the hex)
+    dsig = (deposited - (m_sed + m_rock + m_hill)) / A
+    w = np.zeros(n)
+    if p.flexure_km > 0 and shape is not None:
+        w = _gauss_flexure(-dsig / p.rho_mantle, shape, spacing_m, p.flexure_km)
+        w = np.where(sea, 0.0, w)
+        state.z_ridge = state.z_ridge + w
+        state.z_valley = state.z_valley + w
+    ledger.eroded_bedrock_kg += float(m_rock.sum() + m_hill.sum())
+    ledger.hillslope_kg += float(m_hill.sum())
+    ledger.eroded_sediment_kg += float(m_sed.sum())
+    ledger.deposited_kg += float(deposited.sum())
+    ledger.out_sea_kg += out_sea
+    ledger.out_edge_kg += out_edge
+    ledger.isostatic_volume_m3 += float((w * A).sum())
+    info = dict(
+        dt_yr=dt,
+        incision_max_m=float(cut.max(initial=0.0)),
+        eroded_kg=float(m_rock.sum() + m_hill.sum() + m_sed.sum()),
+        deposited_kg=float(deposited.sum()),
+        out_kg=out_sea + out_edge,
+        lakes=int(lake.sum()),
+        rebound_max_m=float(w.max(initial=0.0)),
+    )
+    ledger.steps.append(info)
+    return info
+
+
+def _hex_failure(
+    state: SurfaceState, graph: Graph, s_crit: float, skip, rho_rock: float, passes: int = 6
+):
+    """Mean-surface slopes above ``s_crit`` between neighbouring hexes fail: the excess
+    rock of the higher hex is taken (half of the excess per pass, Jacobi-damped) and added
+    to the river load of its steepest lower neighbour. Returns (kg lost per hex, kg gained
+    per hex as load); the two sums are equal."""
+    n = state.z_ridge.size
+    A = state.area_m2
+    out = np.zeros(n)
+    gain = np.zeros(n)
+    if s_crit <= 0:
+        return out, gain
+    valid = graph.nbr >= 0
+    j = np.maximum(graph.nbr, 0)
+    for _ in range(passes):
+        z = state.z_mean
+        drop = np.where(valid, (z[:, None] - z[j]) / graph.dist, -np.inf)
+        k = np.argmax(drop, axis=1)
+        s = drop[np.arange(n), k]
+        lower = j[np.arange(n), k]
+        exc = np.where((s > s_crit) & ~skip, 0.5 * (s - s_crit) * graph.dist[np.arange(n), k], 0.0)
+        exc = 0.5 * exc  # damping: a hex may be both a giver and a receiver in one pass
+        if not (exc > 0).any():
+            break
+        state.z_ridge = state.z_ridge - exc
+        state.z_valley = state.z_valley - exc
+        m = exc * A * rho_rock
+        out += m
+        np.add.at(gain, lower, m)
+    return out, gain
+
+
+def _edge_diffusion(state: SurfaceState, graph: Graph, d_m2_yr: float, dt: float, skip):
+    """Conservative edge exchange of the mean surface (both sub-surfaces shift equally)."""
+    L = graph.dist[:, 0]
+    lim = 0.25 * float(L.min()) ** 2 / d_m2_yr  # explicit stability bound on the hex graph
+    nsub = max(1, int(math.ceil(dt / lim)))
+    h = dt / nsub
+    valid = graph.nbr >= 0
+    j = np.maximum(graph.nbr, 0)
+    for _ in range(nsub):
+        z = state.z_mean
+        zn = np.where(valid, z[j], z[:, None])
+        dz = h * d_m2_yr * (2.0 / 3.0) * (zn - z[:, None]).sum(axis=1) / (L * L)
+        dz = np.where(skip, 0.0, dz)
+        state.z_ridge = state.z_ridge + dz
+        state.z_valley = state.z_valley + dz
+
+
+def evolve(
+    state: SurfaceState,
+    graph: Graph,
+    outlet,
+    runoff_mm_yr,
+    uplift_m_yr,
+    p: Params | None = None,
+    shape=None,
+    spacing_m=None,
+    resistance=None,
+    sea=None,
+    uplift_decay_yr: float = 0.0,
+):
+    """``p.steps`` steps over ``p.duration_yr``; returns the ledger. ``uplift_decay_yr``:
+    the legacy e-folding of the epoch's uplift (0 = constant)."""
+    p = Params() if p is None else p
+    ledger = Ledger()
+    dt = p.duration_yr / max(p.steps, 1)
+    t = 0.0
+    u0 = np.asarray(uplift_m_yr, dtype=np.float64)
+    for _ in range(max(p.steps, 1)):
+        if uplift_decay_yr > 0:
+            fac = (
+                uplift_decay_yr
+                * (math.exp(-t / uplift_decay_yr) - math.exp(-(t + dt) / uplift_decay_yr))
+                / dt
+            )
+        else:
+            fac = 1.0
+        step(
+            state,
+            graph,
+            outlet,
+            runoff_mm_yr,
+            u0 * fac,
+            p,
+            dt,
+            ledger,
+            shape,
+            spacing_m,
+            resistance,
+            sea,
+        )
+        t += dt
+    return ledger
+
+
+def with_params(p: Params, **kw) -> Params:
+    return replace(p, **kw)
