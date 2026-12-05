@@ -78,6 +78,9 @@ class Params:
     porosity: float = 0.35
     rho_mantle: float = 3300.0
     flexure_km: float = 60.0  # 0: no isostatic response
+    # tectonic ceiling of the *uplift* (crustal strength, the legacy soft knee at 0.82 cap);
+    # 0 = none. Applied to the uplift input only - erosion and the result are never clipped
+    uplift_limit_m: float = 0.0
     steps: int = 8
     duration_yr: float = 2.0e6
 
@@ -193,6 +196,12 @@ def step(
     sea = np.zeros(n, bool) if sea is None else np.asarray(sea, bool)
     # 1. uplift
     u = np.asarray(uplift_m_yr, dtype=np.float64) * dt
+    if p.uplift_limit_m > 0:
+        from ..mountains.backend import limit_elevation
+
+        zm = state.z_mean
+        up = u > 0
+        u = np.where(up, np.maximum(limit_elevation(zm + u, p.uplift_limit_m) - zm, 0.0), u)
     state.z_ridge = state.z_ridge + u
     state.z_valley = state.z_valley + u
     # 2. routing on the valley floors
@@ -213,11 +222,14 @@ def step(
     cover = np.exp(-state.sediment_m / max(p.cover_scale_m, 1e-9))
     k = k_rock * cover + p.k_stream * p.sediment_k_factor * (1.0 - cover)
     a_dt = k * np.power(np.maximum(a_eff, 0.0), p.m_exponent) * dt / dist
-    z_old = state.z_valley.copy()
+    # base level: a river ends at the sea surface (height 0, the state is relative to sea
+    # level), not on the sea floor of the receiving sea hex
+    z_old = np.where(sea, np.maximum(state.z_valley, 0.0), state.z_valley)
     z_new = implicit_incision(
         z_old, rt.receiver, rt.order, a_dt, p.incision_threshold_m_yr * dt, skip
     )
-    cut = np.maximum(z_old - z_new, 0.0)
+    z_new = np.where(sea, state.z_valley, z_new)
+    cut = np.where(sea, 0.0, np.maximum(z_old - z_new, 0.0))
     from_sed = np.minimum(cut, state.sediment_m)
     from_rock = cut - from_sed
     state.sediment_m = state.sediment_m - from_sed
@@ -239,7 +251,9 @@ def step(
     if p.hex_diffusivity_m2_yr > 0:
         _edge_diffusion(state, graph, p.hex_diffusivity_m2_yr, dt, still)
     # 4b. threshold failure between hexes (conservative, into the lower hex's river load)
-    m_fail_out, m_fail_in = _hex_failure(state, graph, p.hex_critical_slope, still, p.rho_rock)
+    m_fail_out, m_fail_in = _hex_failure(
+        state, graph, p.hex_critical_slope, still, p.rho_rock, sea=sea
+    )
     # 5. sediment routing, downstream: load in kg of solids
     load = m_sed + m_rock + m_hill + m_fail_in
     m_hill = m_hill + m_fail_out  # bookkeeping: failed rock counts as hillslope erosion
@@ -316,12 +330,19 @@ def step(
 
 
 def _hex_failure(
-    state: SurfaceState, graph: Graph, s_crit: float, skip, rho_rock: float, passes: int = 6
+    state: SurfaceState,
+    graph: Graph,
+    s_crit: float,
+    skip,
+    rho_rock: float,
+    passes: int = 6,
+    sea=None,
 ):
     """Mean-surface slopes above ``s_crit`` between neighbouring hexes fail: the excess
     rock of the higher hex is taken (half of the excess per pass, Jacobi-damped) and added
     to the river load of its steepest lower neighbour. Returns (kg lost per hex, kg gained
-    per hex as load); the two sums are equal."""
+    per hex as load); the two sums are equal. A sea neighbour counts at the sea surface
+    (height 0): subaerial slopes fail towards the shore, not towards the sea floor."""
     n = state.z_ridge.size
     A = state.area_m2
     out = np.zeros(n)
@@ -332,7 +353,8 @@ def _hex_failure(
     j = np.maximum(graph.nbr, 0)
     for _ in range(passes):
         z = state.z_mean
-        drop = np.where(valid, (z[:, None] - z[j]) / graph.dist, -np.inf)
+        zb = z if sea is None else np.where(sea, np.maximum(z, 0.0), z)
+        drop = np.where(valid, (z[:, None] - zb[j]) / graph.dist, -np.inf)
         k = np.argmax(drop, axis=1)
         s = drop[np.arange(n), k]
         lower = j[np.arange(n), k]
