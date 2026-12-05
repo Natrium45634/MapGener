@@ -135,7 +135,7 @@ def test_t11_basin_fill_mass_matches_geometry():
     assert led.deposited_kg > 0
     p = E.Params()
     solid = p.rho_grain * (1.0 - p.porosity)
-    stored = float(np.sum(st.sediment_m * st.valley_fraction) * st.area_m2 * solid)
+    stored = st.stored_sediment_m3() * solid
     assert stored == pytest.approx(led.deposited_kg - led.eroded_sediment_kg, rel=1e-9)
 
 

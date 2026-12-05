@@ -122,6 +122,9 @@ def resample_to_hexes(lat, lon, z, spacing_km: float):
 
 
 ELEV_BINS_M = (0.0, 200.0, 500.0, 1000.0, 2000.0, 3000.0, 4000.0, 9000.0)
+PLATFORM_BINS_M = (0.0, 200.0, 500.0, 1000.0, 1500.0)
+PLATFORM_RADIUS_KM = 300.0
+PLATFORM_MAX_M = 1500.0
 
 
 def hex_fields(z2d, land2d, layout, sea_level: float = 0.0) -> dict:
@@ -144,7 +147,16 @@ def hex_fields(z2d, land2d, layout, sea_level: float = 0.0) -> dict:
     ok = (g.nbr >= 0) & lr[:, None] & lr[j]
     grad = np.abs(zr[:, None] - zr[j]) / (g.dist / 1000.0)
     gmax = np.where(ok, grad, 0.0).max(axis=1)
+    # platform hexes: no land above PLATFORM_MAX_M within PLATFORM_RADIUS_KM. This removes
+    # mountain forelands from the comparison, so a world is compared with the Earth's
+    # platforms and plains, not with a pool dominated by the Himalaya and the Andes.
+    from ..geomorph.relief_diag import _gather, hex_offsets
+
+    e, o, _ = hex_offsets(layout, PLATFORM_RADIUS_KM)
+    st = _gather(zz.ravel() - sea_level, land.ravel(), layout, e, o)
+    near_max = np.nanmax(np.where(np.isfinite(st), st, -np.inf), axis=0)
     return {
+        "platform": (near_max < PLATFORM_MAX_M)[land.ravel()],
         "z": zz[land] - sea_level,
         "R": R[land],
         "gmax": gmax[lr],
@@ -154,13 +166,14 @@ def hex_fields(z2d, land2d, layout, sea_level: float = 0.0) -> dict:
     }
 
 
-def conditional(fields: list[dict], bins=ELEV_BINS_M) -> list[dict]:
+def conditional(fields: list[dict], bins=ELEV_BINS_M, platform_only: bool = False) -> list[dict]:
     """Relief and gradient conditioned on elevation, pooled over windows/worlds. This is the
     composition-independent realism curve: a world with more mountains than an Earth window
     is not penalised, but mountains with the wrong relief for their height are."""
-    z = np.concatenate([f["z"] for f in fields])
-    R = np.concatenate([f["R"] for f in fields])
-    g = np.concatenate([f["gmax"] for f in fields])
+    sel = [f["platform"] if platform_only else np.ones(f["z"].size, bool) for f in fields]
+    z = np.concatenate([f["z"][m] for f, m in zip(fields, sel, strict=True)])
+    R = np.concatenate([f["R"][m] for f, m in zip(fields, sel, strict=True)])
+    g = np.concatenate([f["gmax"][m] for f, m in zip(fields, sel, strict=True)])
     out = []
     for lo, hi in zip(bins[:-1], bins[1:], strict=True):
         m = (z >= lo) & (z < hi)
@@ -287,6 +300,9 @@ def build_reference(stride: int = 2, windows=WINDOWS, spacings=SPACINGS_KM, log=
         out["windows"][w.key] = rec
         log(f"{w.key}: {z.size} samples")
     out["relief_given_elevation"] = {sp: conditional(fl) for sp, fl in pooled.items()}
+    out["platform_relief_given_elevation"] = {
+        sp: conditional(fl, PLATFORM_BINS_M, platform_only=True) for sp, fl in pooled.items()
+    }
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     DATA_FILE.write_text(json.dumps(out, indent=1, ensure_ascii=False))
     return out

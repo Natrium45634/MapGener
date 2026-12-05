@@ -1,0 +1,160 @@
+"""TG2 terrain engine: the landscape history that replaces the legacy v4 erosion stage.
+
+Two clocks. A generated world has young mountains (the tectonic history built them in
+the last few Myr) standing on platforms that, on Earth, have been weathered for 10^8 years.
+One erosion duration cannot be right for both: 2 Myr leaves the platforms as fresh tables
+(ETOPO1 comparison, ``earthref``), 100 Myr wears the young ranges down. So:
+
+1. **Platform history** (``platform_history_yr``, 70 Myr by default). The orogens, high
+   plateaus and the hexes still being uplifted are frozen (with a buffer of foreland
+   hexes); everything else evolves under epeirogeny (``tg2.epeirogeny``): valleys incise
+   from the coast inland, widen (Strahler cycle), the interfluves are lowered (Ahnert),
+   arches are dissected and basins fill with sediment. The runoff of this phase is the
+   **drift-averaged paleoclimate**: over 70 Myr a plate moves ~2000 km across the climate
+   belts (and the Sahara and Australia were humid in the Paleogene), so today's runoff is
+   averaged over ``paleo_drift_km``. Without it a third of the platforms of the 500x300
+   test world (runoff 0) never saw a river and stayed a 700 m table.
+2. **Active epoch** (the world's own erosion duration, legacy ``erosion.duration_ma``). All
+   hexes, with the tectonic uplift of the history stage and its decay, plus epeirogeny.
+
+The user's land fraction is a world setting, so the sea surface is finally re-levelled to
+the land share the world had before erosion (``keep_land_fraction``); the shift is
+reported. Heights are relative to the sea surface throughout.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import epeirogeny as EP
+from . import erosion as E
+from . import sealevel
+
+
+@dataclass(frozen=True)
+class EngineParams:
+    platform_history_yr: float = 70.0e6
+    platform_steps: int = 35
+    epeirogeny: EP.EpeirogenyParams = field(default_factory=lambda: EP.EpeirogenyParams(4.0))
+    orogen_height_m: float = 1500.0  # higher hexes are young relief: frozen in phase 1
+    orogen_uplift_m_yr: float = 5.0e-5  # so are hexes uplifted faster than 0.05 mm/yr
+    orogen_buffer_hexes: int = 2
+    paleo_drift_km: float = 1500.0  # 0: the platform history uses today's runoff
+    keep_land_fraction: bool = True
+    erosion: E.Params = field(default_factory=E.Params)
+
+
+@dataclass
+class EngineResult:
+    z_mean: np.ndarray  # relative to the (re-levelled) sea surface
+    state: E.SurfaceState
+    ledger_platform: E.Ledger
+    ledger_active: E.Ledger
+    frozen: np.ndarray
+    epeirogeny_m_yr: np.ndarray
+    sea_level_shift_m: float
+    diagnostics: dict
+
+
+def paleo_runoff(runoff, land, layout, drift_km: float):
+    """Today's runoff averaged over land within ~``drift_km`` (Gaussian, sigma = drift/2)."""
+    from scipy.ndimage import gaussian_filter
+
+    r = np.where(land, np.maximum(runoff, 0.0), 0.0).reshape(layout.height, layout.width)
+    m = np.asarray(land, np.float64).reshape(layout.height, layout.width)
+    if drift_km <= 0:
+        return r.ravel()
+    sy = 0.5 * drift_km / layout.spacing_km
+    sx = 0.5 * drift_km / (1.5 * layout.radius)
+    num = gaussian_filter(r, (sy, sx), mode="nearest", truncate=3.0)
+    den = gaussian_filter(m, (sy, sx), mode="nearest", truncate=3.0)
+    return np.where(land.reshape(r.shape), num / np.maximum(den, 1e-6), 0.0).ravel()
+
+
+def _dilate(mask, graph, rings):
+    m = np.asarray(mask, bool).copy()
+    valid = graph.nbr >= 0
+    j = np.maximum(graph.nbr, 0)
+    for _ in range(max(rings, 0)):
+        m = m | (np.where(valid, m[j], False)).any(axis=1)
+    return m
+
+
+def run(
+    z_rel,
+    layout,
+    graph,
+    runoff_mm_yr,
+    uplift_m_yr,
+    resistance,
+    crust_age_ma,
+    seed: str,
+    active_duration_yr: float,
+    active_steps: int,
+    uplift_decay_yr: float,
+    uplift_limit_m: float = 0.0,
+    p: EngineParams | None = None,
+) -> EngineResult:
+    """``z_rel``: pre-erosion heights relative to the sea surface (flat array)."""
+    p = EngineParams() if p is None else p
+    z0 = np.asarray(z_rel, np.float64).ravel()
+    sea = z0 <= 0.0
+    land = ~sea
+    outlet = sea | graph.border
+    area = layout.hex_area_km2 * 1e6
+    spacing_m = layout.spacing_km * 1000.0
+    shape = (layout.height, layout.width)
+    runoff = np.maximum(np.asarray(runoff_mm_yr, np.float64).ravel(), 0.0)
+    upl = np.asarray(uplift_m_yr, np.float64).ravel()
+    coast = EP.coast_distance_km(graph, land, layout.spacing_km)
+    epei = EP.rate_field(seed, layout, land, coast, crust_age_ma, p.epeirogeny)
+    young = land & ((z0 > p.orogen_height_m) | (upl > p.orogen_uplift_m_yr))
+    frozen = _dilate(young, graph, p.orogen_buffer_hexes) & land
+    st = E.SurfaceState.from_mean(z0, area, p.erosion.valley_fraction)
+    led1 = E.Ledger()
+    if p.platform_history_yr > 0 and p.platform_steps > 0:
+        p1 = E.with_params(
+            p.erosion,
+            duration_yr=p.platform_history_yr,
+            steps=p.platform_steps,
+            uplift_limit_m=0.0,
+        )
+        r_paleo = paleo_runoff(runoff, land, layout, p.paleo_drift_km)
+        E.evolve(
+            st, graph, outlet, r_paleo, np.zeros_like(z0), p1, shape, spacing_m, resistance,
+            sea, 0.0, background_uplift_m_yr=epei, frozen=frozen, ledger=led1,
+        )  # fmt: skip
+    led2 = E.Ledger()
+    if active_duration_yr > 0 and active_steps > 0:
+        p2 = E.with_params(
+            p.erosion,
+            duration_yr=active_duration_yr,
+            steps=active_steps,
+            uplift_limit_m=uplift_limit_m,
+        )
+        E.evolve(
+            st, graph, outlet, runoff, upl, p2, shape, spacing_m, resistance, sea,
+            uplift_decay_yr, background_uplift_m_yr=epei, ledger=led2,
+        )  # fmt: skip
+    z = st.z_mean.copy()
+    # sea hexes keep their floor; the erosion state only describes the land
+    z = np.where(sea, z0, z)
+    shift = 0.0
+    if p.keep_land_fraction:
+        target = float(land.mean())
+        shift = float(sealevel.level_for_land_fraction(z, area, target))
+        z = z - shift
+    diag = {
+        "land_fraction_before": float(land.mean()),
+        "land_fraction_after": float((z > 0).mean()),
+        "sea_level_shift_m": shift,
+        "frozen_share_of_land": float(frozen[land].mean()) if land.any() else 0.0,
+        "epeirogeny_rms_m_myr": float(np.sqrt(np.mean((epei[land] * 1e6) ** 2)))
+        if land.any()
+        else 0.0,
+        "platform_relative_residual": led1.relative_residual(),
+        "active_relative_residual": led2.relative_residual(),
+    }
+    return EngineResult(z, st, led1, led2, frozen, epei, shift, diag)

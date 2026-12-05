@@ -34,8 +34,9 @@ One step of length ``dt``:
    the valley spacing ``lambda_v`` (a physical length, so the result does not depend on the
    hex size); the rock between the old and the new valley edge (``A df_v rel``) joins the
    river load. A surface whose relief is filled (< 1 m) starts young again. Then the
-   interfluve relaxes towards the valley floor by linear creep
-   over the ridge-to-valley length ``l_h`` (``d(z_r - z_v)/dt = -2 D_h (z_r - z_v) / l_h^2``
+   interfluve relaxes towards the valley floor: in old age (f_v = f_max) in proportion to
+   the relief at Ahnert's 1970 rate (0.15 mm/yr per km of relief), before that by linear
+   creep over the ridge-to-valley length ``l_h`` (``d(z_r - z_v)/dt = -2 D_h (z_r - z_v) / l_h^2``
    with a physical ``D_h`` in m^2/yr); relief above the threshold ``S_c l_h`` fails at once
    (landslides, codex 90), so in an active belt the mean surface follows the valley
    incision. The removed rock becomes sediment in the valley and joins the river load.
@@ -79,6 +80,9 @@ class Params:
     k_stream: float = 1.0e-6  # m^(1-2m)/yr on valley floors; Alps-like relief (ADR-TG2-002)
     m_exponent: float = 0.5
     incision_threshold_m_yr: float = 0.0  # E_c
+    # alluvial grade: a river does not cut below this slope to its receiver (Amazon ~2e-5,
+    # Ob ~4e-5); 3000 km of lowland river keep ~100 m, not 0 m, at their head
+    alluvial_slope: float = 3.0e-5
     reference_runoff_mm_yr: float = 300.0  # A = Q / q_ref (legacy v4)
     valley_fraction: float = 0.08  # initial f_v of a young surface, codex 115 example
     # Strahler cycle (M2): parallel retreat of the valley sides widens the valleys
@@ -86,6 +90,9 @@ class Params:
     valley_spacing_m: float = 8000.0  # lambda_v, spacing of the incised valleys
     max_valley_fraction: float = 0.65  # f_max: the interfluves are crests (maturity)
     retreat_relief_m: float = 50.0  # h_0: below this relief there is no slope to retreat
+    # old age: once the interfluves are crests (f_v = f_max) they are lowered in proportion
+    # to the local relief, Ahnert (1970): denudation 0.1535 mm/kyr per metre of relief
+    old_age_rate_per_yr: float = 1.535e-7
     hillslope_d_m2_yr: float = 0.01  # D_h, soil-creep order (not a 25-km effective value)
     hillslope_length_m: float = 1500.0  # l_h, ridge-to-valley distance
     critical_slope: float = 0.6  # S_c (~31 deg): relief above S_c l_h fails (codex 90)
@@ -116,10 +123,19 @@ class SurfaceState:
     sediment_m: np.ndarray  # bulk thickness on the valley floor
     valley_fraction: np.ndarray  # f_v per hex (float accepted, broadcast)
     area_m2: float
+    # bulk sediment on the interfluves: a lake or a subsiding basin filled above the ridges
+    ridge_sediment_m: np.ndarray | None = None
 
     def __post_init__(self):
         f = np.asarray(self.valley_fraction, dtype=np.float64)
         self.valley_fraction = np.broadcast_to(f, self.z_ridge.shape).copy()
+        if self.ridge_sediment_m is None:
+            self.ridge_sediment_m = np.zeros_like(self.z_ridge)
+
+    def stored_sediment_m3(self) -> float:
+        """Bulk sediment volume in the hexes (valley floors and buried interfluves), m^3."""
+        f = self.valley_fraction
+        return float(np.sum(self.sediment_m * f + self.ridge_sediment_m * (1.0 - f)) * self.area_m2)
 
     @property
     def z_mean(self) -> np.ndarray:
@@ -167,23 +183,25 @@ class Ledger:
         return abs(self.residual_kg()) / moved if moved > 0 else abs(self.residual_kg())
 
 
-def implicit_incision(z_star, receiver, order, a_dt, ec_dt, skip):
+def implicit_incision(z_star, receiver, order, a_dt, ec_dt, skip, min_drop=None):
     """The implicit threshold pass of the docstring; downstream first. Returns new heights.
 
     ``a_dt = K A^m dt / d`` per cell, ``ec_dt = E_c dt``. A cell never ends below its
     receiver's new height because ``a_dt (z* - z_r) - ec_dt <= a_dt (z* - z_r)``.
+    ``min_drop`` (per cell, m): the cell is never cut below ``z_r + min_drop`` (grade).
     """
     zs = np.asarray(z_star, dtype=np.float64).tolist()
     zn = list(zs)
     al = np.asarray(a_dt, dtype=np.float64).tolist()
     rc = np.asarray(receiver).tolist()
     sk = np.asarray(skip).tolist()
+    md = [0.0] * len(zs) if min_drop is None else np.asarray(min_drop, np.float64).tolist()
     ec = float(ec_dt)
     for c in np.asarray(order).tolist():
         r = rc[c]
         if sk[c] or r == c:
             continue
-        drop = zs[c] - zn[r]
+        drop = zs[c] - zn[r] - md[c]
         cut = al[c] * drop - ec
         if drop > 0.0 and cut > 0.0:
             zn[c] = zs[c] - cut / (1.0 + al[c])
@@ -214,14 +232,19 @@ def step(
     spacing_m=None,
     resistance=None,
     sea=None,
+    frozen=None,
 ):
-    """Advance ``state`` by ``dt`` years in place; returns a dict of step diagnostics."""
+    """Advance ``state`` by ``dt`` years in place; returns a dict of step diagnostics.
+    ``frozen`` hexes are not uplifted, their slopes do not erode and they collect no
+    sediment (a load passes through); rivers are graded across them. The platform
+    spin-up of ``tg2.engine`` keeps the young orogens out of the long history this way."""
     n = state.z_ridge.size
     A = state.area_m2
     f = state.valley_fraction.copy()  # this step's valley share (incision, deposition)
     sea = np.zeros(n, bool) if sea is None else np.asarray(sea, bool)
+    frz = np.zeros(n, bool) if frozen is None else np.asarray(frozen, bool)
     # 1. uplift
-    u = np.asarray(uplift_m_yr, dtype=np.float64) * dt
+    u = np.where(frz, 0.0, np.asarray(uplift_m_yr, dtype=np.float64) * dt)
     if p.uplift_limit_m > 0:
         from ..mountains.backend import limit_elevation
 
@@ -237,8 +260,8 @@ def step(
     a_eff = Q / max(p.reference_runoff_mm_yr * 1e-3, 1e-9)  # m^2
     dist = graph.dist[:, 0]
     lake = rt.routing_m > state.z_valley + 1e-6
-    skip = rt.outlet | lake | sea  # no incision: no receiver, under water
-    still = lake | sea  # no hillslope / failure only under water; window-edge hexes erode
+    skip = rt.outlet | lake | sea | frz  # no incision: no receiver, under water, frozen
+    still = lake | sea | frz  # no hillslope / failure under water; window-edge hexes erode
     # 3. implicit incision with the sediment cover
     soft = 1.0 if resistance is None else np.exp(3.0 * (0.62 - np.asarray(resistance)))
     k_rock = p.k_stream * soft
@@ -250,10 +273,24 @@ def step(
     # base level: a river ends at the sea surface (height 0, the state is relative to sea
     # level), not on the sea floor of the receiving sea hex
     z_old = np.where(sea, np.maximum(state.z_valley, 0.0), state.z_valley)
+    if frz.any():
+        # a river crossing a frozen range is graded across it (an antecedent gorge): the
+        # platform behind it sees the base level where the river leaves the range, while
+        # the range itself keeps its heights
+        virt = z_old.copy()
+        rc_ = rt.receiver
+        for _ in range(256):
+            nv = np.where(frz & (rc_ != np.arange(n)), virt[rc_], virt)
+            if np.array_equal(nv, virt):
+                break
+            virt = nv
+        z_old = np.where(frz, virt, z_old)
     z_new = implicit_incision(
-        z_old, rt.receiver, rt.order, a_dt, p.incision_threshold_m_yr * dt, skip
-    )
-    z_new = np.where(sea, state.z_valley, z_new)
+        z_old, rt.receiver, rt.order, a_dt, p.incision_threshold_m_yr * dt, skip,
+        p.alluvial_slope * dist,
+    )  # fmt: skip
+    z_new = np.where(sea | frz, state.z_valley, z_new)
+    z_old = np.where(frz, state.z_valley, z_old)
     cut = np.where(sea, 0.0, np.maximum(z_old - z_new, 0.0))
     from_sed = np.minimum(cut, state.sediment_m)
     from_rock = cut - from_sed
@@ -274,19 +311,33 @@ def step(
         f_new = np.minimum(f + rate * dt, p.max_valley_fraction)
         f_new = np.where(still, f, np.maximum(f_new, f))
         df = f_new - f
-        m_retreat = A * df * rel * p.rho_rock
-        # the valley sediment spreads over the wider floor (same volume)
-        state.sediment_m = state.sediment_m * f / f_new
+        # the retreating strip: its sediment cap (buried interfluve) and the rock below
+        rs = np.minimum(state.ridge_sediment_m, rel)
+        m_retreat = A * df * (rel - rs) * p.rho_rock
+        m_sed = m_sed + A * df * rs * solid_sed
+        # the valley sediment spreads over the wider floor (same volume); a buried cap
+        # thicker than the relief leaves its lower part on the widened floor
+        below = np.maximum(state.ridge_sediment_m - rel, 0.0)
+        state.sediment_m = (state.sediment_m * f + df * below) / f_new
         state.valley_fraction = f_new
         f = f_new
     lam = 2.0 * p.hillslope_d_m2_yr / max(p.hillslope_length_m, 1.0) ** 2
-    drel = rel * (1.0 - math.exp(-lam * dt))
+    if p.old_age_rate_per_yr > 0:
+        wet_o = np.clip(np.sqrt(np.maximum(np.asarray(runoff_mm_yr, np.float64), 0.0) / 300.0),
+                        0.2, 2.0)  # fmt: skip
+        old = state.valley_fraction >= p.max_valley_fraction - 1e-9
+        lam = np.where(old, np.maximum(lam, p.old_age_rate_per_yr * soft * wet_o), lam)
+    drel = rel * (1.0 - np.exp(-lam * dt))
     # threshold hillslopes: relief above S_c l_h fails into the valley (landslides)
     rel_max = p.critical_slope * p.hillslope_length_m
     drel = np.maximum(drel, rel - rel_max)
     drel = np.where(still, 0.0, np.maximum(drel, 0.0))
     state.z_ridge = state.z_ridge - drel  # the valley does not rise: the load leaves by river
-    m_hill = A * (1.0 - f) * drel * p.rho_rock + m_retreat
+    # creep takes the interfluve's sediment cap first
+    d_sed = np.minimum(drel, state.ridge_sediment_m)
+    state.ridge_sediment_m = state.ridge_sediment_m - d_sed
+    m_sed = m_sed + A * (1.0 - f) * d_sed * solid_sed
+    m_hill = A * (1.0 - f) * (drel - d_sed) * p.rho_rock + m_retreat
     # optional conservative hex-to-hex creep of the mean surface (D_hex, m^2/yr)
     if p.hex_diffusivity_m2_yr > 0:
         _edge_diffusion(state, graph, p.hex_diffusivity_m2_yr, dt, still)
@@ -298,7 +349,11 @@ def step(
     load = m_sed + m_rock + m_hill + m_fail_in
     m_hill = m_hill + m_fail_out  # bookkeeping: failed rock counts as hillslope erosion
     deposited = np.zeros(n)
-    s_rec = np.maximum(state.z_valley - state.z_valley[rt.receiver], 0.0) / dist
+    # the slope to a sea receiver is the slope to the sea surface (0), not to the sea floor:
+    # otherwise every river mouth has a huge capacity and no delta plain is ever built
+    z_rec = state.z_valley[rt.receiver]
+    z_rec = np.where(sea[rt.receiver], np.maximum(z_rec, 0.0), z_rec)
+    s_rec = np.maximum(state.z_valley - z_rec, 0.0) / dist
     cap = p.k_transport * a_eff * s_rec * dt * solid_sed  # kg per step
     out_sea = out_edge = 0.0
     zl = state.z_valley.tolist()
@@ -309,13 +364,38 @@ def step(
     cp = cap.tolist()
     dep = deposited.tolist()
     sea_l = sea.tolist()
-    lake_l = lake.tolist()
+    frz_l = frz.tolist()
     vol_per_kg = 1.0 / (A * f * solid_sed)  # bulk metres of valley fill per kg, per hex
     vpk = vol_per_kg.tolist()
+    vpk_hex = 1.0 / (A * solid_sed)  # bulk metres over the whole hex per kg
+    ridge_dep = [0.0] * n  # metres of fill above the ridges (lakes)
     donor_min = [math.inf] * n  # lowest final height of the cells draining into a cell
+    # Lakes are single depositional bodies: everything that enters a lake is pooled and
+    # fills it from the bottom up (by level), whatever the routing path inside the lake;
+    # the excess leaves through the spill hex. A per-hex path deposit leaves the deep
+    # centre of a subsiding basin empty (measured: 6000 hexes of > 100 m deep pits).
+    lid, spill = _lake_bodies(lake, rt.receiver, rt.routing_m, graph)
+    lid_l = lid.tolist()
+    pool = [0.0] * len(spill)
+    spill_lakes: dict[int, list[int]] = {}
+    for k, sc in enumerate(spill.tolist()):
+        spill_lakes.setdefault(sc, []).append(k)
+    members = _members(lid, len(spill))
     for c in rt.order[::-1].tolist():  # upstream first: every donor is final before c
+        for k in spill_lakes.get(c, ()):  # every lake spilling through c is complete
+            excess, level = _fill_lake(
+                members[k], pool[k], lvl[members[k][0]], zl, zr_l, f, A, solid_sed, dep,
+                ridge_dep,
+            )  # fmt: skip
+            ld[c] += excess
+            if level < donor_min[c]:
+                donor_min[c] = level
         m = ld[c]
         r = rc[c]
+        if lid_l[c] >= 0:  # inside a lake: pooled, deposited when the lake is complete
+            pool[lid_l[c]] += m
+            ld[c] = 0.0
+            continue
         if r == c:  # outlet: the load leaves the window or enters the sea
             if sea_l[c]:
                 out_sea += m
@@ -323,12 +403,10 @@ def step(
                 out_edge += m
             ld[c] = 0.0
             continue
-        if m > 0.0:
-            want = m if lake_l[c] else max(m - cp[c], 0.0)
+        if m > 0.0 and not frz_l[c]:
+            want = max(m - cp[c], 0.0)
             # never above a donor (no new pits upstream) nor above the hex's own ridge
             top = min(donor_min[c] - 1e-3, zr_l[c])
-            if lake_l[c]:
-                top = min(top, lvl[c])  # a lake fills up to its spill level
             room = max(top - zl[c], 0.0) / vpk[c]
             put = min(want, room)
             if put > 0.0:
@@ -339,17 +417,31 @@ def step(
         ld[r] += m
         if zl[c] < donor_min[r]:
             donor_min[r] = zl[c]
+    # a lake without a spill hex in the order (cannot happen with priority flood) keeps
+    # its pool as a deposit at the lake floor: fill without a ceiling
+    for k in range(len(spill)):
+        if spill[k] < 0 and pool[k] > 0:
+            _fill_lake(members[k], pool[k], math.inf, zl, zr_l, f, A, solid_sed, dep, ridge_dep)
     deposited = np.asarray(dep)
+    rdep = np.asarray(ridge_dep)
     state.z_valley = np.asarray(zl)
-    state.sediment_m = state.sediment_m + deposited * vol_per_kg
+    state.z_ridge = np.asarray(zr_l)
+    # the whole-hex fill is ridge_dep thick on the interfluves and on the valley floor
+    valley_dep_kg = deposited - rdep / vpk_hex
+    state.sediment_m = state.sediment_m + valley_dep_kg * vol_per_kg + rdep
+    state.ridge_sediment_m = state.ridge_sediment_m + rdep
     # a surface whose valleys are filled to the interfluves (a plain, a filled lake) is a
     # new young surface: f_v back to the initial share at the same mean height
     flat = (state.z_ridge - state.z_valley < 1.0) & (state.valley_fraction > p.valley_fraction)
     if flat.any():
         zm = state.z_mean[flat]
-        sed_vol = state.sediment_m[flat] * state.valley_fraction[flat]
+        fo = state.valley_fraction[flat]
+        sed_vol = state.sediment_m[flat] * fo + state.ridge_sediment_m[flat] * (1.0 - fo)
+        # the buried surface keeps its sediment as an even sheet over the whole hex
+        sheet = sed_vol
         state.valley_fraction[flat] = p.valley_fraction
-        state.sediment_m[flat] = sed_vol / p.valley_fraction
+        state.sediment_m[flat] = sheet
+        state.ridge_sediment_m[flat] = sheet
         state.z_ridge[flat] = zm
         state.z_valley[flat] = zm
     # 6. regional isostasy of the net load change (kg/m^2 of the hex)
@@ -357,7 +449,7 @@ def step(
     w = np.zeros(n)
     if p.flexure_km > 0 and shape is not None:
         w = _gauss_flexure(-dsig / p.rho_mantle, shape, spacing_m, p.flexure_km)
-        w = np.where(sea, 0.0, w)
+        w = np.where(sea | frz, 0.0, w)
         if p.uplift_includes_isostasy:
             w = np.where(w > 0, np.maximum(w - np.maximum(u, 0.0), 0.0), w)
         state.z_ridge = state.z_ridge + w
@@ -380,6 +472,89 @@ def step(
     )
     ledger.steps.append(info)
     return info
+
+
+def _lake_bodies(lake, receiver, level, graph):
+    """Connected lake bodies (same spill level) and the hex each one spills through.
+    Returns (body id per hex, -1 outside lakes; spill hex per body, -1 if none)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    n = lake.size
+    lid = np.full(n, -1, dtype=np.int64)
+    idx = np.flatnonzero(lake)
+    if idx.size == 0:
+        return lid, np.zeros(0, dtype=np.int64)
+    j = np.maximum(graph.nbr, 0)
+    ok = (graph.nbr >= 0) & lake[:, None] & lake[j]
+    ok &= np.abs(level[:, None] - level[j]) < 1e-6
+    rows = np.repeat(np.arange(n), graph.nbr.shape[1])[ok.ravel()]
+    cols = j.ravel()[ok.ravel()]
+    pos = np.full(n, -1, dtype=np.int64)
+    pos[idx] = np.arange(idx.size)
+    g = coo_matrix((np.ones(rows.size), (pos[rows], pos[cols])), shape=(idx.size, idx.size))
+    nb, lab = connected_components(g, directed=False)
+    lid[idx] = lab
+    spill = np.full(nb, -1, dtype=np.int64)
+    r = receiver[idx]
+    leaves = lid[r] != lab
+    spill[lab[leaves]] = r[leaves]
+    return lid, spill
+
+
+def _members(lid, nbodies):
+    order = np.argsort(lid, kind="stable")
+    sl = lid[order]
+    start = np.searchsorted(sl, np.arange(nbodies), side="left")
+    stop = np.searchsorted(sl, np.arange(nbodies), side="right")
+    return [order[a:b].tolist() for a, b in zip(start, stop, strict=True)]
+
+
+def _fill_lake(cells, mass_kg, ceiling, zl, zr_l, f, area, solid, dep, ridge_dep):
+    """Fill one lake body bottom-up with ``mass_kg`` of solids, not above ``ceiling``.
+    Each hex holds ``f (L - z_v)`` up to its ridge and the full hex above it. Updates the
+    height lists in place; returns (excess kg, fill level)."""
+    if mass_kg <= 0.0 or not cells:
+        return mass_kg, min(zl[c] for c in cells) if cells else math.inf
+    zv = np.array([zl[c] for c in cells])
+    zr = np.array([zr_l[c] for c in cells])
+    fv = np.asarray(f)[cells]
+    vol = mass_kg / solid  # bulk m^3
+
+    def cap(level):
+        a = fv * np.clip(level - zv, 0.0, np.maximum(zr - zv, 0.0))
+        b = np.maximum(level - np.maximum(zr, zv), 0.0)
+        return float(np.sum(a + b)) * area
+
+    top = ceiling if math.isfinite(ceiling) else float(zr.max()) + vol / (area * len(cells)) + 1.0
+    excess = 0.0
+    if cap(top) <= vol:
+        level = top
+        excess = (vol - cap(top)) * solid
+    else:
+        lo, hi = float(zv.min()), top
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            if cap(mid) < vol:
+                lo = mid
+            else:
+                hi = mid
+        level = hi
+    for k, c in enumerate(cells):
+        if level <= zv[k]:
+            continue
+        top_v = min(level, max(zr[k], zv[k]))
+        dv = top_v - zv[k]
+        above = max(level - max(zr[k], zv[k]), 0.0)
+        kg = (fv[k] * dv + above) * area * solid
+        dep[c] += kg
+        if above > 0.0:
+            zr_l[c] = level
+            zl[c] = level
+            ridge_dep[c] += above
+        else:
+            zl[c] = zv[k] + dv
+    return excess, level
 
 
 def _hex_failure(
@@ -452,11 +627,15 @@ def evolve(
     resistance=None,
     sea=None,
     uplift_decay_yr: float = 0.0,
+    background_uplift_m_yr=None,
+    frozen=None,
+    ledger: Ledger | None = None,
 ):
     """``p.steps`` steps over ``p.duration_yr``; returns the ledger. ``uplift_decay_yr``:
-    the legacy e-folding of the epoch's uplift (0 = constant)."""
+    the legacy e-folding of the epoch's uplift (0 = constant). ``background_uplift_m_yr``:
+    a constant rate added every step without decay (epeirogeny, ``tg2.epeirogeny``)."""
     p = Params() if p is None else p
-    ledger = Ledger()
+    ledger = Ledger() if ledger is None else ledger
     dt = p.duration_yr / max(p.steps, 1)
     t = 0.0
     u0 = np.asarray(uplift_m_yr, dtype=np.float64)
@@ -474,7 +653,7 @@ def evolve(
             graph,
             outlet,
             runoff_mm_yr,
-            u0 * fac,
+            u0 * fac if background_uplift_m_yr is None else u0 * fac + background_uplift_m_yr,
             p,
             dt,
             ledger,
@@ -482,6 +661,7 @@ def evolve(
             spacing_m,
             resistance,
             sea,
+            frozen,
         )
         t += dt
     return ledger
