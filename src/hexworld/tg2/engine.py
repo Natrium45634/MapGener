@@ -5,7 +5,7 @@ the last few Myr) standing on platforms that, on Earth, have been weathered for 
 One erosion duration cannot be right for both: 2 Myr leaves the platforms as fresh tables
 (ETOPO1 comparison, ``earthref``), 100 Myr wears the young ranges down. So:
 
-1. **Platform history** (``platform_history_yr``, 50 Myr by default). The orogens, high
+1. **Platform history** (``platform_history_yr``, 35 Myr by default). The orogens, high
    plateaus and the hexes still being uplifted are frozen (with a buffer of foreland
    hexes); everything else evolves under epeirogeny (``tg2.epeirogeny``): valleys incise
    from the coast inland, widen (Strahler cycle), the interfluves are lowered (Ahnert),
@@ -35,10 +35,13 @@ from . import sealevel
 
 @dataclass(frozen=True)
 class EngineParams:
-    # 50 Myr: the best match of the platform hypsometry to ETOPO1 over three test worlds
-    # (500x300 x2 at 50 km, 1000x800 at 25 km; 40/50/55/70 Myr tried, ADR-TG2-005)
-    platform_history_yr: float = 50.0e6
-    platform_steps: int = 25
+    # 35 Myr in 1-Myr steps (ADR-TG2-006): since the Eocene-Oligocene fall of the sea
+    # level (~34 Ma). With 2-Myr steps (M3, 50 Myr) one step's isostatic tilt raised
+    # barriers the step could not cut: 2x Earth's closed pits on the platforms, the
+    # history length had been tuned against that artifact. At 1 Myr the result changes
+    # little with a finer step (70 steps: hypsometry within 0.02)
+    platform_history_yr: float = 35.0e6
+    platform_steps: int = 35
     epeirogeny: EP.EpeirogenyParams = field(default_factory=lambda: EP.EpeirogenyParams(4.0))
     orogen_height_m: float = 1500.0  # higher hexes are young relief: frozen in phase 1
     orogen_uplift_m_yr: float = 5.0e-5  # so are hexes uplifted faster than 0.05 mm/yr
@@ -55,6 +58,9 @@ class EngineParams:
     # platforms start as epicontinental seas and emerge; rivers follow the retreating
     # shore and cut into the rising plain (base-level fall). 0: a fixed shoreline.
     eustatic_fall_m: float = 100.0
+    # crust age -> lithosphere stiffness for the flexure (``erosion.Params.flexure_old_km``)
+    young_lithosphere_ma: float = 300.0
+    craton_lithosphere_ma: float = 1500.0
     keep_land_fraction: bool = True
     erosion: E.Params = field(default_factory=E.Params)
 
@@ -96,6 +102,17 @@ def paleo_runoff(runoff, land, layout, drift_km: float, zonal_share=0.0, lat_dri
     num = gaussian_filter(r, (sy, sx), mode="nearest", truncate=3.0)
     den = gaussian_filter(m, (sy, sx), mode="nearest", truncate=3.0)
     return np.where(land.reshape(r.shape), num / np.maximum(den, 1e-6), 0.0).ravel()
+
+
+def lithosphere_stiffness(crust_age_ma, n, p):
+    """0 (young crust, Te ~25 km) .. 1 (craton, Te 60-100 km), linear in the crust age
+    between ``young_lithosphere_ma`` and ``craton_lithosphere_ma``. Without an age field
+    every hex counts as a mature platform (0.5)."""
+    if crust_age_ma is None:
+        return np.full(n, 0.5)
+    age = np.nan_to_num(np.asarray(crust_age_ma, np.float64).ravel(), nan=0.0)
+    lo, hi = p.young_lithosphere_ma, p.craton_lithosphere_ma
+    return np.clip((age - lo) / max(hi - lo, 1.0), 0.0, 1.0)
 
 
 def _dilate(mask, graph, rings):
@@ -174,6 +191,7 @@ def run(
     young = land & ((z0 > p.orogen_height_m) | (upl > p.orogen_uplift_m_yr))
     frozen = _dilate(young, graph, p.orogen_buffer_hexes) & land
     st = E.SurfaceState.from_mean(z0, area, p.erosion.valley_fraction)
+    st.stiffness = lithosphere_stiffness(crust_age_ma, z0.size, p)
     if sediment_m is not None:
         sed = np.where(land, np.maximum(np.asarray(sediment_m, np.float64).ravel(), 0.0), 0.0)
         st.sediment_m = sed.copy()
@@ -223,6 +241,7 @@ def run(
         E.evolve(
             st, graph, outlet, runoff, upl, p2, shape, spacing_m, resistance, sea,
             uplift_decay_yr, background_uplift_m_yr=epei, ledger=led2, report=rep2,
+            last_rebound=False,
         )  # fmt: skip
     z = st.z_mean.copy()
     # sea hexes keep their floor; the erosion state only describes the land

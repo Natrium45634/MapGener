@@ -117,6 +117,12 @@ class Params:
     porosity: float = 0.35
     rho_mantle: float = 3300.0
     flexure_km: float = 60.0  # 0: no isostatic response
+    # flexure of old, stiff lithosphere (``SurfaceState.stiffness`` = 1): cratons have an
+    # elastic thickness Te 60-100 km, flexural parameter alpha = (4D / (rho_m g))^1/4
+    # ~115-170 km, against ~60 km for Te ~25 km of young belts. With 60 km everywhere the
+    # most eroded valley hexes rebounded more than their neighbours and reversed the graded
+    # platform rivers (closed pits on 4-6 % of the hexes, Earth 1-4 %). 0: ``flexure_km``.
+    flexure_old_km: float = 150.0
     # tectonic ceiling of the *uplift* (crustal strength, the legacy soft knee at 0.82 cap);
     # 0 = none. Applied to the uplift input only - erosion and the result are never clipped
     uplift_limit_m: float = 0.0
@@ -143,6 +149,9 @@ class SurfaceState:
     deposited_m: np.ndarray | None = None
     flux_kg: np.ndarray | None = None
     delivered_kg: np.ndarray | None = None
+    # lithosphere stiffness 0 (young belt, ``Params.flexure_km``) .. 1 (craton,
+    # ``Params.flexure_old_km``); the engine derives it from the crust age
+    stiffness: np.ndarray | None = None
 
     def __post_init__(self):
         f = np.asarray(self.valley_fraction, dtype=np.float64)
@@ -252,11 +261,14 @@ def step(
     resistance=None,
     sea=None,
     frozen=None,
+    rebound: bool = True,
 ):
     """Advance ``state`` by ``dt`` years in place; returns a dict of step diagnostics.
     ``frozen`` hexes are not uplifted, their slopes do not erode and they collect no
     sediment (a load passes through); rivers are graded across them. The platform
-    spin-up of ``tg2.engine`` keeps the young orogens out of the long history this way."""
+    spin-up of ``tg2.engine`` keeps the young orogens out of the long history this way.
+    ``rebound=False``: no isostatic response to this step's unloading (the last step of a
+    history, see ``evolve``)."""
     n = state.z_ridge.size
     A = state.area_m2
     f = state.valley_fraction.copy()  # this step's valley share (incision, deposition)
@@ -421,8 +433,12 @@ def step(
     # 6. regional isostasy of the net load change (kg/m^2 of the hex)
     dsig = (deposited - (m_sed + m_rock + m_hill)) / A
     w = np.zeros(n)
-    if p.flexure_km > 0 and shape is not None:
+    if rebound and p.flexure_km > 0 and shape is not None:
         w = _gauss_flexure(-dsig / p.rho_mantle, shape, spacing_m, p.flexure_km)
+        c = state.stiffness
+        if p.flexure_old_km > 0 and c is not None and np.any(c > 0):
+            w_old = _gauss_flexure(-dsig / p.rho_mantle, shape, spacing_m, p.flexure_old_km)
+            w = (1.0 - c) * w + c * w_old
         w = np.where(sea | frz, 0.0, w)
         if p.uplift_includes_isostasy:
             w = np.where(w > 0, np.maximum(w - np.maximum(u, 0.0), 0.0), w)
@@ -697,10 +713,18 @@ def evolve(
     frozen=None,
     ledger: Ledger | None = None,
     report=None,
+    last_rebound: bool = True,
 ):
     """``p.steps`` steps over ``p.duration_yr``; returns the ledger. ``uplift_decay_yr``:
     the legacy e-folding of the epoch's uplift (0 = constant). ``background_uplift_m_yr``:
-    a constant rate added every step without decay (epeirogeny, ``tg2.epeirogeny``)."""
+    a constant rate added every step without decay (epeirogeny, ``tg2.epeirogeny``).
+    ``last_rebound=False``: the last step gets no isostatic response (ADR-TG2-006). In
+    nature the rebound runs together with the incision and a graded river keeps pace with
+    it; here the response of a step comes after its incision, and on the last step of the
+    history nothing cuts it any more: the differential rebound (metres) reverses the
+    graded big rivers (drop 0.5-1 m per hex) into chains of shallow lakes. That left about
+    a third of the valley-floor lakes of the 500x300 test world (3.4 % of the land against
+    2.4 % without it). The surface is then lower by at most one step's rebound."""
     p = Params() if p is None else p
     ledger = Ledger() if ledger is None else ledger
     dt = p.duration_yr / max(p.steps, 1)
@@ -731,6 +755,7 @@ def evolve(
             resistance,
             sea,
             frozen,
+            last_rebound or k < max(p.steps, 1) - 1,
         )
         t += dt
     return ledger

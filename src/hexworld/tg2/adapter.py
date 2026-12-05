@@ -4,7 +4,7 @@
 dictionary, so the rest of the v4 pipeline (final climate, hydrology, rivers, coasts, save
 and load) does not know which engine shaped the surface. What differs:
 
-* the surface is evolved by ``tg2.engine.run``: a long platform history (default 50 Myr,
+* the surface is evolved by ``tg2.engine.run``: a long platform history (default 35 Myr,
   orogens frozen, epeirogeny, drift-averaged paleo-runoff) and then the world's own active
   epoch (``erosion.duration_ma`` / ``steps``, the tectonic uplift and its decay);
 * the runoff is the climate of the pre-erosion surface (TG2 does not re-run the climate each
@@ -29,7 +29,7 @@ from . import erosion as E
 
 def engine_params(config) -> EN.EngineParams:
     """Engine parameters from the world settings (only the history length is exposed)."""
-    ma = float(getattr(config.erosion, "tg2_platform_history_ma", 50.0))
+    ma = float(getattr(config.erosion, "tg2_platform_history_ma", 35.0))
     p = EN.EngineParams()
     per_step = p.platform_history_yr / max(p.platform_steps, 1)
     steps = max(int(round(ma * 1e6 / per_step)), 1) if ma > 0 else 0
@@ -101,6 +101,10 @@ def evolve_tg2(
     )
     st = res.state
     land = ~sea
+    sh = res.sea_level_shift_m
+    z_out, fill = drained_depressions_filled(
+        res.z_mean, st.z_valley - sh, st.z_ridge - sh, sea, graph, edge_outlet
+    )
     solid = p.erosion.rho_grain * (1.0 - p.erosion.porosity)  # kg per m^3 of bulk sediment
     f = st.valley_fraction
     sediment = np.where(land, st.sediment_m * f + st.ridge_sediment_m * (1.0 - f), sed0)
@@ -108,6 +112,8 @@ def evolve_tg2(
     dt_active = active_yr / active_steps if active_steps else 0.0
     dt_last = dt_active if active_steps else (p.platform_history_yr / max(p.platform_steps, 1))
     budget = _budget(res.ledger_platform, res.ledger_active, solid, res)
+    budget["tg2_drained_depressions_filled_m3"] = float(fill.sum() * area)
+    budget["tg2_drained_depression_hexes"] = int((fill > 0).sum())
     steps_log = []
     for phase, led, t0 in (
         ("platform", res.ledger_platform, -p.platform_history_yr),
@@ -128,7 +134,7 @@ def evolve_tg2(
                 }
             )
     return {
-        "elevation": res.z_mean + sea_level_m,
+        "elevation": z_out + sea_level_m,
         "erosion_total_m": np.where(land, st.eroded_m, 0.0),
         "deposition_total_m": np.where(land, st.deposited_m, 0.0),
         "sediment_thickness_m": sediment,
@@ -138,6 +144,43 @@ def evolve_tg2(
         "steps": steps_log,
         "dt_years": dt_active,
     }
+
+
+def drained_depressions_filled(z_mean, z_valley, z_ridge, sea, graph, edge_outlet=None):
+    """The hex-mean surface handed to the pipeline, without averaging artifacts.
+
+    TG2 water runs on the valley floors. The hex mean ``f z_v + (1 - f) z_r`` can still
+    hold a closed depression where the valley floors drain (a hex with wide valleys or
+    low interfluves between neighbours with narrow valleys): the pipeline's hydrology,
+    which sees only the mean, made a lake there (60 % of the lake hexes of the 500x300
+    test world, median depth 8 m). A depression of the mean surface is filled to its
+    spill level when the water would stand on the valley floors only: no closed valley
+    floor anywhere in it, and the spill level nowhere above the interfluves of its hexes.
+    A depression over a real TG2 lake (closed valley floor), or one deep enough to drown
+    the interfluves (an intermontane basin drained by a gorge narrower than a hex), is
+    kept. Returns (surface, fill per hex in metres)."""
+    from .routing import fast_route
+
+    z = np.asarray(z_mean, np.float64).ravel()
+    zv = np.asarray(z_valley, np.float64).ravel()
+    zr = np.asarray(z_ridge, np.float64).ravel()
+    sea = np.asarray(sea, bool).ravel()
+    border = graph.border if edge_outlet is None else graph.border & np.asarray(edge_outlet, bool)
+    out = sea | border
+    a = fast_route(z, out, graph)
+    b = fast_route(np.where(sea, z, zv), out, graph)
+    pit = (a.routing_m > z + 1e-6) & ~sea
+    closed_valley = (b.routing_m > zv + 1e-6) & ~sea
+    if not pit.any():
+        return z.copy(), np.zeros_like(z)
+    lid, _ = E._lake_bodies(pit, a.receiver, a.routing_m, graph)
+    nb = int(lid.max()) + 1
+    bad = np.zeros(nb, bool)
+    bad[lid[pit & closed_valley]] = True  # a depression over a real (valley-floor) lake
+    bad[lid[pit & (a.routing_m > zr + 1e-6)]] = True  # the water would top the interfluves
+    fill_it = pit & ~bad[np.maximum(lid, 0)]
+    fill = np.where(fill_it, a.routing_m - z, 0.0)
+    return z + fill, fill
 
 
 def _budget(l1: E.Ledger, l2: E.Ledger, solid: float, res) -> dict:

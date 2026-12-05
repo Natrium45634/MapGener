@@ -327,3 +327,50 @@ def test_pipeline_engine_choice(hist_project, hist_config):
         0.0,
     )["v4_evolution"]
     assert k_def == k_old
+
+
+def test_t28_last_step_has_no_rebound():
+    # the response of a step comes after its incision; on the last step nothing cuts it
+    # and the differential rebound dammed graded big rivers (ADR-TG2-006)
+    fx = F.orogen(50.0, True)
+    st0 = E.SurfaceState.from_mean(fx.z, fx.area_m2)
+    st1 = E.SurfaceState.from_mean(fx.z, fx.area_m2)
+    p = E.with_params(E.Params(), duration_yr=2e6, steps=4)
+    args = (fx.graph, fx.outlet, fx.runoff_mm_yr, fx.uplift_m_yr, p, fx.shape, fx.spacing_m)
+    led0 = E.evolve(st0, *args, fx.resistance, fx.sea)
+    led1 = E.evolve(st1, *args, fx.resistance, fx.sea, last_rebound=False)
+    assert led1.isostatic_volume_m3 < led0.isostatic_volume_m3
+    assert led1.isostatic_volume_m3 > 0.5 * led0.isostatic_volume_m3
+
+
+def test_t29_lithosphere_stiffness_from_crust_age():
+    from hexworld.tg2 import engine as EN
+
+    p = EN.EngineParams()
+    s = EN.lithosphere_stiffness(np.array([0.0, 300.0, 900.0, 1500.0, 3000.0, np.nan]), 6, p)
+    assert np.allclose(s, [0.0, 0.0, 0.5, 1.0, 1.0, 0.0])
+    assert np.allclose(EN.lithosphere_stiffness(None, 3, p), 0.5)
+
+
+def test_t30_drained_depressions_filled_only_over_draining_valleys():
+    from hexworld.geometry import HexLayout
+    from hexworld.stages.hydrology import hex_graph
+    from hexworld.tg2.adapter import drained_depressions_filled
+
+    lay = HexLayout(12, 10, 50.0, 0, 0)
+    g = hex_graph(lay)
+    x = np.tile(np.arange(lay.width), lay.height).astype(float)
+    sea = x == 0
+    zv = np.where(sea, -100.0, 10.0 * x)  # valley floors drain to the west coast
+    zr = zv + 200.0
+    zm = 0.5 * (zv + zr)
+    k = 5 * lay.width + 6
+    zm[k] -= 60.0  # a pit of the mean only: wide valleys in one hex
+    z1, fill = drained_depressions_filled(zm, zv, zr, sea, g)
+    # filled to the spill: the mean of the lower (western) neighbour, 50 m above the pit
+    assert fill[k] == pytest.approx(50.0) and z1[k] == pytest.approx(zm[k] + 50.0)
+    assert (fill > 0).sum() == 1
+    zv2 = zv.copy()
+    zv2[k] -= 200.0  # a real closed valley floor (a TG2 lake): kept
+    _, fill2 = drained_depressions_filled(zm, zv2, zr, sea, g)
+    assert fill2[k] == 0.0
