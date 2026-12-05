@@ -224,7 +224,11 @@ def evolve(
         )
         budget["uplift_m3"] += float(((z_up - z) * area)[~sea].sum())
         f = k * dt * np.power(np.maximum(a_eff, 0.0), params.m_exponent) / length
-        z_new = implicit_incision(z_up, rc, order, f, threshold * dt, routing.outlet | in_lake)
+        # base level = the sea surface: a sea receiver counts at the sea level, not on its
+        # floor (before 1.19 coastal rivers cut towards the sea floor and drowned lowlands)
+        z_base = np.where(sea, np.maximum(z_up, sea_level_m), z_up)
+        z_new = implicit_incision(z_base, rc, order, f, threshold * dt, routing.outlet | in_lake)
+        z_new = np.where(sea, z_up, z_new)
         rcl = rc.tolist()
         lake_l = in_lake.tolist()
 
@@ -239,10 +243,12 @@ def evolve(
                 sub = max(sub, int(np.ceil(sub * float(coef.max()))))
                 h = dt / sub
             for _ in range(sub):
+                # a hillslope ends at the shore: sea neighbours count at the sea level
+                z_slope = np.where(sea, np.maximum(z_new, sea_level_m), z_new)
                 if differential:
-                    dz = params.diffusivity_m2_yr * h * _laplacian_var(z_new, graph, coef)
+                    dz = params.diffusivity_m2_yr * h * _laplacian_var(z_slope, graph, coef)
                 else:
-                    dz = params.diffusivity_m2_yr * h * _laplacian(z_new, graph)
+                    dz = params.diffusivity_m2_yr * h * _laplacian(z_slope, graph)
                 z_new = np.where(land, z_new + dz, z_new)
             moved = (z_new - before)[land] * area
             budget["hillslope_moved_m3"] += float(np.abs(moved).sum() / 2.0)
