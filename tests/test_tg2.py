@@ -100,7 +100,10 @@ def test_t08_active_orogen_keeps_high_relief():
     st, _ = _run(fx, 15e6, 60)
     # 1 mm/yr of rock uplift: the belt stays a mountain range (no prescribed floor) ...
     assert st.z_mean[belt].mean() > 1200.0
-    assert st.z_mean.max() > 3000.0
+    # (up to 1.23 the max was 5.1 km on the window edge, which was uplifted but never cut;
+    # the interior peaked at 2.87 km then as now)
+    assert st.z_mean.max() > 2500.0
+    assert st.z_mean[fx.graph.border].max() <= st.z_mean[~fx.graph.border].max()
     # ... and is bounded by erosion, not clipped
     assert st.z_mean.max() < 8000.0
 

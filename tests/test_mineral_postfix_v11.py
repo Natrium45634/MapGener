@@ -117,8 +117,8 @@ def test_min33_nickel_and_heavy_minerals_on_a_world(hist_project):
     from hexworld.minerals.placers import BACKGROUND_MAX_GRADE
 
     for s in coast:
-        ((com, g),) = lots[s["system_id"]]["grades"].items()
-        assert g <= BACKGROUND_MAX_GRADE[com] * (1 + 1e-9)
+        for com, g in lots[s["system_id"]]["grades"].items():
+            assert g <= BACKGROUND_MAX_GRADE[com] * (1 + 1e-9)
 
 
 # -- MIN-34: principal of a family -------------------------------------------------------------

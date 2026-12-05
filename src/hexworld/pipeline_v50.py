@@ -926,6 +926,10 @@ def volcanic_fringe(uh, w, biome, dry, barren_hex, n_hex, biome_id="barren_volca
     )
 
 
+#: deepest water of an estuary habitat (the shelf edge)
+ESTUARY_MAX_DEPTH_M = 200.0
+
+
 def marine_classes(depth_m, trench, t_cold_c, river_mouth):
     """Physical marine habitat by depth (+ potential flags); never an invented ecology."""
     depth = np.asarray(depth_m, dtype=np.float64)
@@ -937,7 +941,10 @@ def marine_classes(depth_m, trench, t_cold_c, river_mouth):
     out[(depth > 6000) & trench] = INDEX["marine_hadal_trench"]
     coral = (depth <= 50) & (t_cold_c >= 18.0) & ~river_mouth
     out[coral] = INDEX["marine_coral_reef_potential"]
-    out[river_mouth] = INDEX["marine_estuary_transition"]
+    # an estuary is the brackish mixing zone of a mouth on the shelf; a mouth that drops
+    # straight onto a steep slope or into a trench keeps the habitat of its depth (the user
+    # log of world #20: «эстуарий» at 7 071 m)
+    out[river_mouth & (depth <= ESTUARY_MAX_DEPTH_M)] = INDEX["marine_estuary_transition"]
     out[(t_cold_c < -10.0) & (depth < 3000)] = INDEX["marine_polar_ice_margin"]
     return out
 

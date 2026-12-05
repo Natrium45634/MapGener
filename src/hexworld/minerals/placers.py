@@ -15,7 +15,7 @@ import math
 import numpy as np
 
 from .bodies import make_body
-from .plan import PLACER_COMMODITIES, stable_id
+from .plan import PLACER_COMMODITIES, stable_id, stable_u
 
 #: density g/cm³ and survivability of the travelling grains [К]: trap efficiency grows with
 #: the density contrast to quartz (2.65), abrasion loss per 100 km for soft minerals
@@ -59,7 +59,8 @@ def trap_efficiency(density: float, slope_m_km: float, lake: bool) -> float:
 
 
 def route_placers(plan, ctx, receiver: np.ndarray, slope_m_km: np.ndarray, river: np.ndarray,
-                  lake: np.ndarray, coast: np.ndarray, layout) -> dict:  # fmt: skip
+                  lake: np.ndarray, coast: np.ndarray, layout,
+                  ice_m: np.ndarray | None = None) -> dict:  # fmt: skip
     """Route every mobile account of a placer commodity; adds placer systems / lots to the plan
     and returns a per-commodity balance report."""
     led = plan.ledger
@@ -91,7 +92,7 @@ def route_placers(plan, ctx, receiver: np.ndarray, slope_m_km: np.ndarray, river
         and model_of(o) not in NO_HEAVY_MINERAL_SOURCES
     )  # fmt: skip
     if not mobiles:
-        _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layout, order)
+        _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layout, order, ice_m)
         plan.report["placers"] = report
         return report
     sys_hex = {s["system_id"]: s["hex"] for s in plan.systems}
@@ -158,13 +159,15 @@ def route_placers(plan, ctx, receiver: np.ndarray, slope_m_km: np.ndarray, river
         report[com] = {"released_t": float(src.sum()), "deposited_t": float(dep.sum()),
                        "coastal_t": float(coastal.sum()), "abraded_t": float(lost),
                        "exported_t": float(left)}  # fmt: skip
-    _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layout, order)
+    _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layout, order, ice_m)
     plan.report["placers"] = report
     plan.report["ledger"] = led.validate()
     return report
 
 
-def _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layout, order):
+def _route_background(
+    plan, ctx, receiver, slope_m_km, river, lake, coast, layout, order, ice_m=None
+):
     """Heavy minerals of the ordinary eroded crust (``BACKGROUND_HM``) to the coast: what
     the rivers trap stays dispersed in the alluvium (sub-economic), what reaches a river
     mouth is wave-sorted into beach sand. Only the beaches of the largest supply become
@@ -208,11 +211,15 @@ def _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layou
         routed[com] = (total, coastal, trapped, lost)
     if not routed:
         return
-    # the deposits: the beaches of the largest supply of the most abundant element
+    # the deposits: the beaches of the largest supply of the most abundant element; a beach
+    # under an ice sheet is not an active beach (TG2-MIN-12)
     lead = routed.get("Ti", next(iter(routed.values())))[1]
-    mouths = np.flatnonzero(lead > 0)
+    open_beach = lead > 0
+    if ice_m is not None:
+        open_beach &= np.asarray(ice_m, float).ravel() <= 1.0
+    mouths = np.flatnonzero(open_beach)
     k = int(min(BACKGROUND_MAX_DEPOSITS, max(1, round(BACKGROUND_SHARE * mouths.size))))
-    chosen = mouths[np.argsort(-lead[mouths], kind="stable")[:k]]
+    chosen = mouths[np.argsort(-lead[mouths], kind="stable")[:k]] if mouths.size else mouths
     sel = np.zeros(n, bool)
     sel[chosen] = True
     rep = plan.report.setdefault("placers_background", {})
@@ -228,17 +235,119 @@ def _route_background(plan, ctx, receiver, slope_m_km, river, lake, coast, layou
         if beach > 0:
             led.transfer(f"bg-beach/{com}", transit, "dispersed:PLACER_COAST", com,
                          min(beach, led.balance(transit, com)))  # fmt: skip
-        lots = _book(plan, ctx, com, np.where(sel, coastal, 0.0), None, {}, layout,
-                     "PLACER_COAST", "coastal", min_t=BACKGROUND_MIN_LOT_T[com],
-                     max_grade=BACKGROUND_MAX_GRADE[com], source="crust_background",
-                     transit=transit)  # fmt: skip
+        rep[com] = {"released_t": total, "alluvium_dispersed_t": float(trapped),
+                    "coastal_t": float(coastal.sum()), "beach_dispersed_t": beach,
+                    "abraded_t": float(lost)}  # fmt: skip
+    booked = _book_heavy_sands(plan, ctx, chosen, routed, layout)
+    for com, (_total, _coastal, _trapped, _lost) in routed.items():
+        transit = f"transit_bg:{com}"
         left = led.balance(transit, com)
         if left > 0:
             led.remove(f"bg-export/{com}", transit, com, left, "exported")
-        rep[com] = {"released_t": total, "alluvium_dispersed_t": float(trapped),
-                    "coastal_t": float(coastal.sum()), "beach_dispersed_t": beach,
-                    "abraded_t": float(lost), "lots": lots,
-                    "exported_t": float(left)}  # fmt: skip
+        rep[com].update({"lots": booked["lots"], "booked_t": booked["booked"].get(com, 0.0),
+                         "deposit_dispersed_t": booked["dispersed"].get(com, 0.0),
+                         "exported_t": float(left)})  # fmt: skip
+    plan.report["placers_background_sampling"] = {
+        "candidate_beaches": int(mouths.size),
+        "ice_covered_excluded": int(((lead > 0) & ~open_beach).sum()),
+        "deposits": int(chosen.size),
+        "share": BACKGROUND_SHARE, "cap": BACKGROUND_MAX_DEPOSITS,
+        "cap_reached": bool(chosen.size == BACKGROUND_MAX_DEPOSITS
+                            and BACKGROUND_SHARE * mouths.size > BACKGROUND_MAX_DEPOSITS),
+        "semantics": "the deposits are physical sand bodies; the rest of the beach heavy "
+                     "minerals stays dispersed in the coastal sands (dispersed:PLACER_COAST)",
+    }  # fmt: skip
+
+
+#: geometry of a heavy-mineral beach sand body [К]: strand length (fraction of the hex
+#: spacing), width across the beach and barrier (m), thickness (m); and the degree of wave
+#: sorting, which sets the grade relative to ``BACKGROUND_MAX_GRADE``
+HEAVY_SAND_LENGTH = (0.15, 0.9)
+HEAVY_SAND_WIDTH_M = (150.0, 900.0)
+HEAVY_SAND_THICK_M = (1.0, 8.0)
+HEAVY_SAND_SORTING = (0.25, 1.0)
+SAND_DENSITY_KG_M3 = 1900.0
+
+
+def _book_heavy_sands(plan, ctx, chosen, routed, layout) -> dict:
+    """One heavy-mineral sand body per selected beach (TG2-MIN-05): one sand mass with a
+    grade of every element (ilmenite, zircon, monazite travel together), its own strand
+    length, width, thickness and degree of sorting. The grade of each element is its supply
+    over the sand mass, capped by the sorting-scaled maximum; the excess stays dispersed."""
+    led = plan.ledger
+    lots = 0
+    booked: dict = {}
+    dispersed: dict = {}
+    for i in (int(h) for h in chosen):
+        sid = stable_id("D", ctx.seed, "PLACER_COAST", "heavy_sand", i)
+        lot_id = f"{sid}-B0-L0"
+
+        def u(tag):
+            return stable_u(ctx.seed, sid, tag)  # noqa: B023
+
+        length = ctx.spacing_km * 1000.0 * (HEAVY_SAND_LENGTH[0]
+                                             + u("len") * (HEAVY_SAND_LENGTH[1]
+                                                           - HEAVY_SAND_LENGTH[0]))  # fmt: skip
+        width = HEAVY_SAND_WIDTH_M[0] + u("wid") * (HEAVY_SAND_WIDTH_M[1] - HEAVY_SAND_WIDTH_M[0])
+        thick = HEAVY_SAND_THICK_M[0] * (HEAVY_SAND_THICK_M[1] / HEAVY_SAND_THICK_M[0]) ** u("th")
+        sorting = HEAVY_SAND_SORTING[0] + u("sort") * (HEAVY_SAND_SORTING[1]
+                                                        - HEAVY_SAND_SORTING[0])  # fmt: skip
+        x, y = float(ctx.x_km[i] * 1000.0), float(ctx.y_km[i] * 1000.0)
+        body = make_body("placer", f"{sid}-B0", sid, (x, y, float(ctx.surface_m[i])),
+                         strike_deg=360.0 * u("strike"), dip_deg=0.0,
+                         params={"length_m": length, "down_dip_m": width,
+                                 "true_thickness_m": thick})  # fmt: skip
+        vol = body.analytic_volume()
+        rock_t = vol * SAND_DENSITY_KG_M3 / 1000.0
+        grades, typed, contained = {}, {}, {}
+        for com, (_t, coastal, _tr, _l) in routed.items():
+            transit = f"transit_bg:{com}"
+            supply = min(float(coastal[i]), led.balance(transit, com))
+            m = min(supply, BACKGROUND_MAX_GRADE[com] * sorting * rock_t)
+            if m < BACKGROUND_MIN_LOT_T[com] * (rock_t / 2.28e7):
+                m = 0.0  # too lean in this element: all of it stays dispersed
+            if supply - m > 0:
+                d = supply - m
+                led.transfer(f"disperse/crust_background/{sid}/{com}", transit,
+                             "dispersed:PLACER_COAST", com, d)  # fmt: skip
+                dispersed[com] = dispersed.get(com, 0.0) + d
+            if m <= 0:
+                continue
+            led.transfer(f"trap/{lot_id}/{com}", transit, lot_id, com, m)
+            booked[com] = booked.get(com, 0.0) + m
+            contained[com] = m
+            grades[com] = m / rock_t
+            typed[com] = {"value": m * 1e6 / vol, "unit": "g_per_m3"}
+        if not contained:
+            continue
+        lots += 1
+        plan.bodies[body.body_id] = body
+        principal = sorted(contained, key=lambda c: -contained[c])
+        plan.lots.append({"lot_id": lot_id, "system_id": sid, "body_id": body.body_id,
+                          "model_id": "PLACER_COAST", "volume_m3": vol,
+                          "dry_bulk_density_kg_m3": SAND_DENSITY_KG_M3, "rock_t": rock_t,
+                          "grades": grades, "typed_grades": typed, "contained": contained,
+                          "net_pay_thickness_m": thick, "source_mix": ["crust_background"],
+                          "sediment_body_id": body.body_id, "gem": {}, "eroded_m3": 0.0,
+                          "unit_basis": "dry_sediment", "balance_owner_id": lot_id,
+                          "quality": {"placer_kind": "coastal", "wave_sorting": sorting},
+                          "calibration_status": "provisional"})  # fmt: skip
+        plan.systems.append({"system_id": sid, "province_id": "drainage:crust_background",
+                             "model_id": "PLACER_COAST",
+                             "title": "россыпь тяжёлых минералов (пляж)",
+                             "event_id": "erosion_v4", "age_ma": 0.01,
+                             "provenance": "routed_from_eroded_crust",
+                             "formation_depth_m": 0.0, "depth_top_m": 0.0, "exposed": True,
+                             "hex": i, "x_m": x, "y_m": y, "morphology": "placer",
+                             "strike_deg": float(body.strike_deg), "dip_deg": 0.0,
+                             "strike_source": "shoreline", "host": "beach sand",
+                             "principal": principal, "body_ids": [body.body_id],
+                             "volume_m3": vol, "rock_t": rock_t,
+                             "source_mix": ["crust_background"],
+                             "calibration_status": "provisional",
+                             "discovery_state": "undiscovered",
+                             "surface_occurrence": True})  # fmt: skip
+    return {"lots": lots, "booked": booked, "dispersed": dispersed}
 
 
 def _book(

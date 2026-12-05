@@ -10,5 +10,5 @@ Every numeric distribution is ``provisional`` (the TZ package ships none calibra
 fixtures check the physics, not the natural frequency of deposits.
 """
 
-ALGORITHM_VERSION = "hexworld-minerals-5.5.1d"
+ALGORITHM_VERSION = "hexworld-minerals-5.5.1e"
 SCHEMA_VERSION = "hexworld-minerals-1"

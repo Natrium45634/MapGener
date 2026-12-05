@@ -334,6 +334,22 @@ def step(
         np.where(lake, 0.0, grade * dist),
     )  # fmt: skip
     z_new = np.minimum(z_new, z_old)
+    # a window-edge outlet on land is where a river leaves the window, not a fixed base
+    # level: it has no receiver inside, so it lowers with the incision of the land that
+    # drains into it (the user log of world #20: without this the uplift raised every edge
+    # hex ~550 m above its neighbours over the history, a rim along the whole map edge)
+    edge = rt.outlet & ~sea & ~frz
+    if edge.any():
+        e_idx = np.flatnonzero(edge)
+        nb = graph.nbr[e_idx]
+        ok = nb >= 0
+        nbc = np.where(ok, nb, 0)
+        inner = ok & ~edge[nbc] & ~sea[nbc] & ~frz[nbc]
+        drop = np.where(inner, z_in[nbc] - z_new[nbc], 0.0)
+        cnt = inner.sum(axis=1)
+        low = np.where(cnt > 0, drop.sum(axis=1) / np.maximum(cnt, 1), 0.0)
+        z_new[e_idx] = np.minimum(z_new[e_idx], z_in[e_idx] - np.maximum(low, 0.0))
+        z_new[e_idx] = np.maximum(z_new[e_idx], 0.0)  # never below the sea surface
     z_new = np.where(sea | frz, state.z_valley, z_new)
     z_old = np.where(frz, state.z_valley, z_old)
     cut = np.where(sea, 0.0, np.maximum(z_old - z_new, 0.0))

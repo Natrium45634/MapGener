@@ -1,9 +1,9 @@
 """Version identifiers written into every saved project."""
 
 #: Version of the application people install (installer, window title, «О программе»).
-PRODUCT_VERSION = "1.23.0"
+PRODUCT_VERSION = "1.24.0"
 #: Version of the generator algorithms and data format (internal history 1.0 … 5.x).
-GENERATOR_VERSION = "5.24.0"
+GENERATOR_VERSION = "5.25.0"
 #: Bumped whenever a change alters generated geology for the same seed + config.
 ALGORITHM_VERSION = "tectonics-1"
 #: Seed -> stream derivation and raw number generation scheme.
@@ -29,14 +29,14 @@ MOUNTAINS_ALGORITHM_VERSION = "mountains-3"
 CLIMATE_ALGORITHM_VERSION = "climate-4"
 HYDRO_ALGORITHM_VERSION = "hydro-4"
 #: TG2 terrain engine (package tg2, the default since 1.23), only in the keys of its worlds.
-TG2_ALGORITHM_VERSION = "tg2-m3-3"
+TG2_ALGORITHM_VERSION = "tg2-m3-4"
 ENV_ALGORITHM_VERSION = "environment-1"
 #: v4.6 geomorphology: sea floor, basins, water connectivity, massif graphs.
-TERRAIN_ALGORITHM_VERSION = "terrain-3"
+TERRAIN_ALGORITHM_VERSION = "terrain-4"
 #: v4.7 topoclimate: terrain units, local climate, growing season, thermal belts.
 TOPOCLIMATE_ALGORITHM_VERSION = "topoclimate-2"
 #: v5.0 biomes: registry, PFT, cryosphere, causal classes, fractions.
-BIOMES_ALGORITHM_VERSION = "hexworld-biomes-4"
+BIOMES_ALGORITHM_VERSION = "hexworld-biomes-5"
 #: v5.1 volcanism: provinces, reservoirs, eruptions, lava / tephra / PDC / lahars, ecology.
 VOLCANISM_ALGORITHM_VERSION = "hexworld-volcanism-1"
 #: v5.3 Earth system: planet, winds aloft, ocean circulation and heat, sea ice, FAO-56.

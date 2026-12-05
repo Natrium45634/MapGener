@@ -213,10 +213,70 @@ def _label_regions(project) -> dict:
     return _cache(project, "labels", build)
 
 
+def _water_owner(project, seas) -> np.ndarray:
+    """Which sea or ocean label owns each water hex (-1: land or unreached).
+
+    The water is shared out along paths *through the water* to the label's inscribed circle
+    (the label size is twice its distance to land): an additively weighted geodesic Voronoi
+    diagram. A strait or a landmass separates a marginal sea from the ocean outside it; the
+    old rule (straight distance divided by the label size) let a large ocean label take the
+    coastal water of a small sea next to it (the user log of world #20, hex 158,505)."""
+
+    def build():
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import dijkstra
+
+        from ..stages.hydrology import hex_graph
+
+        ocean = _layer(project, "ocean_mask")
+        lay = project.layout
+        n = lay.width * lay.height
+        owner = np.full(n, -1, dtype=np.int64)
+        if ocean is None or not seas:
+            return owner
+        water = np.asarray(ocean, bool).ravel()
+        nbr = hex_graph(lay).nbr
+        src = np.repeat(np.arange(n), 6)
+        dst = nbr.ravel()
+        ok = (dst >= 0) & water[src] & water[np.maximum(dst, 0)]
+        src, dst = src[ok], dst[ok]
+        cx, cy = lay.centers()
+        wx, wy = cx.ravel()[water], cy.ravel()[water]
+        widx = np.flatnonzero(water)
+        radius = np.array([max(s.size_km, 1.0) / 2.0 for s in seas])
+        top = float(radius.max())
+        heads, w0 = [], []
+        for s, r in zip(seas, radius, strict=True):
+            k = int(np.argmin((wx - s.x_km) ** 2 + (wy - s.y_km) ** 2))
+            heads.append(int(widx[k]))
+            w0.append(top - r + 1e-6)
+        v = n  # a virtual source joined to every label hex by (largest radius - radius)
+        rows = np.concatenate([src, np.full(len(heads), v)])
+        cols = np.concatenate([dst, np.array(heads)])
+        wts = np.concatenate([np.full(src.size, float(lay.spacing_km)), np.array(w0)])
+        g = coo_matrix((wts, (rows, cols)), shape=(n + 1, n + 1)).tocsr()
+        dist, pred = dijkstra(g, indices=v, return_predecessors=True)
+        reach = np.flatnonzero(np.isfinite(dist[:n]))
+        order = reach[np.argsort(dist[reach], kind="stable")]
+        head_of = {h: i for i, h in enumerate(heads)}
+        own = np.full(n + 1, -1, dtype=np.int64)
+        for node in order:
+            pnode = pred[node]
+            own[node] = head_of.get(int(node), -1) if pnode == v else own[pnode]
+        owner[:] = own[:n]
+        return owner
+
+    return _cache(project, "water_owner", build)
+
+
 def _sea_title(project, col: int, row: int, seas) -> str | None:
-    """The sea or ocean whose label is nearest, in units of the label size."""
+    """The sea or ocean whose water the hex belongs to (``_water_owner``); for water that no
+    label reaches (an enclosed basin), the nearest label in units of its size."""
     if not seas:
         return None
+    k = int(_water_owner(project, seas)[row * project.layout.width + col])
+    if k >= 0:
+        return seas[k].title_ru
     cx, cy = project.layout.centers()
     x, y = float(cx[row, col]), float(cy[row, col])
 

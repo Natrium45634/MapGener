@@ -211,6 +211,56 @@ def standard_volume_m3(reservoir_m3: float, formation_factor: float) -> float:
     return reservoir_m3 / formation_factor
 
 
+#: standard conditions of every standard volume (15 °C, 101.325 kPa)
+STD_T_K = 288.15
+STD_P_PA = 101_325.0
+R_GAS_J_MOL_K = 8.314462618
+WATER_SG60_KG_M3 = 999.0
+
+
+def gas_density_kg_m3(p_pa: float, t_k: float, molar_kg_mol: float, z: float = 1.0) -> float:
+    """Real gas ``rho = P M / (Z R T)``; methane at 15 °C, 101.325 kPa: 0.679 kg/m³."""
+    if p_pa <= 0 or t_k <= 0 or molar_kg_mol <= 0 or z <= 0:
+        raise UnitError("gas density needs P, T, M, Z > 0")
+    return p_pa * molar_kg_mol / (z * R_GAS_J_MOL_K * t_k)
+
+
+def api_to_density_kg_m3(api: float) -> float:
+    """Stock-tank oil density from API gravity: ``SG60 = 141.5 / (API + 131.5)``."""
+    if api <= -131.5:
+        raise UnitError("API gravity out of range")
+    return 141.5 / (api + 131.5) * WATER_SG60_KG_M3
+
+
+def petroleum_pvt(depth_m: float, maturity: float) -> dict:
+    """A consistent black-oil PVT state of a trap (TG2-MIN-02) [К].
+
+    Reservoir pressure is hydrostatic (9.81 kPa/m), temperature 15 °C + 30 °C/km. Gas: molar
+    mass from 21 g/mol (wet, immature) to 17 g/mol (dry, mature), Z = 0.9 in the reservoir and
+    1 at standard conditions; ``B_g = rho_g,std / rho_g,res``. Oil: stock-tank density from the
+    API proxy (25-35°), solution gas ``R_s`` (m³ std gas per m³ stock-tank oil) grows with
+    maturity, ``B_o = 1 + 0.0028 R_s``; the reservoir oil carries its dissolved gas, so
+    ``rho_o,res = (rho_o,st + R_s rho_g,std) / B_o``. Masses and volumes of one phase then
+    agree: reservoir mass = stock-tank oil + solution gas.
+    """
+    tr = min(max(float(maturity), 0.0), 1.0)
+    p = 1000.0 * 9.81 * max(depth_m, 0.0) + STD_P_PA
+    t = STD_T_K + 30.0 * max(depth_m, 0.0) / 1000.0
+    m_gas = (21.0 - 4.0 * tr) / 1000.0
+    rho_g_std = gas_density_kg_m3(STD_P_PA, STD_T_K, m_gas, 1.0)
+    rho_g_res = gas_density_kg_m3(p, t, m_gas, 0.9)
+    api = 25.0 + 10.0 * tr
+    rho_o_st = api_to_density_kg_m3(api)
+    rs = 20.0 + 130.0 * tr
+    bo = 1.0 + 0.0028 * rs
+    rho_o_res = (rho_o_st + rs * rho_g_std) / bo
+    return {"pressure_pa": p, "temperature_k": t, "gas_molar_kg_mol": m_gas,
+            "rho_gas_std_kg_m3": rho_g_std, "rho_gas_res_kg_m3": rho_g_res,
+            "B_g": rho_g_std / rho_g_res, "API": api, "rho_oil_std_kg_m3": rho_o_st,
+            "R_s_m3_m3": rs, "B_o": bo, "rho_oil_res_kg_m3": rho_o_res,
+            "z_reservoir": 0.9}  # fmt: skip
+
+
 def drainable_water_m3(area_m2: float, specific_yield: float, drawdown_m: float, porosity=None):
     """Unconfined: ``A * Sy * Δh`` (not the whole pore volume); ``Sy <= phi``."""
     if porosity is not None and specific_yield > porosity:

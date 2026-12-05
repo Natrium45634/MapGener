@@ -20,12 +20,16 @@ import numpy as np
 
 from .bodies import make_body
 from .gates import RULES, evaluate
-from .plan import poisson, stable_id, stable_u
+from .plan import poisson, rename_commodity, stable_id, stable_u
 from .units import (
+    STD_P_PA,
+    STD_T_K,
     check_saturations,
     dissolved_mass_kg,
     drainable_water_m3,
+    gas_density_kg_m3,
     heat_in_place_j,
+    petroleum_pvt,
     pore_volume_m3,
     standard_volume_m3,
 )
@@ -78,10 +82,9 @@ def apply_coal_ranks(plan, ctx) -> None:
         t_max = SURFACE_T_C + GEOTHERMAL_GRADIENT_C_KM * burial / 1000.0
         q = coal_rank(t_max)
         old = next(iter(lot["contained"]))
-        if q["commodity"] != old:
-            lot["contained"] = {q["commodity"]: lot["contained"][old]}
-            lot["grades"] = {q["commodity"]: lot["grades"][old]}
-            # the ledger basis keeps the generic coal mass; the rank is a quality view
+        # every representation follows the rank (grades, typed grades, eroded, estimates);
+        # the ledger basis keeps the generic coal mass, the rank is a quality view
+        rename_commodity(plan, lot, old, q["commodity"])
         lot["quality"].update(q)
         s["principal"] = [q["commodity"]]
 
@@ -139,7 +142,12 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
             gas_share = min(0.9, max(0.05, tr - 0.3))  # mature -> gassier
             so, sg = (1 - sw) * (1 - gas_share), (1 - sw) * gas_share
             check_saturations(sw, so, sg)
-            cap_t = vp * (so * 0.80 + sg * 0.15)  # reservoir densities t/m³ (oil, gas)
+            depth = max(burial * 0.7, 500.0)
+            pvt = petroleum_pvt(depth, tr)
+            # reservoir densities of each phase (t/m³): the capacity and the phase masses
+            # below use the same PVT state (TG2-MIN-02)
+            rho_o, rho_g = pvt["rho_oil_res_kg_m3"] / 1000.0, pvt["rho_gas_res_kg_m3"] / 1000.0
+            cap_t = vp * (so * rho_o + sg * rho_g)
             rec = {"system_id": sid, "trap_age_ma": trap_age, "charge_ma": charge_ma}
             if trap_age < charge_ma:  # formed after the charge passed: empty (T57)
                 plan.rejected.append({**rec, "reason": "trap younger than the charge"})
@@ -151,8 +159,14 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
             led.transfer(f"fill/{sid}", f"migrating:{pid}", f"{sid}-B0-L0", "hydrocarbons", fill_t)
             frac = fill_t / cap_t
             v_oil_res, v_gas_res = vp * so * frac, vp * sg * frac
-            bo, bg = 1.2, 0.004  # formation volume factors at standard 15 °C, 101.325 kPa [К]
-            depth = max(burial * 0.7, 500.0)
+            bo, bg = pvt["B_o"], pvt["B_g"]
+            oil_std = standard_volume_m3(v_oil_res, bo)
+            free_gas_std = standard_volume_m3(v_gas_res, bg)
+            sol_gas_std = oil_std * pvt["R_s_m3_m3"]
+            oil_t = oil_std * pvt["rho_oil_std_kg_m3"] / 1000.0
+            gas_t = (free_gas_std + sol_gas_std) * pvt["rho_gas_std_kg_m3"] / 1000.0
+            # stock-tank oil + all gas = the reservoir mass moved into the trap (roundoff)
+            assert abs(oil_t + gas_t - fill_t) <= 1e-6 * max(fill_t, 1.0)
             x, y = float(ctx.x_km[i] * 1000), float(ctx.y_km[i] * 1000)
             side = math.sqrt(area_m2)
             body = make_body("reservoir", f"{sid}-B0", sid, (x, y, ctx.surface_m[i] - depth),
@@ -164,15 +178,17 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
                    "model_id": "PETROLEUM", "volume_m3": gross, "pore_volume_m3": vp,
                    "net_to_gross": ntg, "porosity": phi, "saturations": [sw, so, sg],
                    "oil_reservoir_m3": v_oil_res, "gas_reservoir_m3": v_gas_res,
-                   "oil_standard_m3": standard_volume_m3(v_oil_res, bo),
-                   "gas_standard_m3": standard_volume_m3(v_gas_res, bg),
+                   "oil_standard_m3": oil_std,
+                   "gas_standard_m3": free_gas_std + sol_gas_std,
+                   "free_gas_standard_m3": free_gas_std,
+                   "solution_gas_standard_m3": sol_gas_std,
                    "B_o": bo, "B_g": bg, "standard_conditions": "15 °C, 101.325 kPa",
-                   "contained": {"oil": fill_t * (1 - gas_share),
-                                 "natural_gas": fill_t * gas_share},
+                   "pvt": pvt, "mass_basis": "stock-tank oil; free + solution gas",
+                   "contained": {"oil": oil_t, "natural_gas": gas_t},
                    "grades": {}, "typed_grades": {}, "rock_t": 0.0,
                    "fill_fraction": frac, "capacity_t": cap_t, "gem": {}, "eroded_m3": 0.0,
                    "unit_basis": "fluid_phase_mass", "balance_owner_id": f"{sid}-B0-L0",
-                   "quality": {"maturity_TR": tr, "API_proxy": 35.0 - 10 * (1 - tr)},
+                   "quality": {"maturity_TR": tr, "API_proxy": pvt["API"]},
                    "calibration_status": "provisional"}  # fmt: skip
             plan.lots.append(lot)
             plan.systems.append({"system_id": sid, "province_id": pid, "model_id": "PETROLEUM",
@@ -338,7 +354,12 @@ def hydrates(plan, pc) -> list:
         return out
     w = np.maximum(np.asarray(S, float)[idx], 1e-6)
     lam = rule.lam_ref * float(w.sum()) * pc.area_km2
-    n = min(HYDRATE_MAX, poisson(lam, stable_u(ctx.seed, "HYDRATE", "count")))
+    # the physical count is the Poisson draw; at most HYDRATE_MAX of them are made as
+    # objects, each standing for ``sampling_weight`` accumulations (TG2-MIN-07: the cap is
+    # a representation limit, stated, not a silent ceiling on the inventory)
+    n_phys = poisson(lam, stable_u(ctx.seed, "HYDRATE", "count"))
+    n = min(HYDRATE_MAX, n_phys)
+    weight = n_phys / n if n else 1.0
     for i in weighted_pick(ctx.seed, "HYDRATE", idx, w, n):
         sid = stable_id("D", ctx.seed, "HYDRATE", int(i))
         depth = float(ctx.water_depth_m[i])
@@ -351,13 +372,21 @@ def hydrates(plan, pc) -> list:
         area_km2 = 800.0 * math.exp(1.8 * (2.0 * ua - 1.0))
         phi = 0.40 + 0.20 * stable_u(ctx.seed, sid, "phi")
         sat = 0.01 * math.exp(math.log(3.0) + 1.0 * (2.0 * stable_u(ctx.seed, sid, "sat") - 1.0))
-        hydrate_t = area_km2 * 1e6 * hsz * phi * sat * HYDRATE_RHO_T_M3
+        # hydrate starts below the sulphate-methane transition, not at the sea floor [К]
+        smt = 5.0 + 45.0 * stable_u(ctx.seed, sid, "smt")
+        thick = max(hsz - smt, 0.0)
+        if thick <= 0:
+            continue
+        hydrate_t = area_km2 * 1e6 * thick * phi * sat * HYDRATE_RHO_T_M3
         gas_t = hydrate_t * HYDRATE_CH4_SHARE
         plan.ledger.open(f"hyd/{sid}", f"{sid}-L0", "gas_hydrate", gas_t, "initial")
-        _system(plan, ctx, sid, "HYDRATE", "газовые гидраты", i, ["gas_hydrate"], 0.0,
+        _system(plan, ctx, sid, "HYDRATE", "газовые гидраты", i, ["gas_hydrate"], smt,
                 "sea-floor sediment")  # fmt: skip
         lot = {"lot_id": f"{sid}-L0", "system_id": sid, "model_id": "HYDRATE",
-               "stability_zone_m": hsz, "water_depth_m": depth, "geotherm_c_km": grad,
+               "stability_zone_m": hsz, "hydrate_top_below_floor_m": smt,
+               "hydrate_interval_m": thick, "water_depth_m": depth, "geotherm_c_km": grad,
+               "representation": "representative" if weight > 1.0 else "actual",
+               "sampling_weight": weight,
                "area_km2": area_km2, "porosity": phi, "hydrate_saturation": sat,
                "hydrate_mass_t": hydrate_t, "methane_mass_t": gas_t,
                "methane_standard_m3": gas_t / GAS_DENSITY_T_M3,
@@ -366,14 +395,22 @@ def hydrates(plan, pc) -> list:
                "unit_basis": "fluid_phase_mass", "calibration_status": "provisional"}  # fmt: skip
         plan.lots.append(lot)
         out.append(lot)
-    plan.report["hydrates"] = {"eligible_hexes": int(idx.size), "lambda": lam, "count": len(out)}
+    rep_gas = sum(lot["methane_mass_t"] for lot in out)
+    plan.report["hydrates"] = {
+        "eligible_hexes": int(idx.size), "lambda": lam, "physical_count": int(n_phys),
+        "count": len(out), "cap": HYDRATE_MAX, "sampling_weight": weight,
+        "regional_methane_estimate_t": rep_gas * weight,
+        "semantics": "objects are a weighted sample of the accumulations; the regional "
+                     "estimate is not added to the objects",
+    }  # fmt: skip
     return out
 
 
 # -- unconventional accumulations (P1) -------------------------------------------------------------
 ROCK_DENSITY_T_M3 = 2.5
 OIL_DENSITY_T_M3 = 0.85  # stock-tank oil
-GAS_DENSITY_T_M3 = 0.00072  # methane at standard conditions
+#: methane at the standard conditions of every standard volume (15 °C, 101.325 kPa)
+GAS_DENSITY_T_M3 = gas_density_kg_m3(STD_P_PA, STD_T_K, 0.01604) / 1000.0
 #: hydrogen index of an oil-prone (type II) kerogen, kg hydrocarbon per kg TOC [К]
 HYDROGEN_INDEX = 0.45
 UNCONVENTIONAL_MAX = 40
@@ -477,10 +514,13 @@ def unconventional(plan, pc) -> list:
         coal_t = sum(lot["contained"].values())
         gas_m3 = coal_t * 8.0
         sid = f"{lot['system_id']}-CBM"
-        plan.ledger.open(f"cbm/{sid}", f"{sid}-L0", "coalbed_methane", gas_m3 * 0.00072, "initial")
+        plan.ledger.open(
+            f"cbm/{sid}", f"{sid}-L0", "coalbed_methane", gas_m3 * GAS_DENSITY_T_M3, "initial"
+        )
         plan.lots.append({"lot_id": f"{sid}-L0", "system_id": lot["system_id"],
                           "model_id": "UNCONVENTIONAL", "subtype": "coalbed_methane",
-                          "standard_m3": gas_m3, "contained": {"coalbed_methane": gas_m3 * 0.00072},
+                          "standard_m3": gas_m3,
+                          "contained": {"coalbed_methane": gas_m3 * GAS_DENSITY_T_M3},
                           "unit_basis": "fluid_phase_mass", "calibration_status": "provisional",
                           "note": "adsorbed gas of the seam (own basis)"})  # fmt: skip
     plan.report["unconventional"] = {"accumulations": len(out)}

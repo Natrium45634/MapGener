@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from hexworld.minerals.catalog import load
-from hexworld.minerals.fluids import unconventional_in_place
+from hexworld.minerals.fluids import GAS_DENSITY_T_M3, unconventional_in_place
 from hexworld.minerals.plan import (
     MIN_RESIDUAL_ROCK,
     NODULE_DRY_RHO,
@@ -46,7 +46,7 @@ def test_t03_t04_min02_hydrocarbons_limited_by_source_and_pores(u):
     assert "gas_content_m3_per_t" not in oil
     gas = unconventional_in_place("shale_gas", rock, 0.8, u, u, u)
     assert gas["mass_fraction_of_rock"] < 0.005
-    assert gas["standard_m3"] == pytest.approx(gas["mass_t"] / 0.00072)
+    assert gas["standard_m3"] == pytest.approx(gas["mass_t"] / GAS_DENSITY_T_M3)
 
 
 def test_t06_min04_nodule_dry_abundance_is_a_monolayer():

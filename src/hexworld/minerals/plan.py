@@ -319,6 +319,27 @@ def _rescale_lot(plan, lot, scale: float) -> None:
             e["quantity"] = lot["contained"].get(e["commodity_id"], e["quantity"])
 
 
+def rename_commodity(plan, lot, old: str, new: str) -> None:
+    """Relabel one commodity of a lot in every representation at once (TG2-MIN-01: a coal
+    seam re-ranked to lignite kept ``bituminous_coal`` in its typed grades). The mass, the
+    grade value and the unit are unchanged; the ledger account keeps the basis it was formed
+    under, recorded in ``ledger_basis``."""
+    if old == new:
+        return
+    for key in ("grades", "typed_grades", "contained", "eroded_contained"):
+        d = lot.get(key)
+        if isinstance(d, dict) and old in d:
+            lot[key] = {(new if k == old else k): v for k, v in d.items()}
+    gf = lot.get("grade_field")
+    if isinstance(gf, dict) and isinstance(gf.get("commodity"), str) and gf["commodity"] == old:
+        gf["commodity"] = new
+    basis = lot.setdefault("ledger_basis", {})
+    basis[new] = basis.pop(old, old)
+    for e in plan.estimates:
+        if e["lot_id"] == lot["lot_id"] and e["commodity_id"] == old:
+            e["commodity_id"] = new
+
+
 #: commodity families whose members are sampled one by one (MIN-34: REE_CLAY with Y, La, Nd
 #: had an empty principal because only the family name "REE" was listed)
 FAMILIES = {
@@ -465,6 +486,13 @@ def _open_source(plan, mid, pid, lam):
         plan.ledger.open(f"src/{pid}/{com}", f"source:{pid}", com, budget, "initial")
 
 
+#: deposits of land-plant matter cannot be older than the land flora that makes them
+#: (TG2-MIN-11; Earth-like biology: coal swamps from the Late Devonian, ~380 Ma) [К]. On an
+#: older crust such a deposit lies in a younger cover basin: its age is the age of the
+#: organic deposition, the crust keeps its own ``host_age_ma``.
+BIOGENIC_MAX_AGE_MA = {"COAL": 380.0, "PEAT": 380.0}
+
+
 def _depth_and_age(pc, mid, i, slot, pid, age_ma=None):
     ctx = pc.ctx
     pr = PRIORS[mid]
@@ -484,6 +512,9 @@ def _depth_and_age(pc, mid, i, slot, pid, age_ma=None):
         else:
             age_ma = pc.history_ma * ua
             provenance = "simulated_history"
+        cap = BIOGENIC_MAX_AGE_MA.get(mid)
+        if cap is not None and age_ma > cap:
+            age_ma = cap * (0.3 + 0.7 * ua)
     else:
         provenance = "simulated_history"
     # exhumation since formation: the simulated erosion (a lower bound for old bodies);
@@ -569,6 +600,9 @@ def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None):
     plan.systems.append({
         "system_id": sid, "province_id": pid, "model_id": mid, "title": tmpl.label_ru,
         "event_id": event_id or pid, "age_ma": round(age_ma, 3), "provenance": prov,
+        "host_age_ma": round(float(np.nan_to_num(ctx.crust_age_ma[i])), 3),
+        "age_basis": ("organic deposition" if mid in BIOGENIC_MAX_AGE_MA
+                      else "mineralising event"),
         "formation_depth_m": round(form_depth, 1), "depth_top_m": round(max(depth_top, 0.0), 1),
         "exposed": bool(depth_top <= 0), "hex": int(i), "x_m": x, "y_m": y,
         "morphology": morph, "strike_deg": round(strike % 360.0, 2), "dip_deg": round(dip, 2),

@@ -86,7 +86,7 @@ def run_minerals(config, project, report=lambda f: None) -> MineralData:
         np.nan_to_num(np.asarray(H["slope_m_per_km"], float).ravel()),
         np.asarray(H["river_mask"], bool).ravel(),
         (np.asarray(H["lake_id"], int) >= 0).ravel(),
-        mask_rim(land2, project.layout).ravel(), project.layout,
+        mask_rim(land2, project.layout).ravel(), project.layout, ice_m=_ice_thickness(project),
     )  # fmt: skip
     fluids.apply_coal_ranks(plan, ctx)
     t2 = time.perf_counter()
@@ -143,10 +143,11 @@ def drop_inventory(plan, dropped: dict, reason: str) -> None:
             keep_lots.append(lot)
             continue
         for com, m in lot.get("contained", {}).items():
-            if m > 0 and plan.ledger.balance(lot["lot_id"], com) > 0:
-                plan.ledger.transfer(f"reject/{lot['lot_id']}/{com}", lot["lot_id"],
-                                     f"rejected:{sid}", com,
-                                     min(m, plan.ledger.balance(lot["lot_id"], com)))  # fmt: skip
+            b = lot.get("ledger_basis", {}).get(com, com)  # a re-ranked coal keeps its basis
+            if m > 0 and plan.ledger.balance(lot["lot_id"], b) > 0:
+                plan.ledger.transfer(f"reject/{lot['lot_id']}/{b}", lot["lot_id"],
+                                     f"rejected:{sid}", b,
+                                     min(m, plan.ledger.balance(lot["lot_id"], b)))  # fmt: skip
         plan.rejected_inventory.append({
             "system_id": sid, "lot_id": lot["lot_id"], "body_id": lot.get("body_id"),
             "model_id": lot.get("model_id"), "reason": reason,
@@ -163,15 +164,24 @@ def drop_inventory(plan, dropped: dict, reason: str) -> None:
 SHALLOW_WATER_M = 200.0
 
 
-def set_environment(plan, ctx, project) -> None:
-    """Where every system lies (MIN-05/12): land, under ice, shelf or deep sea floor, with
-    the water column and the ice cover separate from the depth below the solid surface."""
-    ice = None
+def _ice_thickness(project) -> np.ndarray | None:
+    """Land ice thickness per hex (m), from the earth-system stage or the biomes."""
     for owner, key in (("earth", "land_ice_thickness_m"), ("biomes", "ice_thickness_m")):
         o = getattr(project, owner, None)
         if o is not None and key in getattr(o, "layers", {}):
-            ice = np.nan_to_num(np.asarray(o.layers[key], float).ravel())
-            break
+            return np.nan_to_num(np.asarray(o.layers[key], float).ravel())
+    return None
+
+
+#: placers are made by today's rivers and beaches; one under an ice sheet was formed in the
+#: ice-free erosion epoch and is now overridden by the ice (TG2-MIN-12)
+PLACER_MODELS = ("PLACER_RIVER", "PLACER_COAST")
+
+
+def set_environment(plan, ctx, project) -> None:
+    """Where every system lies (MIN-05/12): land, under ice, shelf or deep sea floor, with
+    the water column and the ice cover separate from the depth below the solid surface."""
+    ice = _ice_thickness(project)
     lake = None
     hyd = getattr(project, "hydro", None)
     if hyd is not None and "lake_id" in getattr(hyd, "layers", {}):
@@ -198,6 +208,11 @@ def set_environment(plan, ctx, project) -> None:
                                  "mid" if water <= 500.0 else "deep")  # fmt: skip
         s["water_column_m"] = round(water, 1)
         s["ice_cover_m"] = round(ice_m, 1)
+        if env == "subglacial" and s.get("model_id") in PLACER_MODELS:
+            # laid down by the rivers / beaches of the ice-free erosion epoch, now buried by
+            # the ice sheet: a relict placer, not an active one (TG2-MIN-12)
+            s["placer_state"] = "relict_under_ice"
+            s["accessible_at_surface"] = False
         s["depth_below_solid_m"] = s.get("depth_top_m", 0.0)
 
 

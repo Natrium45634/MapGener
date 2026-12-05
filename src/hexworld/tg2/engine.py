@@ -46,6 +46,13 @@ class EngineParams:
     orogen_height_m: float = 1500.0  # higher hexes are young relief: frozen in phase 1
     orogen_uplift_m_yr: float = 5.0e-5  # so are hexes uplifted faster than 0.05 mm/yr
     orogen_buffer_hexes: int = 2
+    # beyond the buffer the platform history fades in over this width (km): the rock
+    # resistance of phase 1 is raised by up to ``orogen_taper_resistance`` (erodibility
+    # x exp(-3 * 1.5) ~ 1 %) at the buffer and falls linearly to nothing. A sharp freeze
+    # boundary left the foreland planed to ~100 m beside an untouched 1.3 km buffer hex: a
+    # straight >1 km step along the mask (world #20, hex 194,413)
+    orogen_taper_km: float = 100.0
+    orogen_taper_resistance: float = 1.5
     paleo_drift_km: float = 1500.0  # 0: the platform history uses today's runoff
     # Latitudinal drift through the climate belts: share of the paleo-runoff taken from the
     # world's zonal land-runoff profile averaged over +-``paleo_lat_drift_km``. A continent
@@ -124,6 +131,25 @@ def _dilate(mask, graph, rings):
     return m
 
 
+def _taper_resistance(resistance, frozen, land, graph, spacing_km, p):
+    """Rock resistance of the platform history: raised in a band outside the frozen
+    orogens, ``orogen_taper_resistance`` at the first ring falling linearly to 0 at
+    ``orogen_taper_km``."""
+    n = frozen.size
+    base = np.full(n, 0.62) if resistance is None else np.asarray(resistance, np.float64)
+    rings = int(np.ceil(max(p.orogen_taper_km, 0.0) / max(spacing_km, 1e-9)))
+    if rings <= 0 or p.orogen_taper_resistance <= 0.0 or not frozen.any():
+        return resistance
+    add = np.zeros(n)
+    m = np.asarray(frozen, bool)
+    for k in range(1, rings + 1):
+        grown = _dilate(m, graph, 1)
+        ring = grown & ~m & land
+        add[ring] = p.orogen_taper_resistance * (1.0 - (k - 1) / rings)
+        m = grown
+    return base + add
+
+
 def _eustatic_history(
     st, graph, border, sea0, frozen, runoff, epei, p, shape, spacing_m, resistance, led, rep
 ):
@@ -193,6 +219,7 @@ def run(
     epei = EP.rate_field(seed, layout, land, coast, crust_age_ma, p.epeirogeny)
     young = land & ((z0 > p.orogen_height_m) | (upl > p.orogen_uplift_m_yr))
     frozen = _dilate(young, graph, p.orogen_buffer_hexes) & land
+    res1 = _taper_resistance(resistance, frozen, land, graph, layout.spacing_km, p)
     st = E.SurfaceState.from_mean(z0, area, p.erosion.valley_fraction)
     st.stiffness = lithosphere_stiffness(crust_age_ma, z0.size, p)
     if sediment_m is not None:
@@ -219,7 +246,7 @@ def run(
         if p.eustatic_fall_m > 0:
             _eustatic_history(
                 st, graph, border, sea, frozen, r_paleo, epei, p, shape, spacing_m,
-                resistance, led1, rep1,
+                res1, led1, rep1,
             )  # fmt: skip
         else:
             p1 = E.with_params(
@@ -230,7 +257,7 @@ def run(
             )
             E.evolve(
                 st, graph, outlet, r_paleo, np.zeros_like(z0), p1, shape, spacing_m,
-                resistance, sea, 0.0, background_uplift_m_yr=epei, frozen=frozen,
+                res1, sea, 0.0, background_uplift_m_yr=epei, frozen=frozen,
                 ledger=led1, report=rep1,
             )  # fmt: skip
     led2 = E.Ledger()

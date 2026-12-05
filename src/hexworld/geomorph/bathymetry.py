@@ -54,6 +54,50 @@ def _neighbours(layout):
     return nbr
 
 
+def _true_offshore_km(layout, hx, hy, cont, query, spacing):
+    """Lower bound of the distance (km) from the hexes ``query`` to continental crust: the
+    nearest hex with ``continentality >= 0`` in the window (edge of its crust ~half a spacing
+    from its centre) or the window edge, whichever is nearer (1 km at least)."""
+    qx, qy = hx[query], hy[query]
+    edge = (
+        np.minimum.reduce([qx - hx.min(), hx.max() - qx, qy - hy.min(), hy.max() - qy])
+        + 0.5 * spacing
+    )
+    land = np.isfinite(cont) & (cont >= 0.0)
+    if land.any():
+        d, _ = cKDTree(np.column_stack([hx[land], hy[land]])).query(np.column_stack([qx, qy]))
+        edge = np.minimum(edge, d - 0.5 * spacing)
+    return np.maximum(edge, 1.0)
+
+
+# steepest mean slope (m per km between hex centres) of the sea floor away from continental
+# crust: ~8.5 deg. Continental slopes and trench inner walls average 2-6 deg (50-100 m/km);
+# a 25 km hex never averages much steeper. Where two plates meet with an ocean floor
+# directly against a continent (the continentality is measured in each plate's own frame, so
+# it does not see the other plate's continent), the floor of the first marine hex could sit
+# 5-7 km below its continental neighbour: a cliff, not a trench
+FLOOR_MAX_SLOPE_M_PER_KM = 150.0
+FLOOR_SLOPE_REACH_KM = 300.0
+
+
+def continental_floor_cap(z, anchor, marine, nbr, spacing_km, sea_level_m):
+    """Lowest allowed sea floor: ``max_j (min(z_j, sea) - G * d_ij)`` over the non-marine
+    hexes ``j`` within ``FLOOR_SLOPE_REACH_KM``, propagated ring by ring over marine hexes
+    (``-inf`` where no anchor is near). Local: the result does not depend on the window
+    beyond the reach."""
+    cap = np.where(anchor, np.minimum(z, sea_level_m), -np.inf)
+    drop = FLOOR_MAX_SLOPE_M_PER_KM * spacing_km
+    ok = nbr >= 0
+    nbc = np.where(ok, nbr, 0)
+    for _ in range(max(1, int(math.ceil(FLOOR_SLOPE_REACH_KM / spacing_km)))):
+        best = np.where(ok, cap[nbc], -np.inf).max(axis=1) - drop
+        new = np.where(marine, np.maximum(cap, best), cap)
+        if np.array_equal(new, cap):
+            break
+        cap = new
+    return np.where(marine, cap, -np.inf)
+
+
 def seamount_types(on_floor, crust_age_ma, volcano_age_ma, summit_now_m, ridge_depth_m, blend):
     """0 none, 1 seamount, 2 guyot, 3 volcanic island (datum = the planation level).
 
@@ -119,6 +163,14 @@ def compose_sea_floor(
         # frame - a world function, so every window and resolution gets the same value
         c_gap = relief_model.continents.continentality(mx[missing], my[missing])
         c_eff[missing] = np.minimum(c_gap, -1.0)
+        # ... but never nearer than the continental crust really is: the plate frame can put
+        # a continent of the reference time under crust that was made at a ridge since (the
+        # continent has drifted away). The axis then got a shelf profile: a shallow strip
+        # along the ridge beside the normal abyss (the "double stripes"). A continent outside
+        # the window cannot be seen, so the window edge bounds the distance too
+        c_eff[missing] = np.minimum(
+            c_eff[missing], -_true_offshore_km(layout, hx, hy, cont, missing, spacing)
+        )
     cont_hex = c_eff >= 0.0
     marine = (c_eff < 0.0) & ~gap_rift
     m = np.nonzero(marine)[0]
@@ -377,6 +429,12 @@ def compose_sea_floor(
     uplift3 = np.clip(flat("uplift_total_m"), 0.0, None)
     residual = residual - arc_w * np.minimum(uplift3, np.clip(residual, 0.0, None))
     z_new = np.where(marine, floor + residual, z3)
+    # no cliff from a continent straight down to the abyss (a trench or a plate seam against
+    # continental crust): the floor keeps at most FLOOR_MAX_SLOPE_M_PER_KM from the crust
+    floor_cap = continental_floor_cap(z_new, ~marine, marine, nbr, spacing, sea_level_m)
+    capped = marine & (z_new < floor_cap)
+    cap_lift = (floor_cap - z_new)[capped]
+    z_new = np.where(capped, floor_cap, z_new)
     # shelf archipelagos on the continental crust below the sea (kept surface + highs)
     shelf = cont_hex & (z_new < sea_level_m - 5.0) & (z_new > sea_level_m - 220.0)
     shelf_hi = shelf_highs(mx, my, z_new, shelf, seed, params.island_amount)
@@ -430,6 +488,8 @@ def compose_sea_floor(
         "ridge_pieces": int(pieces.count),
         "fracture_zone_hexes": int(fz.sum()),
         "trench_axis_hexes": int(trench_axis.sum()),
+        "floor_slope_capped_hexes": int(capped.sum()),
+        "floor_slope_cap_max_lift_m": round(float(cap_lift.max()), 1) if cap_lift.size else 0.0,
         "outer_rise_hexes": int(outer_rise.sum()),
         "plateaus": plateau_rows,
         "margin_hexes": {
