@@ -781,10 +781,16 @@ REGIONAL_HABITATS = ("POLAR_CRYPTOGAM_BARREN",)
 
 
 def classify(project) -> dict:
-    reg = R.load()
     c = gather(project)
     lay = project.layout
     c["_nb"] = neighbours(lay.width, lay.height)
+    return classify_inputs(c)
+
+
+def classify_inputs(c: dict) -> dict:
+    """The classification of gathered inputs ``c`` (``gather`` output plus ``_nb``) - the
+    entry point of the physical test fixtures, which build ``c`` from input quantities."""
+    reg = R.load()
     realm = realms(c)
     preds, aux = predicates(c, realm)
     gates = parent_gates(c, realm)

@@ -251,20 +251,23 @@ def _wonder_index(project):
     return data, None
 
 
+def wonder_title(f: dict) -> str:
+    """Name of a catalogued feature with its kind when the name does not say it."""
+    from .wonders.catalog import TYPE_RU, title
+
+    t = title(f)
+    kind = TYPE_RU.get(f["type"], f["type"])
+    return t if kind.lower() in t.lower() else f"{t} ({kind})"
+
+
 def _wonders_at(project, col, row):
     data, note = _wonder_index(project)
     if data is None:
         return [], [], note
-    from .wonders.catalog import TYPE_RU, title
-
     cat = data["cat"]
     h = int(row) * project.layout.width + int(col)
     feats = cat["features"]
-
-    def label(f):
-        t = title(f)
-        kind = TYPE_RU.get(f["type"], f["type"])
-        return t if kind.lower() in t.lower() else f"{t} ({kind})"
+    label = wonder_title
 
     ids = data["by_hex"].get(h, [])
     inside = [label(feats[i]) for i in sorted(ids, key=lambda i: (not feats[i]["display"], i))]
