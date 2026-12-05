@@ -1,11 +1,19 @@
 """TG2 M1: Erosion & Sediment 2.0 prototype (TZ TG2 §5.4; codex 88, 111-115, 122-125).
 
 Each hex keeps a **sub-hex hypsometry** instead of one height: an interfluve surface
-``z_ridge`` and a valley floor ``z_valley`` that covers the fixed share ``f_v`` of the hex
-(codex 115). The mean surface is ``(1 - f_v) z_ridge + f_v z_valley``; with a fixed
+``z_ridge`` and a valley floor ``z_valley`` that covers the share ``f_v`` of the hex
+(codex 115). The mean surface is ``(1 - f_v) z_ridge + f_v z_valley``; at a given
 ``f_v`` an incision ``dz`` of the valley lowers the mean by ``f_v dz`` and removes the
 volume ``A f_v dz`` (TZ T05: 1000 m of incision at f = 0.08 on 1000 km^2 is 80 m of mean
 and 80 km^3).
+
+``f_v`` is a per-hex state (TG2 M2): it is the hex's place in the Strahler (1952) cycle.
+A freshly incised surface is *young* (narrow valleys, f_v = 0.08, hypsometric integral
+~0.9); the valley sides retreat in parallel and widen the valleys until the interfluves
+become crests (*mature*, f_v = f_max); after that the crests are lowered by creep (*old
+age*). Without this the hex mean never shows the dissection of a plateau: with a fixed
+f_v = 0.08 a 660 m deep valley network moved the mean of a 30 Myr old plateau by ~50 m
+(measured on a 500x300 world against the ETOPO1 reference, docs/TG2_AUDIT.md §10).
 
 One step of length ``dt``:
 
@@ -21,7 +29,12 @@ One step of length ``dt``:
    ``A`` is the discharge-equivalent area ``Q / q_ref`` in m^2; ``K`` therefore has units
    m^(1-2m)/yr. Sediment on the valley floor is taken first and lowers the bedrock
    erodibility by ``exp(-H_s / H*)`` (codex 113). Nothing is cut inside a lake.
-4. **Sub-hex hillslopes**: the interfluve relaxes towards the valley floor by linear creep
+4. **Sub-hex hillslopes**: the valley sides retreat at ``r_s`` (m/yr, scaled by rock
+   resistance and runoff like K): ``df_v/dt = 2 r_s / lambda_v * rel / (rel + h_0)`` with
+   the valley spacing ``lambda_v`` (a physical length, so the result does not depend on the
+   hex size); the rock between the old and the new valley edge (``A df_v rel``) joins the
+   river load. A surface whose relief is filled (< 1 m) starts young again. Then the
+   interfluve relaxes towards the valley floor by linear creep
    over the ridge-to-valley length ``l_h`` (``d(z_r - z_v)/dt = -2 D_h (z_r - z_v) / l_h^2``
    with a physical ``D_h`` in m^2/yr); relief above the threshold ``S_c l_h`` fails at once
    (landslides, codex 90), so in an active belt the mean surface follows the valley
@@ -67,7 +80,12 @@ class Params:
     m_exponent: float = 0.5
     incision_threshold_m_yr: float = 0.0  # E_c
     reference_runoff_mm_yr: float = 300.0  # A = Q / q_ref (legacy v4)
-    valley_fraction: float = 0.08  # f_v, codex 115 example
+    valley_fraction: float = 0.08  # initial f_v of a young surface, codex 115 example
+    # Strahler cycle (M2): parallel retreat of the valley sides widens the valleys
+    slope_retreat_m_yr: float = 5.0e-4  # r_s, 0.5 km/Myr (escarpment retreat order)
+    valley_spacing_m: float = 8000.0  # lambda_v, spacing of the incised valleys
+    max_valley_fraction: float = 0.65  # f_max: the interfluves are crests (maturity)
+    retreat_relief_m: float = 50.0  # h_0: below this relief there is no slope to retreat
     hillslope_d_m2_yr: float = 0.01  # D_h, soil-creep order (not a 25-km effective value)
     hillslope_length_m: float = 1500.0  # l_h, ridge-to-valley distance
     critical_slope: float = 0.6  # S_c (~31 deg): relief above S_c l_h fails (codex 90)
@@ -96,8 +114,12 @@ class SurfaceState:
     z_ridge: np.ndarray
     z_valley: np.ndarray
     sediment_m: np.ndarray  # bulk thickness on the valley floor
-    valley_fraction: float
+    valley_fraction: np.ndarray  # f_v per hex (float accepted, broadcast)
     area_m2: float
+
+    def __post_init__(self):
+        f = np.asarray(self.valley_fraction, dtype=np.float64)
+        self.valley_fraction = np.broadcast_to(f, self.z_ridge.shape).copy()
 
     @property
     def z_mean(self) -> np.ndarray:
@@ -196,7 +218,7 @@ def step(
     """Advance ``state`` by ``dt`` years in place; returns a dict of step diagnostics."""
     n = state.z_ridge.size
     A = state.area_m2
-    f = state.valley_fraction
+    f = state.valley_fraction.copy()  # this step's valley share (incision, deposition)
     sea = np.zeros(n, bool) if sea is None else np.asarray(sea, bool)
     # 1. uplift
     u = np.asarray(uplift_m_yr, dtype=np.float64) * dt
@@ -218,9 +240,8 @@ def step(
     skip = rt.outlet | lake | sea  # no incision: no receiver, under water
     still = lake | sea  # no hillslope / failure only under water; window-edge hexes erode
     # 3. implicit incision with the sediment cover
-    k_rock = p.k_stream * (
-        1.0 if resistance is None else np.exp(3.0 * (0.62 - np.asarray(resistance)))
-    )
+    soft = 1.0 if resistance is None else np.exp(3.0 * (0.62 - np.asarray(resistance)))
+    k_rock = p.k_stream * soft
     # SPACE-like cover: the bedrock is shielded by exp(-H/H*), the loose cover itself is
     # entrained with its own (higher) coefficient; the mix is the effective K of the step
     cover = np.exp(-state.sediment_m / max(p.cover_scale_m, 1e-9))
@@ -243,6 +264,21 @@ def step(
     m_rock = A * f * from_rock * p.rho_rock
     # 4. sub-hex hillslopes (rock from the interfluve into the valley load)
     rel = np.maximum(state.z_ridge - state.z_valley, 0.0)
+    # 4a. Strahler cycle: parallel retreat of the valley sides widens the valleys
+    m_retreat = np.zeros(n)
+    if p.slope_retreat_m_yr > 0 and p.max_valley_fraction > p.valley_fraction:
+        wet = np.clip(np.sqrt(np.maximum(np.asarray(runoff_mm_yr, np.float64), 0.0) / 300.0),
+                      0.2, 2.0)  # fmt: skip
+        rate = 2.0 * p.slope_retreat_m_yr * soft * wet / max(p.valley_spacing_m, 1.0)
+        rate = rate * rel / (rel + max(p.retreat_relief_m, 1e-9))
+        f_new = np.minimum(f + rate * dt, p.max_valley_fraction)
+        f_new = np.where(still, f, np.maximum(f_new, f))
+        df = f_new - f
+        m_retreat = A * df * rel * p.rho_rock
+        # the valley sediment spreads over the wider floor (same volume)
+        state.sediment_m = state.sediment_m * f / f_new
+        state.valley_fraction = f_new
+        f = f_new
     lam = 2.0 * p.hillslope_d_m2_yr / max(p.hillslope_length_m, 1.0) ** 2
     drel = rel * (1.0 - math.exp(-lam * dt))
     # threshold hillslopes: relief above S_c l_h fails into the valley (landslides)
@@ -250,7 +286,7 @@ def step(
     drel = np.maximum(drel, rel - rel_max)
     drel = np.where(still, 0.0, np.maximum(drel, 0.0))
     state.z_ridge = state.z_ridge - drel  # the valley does not rise: the load leaves by river
-    m_hill = A * (1.0 - f) * drel * p.rho_rock
+    m_hill = A * (1.0 - f) * drel * p.rho_rock + m_retreat
     # optional conservative hex-to-hex creep of the mean surface (D_hex, m^2/yr)
     if p.hex_diffusivity_m2_yr > 0:
         _edge_diffusion(state, graph, p.hex_diffusivity_m2_yr, dt, still)
@@ -274,7 +310,8 @@ def step(
     dep = deposited.tolist()
     sea_l = sea.tolist()
     lake_l = lake.tolist()
-    vol_per_kg = 1.0 / (A * f * solid_sed)  # bulk metres of valley fill per kg
+    vol_per_kg = 1.0 / (A * f * solid_sed)  # bulk metres of valley fill per kg, per hex
+    vpk = vol_per_kg.tolist()
     donor_min = [math.inf] * n  # lowest final height of the cells draining into a cell
     for c in rt.order[::-1].tolist():  # upstream first: every donor is final before c
         m = ld[c]
@@ -292,11 +329,11 @@ def step(
             top = min(donor_min[c] - 1e-3, zr_l[c])
             if lake_l[c]:
                 top = min(top, lvl[c])  # a lake fills up to its spill level
-            room = max(top - zl[c], 0.0) / vol_per_kg
+            room = max(top - zl[c], 0.0) / vpk[c]
             put = min(want, room)
             if put > 0.0:
                 dep[c] += put
-                zl[c] += put * vol_per_kg
+                zl[c] += put * vpk[c]
                 m -= put
         ld[c] = 0.0
         ld[r] += m
@@ -305,6 +342,16 @@ def step(
     deposited = np.asarray(dep)
     state.z_valley = np.asarray(zl)
     state.sediment_m = state.sediment_m + deposited * vol_per_kg
+    # a surface whose valleys are filled to the interfluves (a plain, a filled lake) is a
+    # new young surface: f_v back to the initial share at the same mean height
+    flat = (state.z_ridge - state.z_valley < 1.0) & (state.valley_fraction > p.valley_fraction)
+    if flat.any():
+        zm = state.z_mean[flat]
+        sed_vol = state.sediment_m[flat] * state.valley_fraction[flat]
+        state.valley_fraction[flat] = p.valley_fraction
+        state.sediment_m[flat] = sed_vol / p.valley_fraction
+        state.z_ridge[flat] = zm
+        state.z_valley[flat] = zm
     # 6. regional isostasy of the net load change (kg/m^2 of the hex)
     dsig = (deposited - (m_sed + m_rock + m_hill)) / A
     w = np.zeros(n)

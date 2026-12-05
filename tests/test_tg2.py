@@ -119,9 +119,13 @@ def test_t09_ancient_orogen_decays_slower_in_resistant_rock():
 def test_t09_rivers_end_at_sea_surface_not_sea_floor():
     fx = F.orogen(50.0, False)
     fx.z[fx.sea] = -3000.0  # deep sea next to the coast
-    st, _ = _run(fx, 20e6, 40)
+    st, _ = _run(fx, 20e6, 40, flexure_km=0.0)
     land = ~fx.sea
     assert st.z_valley[land].min() >= -1e-6
+    # with isostasy a coastal valley may sink a little under its own deposits, never towards
+    # the sea floor
+    st, _ = _run(fx, 20e6, 40)
+    assert st.z_valley[land].min() > -10.0
 
 
 def test_t11_basin_fill_mass_matches_geometry():
@@ -131,7 +135,7 @@ def test_t11_basin_fill_mass_matches_geometry():
     assert led.deposited_kg > 0
     p = E.Params()
     solid = p.rho_grain * (1.0 - p.porosity)
-    stored = float(np.sum(st.sediment_m) * st.area_m2 * st.valley_fraction * solid)
+    stored = float(np.sum(st.sediment_m * st.valley_fraction) * st.area_m2 * solid)
     assert stored == pytest.approx(led.deposited_kg - led.eroded_sediment_kg, rel=1e-9)
 
 
