@@ -1,0 +1,50 @@
+{
+ "machine": {
+  "cpu_count": 4,
+  "python": "3.13.18",
+  "system": "Linux"
+ },
+ "note": "legacy = full generate() wall time and peak RSS of the process; TG2 = erosion only, on the legacy pre-erosion surface, same steps and duration",
+ "worlds": {
+  "wx200": {
+   "size": "200x150",
+   "spacing_km": 125.0,
+   "legacy_generate_s": 125.7,
+   "legacy_peak_rss_mb": 1732,
+   "legacy_v4_evolution_s": 1.5684,
+   "legacy_v4_climate_s": 50.1344,
+   "tg2_erosion_s": 0.6924605369567871,
+   "tg2_process_peak_rss_mb": 712.734375
+  },
+  "wx500": {
+   "size": "500x300",
+   "spacing_km": 50.0,
+   "legacy_generate_s": 287.0,
+   "legacy_peak_rss_mb": 2226,
+   "legacy_v4_evolution_s": 8.647,
+   "legacy_v4_climate_s": 48.0148,
+   "tg2_erosion_s": 6.11443305015564,
+   "tg2_process_peak_rss_mb": 1269.5625
+  },
+  "lf500": {
+   "size": "500x300",
+   "spacing_km": 50.0,
+   "legacy_generate_s": 197.3,
+   "legacy_peak_rss_mb": 2104,
+   "legacy_v4_evolution_s": 6.525,
+   "legacy_v4_climate_s": 52.1068,
+   "tg2_erosion_s": 4.870336055755615,
+   "tg2_process_peak_rss_mb": 1234.46875
+  },
+  "wx1000": {
+   "size": "1000x800",
+   "spacing_km": 25.0,
+   "legacy_generate_s": 1093.4,
+   "legacy_peak_rss_mb": 6756,
+   "legacy_v4_evolution_s": 47.7834,
+   "legacy_v4_climate_s": 50.9456,
+   "tg2_erosion_s": 39.84033989906311,
+   "tg2_process_peak_rss_mb": 4533.828125
+  }
+ }
+}
