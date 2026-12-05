@@ -144,10 +144,11 @@ def _build(project) -> dict:
         if m.any():
             a = _hex_sum(h[m], area_u[m], n)
             method = "unit_union" if tid in UNIT_COMPLEXES else "overlay_extent"
+            wedge_hex = np.bincount(h[k["aux"]["ice_wedge"] & m], minlength=n) > 0
             for hx in np.flatnonzero(a > 0):
                 extra = None
                 if tid == "POLAR_PATTERNED_GROUND":
-                    wedge = (k["aux"]["ice_wedge"] & m)[h == hx].any()
+                    wedge = wedge_hex[hx]
                     extra = {
                         "subtype": "мерзлотные полигоны"
                         if wedge
@@ -184,10 +185,13 @@ def _build(project) -> dict:
     heat_w = np.nan_to_num(c["geothermal_heat_mw"]) * 1e6
     geo_rows = [code[t] for t in GEO_PARTITION]
     geo_hex = np.unique(h[np.any(elig[geo_rows + [code[t] for t in GEO_OVERLAYS]], axis=0)])
+    by_hex = np.argsort(h, kind="stable")
+    h_sorted = h[by_hex]
     for hx in geo_hex:
         a_heat = physics.heated_area_m2(heat_w[hx])
         a_heat_capped = min(a_heat, land_area[hx]) if land_area[hx] > 0 else 0.0
-        in_hex = h == hx
+        lo, hi = np.searchsorted(h_sorted, [hx, hx + 1])
+        in_hex = by_hex[lo:hi]  # the units of this hex (index array)
         present = [t for t in GEO_PARTITION if elig[code[t]][in_hex].any()]
         loss = 0.0
         if a_heat > 0 and a_heat_capped < a_heat:
@@ -240,7 +244,7 @@ def _build(project) -> dict:
             key=lambda r: (r["status"] != STATUS_ACTUAL, -(r["area_m2"] or 0.0), r["type"])
         )
     bits = np.zeros(n, dtype=np.uint64)
-    for recs in records.values():
+    for hx, recs in records.items():
         for r in recs:
             if r["status"] == STATUS_ACTUAL:
                 bits[hx] |= np.uint64(1) << np.uint64(code[r["type"]])
@@ -260,6 +264,7 @@ def _build(project) -> dict:
             "habitat": k["habitat"],
             "status": k["status"],
             "reason": k["reason"],
+            "hex": h,
         },
         "geothermal_heat_w": heat_w,
     }

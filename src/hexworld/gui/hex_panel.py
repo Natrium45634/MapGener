@@ -29,6 +29,9 @@ _COLLAPSED = {"months", "raw"}
 #: every section of the report: key -> title (the order of the chooser)
 SECTION_TITLES = {
     "place": "Положение",
+    "geo_place": "Расположение",
+    "geo_objects": "Географические объекты",
+    "subbiomes": "Подбиомы и локальные среды",
     "relief": "Рельеф",
     "climate": "Климат",
     "months": "По месяцам",
@@ -52,6 +55,9 @@ SECTION_TITLES = {
 }
 #: shown by default; the rest is technical and opens from «Все данные…» or the chooser
 DEFAULT_SHOWN = {
+    "geo_place",
+    "geo_objects",
+    "subbiomes",
     "relief",
     "climate",
     "water",
@@ -67,11 +73,20 @@ DEFAULT_SHOWN = {
 }
 
 
+#: the sections a choice saved before 6.1.5 knew about
+SECTIONS_BEFORE_615 = frozenset(SECTION_TITLES) - {"geo_place", "geo_objects", "subbiomes"}
+
+
 def shown_sections() -> set:
     from .. import saved_worlds as sw
 
     prefs = sw.load_prefs()
-    return set(prefs["hex_sections"]) if "hex_sections" in prefs else set(DEFAULT_SHOWN)
+    if "hex_sections" not in prefs:
+        return set(DEFAULT_SHOWN)
+    # sections added after the user saved a choice are shown by default (the choice only
+    # covers the sections that existed when it was made)
+    seen = set(prefs.get("hex_sections_seen", SECTIONS_BEFORE_615))
+    return set(prefs["hex_sections"]) | (DEFAULT_SHOWN - seen)
 
 
 def set_shown_sections(keys) -> None:
@@ -79,6 +94,7 @@ def set_shown_sections(keys) -> None:
 
     prefs = sw.load_prefs()
     prefs["hex_sections"] = sorted(keys)
+    prefs["hex_sections_seen"] = sorted(SECTION_TITLES)
     sw.save_prefs(prefs)
 
 

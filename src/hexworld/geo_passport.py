@@ -1,0 +1,369 @@
+"""Geographic passport of one hex (TZ 6.1.5 §10): three blocks of the main hex panel.
+
+* «Расположение» - where the hex is: landmass, ocean / sea, lake, mountain system, river
+  basin, plate, natural regions L1/L3/L5 (from the cached 6.1 atlas only), polar circle.
+* «Географические объекты» - what is in the hex (river, lake, volcano, catalogued wonders
+  whose support contains the hex) and, separately, what is only nearby (point wonders
+  within two hex spacings) - a nearby object is never presented as being in the hex.
+* «Подбиомы и локальные среды» - the parent 5.0 biome and the 6.1.5 sub-biome records
+  of the hex: actual ones with their area (or "area unknown"), potential ones, and the
+  types left unresolved for lack of input.
+
+Qt-free and read-only; every value comes from an existing owner (names, hydrography,
+wonder catalogue, sub-biome catalogue). Nothing is invented when an owner is absent: the
+row says so instead.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+POLAR_CIRCLE_DEG = 66.56
+#: a world this small builds the wonder catalogue on the first click (about a second);
+#: larger worlds use the catalogue only once the «Чудеса природы» tab has built it
+WONDER_BUILD_ON_CLICK_MAX_HEX = 120_000
+NEAR_HEXES = 2.0
+
+AREA_METHOD_RU = {
+    "unit_partition": "доля участков рельефа",
+    "overlay_extent": "наложение на участки",
+    "unit_union": "комплекс участков",
+    "strip_L_x_w": "полоса L×w",
+    "heat_budget_equal_split": "тепловой бюджет поля",
+    "overlay_heat_extent": "наложение в зоне прогрева",
+    "union_of_heated_patches": "объединение прогретых пятен",
+    "unknown": "площадь не определена",
+    "not_counted": "не учитывается в площади",
+}
+
+
+def _n(v: float) -> str:
+    return f"{v:,.0f}".replace(",", " ")
+
+
+def _area_text(a_m2, hex_m2) -> str:
+    """Area and its share of the whole hex (f_patch = A / A_hex, N01); an overlay on ice
+    and a habitat on land are compared on the same footing."""
+    if a_m2 is None:
+        return "площадь не определена"
+    km2 = a_m2 / 1e6
+    if km2 >= 1:
+        km = f"{_n(km2)} км²"
+    elif km2 >= 0.01:
+        km = f"{km2:.2f} км²".replace(".", ",")
+    else:
+        km = "< 0,01 км²"
+    if hex_m2 and hex_m2 > 0:
+        share = 100.0 * a_m2 / hex_m2
+        km += f" ({share:.0f} % гекса)" if share >= 1 else " (< 1 % гекса)"
+    return km
+
+
+# -- «Расположение» ------------------------------------------------------------------------
+def place_rows(project, col: int, row: int, info: dict) -> list[tuple[str, str]]:
+    from . import hex_report as hr
+    from . import names
+
+    p = project
+    rows: list[tuple[str, str]] = []
+    land = bool(info.get("land_mask"))
+    lm = hr._landmass(p, info)
+    if lm:
+        rows.append(("Материк / остров", lm))
+    fn = _feature_names(p)
+    if info.get("ocean_mask") or (not land and info.get("lake_id", -1) < 0):
+        sea = _nearest_water_label(p, info)
+        if sea:
+            rows.append(("Акватория", sea))
+    lake = info.get("lake_id", -1)
+    if lake is not None and lake >= 0:
+        nm = fn.get("lake", {}).get(int(lake))
+        rows.append(("Озеро", f"оз. {names.ru(nm)}" if nm else f"безымянное озеро № {lake}"))
+    sid = info.get("mountain_system_id", -1)
+    if sid is not None and sid >= 0:
+        nm = fn.get("mountains", {}).get(int(sid))
+        rows.append(("Горная система", names.ru(nm) if nm else hr._mountain_system(p, sid)))
+    basin = info.get("basin_id", -1)
+    if land and basin is not None and basin >= 0:
+        rows.append(("Речной бассейн", _basin_title(p, int(basin), info)))
+    if "plate_id" in info:
+        try:
+            rows.append(("Литосферная плита", p.plate(info["plate_id"])["name"]))
+        except (IndexError, KeyError, TypeError):
+            pass
+    rows += _regions(p, col, row)
+    lat = info.get("latitude_deg")
+    if lat is not None and abs(lat) >= POLAR_CIRCLE_DEG:
+        rows.append(("Полярный круг", "за северным" if lat > 0 else "за южным"))
+    return rows
+
+
+def _feature_names(project) -> dict:
+    try:
+        from . import names
+
+        return names.feature_names(project)
+    except Exception:  # noqa: BLE001 - names need the hydro stage; absent before it
+        return {}
+
+
+def _nearest_water_label(project, info) -> str | None:
+    """The named ocean / sea whose label circle contains the hex, else the nearest one
+    (its distance is given, so a far label is never passed off as the water body)."""
+    from . import names
+
+    try:
+        labels = [x for x in names.place_labels(project) if x.kind in ("ocean", "sea")]
+    except Exception:  # noqa: BLE001
+        return None
+    if not labels:
+        return None
+    x, y = info["x_km"], info["y_km"]
+    best = min(labels, key=lambda lab: (lab.x_km - x) ** 2 + (lab.y_km - y) ** 2)
+    d = ((best.x_km - x) ** 2 + (best.y_km - y) ** 2) ** 0.5
+    kind = "океан" if best.kind == "ocean" else "море"
+    name = f"{kind} {names.ru(best.name)}"
+    return name if d <= 0.5 * best.size_km else f"{name} (ближайшее название, {_n(d)} км)"
+
+
+def _basin_title(project, basin: int, info: dict) -> str:
+    names_by_basin = _basin_names(project)
+    endo = " (бессточный)" if info.get("endorheic_mask") else ""
+    nm = names_by_basin.get(basin)
+    return f"бассейн р. {nm}{endo}" if nm else f"№ {basin}{endo}"
+
+
+def _basin_names(project) -> dict:
+    """basin id -> the name of the main river of the basin (the named river with the
+    largest discharge), cached on the project."""
+    cached = getattr(project, "_basin_river_names", None)
+    if cached is not None:
+        return cached
+    out: dict = {}
+    try:
+        from . import names
+        from .hydrography import get_hydrography
+
+        hg = get_hydrography(project)
+        H = project.hydro.layers
+        basin = np.asarray(H["basin_id"]).ravel()
+        q = np.asarray(H["discharge_m3_s"], dtype=np.float64).ravel()
+        reach = np.asarray(hg.reach_of_cell)
+        cells = np.flatnonzero(reach >= 0)
+        order = cells[np.argsort(-q[cells], kind="stable")]
+        seen: set = set()
+        for c in order:
+            b = int(basin[c])
+            if b < 0 or b in seen:
+                continue
+            k = int(hg.reaches[int(reach[c])]["river"])
+            j, nm = k, None
+            while j >= 0 and not nm:
+                nm = hg.display_name(j)
+                j = hg.rivers[j]["parent"]
+            if nm:
+                out[b] = names.ru(nm)
+                seen.add(b)
+    except Exception:  # noqa: BLE001 - no hydrography: basins stay numbered
+        out = {}
+    try:
+        project._basin_river_names = out
+    except AttributeError:
+        pass
+    return out
+
+
+def _regions(project, col, row) -> list[tuple[str, str]]:
+    cache = getattr(project, "_landscape_atlas", None) or {}
+    atlas = next((a for k, a in cache.items() if k[0] == "actual"), None)
+    if atlas is None:
+        return [("Природный район", "атлас 6.1 не рассчитан (вкладка «Районирование»)")]
+    from .landscape.passport import LEVEL_RU, region_title
+
+    h = int(row) * project.layout.width + int(col)
+    out = []
+    for realm in ("land", "inland_water", "marine"):
+        lab = atlas.regions.get("labels", {}).get(realm, {})
+        for lv in (1, 3, 5):
+            if lv in lab and lab[lv][h] >= 0:
+                rec = atlas.regions["levels"][lv]["records"][int(lab[lv][h])]
+                out.append((f"L{lv} {LEVEL_RU[lv]}", region_title(atlas, rec)))
+    return out
+
+
+# -- «Географические объекты» ------------------------------------------------------------
+def object_rows(project, col: int, row: int, info: dict) -> list[tuple[str, str]]:
+    from . import hex_report as hr
+    from . import names
+
+    p = project
+    rows: list[tuple[str, str]] = []
+    if info.get("river_mask"):
+        try:
+            nm = names.river_name_at(p, col, row)
+        except Exception:  # noqa: BLE001
+            nm = None
+        rows.append(("Река", f"р. {nm}" if nm else "безымянная малая река"))
+    vid = info.get("volcano_id", -1)
+    if vid is not None and vid >= 0:
+        rows.append(("Вулкан", hr._volcano(p, vid, info)))
+    inside, near, note = _wonders_at(p, col, row)
+    for t in inside[:8]:
+        rows.append(("В гексе", t))
+    if len(inside) > 8:
+        rows.append(("В гексе", f"и ещё {len(inside) - 8}"))
+    for t in near[:5]:
+        rows.append(("Рядом (не в гексе)", t))
+    if note:
+        rows.append(("Чудеса природы", note))
+    return rows
+
+
+def _wonder_index(project):
+    cat = getattr(project, "_wonder_catalog", None)
+    if cat is None:
+        n = project.layout.width * project.layout.height
+        if n > WONDER_BUILD_ON_CLICK_MAX_HEX:
+            return None, "каталог ещё не построен (вкладка «Чудеса природы»)"
+        try:
+            from .wonders.catalog import build
+
+            cat = build(project)
+        except Exception as exc:  # noqa: BLE001 - the passport never fails on a click
+            return None, f"каталог недоступен: {type(exc).__name__}"
+    idx = getattr(project, "_wonder_hex_index", None)
+    if idx is not None and idx[0] is cat:
+        return idx[1], None
+    by_hex: dict = {}
+    pts = []
+    for i, f in enumerate(cat["features"]):
+        if f["status"] != "actual":
+            continue
+        for hx in np.asarray(f["hexes"]).ravel().tolist():
+            by_hex.setdefault(int(hx), []).append(i)
+        if f["support"] == "point":
+            pts.append(i)
+    data = {"cat": cat, "by_hex": by_hex, "points": pts}
+    try:
+        project._wonder_hex_index = (cat, data)
+    except AttributeError:
+        pass
+    return data, None
+
+
+def _wonders_at(project, col, row):
+    data, note = _wonder_index(project)
+    if data is None:
+        return [], [], note
+    from .wonders.catalog import TYPE_RU, title
+
+    cat = data["cat"]
+    h = int(row) * project.layout.width + int(col)
+    feats = cat["features"]
+
+    def label(f):
+        t = title(f)
+        kind = TYPE_RU.get(f["type"], f["type"])
+        return t if kind.lower() in t.lower() else f"{t} ({kind})"
+
+    ids = data["by_hex"].get(h, [])
+    inside = [label(feats[i]) for i in sorted(ids, key=lambda i: (not feats[i]["display"], i))]
+    x, y = project.layout.center(col, row)
+    lim = NEAR_HEXES * project.layout.spacing_km
+    near = []
+    for i in data["points"]:
+        if i in ids:
+            continue
+        f = feats[i]
+        d = ((f["x_km"] - float(x)) ** 2 + (f["y_km"] - float(y)) ** 2) ** 0.5
+        if d <= lim:
+            near.append((d, f"{label(f)}, {_n(d)} км"))
+    near.sort()
+    return inside, [t for _d, t in near], None
+
+
+# -- «Подбиомы и локальные среды» ----------------------------------------------------------
+def subbiome_rows(project, col: int, row: int) -> list[tuple[str, str]]:
+    if getattr(project, "biomes", None) is None:
+        return []
+    from .biomes.registry import BIOMES
+    from .subbiomes import registry as R
+    from .subbiomes.catalog import MIXED, STATUS_ACTUAL, build
+
+    try:
+        cat = build(project)
+    except Exception as exc:  # noqa: BLE001
+        return [("Подбиомы", f"не рассчитаны: {type(exc).__name__}: {exc}")]
+    w = project.layout.width
+    h = int(row) * w + int(col)
+    rows: list[tuple[str, str]] = []
+    parent = int(project.biomes.layers["dominant_land_biome"].ravel()[h])
+    if parent > 0:
+        rows.append(("Родительский биом (5.0)", BIOMES[parent].ru))
+    hex_m2 = float(project.layout.hex_area_km2) * 1e6
+    recs = cat["records"].get(h, [])
+    names = {t["id"]: t["name_ru"] for t in R.types()}
+    disp = int(cat["display"][h])
+    if disp == MIXED:
+        lead = R.by_code(int(cat["lead"][h]))
+        lead_txt = f"; ведущий — {lead['name_ru']}" if lead else ""
+        rows.append(("Класс на карте", f"смешанный гекс (нет класса ≥ 55 % суши){lead_txt}"))
+    elif disp > 0:
+        rows.append(("Класс на карте", R.by_code(disp)["name_ru"]))
+    act = [r for r in recs if r["status"] == STATUS_ACTUAL]
+    pot = [r for r in recs if r["status"] != STATUS_ACTUAL]
+    for r in act[:10]:
+        txt = _area_text(r["area_m2"], hex_m2)
+        extra = []
+        if r.get("subtype"):
+            extra.append(str(r["subtype"]))
+        if r.get("heat_w"):
+            extra.append(f"тепло {r['heat_w'] / 1e6:.1f} МВт")
+        if r.get("chemistry") and r["chemistry"] != "unknown":
+            extra.append(f"химия {r['chemistry']}")
+        method = AREA_METHOD_RU.get(r["area_method"], r["area_method"])
+        if r["area_m2"] is not None:
+            extra.append(method)
+        if r.get("quality") == "proxy":
+            extra.append("оценка-прокси")
+        tail = f" — {'; '.join(extra)}" if extra else ""
+        rows.append((names.get(r["type"], r["type"]), txt + tail))
+    if len(act) > 10:
+        rows.append(("Ещё", f"{len(act) - 10} записей"))
+    if pot:
+        rows.append(
+            (
+                "Потенциально (условия есть, присутствие не доказано)",
+                ", ".join(names.get(r["type"], r["type"]) for r in pot[:6]),
+            )
+        )
+    unres = _unresolved(cat, h, {r["type"] for r in recs})
+    if unres:
+        rows.append(("Нет входных данных", "; ".join(unres[:4])))
+    if not act and not pot and parent > 0:
+        rows.append(("Подтипы 6.1.5", "нет: условия ни одного типа каталога не выполнены"))
+    return rows
+
+
+def _unresolved(cat, h: int, have: set) -> list[str]:
+    from .subbiomes import registry as R
+    from .subbiomes.classify import PREDICATE_SOURCES
+
+    U = cat["unit"]
+    units = np.flatnonzero(U["hex"] == h)
+    if units.size == 0:
+        return []
+    out = []
+    for ti, row in enumerate(R.types()):
+        if row["id"] in have:
+            continue
+        st = U["status"][ti, units]
+        if not (st == R.UNRESOLVED).any():
+            continue
+        rs = U["reason"][ti, units][st == R.UNRESOLVED]
+        names_ = R.reason_names(row)
+        why = names_[int(np.bincount(rs[rs >= 0]).argmax())] if (rs >= 0).any() else "?"
+        src = PREDICATE_SOURCES.get(why)
+        hint = f" ({src[0]})" if src else ""
+        out.append(f"{row['name_ru']}: {why}{hint}")
+    return out

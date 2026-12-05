@@ -3565,12 +3565,28 @@ def _render_biomes(project: Project, mode: str, overlays: frozenset) -> np.ndarr
         off = project.biomes.fractions["offsets"]
         n = np.diff(off).reshape(B["realm"].shape).astype(float)
         return _finish_bio(project, _ramp_rgb(n, 1.0, 6.0), n > 0, overlays)
+    if mode.startswith("sub_"):
+        from .subbiomes import views615
+
+        return views615.render(project, mode, overlays)
     raise KeyError(f"Unknown mode {mode!r} of view 'biomes'")
+
+
+def _vectors_biomes(project: Project, mode: str, overlays: frozenset) -> list:
+    if not mode.startswith("sub_"):
+        return []
+    from .subbiomes import views615
+
+    return views615.vectors(project, mode, overlays)
 
 
 def _legend_biomes(project: Project, mode: str) -> list[LegendItem]:
     from .biomes.registry import BIOMES, FAMILIES
 
+    if mode.startswith("sub_"):
+        from .subbiomes import views615
+
+        return views615.legend(project, mode)
     b = project.biomes
     lo, hi = tuple(render.ramp(np.array(0.0))), tuple(render.ramp(np.array(1.0)))
     note = LegendItem(
@@ -3977,11 +3993,17 @@ register_view(
             Option("dominant_land", "Преобладающий биом суши"),
             Option("family", "Группы биомов"),
             Option("diversity", "Число классов в гексе"),
+            Option("sub_surface", "Подбиомы поверхности"),
+            Option("sub_local", "Локальные экосистемы"),
+            Option("sub_geo", "Геотермальные зоны"),
+            Option("sub_cryo", "Мерзлота и лёд"),
         ),
-        overlays=_V50_OVERLAYS,
-        note="Потенциальная растительность по участкам рельефа; состав гекса — по щелчку",
+        overlays=_V50_OVERLAYS + (Option("sub_potential", "Потенциальные подтипы (пустые)"),),
+        note="Потенциальная растительность по участкам рельефа; состав гекса — по щелчку. "
+        "Подбиомы 6.1.5 — производные метки поверх биомов",
         render=_render_biomes,
         legend=_legend_biomes,
+        vectors=_vectors_biomes,
     )
 )
 register_view(

@@ -236,6 +236,7 @@ def hex_report(project: Project, col: int, row: int) -> HexReport:
         if block is not None and block >= 0:
             s.add("Континентальный блок", p.geo.blocks[block]["name"])
     sections.append(s)
+    _geo_passport_sections(p, col, row, info, sections)
 
     # -- relief --------------------------------------------------------------------------------
     s = Section("relief", "Рельеф (высоты над уровнем моря)")
@@ -887,6 +888,26 @@ def _biosphere_section(project, col, row, sections) -> None:
         s.add("Возобновляемые ресурсы", "; ".join(parts) + " (потенциал, не добыча)")
     s.add("Качество", f"история {rep['quality']}; параметры предварительные; аналоги — не виды")
     sections.append(s)
+
+
+def _geo_passport_sections(project, col, row, info, sections) -> None:
+    """TZ 6.1.5 §10: «Расположение», «Географические объекты», «Подбиомы и локальные
+    среды» right under the position block; a failing owner never breaks the panel."""
+    from . import geo_passport as gp
+
+    for key, title, fn in (
+        ("geo_place", "Расположение", lambda: gp.place_rows(project, col, row, info)),
+        ("geo_objects", "Географические объекты", lambda: gp.object_rows(project, col, row, info)),
+        ("subbiomes", "Подбиомы и локальные среды", lambda: gp.subbiome_rows(project, col, row)),
+    ):
+        s = Section(key, title)
+        try:
+            rows = fn()
+        except Exception as exc:  # noqa: BLE001 - the passport is a convenience
+            rows = [("Ошибка", f"{type(exc).__name__}: {exc}")]
+        for label, value in rows:
+            s.add(label, value)
+        sections.append(s)
 
 
 def _landscape_section(project, col, row, sections) -> None:
