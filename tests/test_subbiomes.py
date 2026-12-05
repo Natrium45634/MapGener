@@ -404,6 +404,35 @@ def test_T21_debris_on_ice_is_not_exposed_moraine():
     assert int(k["status"][k["code"]["POLAR_MORAINE_DESERT"], CENTRE]) == R.INELIGIBLE
 
 
+def test_debris_on_rocky_ablating_ice_cap_margin():
+    """Debris cover is not only a valley-glacier feature: a rocky ablating ice-cap margin
+    qualifies; a clean ice-sheet interior does not (seed run: the old form==1 gate made the
+    type absent on every seed)."""
+    margin = make_c(dict(ICE, ice_form=2, balance_u=-100.0, terrain_rocky_fraction=0.5))
+    st, _ = status_of(margin, "ICE_DEBRIS_COVER")
+    assert st == R.ELIGIBLE
+    interior = make_c(None, **dict(ICE, ice_form=3, balance_u=-100.0,
+                                   terrain_rocky_fraction=0.05))  # fmt: skip
+    st, _ = status_of(interior, "ICE_DEBRIS_COVER")
+    assert st == R.INELIGIBLE
+    accumulating = make_c(dict(ICE, ice_form=2, balance_u=100.0, terrain_rocky_fraction=0.5))
+    st, _ = status_of(accumulating, "ICE_DEBRIS_COVER")
+    assert st != R.ELIGIBLE
+
+
+def test_hot_spring_pool_on_land_spring_unit():
+    """A hot-spring pool is a sub-hex patch of a land unit fed by a 5.1 hot spring, not a
+    mapped lake; its area stays unknown (a mark, never a fill)."""
+    k = C.classify_inputs(make_c(dict(GEO, precipitation_mm_yr=400.0)))
+    assert int(k["realm"][CENTRE]) == C.REALM_CODE["ice_free_land"]
+    assert int(k["status"][k["code"]["GEO_HOT_SPRING_POOL"], CENTRE]) == R.ELIGIBLE
+    dry = C.classify_inputs(make_c(dict(GEO, precipitation_mm_yr=100.0)))
+    assert int(dry["status"][dry["code"]["GEO_HOT_SPRING_POOL"], CENTRE]) != R.ELIGIBLE
+    from hexworld.subbiomes.catalog import UNKNOWN_AREA_LOCAL
+
+    assert "GEO_HOT_SPRING_POOL" in UNKNOWN_AREA_LOCAL
+
+
 def test_T22_nunatak_needs_real_ice_around():
     world, centre = POSITIVE["POLAR_NUNATAK_PATCH"]
     st, _ = status_of(make_c(centre), "POLAR_NUNATAK_PATCH")  # rock, no ice around

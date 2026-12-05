@@ -1085,6 +1085,7 @@
       "origin": "geothermal",
       "axis": "habitat",
       "realm_any": [
+        "ice_free_land",
         "inland_water"
       ],
       "parent_gate": "any",

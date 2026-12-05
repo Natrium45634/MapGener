@@ -223,7 +223,7 @@ PREDICATE_SOURCES = {
     "glacier_present": ("unit realm", "grounded_ice", "derived"),
     "debris_on_ice": (
         "ice_form, terrain_rocky_fraction, slope_deg, cryo balance",
-        "ablating mountain glacier under rocky slopes",
+        "ablating mountain glacier under rocky slopes, or a rocky ablating ice-cap/sheet margin",
         "proxy",
     ),
     "persistent_exposed_ice": ("cryo balance, firn SWE", "balance < 0 and firn < 100 mm", "proxy"),
@@ -650,8 +650,12 @@ def predicates(c, realm) -> tuple[dict, dict]:
     form = H["ice_form"]
     p["glacier_present"] = _tri(ice)
     rocky = np.nan_to_num(H["terrain_rocky_fraction"])
+    # a debris mantle needs ablation and a rock supply: the rock walls of a valley glacier,
+    # or the rocky margin of an ice cap / sheet where moraine and nunatak debris melt out
+    mountain_debris = (form == 1) & ((rocky >= 0.3) | (slope >= 15.0))
+    margin_debris = np.isin(form, (2, 3)) & (rocky >= 0.3) & (ice_ring < 0.95)
     p["debris_on_ice"] = _tri(
-        ice & (form == 1) & (bal < 0) & ((rocky >= 0.3) | (slope >= 15.0)),
+        ice & (bal < 0) & (mountain_debris | margin_debris),
         ~ice | ((form == 3) & (rocky < 0.1)),
     )
     p["persistent_exposed_ice"] = _tri(ice & (bal < 0) & (c["firn_u"] < 100.0), ~ice | (bal > 0))
