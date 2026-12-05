@@ -1,9 +1,9 @@
 """Version identifiers written into every saved project."""
 
 #: Version of the application people install (installer, window title, «О программе»).
-PRODUCT_VERSION = "1.17.0"
+PRODUCT_VERSION = "1.18.0"
 #: Version of the generator algorithms and data format (internal history 1.0 … 5.x).
-GENERATOR_VERSION = "5.18.0"
+GENERATOR_VERSION = "5.19.0"
 #: Bumped whenever a change alters generated geology for the same seed + config.
 ALGORITHM_VERSION = "tectonics-1"
 #: Seed -> stream derivation and raw number generation scheme.
@@ -42,3 +42,5 @@ EARTH_ALGORITHM_VERSION = "hexworld-earth-2"
 #: v5.4 atmosphere: monthly circulation normals, moisture transport, ITCZ, monsoons, storm
 #: climatology, synthetic weather year.
 ATMOSPHERE_ALGORITHM_VERSION = "hexworld-atmosphere-5.4.1"
+#: TZ 6.1.5 derived sub-biome classification (read-only; never saved, recomputed on load).
+SUBBIOMES_RULE_VERSION = "subbiomes_rules_v1"

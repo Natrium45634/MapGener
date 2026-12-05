@@ -7,6 +7,8 @@ import pytest
 os.environ.setdefault("HEXWORLD_DATA_DIR", tempfile.mkdtemp(prefix="hexworld-test-"))
 # never ask for the generation-log folder in a GUI test
 os.environ.setdefault("HEXWORLD_NO_GENLOG_PROMPT", "1")
+# no background warm-up threads in GUI tests (one test switches it on and waits for it)
+os.environ.setdefault("HEXWORLD_NO_WARMUP", "1")
 
 from hexworld import Config, generate  # noqa: E402
 from hexworld.config import ContinentParams, HistoryParams  # noqa: E402

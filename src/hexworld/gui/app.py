@@ -158,6 +158,30 @@ class _GenLogJob(QThread):
             self.written.emit("", repr(exc)[:300])
 
 
+class _WarmJob(QThread):
+    """Builds the derived read-only caches of a new world off the GUI thread (TZ 6.1.5:
+    the sub-biome catalogue and the river network), so the first click on a large map
+    does not wait for them. A click that comes first builds them itself (same result)."""
+
+    def __init__(self, project, parent=None):
+        super().__init__(parent)
+        self._project = project
+
+    def run(self):
+        project, self._project = self._project, None
+        try:
+            if getattr(project, "biomes", None) is not None:
+                from ..subbiomes.catalog import build
+
+                build(project)
+            if getattr(project, "hydro", None) is not None:
+                from ..hydrography import get_hydrography
+
+                get_hydrography(project)
+        except Exception:  # noqa: BLE001 - a warm-up never fails the app; the click retries
+            pass
+
+
 def _season_name(code) -> str:
     names = ("декабрь–февраль", "март–май", "июнь–август", "сентябрь–ноябрь")
     try:
@@ -1795,6 +1819,16 @@ class MainWindow(QMainWindow):
         else:
             sw.set_generation_log_dir(None)
 
+    def _warm_caches(self, project) -> None:
+        if os.environ.get("HEXWORLD_NO_WARMUP"):
+            return
+        jobs = [j for j in getattr(self, "_warm_jobs", []) if j.isRunning()]
+        job = _WarmJob(project, self)
+        job.finished.connect(job.deleteLater)
+        jobs.append(job)
+        self._warm_jobs = jobs
+        job.start(QThread.LowPriority)
+
     def _write_generation_log(self, project, recorder, through):
         from .. import saved_worlds as sw
 
@@ -1945,6 +1979,7 @@ class MainWindow(QMainWindow):
 
     def _show_project(self, project: Project, message: str, sync_form: bool = False):
         self.project = project
+        self._warm_caches(project)
         self._river_click = None  # reach ids belong to the previous world
         self.river_dock.hide()
         if sync_form:
@@ -2720,6 +2755,9 @@ class MainWindow(QMainWindow):
         if self._worker is not None and self._worker.isRunning():
             self._worker.cancel()
             self._worker.wait()
+        for job in getattr(self, "_warm_jobs", []):
+            if job.isRunning():
+                job.wait()  # a few seconds at most; a child QThread must not outlive us
         super().closeEvent(event)
 
 

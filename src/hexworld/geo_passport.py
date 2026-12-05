@@ -68,17 +68,35 @@ def place_rows(project, col: int, row: int, info: dict) -> list[tuple[str, str]]
     rows: list[tuple[str, str]] = []
     land = bool(info.get("land_mask"))
     lm = hr._landmass(p, info)
+    lake = info.get("lake_id", -1)
+    is_lake = lake is not None and lake >= 0
+    marine = bool(info.get("ocean_mask")) or (not land and not is_lake)
     if lm:
         rows.append(("Материк / остров", lm))
+    shares = _realm_shares(p, col, row)
+    if not lm and marine:
+        part_land = shares is not None and "суша" in shares
+        rows.append(
+            (
+                "Материк / остров",
+                "не определён: часть суши гекса не отнесена к массиву суши модели"
+                if part_land
+                else "не применимо (открытая вода)",
+            )
+        )
+    if shares:
+        rows.append(("Состав гекса", shares))
     fn = _feature_names(p)
-    if info.get("ocean_mask") or (not land and info.get("lake_id", -1) < 0):
-        sea = _nearest_water_label(p, info)
-        if sea:
-            rows.append(("Акватория", sea))
-    lake = info.get("lake_id", -1)
-    if lake is not None and lake >= 0:
+    if marine:
+        rows.append(("Акватория", _water_label(p, info)))
+    if is_lake:
         nm = fn.get("lake", {}).get(int(lake))
-        rows.append(("Озеро", f"оз. {names.ru(nm)}" if nm else f"безымянное озеро № {lake}"))
+        below = info.get("lake_surface_level_m")
+        sea = info.get("sea_level_m", 0.0)
+        tail = " (ниже уровня океана, не океан)" if below is not None and below < sea else ""
+        rows.append(
+            ("Озеро", (f"оз. {names.ru(nm)}" if nm else f"Без названия (ID {lake})") + tail)
+        )
     sid = info.get("mountain_system_id", -1)
     if sid is not None and sid >= 0:
         nm = fn.get("mountains", {}).get(int(sid))
@@ -107,23 +125,61 @@ def _feature_names(project) -> dict:
         return {}
 
 
-def _nearest_water_label(project, info) -> str | None:
-    """The named ocean / sea whose label circle contains the hex, else the nearest one
-    (its distance is given, so a far label is never passed off as the water body)."""
+def _water_label(project, info) -> str:
+    """The named ocean / sea whose label area holds the hex. The generator has no
+    water-body hierarchy, so a hex outside every label area is "not defined"; the nearest
+    label is given only as a reference with its distance, never as the membership."""
     from . import names
 
     try:
         labels = [x for x in names.place_labels(project) if x.kind in ("ocean", "sea")]
     except Exception:  # noqa: BLE001
-        return None
+        labels = []
     if not labels:
-        return None
+        return "не определена (названия акваторий не рассчитаны)"
     x, y = info["x_km"], info["y_km"]
     best = min(labels, key=lambda lab: (lab.x_km - x) ** 2 + (lab.y_km - y) ** 2)
     d = ((best.x_km - x) ** 2 + (best.y_km - y) ** 2) ** 0.5
-    kind = "океан" if best.kind == "ocean" else "море"
-    name = f"{kind} {names.ru(best.name)}"
-    return name if d <= 0.5 * best.size_km else f"{name} (ближайшее название, {_n(d)} км)"
+    name = f"{'океан' if best.kind == 'ocean' else 'море'} {names.ru(best.name)}"
+    if d <= 0.5 * best.size_km:
+        return name
+    return f"без названия (ближайшая подпись: {name}, {_n(d)} км — не принадлежность)"
+
+
+def _realm_shares(project, col, row) -> str | None:
+    """Shares of the hex area by realm from the 5.0 relief units: a coastal hex shows both
+    its land and its water (and grounded ice) instead of one label."""
+    try:
+        from .subbiomes.catalog import build
+        from .subbiomes.classify import REALM_CODE
+
+        cat = build(project)
+    except Exception:  # noqa: BLE001
+        return None
+    U = cat["unit"]
+    h = int(row) * project.layout.width + int(col)
+    units = np.flatnonzero(U["hex"] == h)
+    if units.size == 0:
+        return None
+    w = np.asarray(project.biomes.units["unit_weight_hex"], dtype=np.float64)[units]
+    tot = w.sum()
+    if tot <= 0:
+        return None
+    titles = {
+        "ice_free_land": "суша",
+        "grounded_ice": "лёд на суше",
+        "inland_water": "внутренние воды",
+        "marine_water": "море",
+        "floating_ice_shelf": "шельфовый ледник",
+    }
+    parts = []
+    for name, code in REALM_CODE.items():
+        f = w[U["realm"][units] == code].sum() / tot
+        if f >= 0.005:
+            parts.append((f, f"{titles[name]} {100 * f:.0f} %"))
+    if len(parts) <= 1:
+        return None  # a single realm: the surface type above already says it
+    return ", ".join(t for _f, t in sorted(parts, reverse=True))
 
 
 def _basin_title(project, basin: int, info: dict) -> str:
@@ -139,31 +195,32 @@ def _basin_names(project) -> dict:
     cached = getattr(project, "_basin_river_names", None)
     if cached is not None:
         return cached
+    # the river network of 6.1.2 is built by the map (rivers, names) and cached on the
+    # project; the passport never starts that build on a click - until it exists, basins
+    # stay numbered (and the names appear on the next click)
+    hgc = getattr(project, "_hydrography", None)
+    if hgc is None:
+        return {}
     out: dict = {}
     try:
         from . import names
-        from .hydrography import get_hydrography
 
-        hg = get_hydrography(project)
+        hg = hgc[1]
         H = project.hydro.layers
         basin = np.asarray(H["basin_id"]).ravel()
         q = np.asarray(H["discharge_m3_s"], dtype=np.float64).ravel()
         reach = np.asarray(hg.reach_of_cell)
-        cells = np.flatnonzero(reach >= 0)
-        order = cells[np.argsort(-q[cells], kind="stable")]
-        seen: set = set()
-        for c in order:
-            b = int(basin[c])
-            if b < 0 or b in seen:
-                continue
-            k = int(hg.reaches[int(reach[c])]["river"])
-            j, nm = k, None
+        cells = np.flatnonzero((reach >= 0) & (basin >= 0))
+        # per basin the river cell of the largest discharge (its trunk near the outlet)
+        order = cells[np.lexsort((-np.nan_to_num(q[cells]), basin[cells]))]
+        _b, first = np.unique(basin[order], return_index=True)
+        for c in order[first]:
+            j, nm = int(hg.reaches[int(reach[c])]["river"]), None
             while j >= 0 and not nm:
                 nm = hg.display_name(j)
                 j = hg.rivers[j]["parent"]
             if nm:
-                out[b] = names.ru(nm)
-                seen.add(b)
+                out[int(basin[c])] = names.ru(nm)
     except Exception:  # noqa: BLE001 - no hydrography: basins stay numbered
         out = {}
     try:
@@ -216,6 +273,8 @@ def object_rows(project, col: int, row: int, info: dict) -> list[tuple[str, str]
         rows.append(("Рядом (не в гексе)", t))
     if note:
         rows.append(("Чудеса природы", note))
+    elif not rows:
+        rows.append(("Объекты", "особые географические объекты не зарегистрированы"))
     return rows
 
 

@@ -113,7 +113,7 @@ def evaluate(row: dict, preds: dict, realm_ok, parent_ok):
     forb = [preds.get(k, UNKNOWN) for k in row["forbidden_any"]]
     shape = np.broadcast_shapes(*(np.shape(x) for x in req + forb))
     status = np.full(shape, ELIGIBLE, dtype=np.int8)
-    reason = np.full(shape, -1, dtype=np.int16)
+    reason = np.full(shape, -1, dtype=np.int8)  # at most 2 + 8 inputs per rule
     hard = np.zeros(shape, dtype=bool)
     for i, x in enumerate(req):
         f = np.broadcast_to(np.asarray(x) == FALSE, shape) & ~hard

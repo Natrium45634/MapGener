@@ -358,14 +358,16 @@ def gather(project) -> dict:
     Uu = b.units
     h = Uu["unit_hex"].astype(np.int64)
 
-    def hexl(name, dtype=np.float64, fill=np.nan):
+    # hex fields in float32 / int32: they are thresholded, never integrated, and every one
+    # is gathered to the units (U ~ 0.9 M on a 1000x800 world), so the width is the memory
+    def hexl(name, dtype=np.float32, fill=np.nan):
         try:
             a = np.asarray(project.layer(name)).ravel()
             return a.astype(dtype) if dtype is not None else a
         except Exception:  # noqa: BLE001 - an absent owner stays unknown
             return np.full(n, fill, dtype=dtype if dtype is not None else np.float64)
 
-    def owner(obj, name, dtype=np.float64, fill=np.nan):
+    def owner(obj, name, dtype=np.float32, fill=np.nan):
         lay_ = getattr(obj, "layers", None) if obj is not None else None
         if lay_ is not None and name in lay_:
             return np.asarray(lay_[name]).ravel().astype(dtype)
@@ -384,8 +386,8 @@ def gather(project) -> dict:
         "type": Uu["unit_surface_type"].astype(np.int64),
         "biome": Uu["biome"].astype(np.int64),
         "veg": Uu["vegetation_fraction"].astype(np.float64),
-        "pft": Uu["pft_cover"].astype(np.float64),
-        "cover": Uu["cover_fractions"].astype(np.float64),
+        "pft": np.asarray(Uu["pft_cover"], dtype=np.float32),
+        "cover": np.asarray(Uu["cover_fractions"], dtype=np.float32),
         "snow_months_u": Uu["cryo_snow_months"].astype(np.float64),
         "melt_u": Uu["cryo_annual_melt_mm"].astype(np.float64),
         "balance_u": Uu["cryo_annual_balance_mm"].astype(np.float64),
@@ -429,11 +431,11 @@ def gather(project) -> dict:
         "ice_initial_condition",
         "flow_receiver",
     ):
-        c[name] = hexl(name, dtype=np.int64, fill=-1)
+        c[name] = hexl(name, dtype=np.int32, fill=-1)
     c["sea_level_m"] = float(project.current_sea_level_m or 0.0)
     c["sand_thickness_m"] = owner(earth, "sand_thickness_m")
     c["glacial_erosion_mm_yr"] = owner(earth, "glacial_erosion_mm_yr")
-    c["hydrothermal_kind"] = owner(volc, "hydrothermal_kind", np.int64, 0)
+    c["hydrothermal_kind"] = owner(volc, "hydrothermal_kind", np.int32, 0)
     c["geothermal_heat_mw"] = owner(volc, "geothermal_heat_mw", fill=0.0)
     c["degassing"] = owner(volc, "degassing_stress_fraction", fill=0.0)
     c["tephra"] = owner(volc, "tephra_load_kg_m2", fill=0.0)
@@ -463,12 +465,29 @@ def realms(c) -> np.ndarray:
     return r
 
 
+class _UnitView(dict):
+    """Hex fields gathered to the units on first use only (a dict of all of them would
+    hold every hex field once more per unit)."""
+
+    def __init__(self, c):
+        super().__init__()
+        self._c = c
+
+    def __missing__(self, key):
+        v = self._c[key]
+        if not (isinstance(v, np.ndarray) and v.shape == (self._c["n_hex"],)):
+            raise KeyError(key)
+        out = v[self._c["h"]]
+        self[key] = out
+        return out
+
+
 def predicates(c, realm) -> tuple[dict, dict]:
     """All registry predicates as (U,) int8 tri-state arrays, plus helper fields."""
     from ..stages.environment import PM
 
     h = c["h"]
-    H = {k: v[h] for k, v in c.items() if isinstance(v, np.ndarray) and v.shape == (c["n_hex"],)}
+    H = _UnitView(c)
     ci = {k: i for i, k in enumerate(COVER_CLASSES)}
     cov = c["cover"]
     icefree = np.maximum(
@@ -797,7 +816,7 @@ def classify_inputs(c: dict) -> dict:
     rows = reg["types"]
     nU = c["h"].size
     status = np.zeros((len(rows), nU), dtype=np.int8)
-    reason = np.zeros((len(rows), nU), dtype=np.int16)
+    reason = np.zeros((len(rows), nU), dtype=np.int8)
     potential = np.zeros((len(rows), nU), dtype=bool)
     for i, row in enumerate(rows):
         realm_ok = _tri(np.isin(realm, [REALM_CODE[r] for r in row["realm_any"]]))

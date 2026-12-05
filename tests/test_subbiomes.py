@@ -593,7 +593,8 @@ def test_T61_T63_T72_passport_blocks(world):
     r, c = sea[len(sea) // 2]
     rep = hex_report(world, int(c), int(r))
     place = dict(rep.section("geo_place").rows)
-    assert "Материк / остров" not in place  # open ocean: mainland N/A
+    assert place["Материк / остров"].startswith("не применимо")  # open ocean: mainland N/A
+    assert "Акватория" in place
     # no wonder catalogue on a big world: a distinct "not built" message, not "no objects"
     from hexworld import geo_passport as gp
 
@@ -645,3 +646,24 @@ def test_hex_panel_shows_new_sections_for_old_prefs(monkeypatch):
         lambda: {"hex_sections": ["relief"], "hex_sections_seen": sorted(hp.SECTION_TITLES)},
     )
     assert hp.shown_sections() == {"relief"}  # a choice made after 6.1.5 is respected
+
+
+def test_T73_gui_warms_the_catalogue_off_the_gui_thread(hist_project, monkeypatch):
+    import os
+
+    pytest.importorskip("PySide6")
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from hexworld.gui.app import MainWindow
+
+    _app = QApplication.instance() or QApplication([])
+    monkeypatch.delenv("HEXWORLD_NO_WARMUP", raising=False)
+    catalog.invalidate(hist_project)
+    w = MainWindow()
+    w._warm_caches(hist_project)
+    job = w._warm_jobs[-1]
+    assert job.wait(300_000)
+    assert getattr(hist_project, catalog.CACHE_ATTR, None) is not None
+    w.show_hex_panel(10, 10)
+    w.close()
