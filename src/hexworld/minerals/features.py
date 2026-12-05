@@ -171,16 +171,21 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     F["organic_burial"] = _f(
         lith("coal_measures", "black_shale") & (ctx.basin_fill_m > 600.0), unknown_lith
     )
-    F["ultramafic"] = _f(lith("ophiolite_ultramafic", "layered_mafic_intrusion"), unknown_lith)
+    # greenstone belts carry komatiites (ultramafic lavas): the hosts of the Kambalda-type
+    # Ni sulfides and, weathered, of the Western Australian Ni laterites (MIN-33, Ni)
+    F["ultramafic"] = _f(
+        lith("ophiolite_ultramafic", "layered_mafic_intrusion", "greenstone_belt"), unknown_lith
+    )
     F["ophiolite"] = _f(lith("ophiolite_ultramafic"), unknown_lith)
     F["layered_intrusion"] = _f(lith("layered_mafic_intrusion"), unknown_lith)
     F["mafic"] = _f(
         lith("basaltic_volcanic", "oceanic_basalt", "layered_mafic_intrusion"), unknown_lith
     )
     F["mafic_ultramafic"] = _f(
-        lith("ophiolite_ultramafic", "layered_mafic_intrusion", "basaltic_volcanic"),
+        lith("ophiolite_ultramafic", "layered_mafic_intrusion", "basaltic_volcanic",
+             "greenstone_belt"),
         unknown_lith,
-    )
+    )  # fmt: skip
     F["felsic_intrusion"] = _f(lith("granitoid_intrusion"), unknown_lith)
     F["al_silicate_rock"] = _f(
         lith("granite_gneiss", "granitoid_intrusion", "basaltic_volcanic", "arc_volcanic",
@@ -249,7 +254,11 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     F["deep_ocean"] = _f(ocean & (depth > 4000.0))
     F["low_sedimentation"] = _f(ctx.marine_sed_m < 600.0)
     oca = ctx.ocean_crust_age_ma
-    F["old_ocean_floor"] = _f(np.nan_to_num(oca) > 10.0, ocean & ~np.isfinite(oca))
+    # MIN-36: a flooded continental margin has no oceanic crust age by definition: that is
+    # "not old ocean floor", not "unknown". Unknown stays only where oceanic crust (rock
+    # class 0) lacks its age
+    oceanic = np.asarray(ctx.rock, int).ravel() == 0 if hasattr(ctx, "rock") else ocean
+    F["old_ocean_floor"] = _f(np.nan_to_num(oca) > 10.0, ocean & oceanic & ~np.isfinite(oca))
     F["hard_substrate"] = _f(ctx.seamount & ocean & (depth > 800.0) & (depth < 3000.0))
     F["shelf"] = _f(ctx.shelf)
     F["upwelling"] = _f(ctx.upwelling)
@@ -272,9 +281,20 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
         # it (MIN-11: salt lakes of arid basins must not be «unresolved»)
         ar = fill_from_neighbours(np.asarray(climate["aridity"], float), ctx.shape, ~ocean)
         wl = np.asarray(climate["waterlogging_months"], float)
-        F["weathering_long"] = _f(
-            land & (t >= 18.0) & (p >= 1200.0) & (ctx.slope_m_km < 40.0), ~np.isfinite(t)
+        # long humid weathering: today's humid tropics (laterites form from ~1000 mm, New
+        # Caledonia, Cuba), or a stable old surface whose earlier warm humid phases left
+        # the profile, as long as the climate is not hyper-arid and no young orogen or
+        # steep slope stripped it (MIN-33, Ni): paleo-laterites of the old shields
+        # (Western Australia, West Africa, India) and the Mesozoic weathering crusts of
+        # old fold belts and platforms (Urals and Kazakhstan, the Balkans, Brazil)
+        shield = np.nan_to_num(F["ancient_shield"]) == 1.0
+        humid = (t >= 18.0) & (p >= 1000.0)
+        young = ctx.orogen & (np.nan_to_num(ctx.orogen_age_ma, nan=0.0) < 30.0)
+        old_surface = (np.nan_to_num(ctx.crust_age_ma, nan=0.0) >= 100.0) & ~young
+        paleo = (shield & (t >= 15.0) & (p >= 250.0) & (ctx.slope_m_km < 15.0)) | (
+            old_surface & (t >= 10.0) & (p >= 250.0) & (ctx.slope_m_km < 10.0)
         )
+        F["weathering_long"] = _f(land & (humid | paleo) & (ctx.slope_m_km < 40.0), ~np.isfinite(t))
         F["weathering_any"] = _f(land & (t >= 8.0) & (p >= 500.0), ~np.isfinite(t))
         F["karst_surface"] = _f(land & lith("carbonate_platform") & (p >= 600.0), unknown_lith)
         F["wetland"] = _f(land & (wl >= 3.0), ~np.isfinite(wl))
@@ -296,9 +316,10 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     return F
 
 
-def fill_from_neighbours(v: np.ndarray, shape, where: np.ndarray, rounds: int = 6):
-    """Fill NaN cells inside ``where`` with the mean of their finite neighbours (a few
-    rounds, so a lake takes the climate of its shores); other NaN stay unknown."""
+def fill_from_neighbours(v: np.ndarray, shape, where: np.ndarray, rounds: int = 64):
+    """Fill NaN cells inside ``where`` with the mean of their finite neighbours, ring by
+    ring, so a lake of any size takes the climate of its shores (MIN-36: 6 rings left the
+    middle of big lakes "unresolved"); other NaN stay unknown."""
     from scipy import ndimage
 
     v = np.array(v, float).ravel()
@@ -312,6 +333,8 @@ def fill_from_neighbours(v: np.ndarray, shape, where: np.ndarray, rounds: int = 
         s = ndimage.convolve(np.where(ok, v, 0.0).reshape(shape), k, mode="nearest").ravel()
         c = ndimage.convolve(ok.astype(float).reshape(shape), k, mode="nearest").ravel()
         fill = hole & (c > 0)
+        if not fill.any():
+            break
         v[fill] = s[fill] / c[fill]
     return v
 

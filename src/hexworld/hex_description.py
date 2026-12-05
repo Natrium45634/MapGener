@@ -205,6 +205,18 @@ def _wet_word(p: float, ai: float | None) -> str:
     return "сухо" if p < 300 else ("умеренно влажно" if p < 1000 else "влажно")
 
 
+def _place(project, col: int, row: int) -> dict:
+    """Named feature at the hex and the named regions around it (``toponymy.places``)."""
+    if getattr(project, "hydro", None) is None:
+        return {}
+    try:
+        from .toponymy.places import place_of
+
+        return place_of(project, col, row)
+    except Exception:  # noqa: BLE001 - names are a convenience, never a reason to fail
+        return {}
+
+
 def describe(project, col: int, row: int, info: dict | None = None) -> dict:
     """``{"biome", "biome_text", "conditions": [sentences], "facts": [(label, value)]}``."""
     info = info if info is not None else project.hex_info(col, row)
@@ -218,6 +230,11 @@ def describe(project, col: int, row: int, info: dict | None = None) -> dict:
     ocean = bool(info.get("ocean_mask"))
     cond: list[str] = []
     facts: list[tuple[str, str]] = []
+    place = _place(project, col, row)
+    if place.get("name"):
+        facts.append(("Название", place["name"]))
+    if place.get("regions"):
+        facts.append(("Регион", ", ".join(place["regions"])))
     if biome:
         share = comp[0]["fraction"]
         facts.append(
@@ -321,6 +338,8 @@ def describe(project, col: int, row: int, info: dict | None = None) -> dict:
     if vol is not None and float(vol.layers["volcanic_hazard_index"][row, col]) > 0.3:
         cond.append("Рядом действующий вулкан — опасность извержений.")
     return {
+        "place_name": place.get("name"),
+        "place_regions": list(place.get("regions") or []),
         "biome": biome,
         "biome_id": biome_id,
         "biome_text": text,

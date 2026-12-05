@@ -168,13 +168,16 @@ def run(
     edge_outlet=None,
     sediment_m=None,
     report=None,
+    runoff_fn=None,
 ) -> EngineResult:
     """``z_rel``: pre-erosion heights relative to the sea surface (flat array).
 
     ``sea``: the sea mask (default ``z_rel <= 0``; the pipeline passes the world-ocean flood,
     so a closed depression below the datum stays land). ``edge_outlet``: the border hexes
     through which rivers may leave the window (default all). ``sediment_m``: the initial
-    loose cover (bulk m) on valley floors and interfluves alike. ``report(fraction)``."""
+    loose cover (bulk m) on valley floors and interfluves alike. ``report(fraction)``.
+    ``runoff_fn(state, step)``: the runoff of each active step from the current surface
+    (the climate re-run of ``erosion.update_climate``); None keeps ``runoff_mm_yr``."""
     p = EngineParams() if p is None else p
     z0 = np.asarray(z_rel, np.float64).ravel()
     sea = z0 <= 0.0 if sea is None else np.asarray(sea, bool).ravel()
@@ -239,7 +242,8 @@ def run(
             uplift_limit_m=uplift_limit_m,
         )
         E.evolve(
-            st, graph, outlet, runoff, upl, p2, shape, spacing_m, resistance, sea,
+            st, graph, outlet, runoff if runoff_fn is None else runoff_fn, upl, p2, shape,
+            spacing_m, resistance, sea,
             uplift_decay_yr, background_uplift_m_yr=epei, ledger=led2, report=rep2,
             last_rebound=False,
         )  # fmt: skip

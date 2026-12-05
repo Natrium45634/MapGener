@@ -319,6 +319,45 @@ def _rescale_lot(plan, lot, scale: float) -> None:
             e["quantity"] = lot["contained"].get(e["commodity_id"], e["quantity"])
 
 
+#: commodity families whose members are sampled one by one (MIN-34: REE_CLAY with Y, La, Nd
+#: had an empty principal because only the family name "REE" was listed)
+FAMILIES = {
+    "REE": (
+        "La",
+        "Ce",
+        "Pr",
+        "Nd",
+        "Sm",
+        "Eu",
+        "Gd",
+        "Tb",
+        "Dy",
+        "Ho",
+        "Er",
+        "Tm",
+        "Yb",
+        "Lu",
+        "Y",
+        "Sc",
+    ),
+    "PGE": ("Pt", "Pd", "Rh", "Ru", "Ir", "Os"),
+}
+
+
+def principal_present(template_principal, lots) -> list:
+    """Principal commodities of a system that its lots actually contain; a family name
+    (REE, PGE) stands for its sampled members. A barren body (kimberlite without diamonds)
+    legitimately has none."""
+    have = {c for lot in lots for c, m in lot["contained"].items() if m > 0}
+    out = []
+    for c in template_principal:
+        if c in have:
+            out.append(c)
+        else:
+            out.extend(m for m in FAMILIES.get(c, ()) if m in have and m not in out)
+    return out
+
+
 def _counts(plan) -> dict:
     out: dict = {}
     for s in plan.systems:
@@ -451,7 +490,9 @@ def _depth_and_age(pc, mid, i, slot, pid, age_ma=None):
     # only the erosion *after* the formation event removes rock above a body (MIN-24)
     exhum = float(ctx.erosion_total_m[i]) * min(1.0, age_ma / max(pc.history_ma, 1e-9))
     if provenance == "inherited_province":
-        exhum = float(ctx.erosion_total_m[i]) + form_depth * 0.6 * ua_safe(ctx, mid, pid, slot)
+        exhum = float(ctx.erosion_total_m[i]) + form_depth * inherited_exhumed_share(
+            ua_safe(ctx, mid, pid, slot), age_ma
+        )
     if mid in SEAFLOOR_MODELS and ctx.ocean[i]:
         exhum = 0.0  # still on the sea floor: no subaerial denudation (MIN-29)
     elif mid in WEATHERING_PROFILES:
@@ -472,6 +513,16 @@ def _profile_exhumation(pc, mid, i, slot, pid, age_ma) -> float:
     stopped_ma = age_ma * stable_u(ctx.seed, mid, pid, slot, "stopped")
     rate = float(ctx.erosion_total_m[i]) / max(pc.history_ma, 1e-9)  # m per Ma
     return rate * stopped_ma
+
+
+def inherited_exhumed_share(u: float, age_ma: float) -> float:
+    """Share of the formation depth removed above an inherited body (MIN-33). Old crust
+    has been denuded for hundreds of Myr (cratons ~2-10 m/Myr), so the older the body,
+    the nearer the surface it now tends to be: e = 1 - (1 - u)^(1 + 2 age/Gyr). Until
+    5.5.1c it was 0.6 u, which kept every old body below 40 % of its formation depth:
+    no magmatic Ni, chromite or old coal could crop out."""
+    k = 1.0 + 2.0 * max(age_ma, 0.0) / 1000.0
+    return 1.0 - (1.0 - min(max(u, 0.0), 1.0)) ** k
 
 
 def ua_safe(ctx, mid, pid, slot) -> float:
@@ -514,7 +565,7 @@ def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None):
         plan.bodies.pop(body.body_id)
         return
     vol = sum(lot["volume_m3"] for lot in lots)
-    principal = [c for c in tmpl.principal if any(c in lot["contained"] for lot in lots)]
+    principal = principal_present(tmpl.principal, lots)
     plan.systems.append({
         "system_id": sid, "province_id": pid, "model_id": mid, "title": tmpl.label_ru,
         "event_id": event_id or pid, "age_ma": round(age_ma, 3), "provenance": prov,
@@ -616,7 +667,7 @@ def _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t_sampled, pr, eroded_m3
         grades[com] = g
         contained[com] = rock_t * g  # t
         typed[com] = {"value": g / GRADE_UNITS[unit][1], "unit": unit}
-    closure = close_phases(grades, cat)
+    closure = close_phases(grades, cat, mid)
     if closure is not None:
         f = closure["factor"]
         for com in closure["phases"]:
@@ -667,9 +718,10 @@ def _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t_sampled, pr, eroded_m3
                 scale = min(scale, have / contained[com]) if contained[com] > 0 else scale
     if scale < 1.0:
         plan.rejected.append({"system_id": sid, "reason": "province source exhausted",
-                              "scaled_to": scale})  # fmt: skip
-        for com in contained:
-            contained[com] *= scale
+                              "scaled_to": scale, "kept": "partial"})  # fmt: skip
+        field_params, closure = apply_budget_scale(
+            contained, grades, typed, rock_t, scale, field_params, closure
+        )
     # the body as formed = the preserved lot + the part cut by erosion (same grade)
     frac_e = eroded_m3 / (vol + eroded_m3) if eroded_m3 > 0 else 0.0
     eroded = {com: m * frac_e / (1.0 - frac_e) for com, m in contained.items()}
@@ -710,20 +762,97 @@ def _make_lots(plan, pc, cat, mid, pid, sid, body, rock_t_sampled, pr, eroded_m3
 #: rock that is not one of the listed phases: never less than this share of the dry mass [К]
 MIN_RESIDUAL_ROCK = 0.03
 
+#: MIN-35: an element grade is not the mass of its phase. The ore mineral carries S, O, Fe…:
+#: sphalerite ZnS is 67.1 % Zn, so 78 % Zn in a rock is impossible. Closure works on the
+#: mass of the host phase = grade / element share of the mineral (stoichiometry). Elements
+#: not listed are native metals or count as their own phase (share 1).
+HOST_PHASE = {
+    "Cu": ("chalcopyrite CuFeS2", 0.346),
+    "Zn": ("sphalerite ZnS", 0.671),
+    "Pb": ("galena PbS", 0.866),
+    "Ni": ("pentlandite (Fe,Ni)9S8", 0.34),
+    "Co": ("cobaltite CoAsS", 0.355),
+    "Mo": ("molybdenite MoS2", 0.599),
+    "Fe": ("hematite Fe2O3", 0.699),
+    "Mn": ("pyrolusite MnO2", 0.632),
+    "Cr": ("chromite FeCr2O4", 0.465),
+    "Ti": ("ilmenite FeTiO3", 0.316),
+    "V": ("V-magnetite (V2O5 basis)", 0.56),
+    "Al": ("gibbsite Al(OH)3", 0.346),
+    "Sn": ("cassiterite SnO2", 0.788),
+    "W": ("wolframite (Fe,Mn)WO4", 0.605),
+    "Sb": ("stibnite Sb2S3", 0.717),
+    "Hg": ("cinnabar HgS", 0.862),
+    "As": ("arsenopyrite FeAsS", 0.46),
+    "U": ("uraninite UO2", 0.882),
+    "Th": ("thorite ThSiO4", 0.716),
+    "Zr": ("zircon ZrSiO4", 0.497),
+    "Nb": ("pyrochlore", 0.55),
+    "Ta": ("tantalite", 0.6),
+    "Li": ("spodumene LiAlSi2O6", 0.037),
+    "Be": ("beryl", 0.05),
+    "Cs": ("pollucite", 0.3),
+    "REE": ("monazite / bastnäsite", 0.6),
+}
+#: per-model hosts where the default mineral is wrong (Ni and Co of laterites sit in
+#: goethite and garnierite, not in sulfides; REE of ionic clays are adsorbed: share 1)
+HOST_PHASE_BY_MODEL = {
+    "NI_LATERITE": {"Ni": ("garnierite / Ni-goethite", 0.25), "Co": ("asbolane", 0.2)},
+    "REE_CLAY": {"REE": ("adsorbed on kaolinite", 1.0)},
+}
+#: lattice traces (BYPRODUCTS): they are inside their host phase and add no phase mass
+TRACE_ELEMENTS = frozenset(BYPRODUCTS)
 
-def close_phases(grades: dict, cat) -> dict | None:
+
+def apply_budget_scale(contained, grades, typed, rock_t, scale, field_params=None, closure=None):
+    """MIN-30: a lot cut to ``scale`` of its mass by an exhausted province source keeps its
+    body volume and rock, so the short source lowers the grade. Every representation follows
+    the kept mass in place: contained, grades (= contained / rock), typed grades, the grade
+    field (``achieved``); traces stay tied to their host. Returns the new field parameters
+    and phase closure record (both marked with ``budget_scale``)."""
+    scale = min(max(float(scale), 0.0), 1.0)
+    for com in contained:
+        contained[com] *= scale
+        grades[com] = contained[com] / rock_t if rock_t > 0 else 0.0
+        if typed.get(com, {}).get("value") is not None:
+            typed[com]["value"] *= scale
+    if field_params is not None:
+        field_params = dict(
+            field_params, achieved=field_params["achieved"] * scale, budget_scale=scale
+        )
+    if closure is not None:
+        closure = dict(closure, budget_scale=scale)
+    return field_params, closure
+
+
+def phase_load(grades: dict, cat, model_id: str | None = None) -> dict:
+    """Mass fraction of each physical phase of one dry rock: element grade / element share
+    of its host mineral; alternative views of one inventory (shared ``basis``) count once;
+    lattice traces count inside their host. Returns {basis: (commodity, phase fraction)}."""
+    over = HOST_PHASE_BY_MODEL.get(model_id or "", {})
+    by_basis: dict = {}
+    for com, g in grades.items():
+        if com in TRACE_ELEMENTS:
+            continue
+        c = cat.commodities.get(com)
+        basis = c.basis if c is not None else com
+        share = (over.get(com) or HOST_PHASE.get(com) or (None, 1.0))[1]
+        ph = g / share
+        if ph > by_basis.get(basis, (None, -1.0))[1]:
+            by_basis[basis] = (com, ph)
+    return by_basis
+
+
+def close_phases(grades: dict, cat, model_id: str | None = None) -> dict | None:
     """Compositional closure (MIN-01): the mass fractions of mutually exclusive phases of
     one dry rock cannot exceed 1 − residual. Alternative views of one physical inventory
     (gem varieties of feldspar, …) share a ``basis`` and are counted once (the largest).
     Independently sampled grades are scaled *together* (ratios kept), so a sample over
     the budget is closed like a logistic-normal draw with a residual rock; no grade is
-    clipped on its own. Returns the closure record or ``None`` when nothing exceeds."""
-    by_basis: dict = {}
-    for com, g in grades.items():
-        c = cat.commodities.get(com)
-        basis = c.basis if c is not None else com
-        if g > by_basis.get(basis, (None, -1.0))[1]:
-            by_basis[basis] = (com, g)
+    clipped on its own. Since MIN-35 the fractions are the masses of the host minerals
+    (``phase_load``): the elements are scaled by the same factor, their traces later
+    derive from the closed host. Returns the closure record or ``None``."""
+    by_basis = phase_load(grades, cat, model_id)
     total = sum(g for _c, g in by_basis.values())
     limit = 1.0 - MIN_RESIDUAL_ROCK
     if total <= limit:
@@ -735,8 +864,10 @@ def close_phases(grades: dict, cat) -> dict | None:
         "factor": f,
         "residual_rock_fraction": MIN_RESIDUAL_ROCK,
         "phases": phases,
-        "method": "joint scaling of the phase fractions (ratios kept)",
-    }
+        "method": "joint scaling of the host-mineral fractions (ratios kept)",
+        "host_phases": {c: (HOST_PHASE_BY_MODEL.get(model_id or "", {}).get(c)
+                            or HOST_PHASE.get(c) or (c, 1.0))[0] for c, _g in by_basis.values()},
+    }  # fmt: skip
 
 
 REGIONAL_REPRESENTATIVES = 60

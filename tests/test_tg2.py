@@ -296,17 +296,23 @@ def test_uplift_limit_is_input_side_only():
 
 def test_pipeline_engine_choice(hist_project, hist_config):
     """erosion.engine = "tg2" runs the TG2 engine inside the v4 pipeline: a valid hydrology,
-    a closed budget, the land share kept; the default stays legacy with unchanged keys."""
+    a closed budget, the land share kept; TG2 is the default since 1.23, the legacy engine
+    keeps its keys unchanged, and settings saved without the field read as legacy."""
     import dataclasses as dc
 
+    from hexworld import Config
     from hexworld.api import generate_v4
     from hexworld.pipeline_v4 import v4_stage_keys
 
-    assert hist_config.erosion.engine == "legacy"
+    assert hist_config.erosion.engine == "tg2"
+    old = hist_config.to_dict()
+    del old["erosion"]["engine"]
+    assert Config.from_dict(old).erosion.engine == "legacy"
     cfg = dc.replace(
         hist_config,
         erosion=dc.replace(hist_config.erosion, engine="tg2", tg2_platform_history_ma=10.0),
     )
+    leg = dc.replace(hist_config, erosion=dc.replace(hist_config.erosion, engine="legacy"))
     v = generate_v4(hist_project, cfg)
     h = v.hydro
     assert h.validation["ok"], h.validation["errors"]
@@ -315,14 +321,14 @@ def test_pipeline_engine_choice(hist_project, hist_config):
     assert b["tg2_platform_eroded_m3"] > 0
     z = h.layers["post_erosion_elevation_m"]
     assert np.isfinite(z).all()
-    legacy = generate_v4(hist_project, hist_config)
+    legacy = generate_v4(hist_project, leg)
     land_l = (legacy.hydro.layers["post_erosion_elevation_m"] > legacy.hydro.sea_level_m).mean()
     assert abs((z > h.sea_level_m).mean() - land_l) < 0.05
     assert [s["phase"] for s in h.steps].count("active") == cfg.erosion.steps
     # the stage key of a legacy world does not mention the new fields
-    k_def = v4_stage_keys(hist_config, {"v3_raster": "x"}, 0.0)["v4_evolution"]
+    k_def = v4_stage_keys(leg, {"v3_raster": "x"}, 0.0)["v4_evolution"]
     k_old = v4_stage_keys(
-        dc.replace(hist_config, erosion=dc.replace(hist_config.erosion, tg2_platform_history_ma=5)),
+        dc.replace(leg, erosion=dc.replace(leg.erosion, tg2_platform_history_ma=5)),
         {"v3_raster": "x"},
         0.0,
     )["v4_evolution"]

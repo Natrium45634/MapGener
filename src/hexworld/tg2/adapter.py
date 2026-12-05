@@ -7,9 +7,11 @@ and load) does not know which engine shaped the surface. What differs:
 * the surface is evolved by ``tg2.engine.run``: a long platform history (default 35 Myr,
   orogens frozen, epeirogeny, drift-averaged paleo-runoff) and then the world's own active
   epoch (``erosion.duration_ma`` / ``steps``, the tectonic uplift and its decay);
-* the runoff is the climate of the pre-erosion surface (TG2 does not re-run the climate each
-  step; ``erosion.update_climate`` is ignored), plus the external inflow of the world
-  rivers, converted to the runoff of the hex it enters;
+* the platform history runs on the drift-averaged paleo-runoff of the pre-erosion surface;
+  in the active epoch, with ``erosion.update_climate`` (the default), the hex climate is
+  re-run on the surface of every step (lapse rate, orographic rain) as in the legacy
+  engine; the external inflow of the world rivers is added as the runoff of the hex it
+  enters;
 * the budget is the TG2 mass ledger converted to bulk sediment volume; its keys are the
   legacy ones, with the TG2 details under ``tg2_*``.
 """
@@ -69,9 +71,23 @@ def evolve_tg2(
         ocean=sea.reshape(shape),
     )  # fmt: skip
     runoff = np.maximum(np.asarray(clim["runoff_mm_yr"], np.float64).ravel(), 0.0)
+    inflow = None
     if external_inflow_m3_s is not None:
         q = np.maximum(np.asarray(external_inflow_m3_s, np.float64).ravel(), 0.0)
-        runoff = runoff + q * SECONDS_PER_YEAR * 1000.0 / area  # m^3/s -> mm/yr over the hex
+        inflow = q * SECONDS_PER_YEAR * 1000.0 / area  # m^3/s -> mm/yr over the hex
+        runoff = runoff + inflow
+
+    def runoff_now(state, k):
+        """Runoff of active step ``k`` from the current mean surface (step 0: as above)."""
+        if k == 0:
+            return runoff
+        zz = np.where(sea, z, state.z_mean + sea_level_m).reshape(shape)
+        c = hex_climate(
+            config.climate, world_climate, layout, zz, sea_level_m, ocean=sea.reshape(shape)
+        )
+        r = np.maximum(np.asarray(c["runoff_mm_yr"], np.float64).ravel(), 0.0)
+        return r if inflow is None else r + inflow
+
     upl = (
         np.asarray(uplift_mm_yr, np.float64).ravel() / 1000.0 * _uplift_reach(z, sea_level_m)
         if params.continue_uplift
@@ -98,6 +114,7 @@ def evolve_tg2(
         edge_outlet=edge_outlet,
         sediment_m=sed0,
         report=report,
+        runoff_fn=runoff_now if params.update_climate else None,
     )
     st = res.state
     land = ~sea

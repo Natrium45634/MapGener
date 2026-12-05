@@ -590,6 +590,12 @@ def hex_report(project: Project, col: int, row: int) -> HexReport:
         desc = describe(project, col, row, info)
     except Exception:  # noqa: BLE001 - the card is a convenience, never a failure
         desc = None
+    if desc:
+        names = [("Название", desc.get("place_name"))]
+        names.append(("Регион", ", ".join(desc.get("place_regions") or []) or None))
+        for s in sections:
+            if s.key == "place":
+                s.rows[0:0] = [(k, v) for k, v in names if v]
     return HexReport(col, row, title, " · ".join(sub), sections, climate, desc)
 
 

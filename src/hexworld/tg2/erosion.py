@@ -724,7 +724,9 @@ def evolve(
     history nothing cuts it any more: the differential rebound (metres) reverses the
     graded big rivers (drop 0.5-1 m per hex) into chains of shallow lakes. That left about
     a third of the valley-floor lakes of the 500x300 test world (3.4 % of the land against
-    2.4 % without it). The surface is then lower by at most one step's rebound."""
+    2.4 % without it). The surface is then lower by at most one step's rebound.
+    ``runoff_mm_yr`` may be a function ``(state, step) -> runoff``: the climate of the
+    surface at the start of each step (``erosion.update_climate``)."""
     p = Params() if p is None else p
     ledger = Ledger() if ledger is None else ledger
     dt = p.duration_yr / max(p.steps, 1)
@@ -745,7 +747,7 @@ def evolve(
             state,
             graph,
             outlet,
-            runoff_mm_yr,
+            runoff_mm_yr(state, k) if callable(runoff_mm_yr) else runoff_mm_yr,
             u0 * fac if background_uplift_m_yr is None else u0 * fac + background_uplift_m_yr,
             p,
             dt,

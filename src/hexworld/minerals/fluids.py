@@ -8,7 +8,8 @@
 * Aquifers: stored water, drainable water (Sy <= phi) and renewable recharge kept apart.
 * Brines: dissolved mass = V × C, a separate basis from solid evaporite salt.
 * Geothermal: heat in place (J) and the recharge heat flow (W), never mixed.
-* Gas hydrates: cold sea floor with sediment, stability-zone thickness proxy.
+* Gas hydrates: cold sea floor with sediment; stability zone from water depth and geotherm,
+  area, porosity, saturation; hydrate mass and methane mass apart (MIN-37).
 """
 
 from __future__ import annotations
@@ -68,7 +69,12 @@ def apply_coal_ranks(plan, ctx) -> None:
         if lot["model_id"] != "COAL":
             continue
         s = plan.system(lot["system_id"])
-        burial = float(ctx.basin_fill_m[s["hex"]]) + s["depth_top_m"]
+        # rank records the *maximum* burial (formation depth), not today's depth: an
+        # exhumed bituminous seam stays bituminous near the surface (MIN-33)
+        burial = max(
+            float(s.get("formation_depth_m", s["depth_top_m"])),
+            float(ctx.basin_fill_m[s["hex"]]) + s["depth_top_m"],
+        )
         t_max = SURFACE_T_C + GEOTHERMAL_GRADIENT_C_KM * burial / 1000.0
         q = coal_rank(t_max)
         old = next(iter(lot["contained"]))
@@ -228,11 +234,23 @@ def _system(plan, ctx, sid, model_id, title, i, principal, depth_m, host):
                          "surface_occurrence": depth_m <= 0})  # fmt: skip
 
 
+def weighted_pick(seed, tag: str, idx: np.ndarray, weight: np.ndarray, n: int) -> np.ndarray:
+    """``n`` hexes of ``idx`` drawn without replacement with probability ~ ``weight``
+    (key u^(1/w), seeded per hex): independent of the scan order of the grid, so the
+    first eligible hex is not picked systematically (MIN-37)."""
+    if n <= 0 or not idx.size:
+        return idx[:0]
+    w = np.maximum(np.asarray(weight, float), 1e-6)
+    keys = np.array([stable_u(seed, tag, "pick", int(i)) for i in idx]) ** (1.0 / w)
+    return idx[np.argsort(-keys)[: min(n, idx.size)]]
+
+
 def brines(plan, pc) -> list:
     ctx, F = pc.ctx, pc.F
     elig, _u, S = evaluate(RULES["BRINE"], F)
     out = []
-    for i in np.nonzero(elig)[0][:: max(1, int(elig.sum() // 6) or 1)][:6]:
+    idx = np.nonzero(elig)[0]
+    for i in weighted_pick(ctx.seed, "BRINE", idx, np.asarray(S, float)[idx], 6):
         sid = stable_id("D", ctx.seed, "BRINE", int(i))
         area = (50.0 + 450.0 * stable_u(ctx.seed, sid, "a")) * 1e6
         thick = 20.0 + 80.0 * stable_u(ctx.seed, sid, "t")
@@ -289,27 +307,66 @@ def geothermal(plan, pc) -> list:
     return out
 
 
+#: methane hydrate CH4·5.75H2O: methane mass share and hydrate density (t/m³)
+HYDRATE_CH4_SHARE = 16.04 / (16.04 + 5.75 * 18.015)
+HYDRATE_RHO_T_M3 = 0.91
+HYDRATE_MAX = 40
+
+
+def hydrate_stability_m(water_depth_m: float, gradient_c_km: float = 30.0) -> float:
+    """Thickness of the gas-hydrate stability zone below the sea floor (m). A fit of the
+    methane-seawater phase boundary with a 2-4 °C bottom water: ~80 m at 500 m of water,
+    ~270 m at 1 km, ~450 m at 2 km, ~630 m at 4 km for 30 °C/km; a steeper geotherm thins
+    it in proportion. 0 above ~360 m of water."""
+    if water_depth_m <= 360.0:
+        return 0.0
+    return 260.0 * math.log(water_depth_m / 360.0) * 30.0 / max(gradient_c_km, 5.0)
+
+
 def hydrates(plan, pc) -> list:
+    """Gas-hydrate accumulations of the sediment-covered cold sea floor (MIN-37). The count
+    is a Poisson draw on the suitability-weighted area; the hexes are a seeded, weighted
+    sample (not the first eligible hex of a stride). Each accumulation has its own area,
+    stability-zone thickness (water depth, geotherm), porosity and saturation; the hydrate
+    mass and the methane it holds are reported apart."""
     ctx, F = pc.ctx, pc.F
-    elig, _u, S = evaluate(RULES["HYDRATE"], F)
+    rule = RULES["HYDRATE"]
+    elig, _u, S = evaluate(rule, F)
     out = []
     idx = np.nonzero(elig)[0]
-    for i in idx[:: max(1, idx.size // 5)][:5] if idx.size else []:
+    if not idx.size:
+        return out
+    w = np.maximum(np.asarray(S, float)[idx], 1e-6)
+    lam = rule.lam_ref * float(w.sum()) * pc.area_km2
+    n = min(HYDRATE_MAX, poisson(lam, stable_u(ctx.seed, "HYDRATE", "count")))
+    for i in weighted_pick(ctx.seed, "HYDRATE", idx, w, n):
         sid = stable_id("D", ctx.seed, "HYDRATE", int(i))
         depth = float(ctx.water_depth_m[i])
-        hsz = min(600.0, max(0.0, (depth - 400.0) * 0.25))  # stability-zone thickness [К]
+        grad = 25.0 + 25.0 * stable_u(ctx.seed, sid, "geotherm")  # °C/km [К]
+        hsz = hydrate_stability_m(depth, grad)
         if hsz <= 0:
             continue
-        area = 1e9
-        gas_t = area * hsz * 0.4 * 0.03 * 0.9 * 0.16  # phi, saturation, CH4 density [К]
+        # accumulation area: lognormal, median 800 km², 130-5000 km² [К] (not the hex size)
+        ua = stable_u(ctx.seed, sid, "area")
+        area_km2 = 800.0 * math.exp(1.8 * (2.0 * ua - 1.0))
+        phi = 0.40 + 0.20 * stable_u(ctx.seed, sid, "phi")
+        sat = 0.01 * math.exp(math.log(3.0) + 1.0 * (2.0 * stable_u(ctx.seed, sid, "sat") - 1.0))
+        hydrate_t = area_km2 * 1e6 * hsz * phi * sat * HYDRATE_RHO_T_M3
+        gas_t = hydrate_t * HYDRATE_CH4_SHARE
         plan.ledger.open(f"hyd/{sid}", f"{sid}-L0", "gas_hydrate", gas_t, "initial")
-        _system(plan, ctx, sid, "HYDRATE", "газовые гидраты", i, ["gas_hydrate"], 50.0,
+        _system(plan, ctx, sid, "HYDRATE", "газовые гидраты", i, ["gas_hydrate"], 0.0,
                 "sea-floor sediment")  # fmt: skip
         lot = {"lot_id": f"{sid}-L0", "system_id": sid, "model_id": "HYDRATE",
-               "stability_zone_m": hsz, "water_depth_m": depth, "contained": {"gas_hydrate": gas_t},
+               "stability_zone_m": hsz, "water_depth_m": depth, "geotherm_c_km": grad,
+               "area_km2": area_km2, "porosity": phi, "hydrate_saturation": sat,
+               "hydrate_mass_t": hydrate_t, "methane_mass_t": gas_t,
+               "methane_standard_m3": gas_t / GAS_DENSITY_T_M3,
+               "contained": {"gas_hydrate": gas_t},
+               "contained_basis": "methane held in the hydrate (not the hydrate mass)",
                "unit_basis": "fluid_phase_mass", "calibration_status": "provisional"}  # fmt: skip
         plan.lots.append(lot)
         out.append(lot)
+    plan.report["hydrates"] = {"eligible_hexes": int(idx.size), "lambda": lam, "count": len(out)}
     return out
 
 

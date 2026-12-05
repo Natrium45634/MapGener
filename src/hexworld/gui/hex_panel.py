@@ -572,6 +572,16 @@ def _card_html(d: dict | None, pt: float) -> str:
         return ""
     e = html.escape
     out = []
+    if d.get("place_name") or d.get("place_regions"):
+        if d.get("place_name"):
+            nm = d["place_name"][:1].upper() + d["place_name"][1:]
+            out.append(
+                f"<div style='font-size:{pt * 1.3:.0f}pt; font-weight:bold; "
+                f"color:#5a3d12'>{e(nm)}</div>"
+            )
+        if d.get("place_regions"):
+            reg = ", ".join(d["place_regions"])
+            out.append(f"<div style='color:#5a3d12'>{e(reg[:1].upper() + reg[1:])}</div>")
     if d.get("biome"):
         name = d["biome"][:1].upper() + d["biome"][1:]
         out.append(
@@ -584,10 +594,11 @@ def _card_html(d: dict | None, pt: float) -> str:
         out.append(
             "<div style='margin-top:6px'>" + "<br>".join(e(c) for c in d["conditions"]) + "</div>"
         )
-    if d.get("facts"):
+    facts = [(a, b) for a, b in d.get("facts", []) if a not in ("Название", "Регион")]
+    if facts:
         rows = "".join(
             f"<tr><td style='color:#555; padding-right:10px'>{e(a)}</td><td><b>{e(b)}</b></td></tr>"
-            for a, b in d["facts"]
+            for a, b in facts
         )
         out.append(f"<table style='margin-top:6px'>{rows}</table>")
     return "".join(out)

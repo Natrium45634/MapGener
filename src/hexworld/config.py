@@ -300,10 +300,12 @@ class ErosionParams:
     uplift_decay_ma: float = 3.0
     #: Recompute the hex-scale climate after every step (lapse rate, orographic rain).
     update_climate: bool = True
-    #: Terrain engine of this stage: "legacy" (the v4 stream power above) or "tg2" (the
-    #: experimental TG2 engine, package ``tg2``: a long platform history with epeirogeny,
-    #: valley widening and basin filling before the active epoch; docs/TG2_AUDIT.md).
-    engine: str = "legacy"
+    #: Terrain engine of this stage: "tg2" (package ``tg2``, the default since HexWorld
+    #: 1.23: a long platform history with epeirogeny, valley widening and basin filling
+    #: before the active epoch; docs/TG2_AUDIT.md) or "legacy" (the v4 stream power above).
+    #: Settings saved without this field (before 1.20, world codes of dictionary 1 without
+    #: a change of the engine) read as "legacy", so an old world stays the same.
+    engine: str = "tg2"
     #: TG2 only: length of the platform history before the active epoch, Ma (0 = none).
     tg2_platform_history_ma: float = 35.0
 
@@ -1045,6 +1047,10 @@ class Config:
         if "history" in data and "relief_model" not in data["history"]:
             # saved before 6.1.1: the continental relief of that time (exactly)
             data["history"] = {**data["history"], "relief_model": "legacy"}
+        if "erosion" in data and "engine" not in data["erosion"]:
+            # saved before the TG2 engine (or a world code without an engine change): the
+            # engine of that time; new settings get the TG2 default (HexWorld 1.23)
+            data["erosion"] = {**data["erosion"], "engine": "legacy"}
         if "erosion" in data and "uplift_decay_ma" not in data["erosion"]:
             # saved before the uplift decay: keep the constant rate of that time
             data["erosion"] = {**data["erosion"], "uplift_decay_ma": 0.0}

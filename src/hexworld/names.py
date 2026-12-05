@@ -27,6 +27,7 @@ _END = {
     "ocean": ("ic", "ian", "ar", "ean", "is"),
     "desert": ("hab", "sur", "rak", "zid", "dum", "hal", "kesh", "tar"),
     "ice": ("heim", "vik", "fjel", "gard", "brek", "strand"),
+    "plain": ("ovia", "esh", "ana", "eta", "ond", "avia", "il", "uta"),
 }
 
 

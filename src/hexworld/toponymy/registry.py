@@ -47,7 +47,7 @@ def _push(project):
 
 
 def _invalidate(project):
-    for attr in ("_place_labels", "_wonder_catalog"):
+    for attr in ("_place_labels", "_wonder_catalog", "_place_cache"):
         if hasattr(project, attr):
             try:
                 delattr(project, attr)

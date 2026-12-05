@@ -31,6 +31,10 @@ class Rule:
 
 
 R = Rule
+#: ``age="any"`` (MIN-33): types whose real inventory is mostly in old, long-exhumed crust
+#: (orogenic gold of greenstone belts, Variscan Sn-W greisens, skarns, coal measures,
+#: magmatic Ni) take the age of an old host and its long denudation; formed deep, they
+#: otherwise never reached the surface within the simulated epoch
 RULES = {
     # -- iron, manganese, chromium, nickel, PGE ----------------------------------------------
     "BIF": R(("ancient_crust", "marine_facies", "preserved_strata"), (("ancient_shield", 1.0),),
@@ -43,22 +47,26 @@ RULES = {
     "CHROM_POD": R(("ophiolite",), (), MODERATE),
     "NI_SULFIDE": R(("mafic_ultramafic",), (("ancient_crust", 0.5),), RARE, age="any"),
     "PGE_REEF": R(("layered_intrusion",), (("ancient_crust", 1.0),), VERY_RARE, age="any"),
-    "NI_LATERITE": R(("ultramafic", "weathering_long", "land"), (), MODERATE, "secondary"),
+    # the gate is narrow (ultramafic rock under a long weathering profile): where it holds,
+    # laterites are the rule, not the exception (New Caledonia, Cuba, the Philippines, the
+    # Urals and Kazakhstan); the conditional intensity is the common one (MIN-33, Ni)
+    "NI_LATERITE": R(("ultramafic", "weathering_long", "land"), (), COMMON, "secondary"),
     "BAUXITE": R(("al_silicate_rock", "weathering_long", "land"), (), MODERATE, "secondary"),
     "BAUXITE_KARST": R(("karst_surface", "weathering_any"), (), RARE, "secondary"),
     # -- base, precious and rare metals -----------------------------------------------------
     "PORPHYRY": R(("arc", "magmatic_activity"), (("felsic_intrusion", 0.5),), MODERATE, "object"),
     "EPITHERMAL": R(("magmatic_activity", "volcanic_rock", "hydrothermal"), (), MODERATE, "object"),
-    "OROGENIC_AU": R(("shear_zone", "metamorphic"), (("ancient_crust", 0.3),), MODERATE),
+    "OROGENIC_AU": R(("shear_zone", "metamorphic"), (("ancient_crust", 0.3),), MODERATE,
+                     age="any"),
     "CARLIN": R(("carbonate", "hydrothermal"), (("shear_zone", 0.5),), RARE),
     "IOCG": R(("hydrothermal", "land"), (("ancient_crust", 1.0),), VERY_RARE, age="any"),
-    "SKARN": R(("carbonate_near_intrusion",), (), MODERATE),
+    "SKARN": R(("carbonate_near_intrusion",), (), MODERATE, age="any"),
     "VMS": R(("mafic", "marine_facies"), (("greenstone", 0.7),), MODERATE, age="any"),
     "SEDEX": R(("sedimentary_basin", "reduced_facies"), (("evaporitic", 0.5),), RARE),
     "MVT": R(("carbonate", "sedimentary_basin"), (), RARE),
     "SED_CU": R(("sedimentary_basin", "clastic_permeable"), (("reduced_facies", 0.7),), RARE),
-    "POLY_VEIN": R(("hydrothermal",), (("felsic_intrusion", 0.5),), MODERATE),
-    "GREISEN": R(("felsic_intrusion",), (("metamorphic", 0.3),), RARE),
+    "POLY_VEIN": R(("hydrothermal",), (("felsic_intrusion", 0.5),), MODERATE, age="any"),
+    "GREISEN": R(("felsic_intrusion",), (("metamorphic", 0.3),), RARE, age="any"),
     "LCT_PEG": R(("pegmatite",), (), RARE, age="any"),
     "NYF_PEG": R(("pegmatite",), (("alkaline_magmatism", 0.7),), VERY_RARE, age="any"),
     "CARBONATITE": R(("alkaline_magmatism", "land"), (("ancient_crust", 0.7),), VERY_RARE),
@@ -102,7 +110,7 @@ RULES = {
     "BENTONITE": R(("volcanic_ash",), (("sedimentary_basin", 0.5),), RARE),
     "ZEOLITE": R(("volcanic_rock",), (("closed_basin", 0.5),), RARE),
     "DIATOMITE": R(("aquatic_basin",), (("volcanic_ash", 0.5),), RARE),
-    "GRAPHITE": R(("metamorphic", "reduced_facies"), (), RARE),
+    "GRAPHITE": R(("metamorphic", "reduced_facies"), (), RARE, age="any"),
     "TALC": R(("mg_rock", "metamorphic"), (), RARE),
     "REFRACTORY": R(("metamorphic", "al_silicate_rock"), (), RARE),
     "WOLLAST": R(("carbonate_near_intrusion",), (), VERY_RARE),
@@ -116,7 +124,9 @@ RULES = {
     "SULFUR": R(("s_source",), (), RARE),
     "PIGMENTS": R(("weathering_any", "sedimentary_rock"), (), RARE),
     # -- fuels, fluids, water, heat (P1) ----------------------------------------------------
-    "COAL": R(("organic_burial",), (("deep_burial", 0.5),), MODERATE),
+    # coal measures are mostly older than the simulated epoch (Carboniferous-Cenozoic): an
+    # old basin keeps its rank and is exhumed by the long denudation (MIN-33)
+    "COAL": R(("organic_burial",), (("deep_burial", 0.5),), MODERATE, age="any"),
     "PEAT": R(("wetland", "land"), (), COMMON, "regional"),
     "OIL_SHALE": R(("reduced_facies", "sedimentary_basin"), (), RARE),
     "PETROLEUM": R(("sedimentary_basin", "deep_burial", "porous_host", "seal_rock"), (),
@@ -132,7 +142,7 @@ RULES = {
     "SMS": R(("submarine_hydrothermal",), (), MODERATE, "object"),
     "MARINE_PHOS": R(("shelf",), (("upwelling", 1.0),), RARE),
     "CELESTINE": R(("evaporitic", "sedimentary_basin"), (), VERY_RARE),
-    "MAGNESITE": R(("mg_rock",), (("metamorphic", 0.5),), RARE),
+    "MAGNESITE": R(("mg_rock",), (("metamorphic", 0.5),), RARE, age="any"),
     "FELDSPAR_GEM": R(("feldspathic_rock",), (("pegmatite", 0.5),), VERY_RARE),
 }  # fmt: skip
 

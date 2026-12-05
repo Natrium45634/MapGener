@@ -159,6 +159,10 @@ def drop_inventory(plan, dropped: dict, reason: str) -> None:
     plan.estimates = [e for e in plan.estimates if e["lot_id"] not in lot_ids]
 
 
+#: water column reachable with shelf technology (m) [К]
+SHALLOW_WATER_M = 200.0
+
+
 def set_environment(plan, ctx, project) -> None:
     """Where every system lies (MIN-05/12): land, under ice, shelf or deep sea floor, with
     the water column and the ice cover separate from the depth below the solid surface."""
@@ -168,17 +172,30 @@ def set_environment(plan, ctx, project) -> None:
         if o is not None and key in getattr(o, "layers", {}):
             ice = np.nan_to_num(np.asarray(o.layers[key], float).ravel())
             break
+    lake = None
+    hyd = getattr(project, "hydro", None)
+    if hyd is not None and "lake_id" in getattr(hyd, "layers", {}):
+        lake = np.asarray(hyd.layers["lake_id"]).ravel() >= 0
     for s in plan.systems:
         h = int(s["hex"])
         water = float(ctx.water_depth_m[h]) if ctx.ocean[h] else 0.0
         ice_m = float(ice[h]) if ice is not None and not ctx.ocean[h] else 0.0
         if ctx.ocean[h]:
-            env = "shelf_seabed" if ctx.shelf[h] else "deep_seabed"
+            # MIN-31: the environment is the *access* class of the water column (shallow
+            # sea floor <= 200 m is reached with shelf technology wherever it lies); the
+            # landform (shelf, slope / basin) and the water body are separate fields and
+            # are not rewritten by the depth
+            env = "shelf_seabed" if water <= SHALLOW_WATER_M else "deep_seabed"
         elif ice_m > 1.0:
             env = "subglacial"
         else:
             env = "land"
         s["environment"] = env
+        if ctx.ocean[h]:
+            s["geomorphology"] = "shelf" if ctx.shelf[h] else "slope_or_basin"
+            s["water_body"] = "lake" if lake is not None and lake[h] else "sea"
+            s["water_access"] = ("shallow" if water <= SHALLOW_WATER_M else
+                                 "mid" if water <= 500.0 else "deep")  # fmt: skip
         s["water_column_m"] = round(water, 1)
         s["ice_cover_m"] = round(ice_m, 1)
         s["depth_below_solid_m"] = s.get("depth_top_m", 0.0)
@@ -188,28 +205,28 @@ def audit_plan(plan) -> dict:
     """Independent physical checks above the ledger (MIN-01/03/14): phase fractions, grade ×
     rock = contained, lot / system volume agreement, orphan lots and bodies."""
     from .catalog import load
-    from .plan import MIN_RESIDUAL_ROCK
+    from .plan import MIN_RESIDUAL_ROCK, phase_load
 
     cat = load()
     sys_ids = {s["system_id"] for s in plan.systems}
     sys_vol = {s["system_id"]: s.get("volume_m3") for s in plan.systems}
     lots_by: dict = {}
     over = mismatch = 0
+    over_ids: list = []
+    mismatch_ids: list = []
     for lot in plan.lots:
         lots_by.setdefault(lot["system_id"], []).append(lot)
         rock = lot.get("rock_t") or 0.0
         if lot.get("unit_basis") == "dry_rock" and rock > 0:
-            by_basis: dict = {}
-            for com, g in lot.get("grades", {}).items():
-                c = cat.commodities.get(com)
-                b = c.basis if c is not None else com
-                by_basis[b] = max(by_basis.get(b, 0.0), g)
-            if sum(by_basis.values()) > 1.0 - MIN_RESIDUAL_ROCK + 1e-9:
+            load_ = phase_load(lot.get("grades", {}), cat, lot.get("model_id"))
+            if sum(v for _c, v in load_.values()) > 1.0 - MIN_RESIDUAL_ROCK + 1e-9:
                 over += 1
+                over_ids.append(lot["lot_id"])
             for com, g in lot.get("grades", {}).items():
                 m = lot.get("contained", {}).get(com)
                 if m is not None and abs(m - g * rock) > 1e-6 * max(m, g * rock, 1.0):
                     mismatch += 1
+                    mismatch_ids.append(lot["lot_id"])
                     break
     vol_mismatch = 0
     for sid, lots in lots_by.items():
@@ -220,6 +237,7 @@ def audit_plan(plan) -> dict:
     orphan_lots = sum(1 for lot in plan.lots if lot["system_id"] not in sys_ids)
     orphan_bodies = sum(1 for b in plan.bodies.values() if b.system_id not in sys_ids)
     return {"phase_overflow": over, "grade_mass_mismatch": mismatch,
+            "phase_overflow_lots": over_ids[:50], "grade_mass_mismatch_lots": mismatch_ids[:50],
             "volume_mismatch": vol_mismatch, "orphan_lots": orphan_lots,
             "orphan_bodies": orphan_bodies,
             "basis": "independent checks above the ledger"}  # fmt: skip
@@ -237,12 +255,30 @@ def summarize(plan) -> dict:
     by_model: dict = {}
     for s in plan.systems:
         by_model[s["model_id"]] = by_model.get(s["model_id"], 0) + 1
+    from .gates import RULES
+
+    # MIN-32: the representative slabs of a regional inventory (PEAT, CLAY, ...) are not
+    # deposits and are never added to them; a commodity is also split by the model that
+    # holds it (the peat of an immature COAL system is not the regional peat)
+    sys_model = {s["system_id"]: s["model_id"] for s in plan.systems}
     totals: dict = {}
+    representative: dict = {}
+    by_com_model: dict = {}
     for lot in plan.lots:
+        mid = sys_model.get(lot["system_id"], lot.get("model_id"))
+        regional = mid in RULES and RULES[mid].anchor == "regional"
         for com, m in lot.get("contained", {}).items():
-            totals[com] = totals.get(com, 0.0) + float(m)
+            tgt = representative if regional else totals
+            tgt[com] = tgt.get(com, 0.0) + float(m)
+            d = by_com_model.setdefault(com, {})
+            d[mid] = d.get(mid, 0.0) + float(m)
     return {"systems": len(plan.systems), "lots": len(plan.lots), "by_model": by_model,
             "contained_t_by_commodity": dict(sorted(totals.items())),
+            "representative_t_by_commodity": dict(sorted(representative.items())),
+            "contained_t_by_commodity_and_model": {
+                k: dict(sorted(v.items())) for k, v in sorted(by_com_model.items())
+            },
+            "regional_inventory": plan.report.get("regional_inventory", {}),
             "provinces": len(plan.provinces), "rejected": len(plan.rejected),
             "eroded_systems": len(plan.eroded), "ledger_ok": plan.report["ledger"]["ok"],
             "unresolved_hexes": {k: v for k, v in plan.unresolved.items() if v},
