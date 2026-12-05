@@ -137,6 +137,27 @@ class Worker(QThread):
             self.failed.emit(f"{exc}\n\n{traceback.format_exc()}")
 
 
+class _GenLogJob(QThread):
+    """Writes the generation log off the GUI thread (a few seconds on a large world)."""
+
+    written = Signal(str, str)
+
+    def __init__(self, project, folder, recorder, through, parent=None):
+        super().__init__(parent)
+        self._args = (project, folder, recorder, through)
+
+    def run(self):
+        from ..genlog import write_log
+
+        project, folder, recorder, through = self._args
+        self._args = None
+        try:
+            md, _js = write_log(project, folder, recorder, through)
+            self.written.emit(str(md), "")
+        except Exception as exc:  # noqa: BLE001 - reported in the status bar
+            self.written.emit("", repr(exc)[:300])
+
+
 def _season_name(code) -> str:
     names = ("декабрь–февраль", "март–май", "июнь–август", "сентябрь–ноябрь")
     try:
@@ -467,6 +488,10 @@ class MainWindow(QMainWindow):
             "Разрешение (высокое, среднее, низкое), названия, легенда под картой")  # fmt: skip
         act(view, "Папка для снимков…", lambda: self.choose_snapshot_dir(), None,
             "Куда сохранять снимки по F12")  # fmt: skip
+        act(view, "🧾 Папка логов генерации…", lambda: self.choose_generation_log_dir(), None,
+            "Каждый созданный мир записывает сюда лог для анализа работы генератора")  # fmt: skip
+        act(view, "Открыть последний лог генерации", self.open_last_generation_log, None,
+            "Сводка последней генерации (Markdown) в системной программе")  # fmt: skip
         view.addSeparator()
         self.names_action = act(view, "Названия на карте", self._toggle_names, "Ctrl+T")
         self.names_action.setCheckable(True)
@@ -1458,14 +1483,22 @@ class MainWindow(QMainWindow):
         return None
 
     def generate_with(self, config: Config, through: str = "v50"):
+        from ..genlog import Recorder
+
         previous = self._reuse_for(config)
+        rec = Recorder()
+        self._ensure_generation_log_dir()
 
         def done(project):
+            rec.finish()
             self._show_project(project, "Сгенерировано", sync_form=True)
             self._remember_world(project, through)
+            self._write_generation_log(project, rec, through)
 
         self._run(
-            lambda progress: generate(config, progress=progress, reuse=previous, through=through),
+            lambda progress: generate(
+                config, progress=rec.wrap(progress), reuse=previous, through=through
+            ),
             done,
             through=through,
             hexes=config.width * config.height,
@@ -1478,15 +1511,23 @@ class MainWindow(QMainWindow):
         except ValueError as exc:
             QMessageBox.warning(self, "Параметры", str(exc))
             return
+        from ..genlog import Recorder
+
         previous = self._reuse_for(config)
         through = self._through()
+        rec = Recorder()
+        self._ensure_generation_log_dir()
 
         def done(project):
+            rec.finish()
             self._show_project(project, "Сгенерировано")
             self._remember_world(project, through)
+            self._write_generation_log(project, rec, through)
 
         self._run(
-            lambda progress: generate(config, progress=progress, reuse=previous, through=through),
+            lambda progress: generate(
+                config, progress=rec.wrap(progress), reuse=previous, through=through
+            ),
             done,
             through=through,
             hexes=config.width * config.height,
@@ -1713,6 +1754,82 @@ class MainWindow(QMainWindow):
             same = not mode_title or mode_title == spec.title
             out["view"] = spec.title + ("" if same else f" — {mode_title}")
         return out
+
+    # -- automatic generation log ---------------------------------------------------------
+    def choose_generation_log_dir(self) -> Path | None:
+        from .. import saved_worlds as sw
+
+        start = sw.generation_log_dir() or sw.default_generation_log_dir()
+        folder = QFileDialog.getExistingDirectory(self, "Папка логов генерации", str(start))
+        if not folder:
+            return None
+        sw.set_generation_log_dir(folder)
+        prefs = sw.load_prefs()
+        prefs["generation_log_asked"] = True
+        sw.save_prefs(prefs)
+        self.statusBar().showMessage(f"Логи генерации записываются в {folder}")
+        return Path(folder)
+
+    def _ensure_generation_log_dir(self):
+        """Ask once (on the first generation) where the logs go; never again after that."""
+        from .. import saved_worlds as sw
+
+        if sw.generation_log_dir() is not None or os.environ.get("HEXWORLD_NO_GENLOG_PROMPT"):
+            return
+        prefs = sw.load_prefs()
+        if prefs.get("generation_log_asked"):
+            return
+        prefs["generation_log_asked"] = True
+        sw.save_prefs(prefs)
+        ans = QMessageBox.question(
+            self,
+            "Лог генерации",
+            "Записывать после каждой генерации лог мира (версии, код мира, время стадий, "
+            "память, предупреждения, статистика слоёв, полярные районы) в выбранную папку?\n\n"
+            "Папка выбирается один раз; поменять её или выключить запись — "
+            "«Вид → Папка логов генерации…».",
+        )
+        if ans == QMessageBox.StandardButton.Yes:
+            if self.choose_generation_log_dir() is None:
+                sw.set_generation_log_dir(None)
+        else:
+            sw.set_generation_log_dir(None)
+
+    def _write_generation_log(self, project, recorder, through):
+        from .. import saved_worlds as sw
+
+        folder = sw.generation_log_dir()
+        if folder is None:
+            return
+        job = _GenLogJob(project, folder, recorder, through, self)
+        job.written.connect(self._on_generation_log)
+        job.finished.connect(job.deleteLater)
+        self._genlog_jobs = [j for j in getattr(self, "_genlog_jobs", []) if j.isRunning()]
+        self._genlog_jobs.append(job)
+        job.start()
+
+    def _on_generation_log(self, path: str, error: str):
+        if error:
+            self.statusBar().showMessage(f"Лог генерации не записан: {error}")
+            return
+        self._last_generation_log = path
+        self.statusBar().showMessage(f"Лог генерации: {path}")
+
+    def open_last_generation_log(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        from .. import saved_worlds as sw
+
+        path = getattr(self, "_last_generation_log", None)
+        if path is None:
+            folder = sw.generation_log_dir()
+            logs = sorted(Path(folder).glob("*.md")) if folder and Path(folder).is_dir() else []
+            path = str(logs[-1]) if logs else None
+        if path is None:
+            QMessageBox.information(self, "Лог генерации", "Логов генерации пока нет.")
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
     def choose_snapshot_dir(self) -> Path | None:
         from .. import saved_worlds as sw

@@ -5,6 +5,8 @@ import pytest
 
 # «Мои миры» and other per-user files of the tests go to a throw-away folder
 os.environ.setdefault("HEXWORLD_DATA_DIR", tempfile.mkdtemp(prefix="hexworld-test-"))
+# never ask for the generation-log folder in a GUI test
+os.environ.setdefault("HEXWORLD_NO_GENLOG_PROMPT", "1")
 
 from hexworld import Config, generate  # noqa: E402
 from hexworld.config import ContinentParams, HistoryParams  # noqa: E402

@@ -98,6 +98,33 @@ def set_snapshot_dir(path: str | Path) -> None:
     save_prefs(prefs)
 
 
+def generation_log_dir() -> Path | None:
+    """Folder of the automatic generation logs (None = logging off / not chosen yet)."""
+    env = os.environ.get("HEXWORLD_GENLOG_DIR")
+    if env:
+        return Path(env)
+    prefs = load_prefs()
+    if not prefs.get("generation_log_on", True):
+        return None
+    p = prefs.get("generation_log_dir")
+    return Path(p) if p else None
+
+
+def set_generation_log_dir(path: str | Path | None) -> None:
+    """Choose the log folder once; ``None`` switches automatic logging off."""
+    prefs = load_prefs()
+    if path is None:
+        prefs["generation_log_on"] = False
+    else:
+        prefs["generation_log_dir"] = str(path)
+        prefs["generation_log_on"] = True
+    save_prefs(prefs)
+
+
+def default_generation_log_dir() -> Path:
+    return default_worlds_root().parent / "Логи генерации"
+
+
 def snapshot_name(seed: str, view_id: str, mode: str, when=None) -> str:
     """``<seed>_<view>_<mode>_<YYYYMMDD-HHMMSS>.png`` (safe on every system)."""
     import datetime as _dt
