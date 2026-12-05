@@ -5,12 +5,12 @@ the last few Myr) standing on platforms that, on Earth, have been weathered for 
 One erosion duration cannot be right for both: 2 Myr leaves the platforms as fresh tables
 (ETOPO1 comparison, ``earthref``), 100 Myr wears the young ranges down. So:
 
-1. **Platform history** (``platform_history_yr``, 70 Myr by default). The orogens, high
+1. **Platform history** (``platform_history_yr``, 50 Myr by default). The orogens, high
    plateaus and the hexes still being uplifted are frozen (with a buffer of foreland
    hexes); everything else evolves under epeirogeny (``tg2.epeirogeny``): valleys incise
    from the coast inland, widen (Strahler cycle), the interfluves are lowered (Ahnert),
    arches are dissected and basins fill with sediment. The runoff of this phase is the
-   **drift-averaged paleoclimate**: over 70 Myr a plate moves ~2000 km across the climate
+   **drift-averaged paleoclimate**: over 50-70 Myr a plate moves ~2000 km across the climate
    belts (and the Sahara and Australia were humid in the Paleogene), so today's runoff is
    averaged over ``paleo_drift_km``. Without it a third of the platforms of the 500x300
    test world (runoff 0) never saw a river and stayed a 700 m table.
@@ -35,13 +35,26 @@ from . import sealevel
 
 @dataclass(frozen=True)
 class EngineParams:
-    platform_history_yr: float = 70.0e6
-    platform_steps: int = 35
+    # 50 Myr: the best match of the platform hypsometry to ETOPO1 over three test worlds
+    # (500x300 x2 at 50 km, 1000x800 at 25 km; 40/50/55/70 Myr tried, ADR-TG2-005)
+    platform_history_yr: float = 50.0e6
+    platform_steps: int = 25
     epeirogeny: EP.EpeirogenyParams = field(default_factory=lambda: EP.EpeirogenyParams(4.0))
     orogen_height_m: float = 1500.0  # higher hexes are young relief: frozen in phase 1
     orogen_uplift_m_yr: float = 5.0e-5  # so are hexes uplifted faster than 0.05 mm/yr
     orogen_buffer_hexes: int = 2
     paleo_drift_km: float = 1500.0  # 0: the platform history uses today's runoff
+    # Latitudinal drift through the climate belts: share of the paleo-runoff taken from the
+    # world's zonal land-runoff profile averaged over +-``paleo_lat_drift_km``. A continent
+    # lying wholly in today's desert belt was not dry for 70 Myr (the Sahara was humid in
+    # the Paleogene and Miocene); the local smoothing above cannot see that. 0: local only.
+    paleo_zonal_share: float = 0.5
+    paleo_lat_drift_km: float = 2000.0
+    # Eustatic fall over the platform history, m: the sea starts this much higher (Late
+    # Cretaceous highstand, ~+100 m: Miller et al. 2005) and falls to today's level. Low
+    # platforms start as epicontinental seas and emerge; rivers follow the retreating
+    # shore and cut into the rising plain (base-level fall). 0: a fixed shoreline.
+    eustatic_fall_m: float = 100.0
     keep_land_fraction: bool = True
     erosion: E.Params = field(default_factory=E.Params)
 
@@ -58,12 +71,24 @@ class EngineResult:
     diagnostics: dict
 
 
-def paleo_runoff(runoff, land, layout, drift_km: float):
-    """Today's runoff averaged over land within ~``drift_km`` (Gaussian, sigma = drift/2)."""
-    from scipy.ndimage import gaussian_filter
+def paleo_runoff(runoff, land, layout, drift_km: float, zonal_share=0.0, lat_drift_km=0.0):
+    """Today's runoff averaged over land within ~``drift_km`` (Gaussian, sigma = drift/2),
+    blended (``zonal_share``) with the zonal land-runoff profile averaged over a latitudinal
+    drift of +-``lat_drift_km`` (rows are latitude)."""
+    from scipy.ndimage import gaussian_filter, uniform_filter1d
 
     r = np.where(land, np.maximum(runoff, 0.0), 0.0).reshape(layout.height, layout.width)
     m = np.asarray(land, np.float64).reshape(layout.height, layout.width)
+    if zonal_share > 0 and lat_drift_km > 0 and m.sum() > 0:
+        rows = m.sum(axis=1)
+        prof_num = uniform_filter1d(r.sum(axis=1), int(2 * lat_drift_km / layout.spacing_km) + 1,
+                                    mode="nearest")  # fmt: skip
+        prof_den = uniform_filter1d(rows, int(2 * lat_drift_km / layout.spacing_km) + 1,
+                                    mode="nearest")  # fmt: skip
+        zonal = np.where(prof_den > 0, prof_num / np.maximum(prof_den, 1e-9), r[m > 0].mean())
+        local = paleo_runoff(runoff, land, layout, drift_km).reshape(r.shape)
+        mix = (1.0 - zonal_share) * local + zonal_share * zonal[:, None]
+        return np.where(m > 0, mix, 0.0).ravel()
     if drift_km <= 0:
         return r.ravel()
     sy = 0.5 * drift_km / layout.spacing_km
@@ -80,6 +105,32 @@ def _dilate(mask, graph, rings):
     for _ in range(max(rings, 0)):
         m = m | (np.where(valid, m[j], False)).any(axis=1)
     return m
+
+
+def _eustatic_history(
+    st, graph, border, sea0, frozen, runoff, epei, p, shape, spacing_m, resistance, led, rep
+):
+    """Platform history under a falling sea. Heights are kept relative to the *moving* sea
+    surface: the start is lowered by ``eustatic_fall_m`` and everything but the frozen
+    orogens rises at the fall rate, so the surface returns to today's datum. The sea of each
+    step is the low ground connected to today's ocean."""
+    from ..geomorph.surface_water import flood
+
+    fall = p.eustatic_fall_m
+    nsteps = p.platform_steps
+    dt = p.platform_history_yr / nsteps
+    rate = np.where(frozen, 0.0, fall / p.platform_history_yr)
+    st.z_ridge = st.z_ridge - np.where(frozen, 0.0, fall)
+    st.z_valley = st.z_valley - np.where(frozen, 0.0, fall)
+    p1 = E.with_params(p.erosion, duration_yr=dt, steps=1, uplift_limit_m=0.0)
+    zero = np.zeros_like(rate)
+    for k in range(nsteps):
+        rep(k / nsteps)
+        sea = flood(st.z_mean <= 0.0, sea0, graph.nbr) | sea0
+        E.evolve(
+            st, graph, sea | border, runoff, zero, p1, shape, spacing_m, resistance, sea,
+            0.0, background_uplift_m_yr=epei + rate, frozen=frozen, ledger=led,
+        )  # fmt: skip
 
 
 def run(
@@ -141,17 +192,26 @@ def run(
 
     led1 = E.Ledger()
     if p.platform_history_yr > 0 and p.platform_steps > 0:
-        p1 = E.with_params(
-            p.erosion,
-            duration_yr=p.platform_history_yr,
-            steps=p.platform_steps,
-            uplift_limit_m=0.0,
+        r_paleo = paleo_runoff(
+            runoff, land, layout, p.paleo_drift_km, p.paleo_zonal_share, p.paleo_lat_drift_km
         )
-        r_paleo = paleo_runoff(runoff, land, layout, p.paleo_drift_km)
-        E.evolve(
-            st, graph, outlet, r_paleo, np.zeros_like(z0), p1, shape, spacing_m, resistance,
-            sea, 0.0, background_uplift_m_yr=epei, frozen=frozen, ledger=led1, report=rep1,
-        )  # fmt: skip
+        if p.eustatic_fall_m > 0:
+            _eustatic_history(
+                st, graph, border, sea, frozen, r_paleo, epei, p, shape, spacing_m,
+                resistance, led1, rep1,
+            )  # fmt: skip
+        else:
+            p1 = E.with_params(
+                p.erosion,
+                duration_yr=p.platform_history_yr,
+                steps=p.platform_steps,
+                uplift_limit_m=0.0,
+            )
+            E.evolve(
+                st, graph, outlet, r_paleo, np.zeros_like(z0), p1, shape, spacing_m,
+                resistance, sea, 0.0, background_uplift_m_yr=epei, frozen=frozen,
+                ledger=led1, report=rep1,
+            )  # fmt: skip
     led2 = E.Ledger()
     if active_duration_yr > 0 and active_steps > 0:
         p2 = E.with_params(

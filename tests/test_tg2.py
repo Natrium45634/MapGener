@@ -234,6 +234,36 @@ def test_t19_time_step_convergence():
     assert abs(a.z_mean[belt].mean() - b.z_mean[belt].mean()) / b.z_mean[belt].mean() < 0.10
 
 
+def _table_lowering(sp, steps):
+    """A 700 m table with 2 m noise (a mosaic of shallow lakes) behind a coast; mean
+    lowering 600-900 km inland after 30 Myr."""
+    from hexworld.geometry import HexLayout
+    from hexworld.stages.hydrology import hex_graph
+
+    lay = HexLayout(int(1200 / (1.5 * sp / np.sqrt(3))), int(400 / sp), sp, 0, 0)
+    g = hex_graph(lay)
+    n = lay.width * lay.height
+    x = np.tile(np.arange(lay.width), lay.height) * 1.5 * lay.radius
+    z = np.where(x < 200, -2000.0, 700.0 + np.random.default_rng(1).normal(0, 2.0, n))
+    sea = z <= 0
+    p = E.with_params(E.Params(), duration_yr=30e6, steps=steps)
+    st = E.SurfaceState.from_mean(z, lay.hex_area_km2 * 1e6, p.valley_fraction)
+    shape = (lay.height, lay.width)
+    E.evolve(st, g, sea, np.full(n, 300.0), np.zeros(n), p, shape, sp * 1e3, None, sea)
+    far = (x > 800) & (x < 1100)
+    return 700.0 - st.z_mean[far].mean()
+
+
+def test_t27_knickpoint_runs_through_lakes():
+    # with lake hexes skipped by the incision the front stopped at every spill: 30 Myr cut
+    # 231 m at 50 km / 24 steps, -1 m at 6 steps and -3 m at 25 km (docs/TG2_AUDIT.md §11)
+    a24, a6 = _table_lowering(50.0, 24), _table_lowering(50.0, 6)
+    b24 = _table_lowering(25.0, 24)
+    assert a24 > 150.0 and b24 > 150.0
+    assert abs(a24 - b24) / a24 < 0.25
+    assert a6 > 0.4 * a24
+
+
 def test_t22_legacy_pipeline_does_not_import_tg2():
     # the only reference outside the package is the lazy import of the v4 pipeline, inside
     # the branch taken when a world chooses erosion.engine = "tg2"

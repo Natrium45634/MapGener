@@ -4,7 +4,7 @@
 dictionary, so the rest of the v4 pipeline (final climate, hydrology, rivers, coasts, save
 and load) does not know which engine shaped the surface. What differs:
 
-* the surface is evolved by ``tg2.engine.run``: a long platform history (default 70 Myr,
+* the surface is evolved by ``tg2.engine.run``: a long platform history (default 50 Myr,
   orogens frozen, epeirogeny, drift-averaged paleo-runoff) and then the world's own active
   epoch (``erosion.duration_ma`` / ``steps``, the tectonic uplift and its decay);
 * the runoff is the climate of the pre-erosion surface (TG2 does not re-run the climate each
@@ -29,9 +29,10 @@ from . import erosion as E
 
 def engine_params(config) -> EN.EngineParams:
     """Engine parameters from the world settings (only the history length is exposed)."""
-    ma = float(getattr(config.erosion, "tg2_platform_history_ma", 70.0))
+    ma = float(getattr(config.erosion, "tg2_platform_history_ma", 50.0))
     p = EN.EngineParams()
-    steps = max(int(round(p.platform_steps * ma / 70.0)), 1) if ma > 0 else 0
+    per_step = p.platform_history_yr / max(p.platform_steps, 1)
+    steps = max(int(round(ma * 1e6 / per_step)), 1) if ma > 0 else 0
     return replace(p, platform_history_yr=ma * 1e6, platform_steps=steps)
 
 

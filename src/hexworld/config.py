@@ -305,7 +305,7 @@ class ErosionParams:
     #: valley widening and basin filling before the active epoch; docs/TG2_AUDIT.md).
     engine: str = "legacy"
     #: TG2 only: length of the platform history before the active epoch, Ma (0 = none).
-    tg2_platform_history_ma: float = 70.0
+    tg2_platform_history_ma: float = 50.0
 
 
 @dataclass(frozen=True)
