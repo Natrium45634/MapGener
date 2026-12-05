@@ -1,9 +1,9 @@
 """Version identifiers written into every saved project."""
 
 #: Version of the application people install (installer, window title, «О программе»).
-PRODUCT_VERSION = "1.19.0"
+PRODUCT_VERSION = "1.20.0"
 #: Version of the generator algorithms and data format (internal history 1.0 … 5.x).
-GENERATOR_VERSION = "5.20.0"
+GENERATOR_VERSION = "5.21.0"
 #: Bumped whenever a change alters generated geology for the same seed + config.
 ALGORITHM_VERSION = "tectonics-1"
 #: Seed -> stream derivation and raw number generation scheme.
@@ -28,6 +28,8 @@ MOUNTAINS_ALGORITHM_VERSION = "mountains-3"
 #: v4.0 climate, hydrology and landscape evolution.
 CLIMATE_ALGORITHM_VERSION = "climate-4"
 HYDRO_ALGORITHM_VERSION = "hydro-4"
+#: Experimental TG2 terrain engine (package tg2), only in the keys of worlds that use it.
+TG2_ALGORITHM_VERSION = "tg2-m2-1"
 ENV_ALGORITHM_VERSION = "environment-1"
 #: v4.6 geomorphology: sea floor, basins, water connectivity, massif graphs.
 TERRAIN_ALGORITHM_VERSION = "terrain-3"

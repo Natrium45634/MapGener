@@ -49,7 +49,12 @@ from .stages.hydrology import (
 )
 from .stages.landscape import evolve
 from .stages.sea import label_mask
-from .version import CLIMATE_ALGORITHM_VERSION, EARTH_ALGORITHM_VERSION, HYDRO_ALGORITHM_VERSION
+from .version import (
+    CLIMATE_ALGORITHM_VERSION,
+    EARTH_ALGORITHM_VERSION,
+    HYDRO_ALGORITHM_VERSION,
+    TG2_ALGORITHM_VERSION,
+)
 
 
 def _key(*parts) -> str:
@@ -106,9 +111,14 @@ def v4_stage_keys(config, hist_keys: dict, sea_level_m: float) -> dict:
             "river_min_system_hexes",
         )
     )
-    evolution = _key(
-        "v4_evolution", HYDRO_ALGORITHM_VERSION, climate, asdict(config.erosion), hydro
-    )
+    erosion = asdict(config.erosion)
+    # the TG2 engine (HexWorld 1.20): only when chosen, so the keys of older projects stay
+    if erosion.get("engine", "legacy") == "legacy":
+        erosion.pop("engine", None)
+        erosion.pop("tg2_platform_history_ma", None)
+    else:
+        erosion["tg2_algorithm"] = TG2_ALGORITHM_VERSION
+    evolution = _key("v4_evolution", HYDRO_ALGORITHM_VERSION, climate, erosion, hydro)
     network = _key("v4_network", evolution, threshold)
     return {"v4_climate": climate, "v4_evolution": evolution, "v4_network": network}
 
@@ -303,7 +313,15 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
     )
     evo = cached("v4_evolution")
     if evo is None:
-        evo = evolve(
+        if config.erosion.engine == "tg2" and config.erosion.enabled:
+            # experimental TG2 engine; imported only when chosen (the default pipeline
+            # does not load the tg2 package)
+            from .tg2.adapter import evolve_tg2 as run_evolution
+
+            extra = {"crust_age_ma": hist.layers.get("crust_age_ma")}
+        else:
+            run_evolution, extra = evolve, {}
+        evo = run_evolution(
             config,
             layout,
             graph,
@@ -317,6 +335,7 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             report=lambda f: report("v4_evolution", 0.988 + 0.008 * f),
             edge_outlet=climate_entry.get("edge_outlet"),
             ocean_sources=ocean_world.ravel(),
+            **extra,
         )
         # the stored layers are float32: round the fresh result the same way, so a project
         # loaded from disk and one generated now feed the identical surface to the network

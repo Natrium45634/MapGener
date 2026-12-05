@@ -96,13 +96,23 @@ def run(
     uplift_decay_yr: float,
     uplift_limit_m: float = 0.0,
     p: EngineParams | None = None,
+    sea=None,
+    edge_outlet=None,
+    sediment_m=None,
+    report=None,
 ) -> EngineResult:
-    """``z_rel``: pre-erosion heights relative to the sea surface (flat array)."""
+    """``z_rel``: pre-erosion heights relative to the sea surface (flat array).
+
+    ``sea``: the sea mask (default ``z_rel <= 0``; the pipeline passes the world-ocean flood,
+    so a closed depression below the datum stays land). ``edge_outlet``: the border hexes
+    through which rivers may leave the window (default all). ``sediment_m``: the initial
+    loose cover (bulk m) on valley floors and interfluves alike. ``report(fraction)``."""
     p = EngineParams() if p is None else p
     z0 = np.asarray(z_rel, np.float64).ravel()
-    sea = z0 <= 0.0
+    sea = z0 <= 0.0 if sea is None else np.asarray(sea, bool).ravel()
     land = ~sea
-    outlet = sea | graph.border
+    border = graph.border if edge_outlet is None else graph.border & np.asarray(edge_outlet, bool)
+    outlet = sea | border
     area = layout.hex_area_km2 * 1e6
     spacing_m = layout.spacing_km * 1000.0
     shape = (layout.height, layout.width)
@@ -113,6 +123,22 @@ def run(
     young = land & ((z0 > p.orogen_height_m) | (upl > p.orogen_uplift_m_yr))
     frozen = _dilate(young, graph, p.orogen_buffer_hexes) & land
     st = E.SurfaceState.from_mean(z0, area, p.erosion.valley_fraction)
+    if sediment_m is not None:
+        sed = np.where(land, np.maximum(np.asarray(sediment_m, np.float64).ravel(), 0.0), 0.0)
+        st.sediment_m = sed.copy()
+        st.ridge_sediment_m = sed.copy()
+    n1 = p.platform_steps if p.platform_history_yr > 0 else 0
+    n2 = active_steps if active_duration_yr > 0 else 0
+    share = n1 / max(n1 + n2, 1)
+
+    def rep1(f):
+        if report is not None:
+            report(share * f)
+
+    def rep2(f):
+        if report is not None:
+            report(share + (1.0 - share) * f)
+
     led1 = E.Ledger()
     if p.platform_history_yr > 0 and p.platform_steps > 0:
         p1 = E.with_params(
@@ -124,7 +150,7 @@ def run(
         r_paleo = paleo_runoff(runoff, land, layout, p.paleo_drift_km)
         E.evolve(
             st, graph, outlet, r_paleo, np.zeros_like(z0), p1, shape, spacing_m, resistance,
-            sea, 0.0, background_uplift_m_yr=epei, frozen=frozen, ledger=led1,
+            sea, 0.0, background_uplift_m_yr=epei, frozen=frozen, ledger=led1, report=rep1,
         )  # fmt: skip
     led2 = E.Ledger()
     if active_duration_yr > 0 and active_steps > 0:
@@ -136,7 +162,7 @@ def run(
         )
         E.evolve(
             st, graph, outlet, runoff, upl, p2, shape, spacing_m, resistance, sea,
-            uplift_decay_yr, background_uplift_m_yr=epei, ledger=led2,
+            uplift_decay_yr, background_uplift_m_yr=epei, ledger=led2, report=rep2,
         )  # fmt: skip
     z = st.z_mean.copy()
     # sea hexes keep their floor; the erosion state only describes the land

@@ -235,15 +235,23 @@ def test_t19_time_step_convergence():
 
 
 def test_t22_legacy_pipeline_does_not_import_tg2():
-    hits = [
-        p
-        for p in SRC.rglob("*.py")
-        if "tg2" not in p.parts
-        and ("from .tg2" in p.read_text() or "hexworld.tg2" in p.read_text())
-    ]
-    assert hits == []
+    # the only reference outside the package is the lazy import of the v4 pipeline, inside
+    # the branch taken when a world chooses erosion.engine = "tg2"
+    hits = {}
+    for p in SRC.rglob("*.py"):
+        if "tg2" in p.parts:
+            continue
+        lines = [
+            ln for ln in p.read_text().splitlines() if "from .tg2" in ln or "hexworld.tg2" in ln
+        ]
+        if lines:
+            hits[p.name] = lines
+    assert hits == {
+        "pipeline_v4.py": ["            from .tg2.adapter import evolve_tg2 as run_evolution"]
+    }
     code = (
-        "import sys, hexworld, hexworld.pipeline, hexworld.stages.landscape;"
+        "import sys, hexworld, hexworld.pipeline, hexworld.pipeline_v4, hexworld.api,"
+        " hexworld.stages.landscape;"
         "print(any(m.startswith('hexworld.tg2') for m in sys.modules))"
     )
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
@@ -254,3 +262,38 @@ def test_uplift_limit_is_input_side_only():
     fx = F.orogen(75.0, True, uplift_mm_yr=5.0)
     st, _ = _run(fx, 10e6, 40, uplift_limit_m=4000.0, flexure_km=0.0)
     assert st.z_mean.max() <= 4000.0 + 1e-6
+
+
+def test_pipeline_engine_choice(hist_project, hist_config):
+    """erosion.engine = "tg2" runs the TG2 engine inside the v4 pipeline: a valid hydrology,
+    a closed budget, the land share kept; the default stays legacy with unchanged keys."""
+    import dataclasses as dc
+
+    from hexworld.api import generate_v4
+    from hexworld.pipeline_v4 import v4_stage_keys
+
+    assert hist_config.erosion.engine == "legacy"
+    cfg = dc.replace(
+        hist_config,
+        erosion=dc.replace(hist_config.erosion, engine="tg2", tg2_platform_history_ma=10.0),
+    )
+    v = generate_v4(hist_project, cfg)
+    h = v.hydro
+    assert h.validation["ok"], h.validation["errors"]
+    b = h.budget
+    assert abs(b["closure_error_m3"]) <= 1e-6 * b["fluvial_eroded_m3"]
+    assert b["tg2_platform_eroded_m3"] > 0
+    z = h.layers["post_erosion_elevation_m"]
+    assert np.isfinite(z).all()
+    legacy = generate_v4(hist_project, hist_config)
+    land_l = (legacy.hydro.layers["post_erosion_elevation_m"] > legacy.hydro.sea_level_m).mean()
+    assert abs((z > h.sea_level_m).mean() - land_l) < 0.05
+    assert [s["phase"] for s in h.steps].count("active") == cfg.erosion.steps
+    # the stage key of a legacy world does not mention the new fields
+    k_def = v4_stage_keys(hist_config, {"v3_raster": "x"}, 0.0)["v4_evolution"]
+    k_old = v4_stage_keys(
+        dc.replace(hist_config, erosion=dc.replace(hist_config.erosion, tg2_platform_history_ma=5)),
+        {"v3_raster": "x"},
+        0.0,
+    )["v4_evolution"]
+    assert k_def == k_old

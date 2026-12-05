@@ -300,6 +300,12 @@ class ErosionParams:
     uplift_decay_ma: float = 3.0
     #: Recompute the hex-scale climate after every step (lapse rate, orographic rain).
     update_climate: bool = True
+    #: Terrain engine of this stage: "legacy" (the v4 stream power above) or "tg2" (the
+    #: experimental TG2 engine, package ``tg2``: a long platform history with epeirogeny,
+    #: valley widening and basin filling before the active epoch; docs/TG2_AUDIT.md).
+    engine: str = "legacy"
+    #: TG2 only: length of the platform history before the active epoch, Ma (0 = none).
+    tg2_platform_history_ma: float = 70.0
 
 
 @dataclass(frozen=True)

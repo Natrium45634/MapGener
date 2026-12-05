@@ -1,0 +1,173 @@
+"""TG2 terrain engine behind the legacy v4 erosion interface (``erosion.engine = "tg2"``).
+
+``evolve_tg2`` takes the arguments of ``stages.landscape.evolve`` and returns the same
+dictionary, so the rest of the v4 pipeline (final climate, hydrology, rivers, coasts, save
+and load) does not know which engine shaped the surface. What differs:
+
+* the surface is evolved by ``tg2.engine.run``: a long platform history (default 70 Myr,
+  orogens frozen, epeirogeny, drift-averaged paleo-runoff) and then the world's own active
+  epoch (``erosion.duration_ma`` / ``steps``, the tectonic uplift and its decay);
+* the runoff is the climate of the pre-erosion surface (TG2 does not re-run the climate each
+  step; ``erosion.update_climate`` is ignored), plus the external inflow of the world
+  rivers, converted to the runoff of the hex it enters;
+* the budget is the TG2 mass ledger converted to bulk sediment volume; its keys are the
+  legacy ones, with the TG2 details under ``tg2_*``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import numpy as np
+
+from ..geomorph.surface_water import flood as ocean_flood
+from ..stages.climate import SECONDS_PER_YEAR, hex_climate
+from ..stages.landscape import _uplift_reach
+from . import engine as EN
+from . import erosion as E
+
+
+def engine_params(config) -> EN.EngineParams:
+    """Engine parameters from the world settings (only the history length is exposed)."""
+    ma = float(getattr(config.erosion, "tg2_platform_history_ma", 70.0))
+    p = EN.EngineParams()
+    steps = max(int(round(p.platform_steps * ma / 70.0)), 1) if ma > 0 else 0
+    return replace(p, platform_history_yr=ma * 1e6, platform_steps=steps)
+
+
+def evolve_tg2(
+    config,
+    layout,
+    graph,
+    z0,
+    sea_level_m,
+    rock_resistance,
+    sediment0,
+    uplift_mm_yr,
+    world_climate,
+    external_inflow_m3_s,
+    report=None,
+    edge_outlet=None,
+    ocean_sources=None,
+    crust_age_ma=None,
+    p: EN.EngineParams | None = None,
+):
+    params = config.erosion
+    p = engine_params(config) if p is None else p
+    shape = (layout.height, layout.width)
+    z = np.asarray(z0, dtype=np.float64).ravel()
+    n = z.size
+    area = layout.hex_area_km2 * 1e6
+    sea_level_m = float(sea_level_m)
+    if ocean_sources is None:
+        sea = z <= sea_level_m
+    else:
+        sea = ocean_flood(z <= sea_level_m, ocean_sources, graph.nbr)
+    clim = hex_climate(
+        config.climate, world_climate, layout, z.reshape(shape), sea_level_m,
+        ocean=sea.reshape(shape),
+    )  # fmt: skip
+    runoff = np.maximum(np.asarray(clim["runoff_mm_yr"], np.float64).ravel(), 0.0)
+    if external_inflow_m3_s is not None:
+        q = np.maximum(np.asarray(external_inflow_m3_s, np.float64).ravel(), 0.0)
+        runoff = runoff + q * SECONDS_PER_YEAR * 1000.0 / area  # m^3/s -> mm/yr over the hex
+    upl = (
+        np.asarray(uplift_mm_yr, np.float64).ravel() / 1000.0 * _uplift_reach(z, sea_level_m)
+        if params.continue_uplift
+        else np.zeros(n)
+    )
+    active_yr = params.duration_ma * 1e6 if params.enabled else 0.0
+    active_steps = params.steps if active_yr > 0 else 0
+    sed0 = np.maximum(np.asarray(sediment0, np.float64).ravel(), 0.0)
+    res = EN.run(
+        z - sea_level_m,
+        layout,
+        graph,
+        runoff,
+        upl,
+        np.asarray(rock_resistance, np.float64).ravel(),
+        crust_age_ma,
+        config.seed,
+        active_yr,
+        active_steps,
+        params.uplift_decay_ma * 1e6,
+        config.mountains.max_elevation_m,
+        p,
+        sea=sea,
+        edge_outlet=edge_outlet,
+        sediment_m=sed0,
+        report=report,
+    )
+    st = res.state
+    land = ~sea
+    solid = p.erosion.rho_grain * (1.0 - p.erosion.porosity)  # kg per m^3 of bulk sediment
+    f = st.valley_fraction
+    sediment = np.where(land, st.sediment_m * f + st.ridge_sediment_m * (1.0 - f), sed0)
+    years = p.platform_history_yr + active_yr
+    dt_active = active_yr / active_steps if active_steps else 0.0
+    dt_last = dt_active if active_steps else (p.platform_history_yr / max(p.platform_steps, 1))
+    budget = _budget(res.ledger_platform, res.ledger_active, solid, res)
+    steps_log = []
+    for phase, led, t0 in (
+        ("platform", res.ledger_platform, -p.platform_history_yr),
+        ("active", res.ledger_active, 0.0),
+    ):
+        for i, s in enumerate(led.steps):
+            dts = s["dt_yr"]
+            t_end = t0 + (i + 1) * dts
+            steps_log.append(
+                {
+                    "step": len(steps_log) + 1,
+                    "phase": phase,
+                    "time_ma": round(t_end / 1e6, 4),
+                    "eroded_m3": s["eroded_kg"] / solid,
+                    "deposited_m3": s["deposited_kg"] / solid,
+                    "max_incision_m": s["incision_max_m"],
+                    "lakes": s["lakes"],
+                }
+            )
+    return {
+        "elevation": res.z_mean + sea_level_m,
+        "erosion_total_m": np.where(land, st.eroded_m, 0.0),
+        "deposition_total_m": np.where(land, st.deposited_m, 0.0),
+        "sediment_thickness_m": sediment,
+        "sediment_flux_m3_yr": st.flux_kg / solid / dt_last if dt_last > 0 else st.flux_kg * 0,
+        "sediment_delivery_m3_yr": st.delivered_kg / solid / years if years > 0 else st.flux_kg,
+        "budget": budget,
+        "steps": steps_log,
+        "dt_years": dt_active,
+    }
+
+
+def _budget(l1: E.Ledger, l2: E.Ledger, solid: float, res) -> dict:
+    """The legacy budget keys (bulk sediment m^3) from the two TG2 ledgers."""
+
+    def tot(name):
+        return (getattr(l1, name) + getattr(l2, name)) / solid
+
+    eroded = tot("eroded_bedrock_kg") + tot("eroded_sediment_kg") + tot("inflow_kg")
+    b = {
+        "fluvial_eroded_m3": eroded,
+        "hillslope_moved_m3": tot("hillslope_kg"),
+        "hillslope_to_sea_m3": 0.0,
+        "deposited_land_m3": tot("deposited_kg"),
+        "deposited_lakes_m3": 0.0,
+        "deposited_sea_m3": 0.0,
+        "offshore_m3": tot("out_sea_kg"),
+        "left_window_m3": tot("out_edge_kg"),
+        "uplift_m3": 0.0,
+        "tg2_in_transport_m3": tot("in_transport_kg"),
+        "tg2_platform_eroded_m3": (l1.eroded_bedrock_kg + l1.eroded_sediment_kg) / solid,
+        "tg2_sea_level_shift_m": float(res.sea_level_shift_m),
+        "tg2_frozen_share_of_land": float(res.diagnostics["frozen_share_of_land"]),
+        "tg2_epeirogeny_rms_m_myr": float(res.diagnostics["epeirogeny_rms_m_myr"]),
+    }
+    # deposits, the load still in transit and the outflow close the budget
+    b["closure_error_m3"] = (
+        eroded
+        - b["deposited_land_m3"]
+        - b["offshore_m3"]
+        - b["left_window_m3"]
+        - b["tg2_in_transport_m3"]
+    )
+    return b

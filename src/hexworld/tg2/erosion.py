@@ -126,11 +126,19 @@ class SurfaceState:
     # bulk sediment on the interfluves: a lake or a subsiding basin filled above the ridges
     ridge_sediment_m: np.ndarray | None = None
 
+    # per-hex totals for the pipeline (hex-mean metres of rock / bulk sediment), and the
+    # sediment flux of the last step and the total delivery at the outlets (kg)
+    eroded_m: np.ndarray | None = None
+    deposited_m: np.ndarray | None = None
+    flux_kg: np.ndarray | None = None
+    delivered_kg: np.ndarray | None = None
+
     def __post_init__(self):
         f = np.asarray(self.valley_fraction, dtype=np.float64)
         self.valley_fraction = np.broadcast_to(f, self.z_ridge.shape).copy()
-        if self.ridge_sediment_m is None:
-            self.ridge_sediment_m = np.zeros_like(self.z_ridge)
+        for name in ("ridge_sediment_m", "eroded_m", "deposited_m", "flux_kg", "delivered_kg"):
+            if getattr(self, name) is None:
+                setattr(self, name, np.zeros_like(self.z_ridge))
 
     def stored_sediment_m3(self) -> float:
         """Bulk sediment volume in the hexes (valley floors and buried interfluves), m^3."""
@@ -365,6 +373,8 @@ def step(
     dep = deposited.tolist()
     sea_l = sea.tolist()
     frz_l = frz.tolist()
+    flx = [0.0] * n
+    dlv = [0.0] * n
     vol_per_kg = 1.0 / (A * f * solid_sed)  # bulk metres of valley fill per kg, per hex
     vpk = vol_per_kg.tolist()
     vpk_hex = 1.0 / (A * solid_sed)  # bulk metres over the whole hex per kg
@@ -401,6 +411,7 @@ def step(
                 out_sea += m
             else:
                 out_edge += m
+            dlv[c] += m
             ld[c] = 0.0
             continue
         if m > 0.0 and not frz_l[c]:
@@ -415,6 +426,7 @@ def step(
                 m -= put
         ld[c] = 0.0
         ld[r] += m
+        flx[c] = m
         if zl[c] < donor_min[r]:
             donor_min[r] = zl[c]
     # a lake without a spill hex in the order (cannot happen with priority flood) keeps
@@ -424,6 +436,8 @@ def step(
             _fill_lake(members[k], pool[k], math.inf, zl, zr_l, f, A, solid_sed, dep, ridge_dep)
     deposited = np.asarray(dep)
     rdep = np.asarray(ridge_dep)
+    state.flux_kg = np.asarray(flx)
+    state.delivered_kg = state.delivered_kg + np.asarray(dlv)
     state.z_valley = np.asarray(zl)
     state.z_ridge = np.asarray(zr_l)
     # the whole-hex fill is ridge_dep thick on the interfluves and on the valley floor
@@ -454,6 +468,8 @@ def step(
             w = np.where(w > 0, np.maximum(w - np.maximum(u, 0.0), 0.0), w)
         state.z_ridge = state.z_ridge + w
         state.z_valley = state.z_valley + w
+    state.eroded_m = state.eroded_m + (m_rock + m_hill) / (A * p.rho_rock) + m_sed / (A * solid_sed)
+    state.deposited_m = state.deposited_m + deposited / (A * solid_sed)
     ledger.eroded_bedrock_kg += float(m_rock.sum() + m_hill.sum())
     ledger.hillslope_kg += float(m_hill.sum())
     ledger.eroded_sediment_kg += float(m_sed.sum())
@@ -630,6 +646,7 @@ def evolve(
     background_uplift_m_yr=None,
     frozen=None,
     ledger: Ledger | None = None,
+    report=None,
 ):
     """``p.steps`` steps over ``p.duration_yr``; returns the ledger. ``uplift_decay_yr``:
     the legacy e-folding of the epoch's uplift (0 = constant). ``background_uplift_m_yr``:
@@ -639,7 +656,9 @@ def evolve(
     dt = p.duration_yr / max(p.steps, 1)
     t = 0.0
     u0 = np.asarray(uplift_m_yr, dtype=np.float64)
-    for _ in range(max(p.steps, 1)):
+    for k in range(max(p.steps, 1)):
+        if report is not None:
+            report(k / max(p.steps, 1))
         if uplift_decay_yr > 0:
             fac = (
                 uplift_decay_yr
