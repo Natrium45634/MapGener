@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from pathlib import Path
 
 import numpy as np
 
@@ -12,7 +13,7 @@ from hexworld import data_export as D
 
 def test_fertility_export(hist_project, tmp_path):
     files = D.export_fertility(hist_project, tmp_path)
-    names = {p.rsplit("/", 1)[-1] for p in files}
+    names = {Path(p).name for p in files}
     assert names == {"fertility_hexes.csv", "fertility_summary.json", "fertility_fields.npz",
                      "fertility_manifest.json"}  # fmt: skip
     pot = hist_project.resources.layers["soil_fertility_potential"]
