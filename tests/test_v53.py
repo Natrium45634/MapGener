@@ -414,7 +414,10 @@ def test_t28_ash_uses_the_climate_winds_aloft(eproject):
     flags = {f for e in v.events for f in e.get("results", {}).get("tephra", {}).get(
         "quality_flags", [])}  # fmt: skip
     if flags:
-        assert any(f.startswith("thermal_wind_aloft_v53") for f in flags)
+        # the climate's winds aloft: v5.3 thermal wind, or the v5.4 atmosphere when that
+        # stage ran first (it does in the full pipeline); never the synthetic upper wind
+        aloft = ("thermal_wind_aloft_v53", "atmosphere_5_4_wind_at")
+        assert any(f.startswith(aloft) for f in flags)
         assert "synthetic_upper_wind" not in flags
 
 
