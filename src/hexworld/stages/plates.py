@@ -221,19 +221,22 @@ RIDGE_MIN_SPEED_MM_YR = 2.0
 
 
 def segment_divergent(model: PlateModel, motion, x, y, plate, seed: str, segment_km: float,
-                      cell_km: float) -> PlateModel:  # fmt: skip
+                      cell_km: float, straightness: float | None = None) -> PlateModel:  # fmt: skip
     """Cut the divergent boundaries of ``model`` into ridge segments and transforms.
 
     ``x, y, plate`` is a raster of the unsegmented model (cell ``cell_km``) that gives
     the boundary samples; ``motion`` the plate velocities. A pair is segmented when the
     relative motion opens the boundary (normal component at least 15 % of the speed and
     1.5 mm/yr, speed at least ``RIDGE_MIN_SPEED_MM_YR``) and the boundary is long enough
-    for two segments. Segment lengths are drawn around ``segment_km`` (0.5-1.5 x),
+    for two segments. Segment lengths are lognormal around ``segment_km`` (0.2-3 x),
     shorter for an oblique opening (e.n < 0.5: short ridges, long transforms, the Gulf of
-    California); each segment's axis sits at the median of
-    the smooth boundary in it plus a small offset, so a boundary oblique to the motion
-    becomes a staircase with transform offsets. Segments whose boundary piece is too
-    curved (spread > the segment length) keep the smooth border.
+    California). Each segment follows the smooth boundary blended towards its median by
+    a straightness ``alpha`` (drawn per boundary, mostly small) and is shifted by an
+    offset: mostly a small non-transform step, sometimes a long transform (exponential).
+    alpha = 1 is the staircase of an oblique ridge (equatorial Atlantic); with alpha near
+    0 the rifted coast keeps its curvature (``straightness`` fixes alpha for every
+    segment, for tests). Segments whose boundary piece is too far
+    from the axis (spread > the segment length) keep the smooth border.
     """
     from ..rng import Stream
 
@@ -287,27 +290,60 @@ def segment_divergent(model: PlateModel, motion, x, y, plate, seed: str, segment
         if s1 - s0 < 1.5 * seg_len:
             continue
         st = Stream(seed, f"plates/ridges/{a}-{b}")
+        # the smooth boundary as a function of s (median q in bins of two cells, lightly
+        # smoothed): the segments follow its curvature instead of cutting it into straight
+        # pieces (1.25 made every curved rifted coast a regular staircase, log v1.2 TG2-19)
+        bw = 2.0 * cell_km
+        nb = max(int(np.ceil((s1 - s0) / bw)), 1)
+        kb = np.minimum(((sp - s0) / bw).astype(np.int64), nb - 1)
+        sb, qb = [], []
+        for i in np.unique(kb):
+            sb.append(float(np.median(sp[kb == i])))
+            qb.append(float(np.median(qp[kb == i])))
+        qb = np.convolve(np.pad(np.asarray(qb), 1, mode="edge"), np.ones(3) / 3.0, "valid")
+        sb = np.asarray(sb)
+        # how straight this boundary's segments are: most rifted margins keep the shape of
+        # the rift (alpha near 0), a few become the staircase of the equatorial Atlantic
+        # (alpha near 1); drawn per boundary, varied per segment
+        alpha_pair = st.uniform(0.0, 1.0) ** 2
+        if straightness is not None:
+            alpha_pair = float(straightness)
+        # lengths: broad, not 0.5-1.5 x (mid-ocean ridge first-order segments span ~50-800 km)
         edges = [s0 - cell_km - st.uniform(0.0, 0.5) * seg_len]
         while edges[-1] < s1 + cell_km:
-            edges.append(edges[-1] + seg_len * st.uniform(0.5, 1.5))
+            edges.append(
+                edges[-1] + seg_len * float(np.clip(0.8 * np.exp(0.6 * st.normal()), 0.2, 3.0))
+            )
         s_nodes, u_nodes, band_nodes = [], [], []
         for k in range(len(edges) - 1):
-            jitter = float(np.clip(st.normal() * 0.12, -0.25, 0.25)) * seg_len
-            sel = (sp >= edges[k]) & (sp < edges[k + 1])
-            if sel.sum() >= 1:
-                q = qp[sel]
-                u = float(np.median(q)) + jitter
-                spread = float(np.abs(q - u).max())
-                if spread > max(segment_km, 3.0 * cell_km):
-                    u = np.nan
-                band = spread + 2.0 * cell_km
+            # offsets: mostly small non-transform steps, sometimes a long transform
+            if st.uniform(0.0, 1.0) < 0.5:
+                off = 0.03 * seg_len * st.normal()
             else:
-                u, band = np.nan, 0.0
+                off = (1.0 if st.uniform(0.0, 1.0) < 0.5 else -1.0) * min(
+                    -0.15 * seg_len * np.log(max(st.uniform(0.0, 1.0), 1e-9)), 0.6 * seg_len
+                )
+            alpha = float(np.clip(alpha_pair + 0.15 * st.normal(), 0.0, 1.0))
+            if straightness is not None:
+                alpha = alpha_pair
+            sel = (sp >= edges[k]) & (sp < edges[k + 1])
             lo_s = edges[k] + (0.0 if k == 0 else 0.5 * ramp)
             hi_s = edges[k + 1] - (0.0 if k == len(edges) - 2 else 0.5 * ramp)
-            s_nodes += [lo_s, hi_s]
-            u_nodes += [u, u]
-            band_nodes += [band, band]
+            if sel.sum() >= 1:
+                q = qp[sel]
+                med = float(np.median(q))
+                ss = np.concatenate([[lo_s], sb[(sb > lo_s) & (sb < hi_s)], [hi_s]])
+                qs = np.interp(ss, sb, qb)
+                us = (1.0 - alpha) * qs + alpha * med + off
+                spread = float(np.abs(q - np.interp(sp[sel], ss, us)).max())
+                if spread > max(segment_km, 3.0 * cell_km):
+                    us = np.full(ss.size, np.nan)
+                band = spread + 2.0 * cell_km
+            else:
+                ss, us, band = np.array([lo_s, hi_s]), np.full(2, np.nan), 0.0
+            s_nodes += list(ss)
+            u_nodes += list(us)
+            band_nodes += [band] * ss.size
         u_arr = np.asarray(u_nodes)
         if np.isfinite(u_arr).sum() < 4:  # fewer than two segments: nothing to stair
             continue

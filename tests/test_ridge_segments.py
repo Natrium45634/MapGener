@@ -21,7 +21,7 @@ def _oblique():
     motion = PlateMotion.uniform([(-20.0, 0.0), (20.0, 0.0)])
     x, y = _grid()
     plate = model.plate_at(x, y)
-    seg = segment_divergent(model, motion, x, y, plate, "Ab12", 300.0, 10.0)
+    seg = segment_divergent(model, motion, x, y, plate, "Ab12", 300.0, 10.0, straightness=1.0)
     return model, motion, seg, x, y, plate
 
 
@@ -118,3 +118,37 @@ def test_slow_and_transtensional_openings_are_segmented_too():
     # below 2 mm/yr nothing is cut
     crawl = PlateMotion.uniform([(-0.5, 0.0), (0.5, 0.0)])
     assert segment_divergent(model, crawl, x, y, plate, "Ab12", 300.0, 10.0).ridges == []
+
+
+def test_segments_vary_and_curved_rifts_keep_their_shape():
+    """TG2-19 (log v1.2): the 1.25 staircase cut every curved rifted coast into straight
+    pieces of 0.5-1.5 x 300 km, a regular saw along the whole margin. Segment lengths are
+    now lognormal and the straightness differs between boundaries."""
+    from hexworld.stages.plates import TRANSFORM_RAMP_KM
+
+    model = PlateModel.synthetic([(1000.0, 1200.0), (2000.0, 1800.0)])
+    motion = PlateMotion.uniform([(-20.0, 0.0), (20.0, 0.0)])
+    x, y = _grid()
+    plate = model.plate_at(x, y)
+
+    def column_runs(seg):
+        new = seg.plate_at(x, y)
+        h = new[:, 1:] != new[:, :-1]
+        has = h.any(axis=1)
+        cols = np.array([np.flatnonzero(rw)[0] if rw.any() else -1 for rw in h])
+        return float(np.mean(np.diff(cols[has]) == 0))
+
+    # straightness 0: the oblique boundary keeps its slope between the offsets
+    flat = segment_divergent(model, motion, x, y, plate, "Ab12", 300.0, 10.0, straightness=0.0)
+    assert column_runs(flat) < 0.6
+    runs, lengths = [], []
+    for k in range(16):
+        seg = segment_divergent(model, motion, x, y, plate, f"s{k}", 150.0, 10.0)
+        runs.append(column_runs(seg))
+        r = seg.ridges[0]
+        cut = np.flatnonzero(np.isclose(np.diff(r.s_nodes), TRANSFORM_RAMP_KM))
+        ends = np.concatenate([[r.s_nodes[0]], r.s_nodes[cut + 1], [r.s_nodes[-1]]])
+        lengths += list(np.diff(ends)[1:-1])  # interior segments only
+    assert max(runs) - min(runs) > 0.3  # some boundaries stairs, others curved
+    lengths = np.asarray(lengths)
+    assert lengths.std() / lengths.mean() > 0.4  # 0.5-1.5 x uniform gives 0.29

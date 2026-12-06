@@ -28,6 +28,9 @@ from ..stages.landscape import _uplift_reach
 from . import engine as EN
 from . import erosion as E
 
+# fill the depressions that the last step's sediment inflow fills (TG2-02, 1.26)
+FILL_TRANSIENT_LAKES = True
+
 
 def engine_params(config) -> EN.EngineParams:
     """Engine parameters from the world settings (only the history length is exposed)."""
@@ -128,9 +131,20 @@ def evolve_tg2(
     years = p.platform_history_yr + active_yr
     dt_active = active_yr / active_steps if active_steps else 0.0
     dt_last = dt_active if active_steps else (p.platform_history_yr / max(p.platform_steps, 1))
+    flux_m3_yr = st.flux_kg / solid / dt_last if dt_last > 0 else np.zeros(n)
+    transient = np.zeros(n)
+    if FILL_TRANSIENT_LAKES and dt_last > 0:
+        z_out, transient = sediment_filled_depressions(
+            z_out, sea, graph, flux_m3_yr, dt_last, area, p.erosion.alluvial_slope, edge_outlet
+        )
     budget = _budget(res.ledger_platform, res.ledger_active, solid, res)
     budget["tg2_drained_depressions_filled_m3"] = float(fill.sum() * area)
     budget["tg2_drained_depression_hexes"] = int((fill > 0).sum())
+    budget["tg2_transient_lakes_filled_m3"] = float(transient.sum() * area)
+    # that sediment is caught in the lakes instead of reaching the sea: the budget closes
+    budget["deposited_land_m3"] += budget["tg2_transient_lakes_filled_m3"]
+    budget["offshore_m3"] -= budget["tg2_transient_lakes_filled_m3"]
+    budget["tg2_transient_lake_hexes"] = int((transient > 0).sum())
     steps_log = []
     for phase, led, t0 in (
         ("platform", res.ledger_platform, -p.platform_history_yr),
@@ -153,9 +167,9 @@ def evolve_tg2(
     return {
         "elevation": z_out + sea_level_m,
         "erosion_total_m": np.where(land, st.eroded_m, 0.0),
-        "deposition_total_m": np.where(land, st.deposited_m, 0.0),
-        "sediment_thickness_m": sediment,
-        "sediment_flux_m3_yr": st.flux_kg / solid / dt_last if dt_last > 0 else st.flux_kg * 0,
+        "deposition_total_m": np.where(land, st.deposited_m + transient, 0.0),
+        "sediment_thickness_m": sediment + transient,
+        "sediment_flux_m3_yr": flux_m3_yr,
         "sediment_delivery_m3_yr": st.delivered_kg / solid / years if years > 0 else st.flux_kg,
         "budget": budget,
         "steps": steps_log,
@@ -198,6 +212,63 @@ def drained_depressions_filled(z_mean, z_valley, z_ridge, sea, graph, edge_outle
     fill_it = pit & ~bad[np.maximum(lid, 0)]
     fill = np.where(fill_it, a.routing_m - z, 0.0)
     return z + fill, fill
+
+
+def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, grade,
+                                edge_outlet=None):  # fmt: skip
+    """Depressions of the final surface that their own sediment inflow fills within
+    ``years`` (the last TG2 step), graded as a plain (TG2-02, log v1.2).
+
+    A closed depression of the hex-mean surface becomes a lake in the pipeline's
+    hydrology. Half the open lakes of world #21 were 5-10 m deep while the sediment that
+    TG2 delivers into them (its flux of the last step) fills them in < 10 kyr: a lake that
+    cannot outlast one step of the erosion model is a lacustrine / alluvial plain, not a
+    lake of the map (shallow deltas and floodplain lakes are sub-hex features). Such a
+    body is filled to its spill level plus ``grade`` per metre of flow path from the
+    spill (no new flat: TG2-12). Deep basins and starved ones (mountain tarns without
+    inflow, closed basins in deserts) keep their lake. Returns (surface, fill in m)."""
+    from .routing import fast_route
+
+    z = np.asarray(z_mean, np.float64).ravel()
+    sea = np.asarray(sea, bool).ravel()
+    border = graph.border if edge_outlet is None else graph.border & np.asarray(edge_outlet, bool)
+    a = fast_route(z, sea | border, graph)
+    lvl = a.routing_m
+    pit = (lvl > z + 1e-6) & ~sea
+    if not pit.any():
+        return z.copy(), np.zeros_like(z)
+    lid, _spill = E._lake_bodies(pit, a.receiver, lvl, graph)
+    nb = int(lid.max()) + 1
+    vol = np.bincount(lid[pit], (lvl - z)[pit] * area_m2, nb)
+    rc = a.receiver
+    q = np.maximum(np.nan_to_num(np.asarray(flux_m3_yr, np.float64).ravel()), 0.0)
+    into = ~pit & (lid[rc] >= 0)  # hexes that drain into a body from outside it
+    sed_in = np.bincount(lid[rc[into]], q[into], nb)
+    full = sed_in * float(years) >= vol
+    fill_it = pit & full[np.maximum(lid, 0)]
+    if not fill_it.any():
+        return z.copy(), np.zeros_like(z)
+    # flow-path length to the spill inside the body, along the receivers
+    step = float(graph.dist[graph.nbr >= 0].mean())  # hex centre spacing, m
+    idx = np.flatnonzero(fill_it)
+    r = rc[idx]
+    inner = (r != idx) & fill_it[r] & (lid[r] == lid[idx])
+    dist = np.zeros(z.size)
+    dist[idx] = step
+    for _ in range(idx.size):  # pointer passes: as many as the longest path
+        new = np.where(inner, dist[r] + step, step)
+        if np.array_equal(new, dist[idx]):
+            break
+        dist[idx] = new
+    z_new = np.where(fill_it, np.maximum(lvl + grade * dist, z), z)
+    # a rim hex at about the spill level, with nothing lower behind it, is ponded by the
+    # rising plain: the plain onlaps it (fill of at most the plain's rise)
+    b = fast_route(z_new, sea | border, graph)
+    pond = (b.routing_m > z_new + 1e-6) & ~sea
+    pond &= b.routing_m - z_new <= float((grade * dist).max()) + 1e-6
+    pond &= fill_it | ~pit  # only ponds the plain made, not the lakes that stay
+    z_new = np.where(pond, b.routing_m, z_new)
+    return z_new, z_new - z
 
 
 def _budget(l1: E.Ledger, l2: E.Ledger, solid: float, res) -> dict:

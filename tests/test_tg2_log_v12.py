@@ -54,3 +54,31 @@ def test_closed_lake_has_no_zero_depth_hexes():
         assert np.all(hyd["lake_depth_m"][lake] > 0.0)
         assert not (lake & hyd["playa_mask"]).any()
         assert (lake | hyd["playa_mask"]).any()
+
+
+def test_lake_that_its_sediment_fills_within_a_step_becomes_a_graded_plain():
+    """TG2-02: a shallow basin whose sediment inflow over one TG2 step exceeds its volume
+    is a lacustrine plain (graded towards the spill); a starved basin keeps its lake."""
+    from hexworld.tg2.adapter import sediment_filled_depressions
+
+    lay = HexLayout(width=12, height=10, spacing_km=25.0, x0=0.0, y0=0.0)
+    g = hex_graph(lay)
+    n = lay.width * lay.height
+    r, c = np.divmod(np.arange(n), lay.width)
+    d = np.hypot(r - 5, c - 6)
+    z = 200.0 + 40.0 * d
+    z[d < 2.5] = 190.0  # a basin about 10 m below its rim
+    z[(r == 5) & (c == 11)] = 150.0  # a valley out of it: open towards the east edge
+    sea = np.zeros(n, bool)
+    area = lay.hex_area_km2 * 1e6
+    for flux, filled in ((1.0e6, True), (1.0, False)):
+        zn, fill = sediment_filled_depressions(z, sea, g, np.full(n, flux), 2.5e5, area, 3e-5)
+        assert (fill > 0).any() == filled
+        if filled:
+            from hexworld.tg2.routing import fast_route
+
+            a = fast_route(zn, g.border, g)
+            # no lake left: rim hexes exactly at the spill level may hold a pond of less
+            # than the plain's rise, below the hydrology's minimum lake depth (2 m)
+            assert (a.routing_m - zn).max() < 2.0
+            assert np.unique(np.round(zn[fill > 0], 6)).size > 1  # graded, not one flat
