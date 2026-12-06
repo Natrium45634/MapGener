@@ -1,0 +1,393 @@
+{
+ "world": "№21 (recreation, qyuZcrTz, 1000x800, 25 km hex)",
+ "land_km2": 198893018.0307663,
+ "mineral_seeds": 10,
+ "cal02": {
+  "Fe": {
+   "earth": 86000000000.0,
+   "basis": "Fe content, reserves",
+   "ratio_mean": 0.39120576275161895,
+   "ratio_min": 0.2601444361870813,
+   "ratio_max": 0.603505770476932,
+   "world_per_earth_land_mean": 33643695596.63923
+  },
+  "Cu": {
+   "earth": 988000000.0,
+   "basis": "reserves; ~5.6 Gt with undiscovered (USGS 2014)",
+   "ratio_mean": 1.2459450793173772,
+   "ratio_min": 1.0456333938411306,
+   "ratio_max": 1.4148050792546865,
+   "world_per_earth_land_mean": 1230993738.3655686
+  },
+  "Mn": {
+   "earth": 1300000000.0,
+   "basis": "reserves, land",
+   "ratio_mean": 0.23530608903494005,
+   "ratio_min": 0.1374591671064828,
+   "ratio_max": 0.3764643266713688,
+   "world_per_earth_land_mean": 305897915.74542207
+  },
+  "Mo": {
+   "earth": 17500000.0,
+   "basis": "reserves",
+   "ratio_mean": 1.3289690046188614,
+   "ratio_min": 0.9987059855972571,
+   "ratio_max": 1.7613653278941996,
+   "world_per_earth_land_mean": 23256957.58083008
+  },
+  "Pb": {
+   "earth": 96000000.0,
+   "basis": "reserves",
+   "ratio_mean": 2.1517955469652357,
+   "ratio_min": 1.4611536698625716,
+   "ratio_max": 3.0295509652709365,
+   "world_per_earth_land_mean": 206572372.5086626
+  },
+  "Zn": {
+   "earth": 240000000.0,
+   "basis": "reserves",
+   "ratio_mean": 2.2064483861954556,
+   "ratio_min": 1.7387826136628572,
+   "ratio_max": 2.726798275627484,
+   "world_per_earth_land_mean": 529547612.6869094
+  },
+  "Ni": {
+   "earth": 140000000.0,
+   "basis": "reserves (>350 Mt identified)",
+   "ratio_mean": 0.8359128911985951,
+   "ratio_min": 0.5482179077126033,
+   "ratio_max": 1.236238203761814,
+   "world_per_earth_land_mean": 117027804.76780328
+  },
+  "Co": {
+   "earth": 11500000.0,
+   "basis": "reserves",
+   "ratio_mean": 1.8294316407757383,
+   "ratio_min": 1.540656778574361,
+   "ratio_max": 2.378388904060997,
+   "world_per_earth_land_mean": 21038463.868920986
+  },
+  "Li": {
+   "earth": 37600000.0,
+   "basis": "reserves",
+   "ratio_mean": 0.45757637259106254,
+   "ratio_min": 0.38335890291567454,
+   "ratio_max": 0.5927500979573833,
+   "world_per_earth_land_mean": 17204871.609423954
+  },
+  "Ti": {
+   "earth": 428000000.0,
+   "basis": "mineral sands, TiO2 basis",
+   "ratio_mean": 0.986870924714544,
+   "ratio_min": 0.39649330594874527,
+   "ratio_max": 1.532239346804467,
+   "world_per_earth_land_mean": 422380755.7778248
+  },
+  "W": {
+   "earth": 4700000.0,
+   "basis": "reserves",
+   "ratio_mean": 2.0751397811082213,
+   "ratio_min": 1.7412965420807558,
+   "ratio_max": 2.7540734397107327,
+   "world_per_earth_land_mean": 9753156.971208643
+  },
+  "Sn": {
+   "earth": 6000000.0,
+   "basis": "reserves",
+   "ratio_mean": 1.3122203369908056,
+   "ratio_min": 0.8163572374620528,
+   "ratio_max": 1.8520050443998672,
+   "world_per_earth_land_mean": 7873322.021944836
+  },
+  "Nb": {
+   "earth": 22000000.0,
+   "basis": "reserves",
+   "ratio_mean": 6.193836296654242,
+   "ratio_min": 3.4549509199057318,
+   "ratio_max": 8.98282014154038,
+   "world_per_earth_land_mean": 136264398.52639332
+  },
+  "Au": {
+   "earth": 66000.0,
+   "basis": "reserves",
+   "ratio_mean": 1.249799877304474,
+   "ratio_min": 1.0870936014470587,
+   "ratio_max": 1.3934798020201817,
+   "world_per_earth_land_mean": 82486.79190209528
+  },
+  "Ag": {
+   "earth": 619000.0,
+   "basis": "reserves",
+   "ratio_mean": 1.5034537182371597,
+   "ratio_min": 1.3361985120441384,
+   "ratio_max": 1.868924405732785,
+   "world_per_earth_land_mean": 930637.8515888018
+  },
+  "PGE": {
+   "earth": 76000.0,
+   "basis": "reserves",
+   "ratio_mean": 1.1325154407836024,
+   "ratio_min": 0.6281437819959025,
+   "ratio_max": 2.8761724898846492,
+   "world_per_earth_land_mean": 86071.17349955378
+  },
+  "Re": {
+   "earth": 2500.0,
+   "basis": "reserves",
+   "ratio_mean": 2.790834909699609,
+   "ratio_min": 2.097282569754239,
+   "ratio_max": 3.6988671885778115,
+   "world_per_earth_land_mean": 6977.087274249022
+  },
+  "U": {
+   "earth": 3900000.0,
+   "basis": "identified recoverable < 130 $/kgU",
+   "ratio_mean": 0.2025058002032615,
+   "ratio_min": 0.0829034523232432,
+   "ratio_max": 0.34009164651677687,
+   "world_per_earth_land_mean": 789772.6207927198
+  },
+  "hard_coal": {
+   "earth": 797000000000.0,
+   "basis": "reserves",
+   "ratio_mean": 0.373271566521781,
+   "ratio_min": 0.2355055244064174,
+   "ratio_max": 0.6161925467969204,
+   "world_per_earth_land_mean": 297497438517.8595
+  },
+  "lignite": {
+   "earth": 321000000000.0,
+   "basis": "reserves incl. sub-bit.",
+   "ratio_mean": 1.1034327063836133,
+   "ratio_min": 0.7393021861579475,
+   "ratio_max": 1.3989479925471284,
+   "world_per_earth_land_mean": 354201898749.13983
+  },
+  "bauxite": {
+   "earth": 29000000000.0,
+   "basis": "ore",
+   "ratio_mean": 1.079783895460583,
+   "ratio_min": 0.8496020600504911,
+   "ratio_max": 1.402467991679559,
+   "world_per_earth_land_mean": 31313732968.356915
+  },
+  "chromite": {
+   "earth": 1200000000.0,
+   "basis": "ore, shipping grade",
+   "ratio_mean": 3.6558422503842904,
+   "ratio_min": 1.8040544274634776,
+   "ratio_max": 5.919384249208506,
+   "world_per_earth_land_mean": 4387010700.461149
+  },
+  "REO": {
+   "earth": 77000000.0,
+   "basis": "rare-earth oxides",
+   "ratio_mean": 3.8914463756800375,
+   "ratio_min": 2.0234365660877156,
+   "ratio_max": 5.129584666161387,
+   "world_per_earth_land_mean": 299641370.92736286
+  },
+  "phosphate_rock": {
+   "earth": 73000000000.0,
+   "basis": "rock, ~30 % P2O5",
+   "ratio_mean": 0.8557053620633657,
+   "ratio_min": 0.43421473444953873,
+   "ratio_max": 1.1375480466320977,
+   "world_per_earth_land_mean": 62466491430.62569
+  },
+  "K2O": {
+   "earth": 5900000000.0,
+   "basis": "K2O equivalent",
+   "ratio_mean": 0.10171624096075815,
+   "ratio_min": 0.008075954069303972,
+   "ratio_max": 0.7792677965153239,
+   "world_per_earth_land_mean": 600125821.668473
+  },
+  "oil": {
+   "earth": 212000000000.0,
+   "basis": "proved reserves (conventional)",
+   "ratio_mean": 0.35715662023817063,
+   "ratio_min": 0.3229574574020775,
+   "ratio_max": 0.4195414550723011,
+   "world_per_earth_land_mean": 75717203490.49217
+  },
+  "gas": {
+   "earth": 209000000000000.0,
+   "basis": "m3; world inventory in t at 0.75 kg/m3",
+   "ratio_mean": 0.16450681190635563,
+   "ratio_min": 0.13973777110400595,
+   "ratio_max": 0.19394848786434005,
+   "world_per_earth_land_mean": 34381923688428.324
+  }
+ },
+ "deposit_counts": {
+  "PORPHYRY": {
+   "earth": 422,
+   "source": "Singer, Berger & Moring 2008, OF 2008-1155",
+   "world_per_earth_land_mean": 367.3065084099601,
+   "ratio_mean": 0.8703945696918485
+  },
+  "EPITHERMAL": {
+   "earth": 200,
+   "source": "Mosier et al. 1986; Cox & Singer 1986 (Comstock, Sado, HS)",
+   "world_per_earth_land_mean": 192.7553836709825,
+   "ratio_mean": 0.9637769183549125
+  },
+  "OROGENIC_AU": {
+   "earth": 311,
+   "source": "Bliss 1986, low-sulfide Au-quartz veins",
+   "world_per_earth_land_mean": 313.81745130110596,
+   "ratio_mean": 1.009059328942463
+  },
+  "CARLIN": {
+   "earth": 40,
+   "source": "Mosier et al. 1992",
+   "world_per_earth_land_mean": 44.57421425737839,
+   "ratio_mean": 1.1143553564344597
+  },
+  "IOCG": {
+   "earth": 40,
+   "source": "Williams et al. 2005; Cox & Singer updates",
+   "world_per_earth_land_mean": 44.42438496575694,
+   "ratio_mean": 1.1106096241439238
+  },
+  "SKARN": {
+   "earth": 300,
+   "source": "Cox & Singer 1986: Cu 64, Zn-Pb 34, W 28, Fe 168",
+   "world_per_earth_land_mean": 267.3703708984596,
+   "ratio_mean": 0.891234569661532
+  },
+  "VMS": {
+   "earth": 1090,
+   "source": "Mosier, Berger & Singer 2009, OF 2009-1034",
+   "world_per_earth_land_mean": 1006.5531811128337,
+   "ratio_mean": 0.9234432854246182
+  },
+  "SEDEX": {
+   "earth": 100,
+   "source": "Taylor et al. 2009; Leach et al. 2010",
+   "world_per_earth_land_mean": 103.68186980203646,
+   "ratio_mean": 1.0368186980203646
+  },
+  "MVT": {
+   "earth": 113,
+   "source": "Taylor et al. 2009",
+   "world_per_earth_land_mean": 140.53987554091069,
+   "ratio_mean": 1.2437157127514218
+  },
+  "SED_CU": {
+   "earth": 170,
+   "source": "Cox et al. 2007, SIR 2007-5106",
+   "world_per_earth_land_mean": 200.17193360624378,
+   "ratio_mean": 1.1774819623896693
+  },
+  "POLY_VEIN": {
+   "earth": 75,
+   "source": "Cox & Singer 1986, polymetallic veins",
+   "world_per_earth_land_mean": 74.83973116490927,
+   "ratio_mean": 0.99786308219879
+  },
+  "GREISEN": {
+   "earth": 70,
+   "source": "Cox & Singer 1986: Sn greisen, Sn veins, W veins",
+   "world_per_earth_land_mean": 64.05202216816559,
+   "ratio_mean": 0.9150288881166512
+  },
+  "LCT_PEG": {
+   "earth": 100,
+   "source": "Bradley et al. 2017",
+   "world_per_earth_land_mean": 85.0281229951672,
+   "ratio_mean": 0.8502812299516718
+  },
+  "CARBONATITE": {
+   "earth": 58,
+   "source": "Berger, Singer & Orris 2009, OF 2009-1139",
+   "world_per_earth_land_mean": 73.4912675403163,
+   "ratio_mean": 1.2670908196606259
+  },
+  "ALKALINE": {
+   "earth": 30,
+   "source": "Orris & Grauch 2002",
+   "world_per_earth_land_mean": 35.209883531038386,
+   "ratio_mean": 1.1736627843679464
+  },
+  "NI_SULFIDE": {
+   "earth": 150,
+   "source": "Naldrett 2004; Hoatson et al. 2006",
+   "world_per_earth_land_mean": 99.78630821987902,
+   "ratio_mean": 0.6652420547991935
+  },
+  "NI_LATERITE": {
+   "earth": 72,
+   "source": "Berger et al. 2011, SIR 2010-5070-H",
+   "world_per_earth_land_mean": 77.53665841409517,
+   "ratio_mean": 1.0768980335290999
+  },
+  "PGE_REEF": {
+   "earth": 6,
+   "source": "Bushveld (3 reefs), Great Dyke, Stillwater, Munni Munni",
+   "world_per_earth_land_mean": 7.416549935261277,
+   "ratio_mean": 1.2360916558768795
+  },
+  "CHROM_LAYER": {
+   "earth": 26,
+   "source": "Mosier, Singer, Moring & Galloway 2012",
+   "world_per_earth_land_mean": 30.490260844963036,
+   "ratio_mean": 1.1727023401908858
+  },
+  "CHROM_POD": {
+   "earth": 435,
+   "source": "Mosier, Singer, Moring & Galloway 2012",
+   "world_per_earth_land_mean": 526.2004721744972,
+   "ratio_mean": 1.2096562578724073
+  },
+  "FE_TI_V": {
+   "earth": 25,
+   "source": "Cox & Singer 1986, Fe-Ti oxide; Woodruff et al. 2013",
+   "world_per_earth_land_mean": 28.018077533209272,
+   "ratio_mean": 1.120723101328371
+  },
+  "BIF": {
+   "earth": 130,
+   "source": "Mosier & Singer: Algoma and Superior iron",
+   "world_per_earth_land_mean": 132.52400843916365,
+   "ratio_mean": 1.019415449532028
+  },
+  "BAUXITE": {
+   "earth": 300,
+   "source": "Mosier 1986, laterite bauxite",
+   "world_per_earth_land_mean": 300.182985763555,
+   "ratio_mean": 1.000609952545183
+  },
+  "PHOSPHORITE": {
+   "earth": 60,
+   "source": "Mosier 1986, upwelling and warm-current phosphate",
+   "world_per_earth_land_mean": 59.107655544658066,
+   "ratio_mean": 0.9851275924109677
+  },
+  "KIMBERLITE": {
+   "earth": 64,
+   "source": "Cox & Singer 1986, diamond pipes",
+   "world_per_earth_land_mean": 70.12010847883391,
+   "ratio_mean": 1.09562669498178
+  },
+  "U_UNCONF": {
+   "earth": 30,
+   "source": "IAEA UDEPO, unconformity-related",
+   "world_per_earth_land_mean": 26.969272491859194,
+   "ratio_mean": 0.8989757497286396
+  }
+ },
+ "systems_per_run": [
+  16699,
+  16514,
+  17145,
+  17168,
+  17133,
+  17836,
+  16767,
+  17083,
+  16447,
+  17180
+ ]
+}
