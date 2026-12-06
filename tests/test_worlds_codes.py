@@ -29,13 +29,12 @@ def _custom():
 def test_code_restores_every_setting_and_is_short():
     cfg = _custom()
     code = wt.world_code(cfg, "v4")
-    # (+ the 6.1.1 relief model of new worlds, a few bytes over the frozen dictionary)
-    assert code.startswith("HW2-") and len(code) < 176
+    # dictionary 2 (1.25 defaults): only the changed settings are stored
+    assert code.startswith("HW2-") and len(code) < 140
     back, through = wt.parse_world_code(code)
     assert back == cfg and through == "v4"
     assert back.to_dict() == cfg.to_dict()
-    # 6.1.1 relief model: +14 chars; 1.23 TG2 engine by default: +14 chars
-    assert len(wt.world_code(Config(seed="Ab12"))) < 100
+    assert len(wt.world_code(Config(seed="Ab12"))) < 40
 
 
 def test_code_does_not_depend_on_this_builds_defaults(monkeypatch):
@@ -50,9 +49,29 @@ def test_code_does_not_depend_on_this_builds_defaults(monkeypatch):
 
 
 def test_frozen_dictionary_never_changes():
-    from hexworld._world_code_dict import DICT_1
+    from hexworld._world_code_dict import DICT_1, DICT_2
 
     assert hashlib.sha256(DICT_1.encode()).hexdigest()[:16] == "b551c8c58d9e401f"
+    assert hashlib.sha256(DICT_2.encode()).hexdigest()[:16] == "ffd08d2cd6f0d73e"
+
+
+#: made by 1.25 with dictionary 1 before dictionary 2 existed (as every code of 1.8-1.24)
+OLD_DICT1_CODE = (
+    "HW2-AdW0aANWreCGUybS2DFKuKN2zoBlGjiBK5WkGykhtdiNDFDb5rDaB5jogI5FajSXGYIbfkBDihJzirHZhmgE"
+    "QQKnODUdXERm50K7V4jq0THJ0EgJpfYD1SKovSRoIQGuzcBGAyuH_FJQ7wzSfoQGhjEoMAA"
+)
+
+
+def test_dictionary_1_codes_still_decode_and_new_codes_use_dictionary_2():
+    cfg = Config(seed="Ab12", width=300, height=200)
+    back, _t = wt.parse_world_code(OLD_DICT1_CODE)
+    assert back == cfg
+    code = wt.world_code(cfg)
+    assert code != OLD_DICT1_CODE and len(code) < len(OLD_DICT1_CODE)
+    assert wt.parse_world_code(code)[0] == cfg
+    # a 1.24 code without the 1.25 keys reads them as off (the world does not change)
+    d1 = wt._encode(cfg, "v50", 1)
+    assert d1 == OLD_DICT1_CODE
 
 
 def test_damaged_or_foreign_codes_are_rejected():

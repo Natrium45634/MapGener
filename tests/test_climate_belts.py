@@ -53,12 +53,12 @@ def test_layout_in_the_world_code_and_old_codes_unchanged():
     belts = replace(cfg, climate=replace(cfg.climate, latitude_layout="pole_to_pole"))
     back, _t = wt.parse_world_code(wt.world_code(belts))
     assert back.climate.latitude_layout == "pole_to_pole" and back == belts
-    # a default setting added after the dictionary was frozen costs nothing in the code
-    # a default of a new setting costs nothing; the 5.5.1 and 5.5 stages are on for new
-    # worlds, so their switches are the only other change (old codes keep them off); the
-    # same for the 6.1.1 relief model and the 1.23 terrain engine (old codes read as "legacy")
-    # and the 1.25 ridge segments, forearc slope and intraplate groups (old codes read as 0)
-    assert wt._canonical(cfg, "v50") == (
+    # new codes are stored against dictionary 2 (the 1.25 defaults): a default world is its seed
+    assert wt._canonical(cfg, "v50") == b'{"d":{"seed":"Belt1"}}'
+    # against dictionary 1 (5.8.0 defaults) every setting added later costs its key; the
+    # 5.5.1 and 5.5 stages, the 6.1.1 relief model, the 1.23 terrain engine and the 1.25
+    # ridge segments, forearc slope and intraplate groups (old codes read them as off)
+    assert wt._canonical(cfg, "v50", 1) == (
         b'{"d":{"biosphere":{"enabled":true},"erosion":{"engine":"tg2"},'
         b'"history":{"relief_model":"inherited_v1"},'
         b'"minerals":{"enabled":true},"plates":{"ridge_segment_km":300.0},"seed":"Belt1",'

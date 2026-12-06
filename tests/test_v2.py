@@ -242,19 +242,19 @@ def test_profiles_give_valid_and_different_worlds(profile, small_config, small_p
 
 
 def test_profiles_change_the_configuration_of_land(small_config):
-    world = replace(small_config, mode="world", hex_spacing_km=220.0)
-    stats = {}
-    for profile in ("supercontinent", "fragmented"):
-        p = generate(replace(world, continents=replace(FAST, continent_profile=profile)))
-        stats[profile] = p.geo.summary["world"]
-    assert (
-        stats["supercontinent"]["largest_landmass_share_of_land"]
-        > stats["fragmented"]["largest_landmass_share_of_land"]
-    )
-    assert (
-        stats["fragmented"]["major_landmass_count"]
-        >= stats["supercontinent"]["major_landmass_count"]
-    )
+    # summed over three seeds: on a single seed (Ab12) both profiles can give nearly the same
+    # land (largest landmass 0.761 vs 0.748 of the land) and one landmass more or less
+    share = {"supercontinent": 0.0, "fragmented": 0.0}
+    count = {"supercontinent": 0, "fragmented": 0}
+    for seed in ("Ab12", "Cd34", "Ef56"):
+        world = replace(small_config, seed=seed, mode="world", hex_spacing_km=220.0)
+        for profile in share:
+            cfg = replace(world, continents=replace(FAST, continent_profile=profile))
+            w = generate(cfg, through="v2").geo.summary["world"]
+            share[profile] += w["largest_landmass_share_of_land"]
+            count[profile] += w["major_landmass_count"]
+    assert share["supercontinent"] > share["fragmented"] + 0.3
+    assert count["fragmented"] > count["supercontinent"]
 
 
 def test_major_landmass_count_is_a_goal_with_an_honest_report(small_config):

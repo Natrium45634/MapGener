@@ -79,11 +79,16 @@ def _merge(base: dict, diff: dict) -> dict:
     return base
 
 
-def _canonical(config: Config, through: str) -> bytes:
-    """Changes of the full settings against the *frozen* defaults of dictionary 1 (not the
-    defaults of this build): decoding merges them back into the same frozen text, so every
-    build gets the identical full configuration."""
-    payload = {"d": _diff(config.to_dict(), _decoded_defaults(1))}
+#: Dictionary of new codes. Dictionary 1 (5.8.0 defaults) is kept for decoding: the 1.25
+#: settings were missing from it and cost ~50 characters in every new code.
+CODE_DICT_ID = 2
+
+
+def _canonical(config: Config, through: str, dict_id: int = CODE_DICT_ID) -> bytes:
+    """Changes of the full settings against the *frozen* defaults of dictionary ``dict_id``
+    (not the defaults of this build): decoding merges them back into the same frozen text,
+    so every build gets the identical full configuration."""
+    payload = {"d": _diff(config.to_dict(), _decoded_defaults(dict_id))}
     if through != "v50":
         payload["t"] = through
     return json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode(
@@ -99,11 +104,16 @@ def world_code(config: Config, through: str = "v50") -> str:
     of the dictionary (never against this build's defaults), so the full configuration is
     restored exactly in every later build; ~60-90 characters for a world with a few changes.
     """
-    raw = _canonical(config, through)
-    comp = zlib.compressobj(9, zlib.DEFLATED, -15, 9, zlib.Z_DEFAULT_STRATEGY, zdict=_dictionary(1))
+    return _encode(config, through, CODE_DICT_ID)
+
+
+def _encode(config: Config, through: str, dict_id: int) -> str:
+    raw = _canonical(config, through, dict_id)
+    zdict = _dictionary(dict_id)
+    comp = zlib.compressobj(9, zlib.DEFLATED, -15, 9, zlib.Z_DEFAULT_STRATEGY, zdict=zdict)
     body = comp.compress(raw) + comp.flush()
     crc = (zlib.crc32(raw) & 0xFFFFFF).to_bytes(3, "big")
-    packed = base64.urlsafe_b64encode(bytes([1]) + crc + body).decode("ascii").rstrip("=")
+    packed = base64.urlsafe_b64encode(bytes([dict_id]) + crc + body).decode("ascii").rstrip("=")
     return CODE_PREFIX + packed
 
 

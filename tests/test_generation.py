@@ -111,12 +111,25 @@ def test_late_stage_changes_do_not_touch_early_stages(small_config, small_projec
     moved = generate(
         replace(small_config, motion=MotionParams(speed_scale=1.5)), reuse=small_project
     )
-    assert moved.stats["reused_stages"][:3] == ["plates", "crust", "raster"]
+    # 1.25: spreading boundaries are cut into ridge segments along the plate motion, so a
+    # motion change re-rasters the plates when it changes the segments (the cached smooth
+    # model and the crust are reused; the result equals a fresh run, checked below)
+    assert moved.stats["reused_stages"][:2] == ["plates", "crust"]
     assert "continental_blocks" not in moved.stats["reused_stages"]
-    assert moved.plate_model is small_project.plate_model
-    assert np.array_equal(moved.layer("plate_id"), small_project.layer("plate_id"))
+    if moved.plate_model.model_hash() == small_project.plate_model.model_hash():
+        assert "raster" in moved.stats["reused_stages"]
+        assert np.array_equal(moved.layer("plate_id"), small_project.layer("plate_id"))
     assert np.array_equal(moved.layer("crust_type"), small_project.layer("crust_type"))
     assert not np.array_equal(moved.layer("velocity_x"), small_project.layer("velocity_x"))
+    # without ridge segments the plates do not depend on the motion at all
+    flat_cfg = replace(small_config, plates=replace(small_config.plates, ridge_segment_km=0.0))
+    flat = generate(flat_cfg, through="v1")
+    flat_moved = generate(
+        replace(flat_cfg, motion=MotionParams(speed_scale=1.5)), reuse=flat, through="v1"
+    )
+    assert flat_moved.stats["reused_stages"][:3] == ["plates", "crust", "raster"]
+    assert flat_moved.plate_model is flat.plate_model
+    assert np.array_equal(flat_moved.layer("plate_id"), flat.layer("plate_id"))
 
     widened = generate(
         replace(small_config, fields=FieldParams(arc_offset_km=260.0)), reuse=small_project
@@ -194,9 +207,10 @@ def test_save_load_roundtrip(tmp_path, small_project):
 
     # motion can be recomputed on a loaded project without regenerating plates
     again = generate(replace(loaded.config, motion=MotionParams(speed_scale=0.5)), reuse=loaded)
-    assert again.stats["reused_stages"] == ["plates", "crust"]
+    assert again.stats["reused_stages"][:2] == ["plates", "crust"]
     assert again.geo is not None
-    assert np.array_equal(again.layer("plate_id"), loaded.layer("plate_id"))
+    if again.plate_model.model_hash() == loaded.plate_model.model_hash():  # same ridges
+        assert np.array_equal(again.layer("plate_id"), loaded.layer("plate_id"))
 
 
 def test_tampered_project_is_rejected(tmp_path, small_project):
