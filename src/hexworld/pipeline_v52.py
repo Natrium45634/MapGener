@@ -74,6 +74,10 @@ RESOURCE_LAYER_SPECS = {
     "soil_cec_cmolc_kg": ("cmol(+)/kg", "cation exchange capacity at pH 7"),
     "soil_base_saturation_frac": ("0..1", "base saturation of the exchange complex"),
     "soil_ph": ("pH", "profile pH (buffer-curve proxy)"),
+    "soil_ph_control": (
+        "code",
+        "what sets the pH: 0 exchange, 1 calcite + soil CO2, 2 calcite + air CO2, 3 soda",
+    ),
     "soil_acid_equivalent_molc_m2": ("molc/m2", "exchangeable acidity"),
     "soil_buffer_capacity_molc_m2_per_ph": ("molc/m2/pH", "acid buffering"),
     "soil_carbonate_kg_m2": ("kg CaCO3/m2", "carbonate left in the profile"),
@@ -189,6 +193,11 @@ def run_resources(config, project, report=lambda f: None) -> dict:
     if "glacier_fraction" in bio:
         # under a glacier (more than half the hex) there is no soil: NoData, not a «poor soil»
         present = present & ~(np.nan_to_num(flat(bio["glacier_fraction"])) > 0.5)
+    if "cover_open_water" in bio:
+        # the biome stage sees open water over most of the hex (coastal flats it floods,
+        # lake margins): no soil under permanent water either; these were the soils with
+        # biome «unresolved» (TG2-SOIL-04)
+        present = present & ~(np.nan_to_num(flat(bio["cover_open_water"])) >= 0.5)
     depth = np.nan_to_num(flat(env["soil_depth_m"]))
     erosion_m_yr = np.maximum(np.nan_to_num(flat(H["erosion_rate_m_ma"])), 0.0) * 1e-6
     age = _soil_age(project, env, flat, depth, erosion_m_yr)
@@ -390,6 +399,7 @@ def run_resources(config, project, report=lambda f: None) -> dict:
         "soil_cec_cmolc_kg": g(st["cec_cmolc_kg"]),
         "soil_base_saturation_frac": g(st["base_saturation"]),
         "soil_ph": g(st["ph"]),
+        "soil_ph_control": g(np.where(present, st["ph_control"], 255), np.uint8),
         "soil_acid_equivalent_molc_m2": g(st["acid_equivalent_molc_m2"]),
         "soil_buffer_capacity_molc_m2_per_ph": g(st["buffer_molc_m2_per_ph"]),
         "soil_carbonate_kg_m2": g(st["carbonate_kg_m2"]),

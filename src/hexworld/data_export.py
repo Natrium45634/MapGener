@@ -53,6 +53,17 @@ ELEVATION_COLUMNS = (
 )
 
 
+#: upper limit of the soil age model (pipeline_v52._soil_age)
+SOIL_AGE_CAP_YR = 4.0e6
+
+
+def _ph_control_name(phc, rr, cc, names):
+    if phc is None:
+        return ""
+    k = int(phc[rr, cc])
+    return names[k] if 0 <= k < len(names) else ""
+
+
 def _layer(project, name):
     try:
         a = project.layer(name)
@@ -144,6 +155,10 @@ def export_fertility(project, out_dir) -> list[str]:
     bname = (lambda b: bnames[b] if b < len(bnames) else str(b)) if dom is not None else None
     lid = _layer(project, "landmass_id")
     cls = fertility_class(pot)
+    from .resources.soil import PH_CONTROL_NAMES
+
+    phc = r.layers.get("soil_ph_control")
+    phc = None if phc is None else np.asarray(phc)
     cols_spec = [(c, np.asarray(r.layers[k], np.float64), f) for c, k, f in FERTILITY_COLUMNS
                  if k in r.layers]  # fmt: skip
     suits = [(f"suitability_{p}", np.asarray(r.layers[f"suitability_{p}"], np.float64))
@@ -155,7 +170,7 @@ def export_fertility(project, out_dir) -> list[str]:
     with open(p, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         head = ["col", "row", "x_km", "y_km", "elevation_m", "landmass_id", "biome",
-                "fertility_class", "limiting_factor"]  # fmt: skip
+                "fertility_class", "limiting_factor", "ph_control"]  # fmt: skip
         w.writerow(head + [c for c, _a, _f in cols_spec] + [n for n, _a in suits])
         for rr, cc in zip(rows.tolist(), cols.tolist(), strict=True):
             k = int(lim[rr, cc])
@@ -164,7 +179,8 @@ def export_fertility(project, out_dir) -> list[str]:
                    "" if lid is None else int(lid[rr, cc]),
                    "" if dom is None else bname(int(dom[rr, cc])),
                    FERTILITY_CLASSES[int(cls[rr, cc])][1],
-                   FACTORS[k] if 0 <= k < len(FACTORS) else ""]  # fmt: skip
+                   FACTORS[k] if 0 <= k < len(FACTORS) else "",
+                   _ph_control_name(phc, rr, cc, PH_CONTROL_NAMES)]  # fmt: skip
             for _c, a, f in cols_spec:
                 v = a[rr, cc]
                 row.append(f.format(v) if np.isfinite(v) else "")
@@ -185,6 +201,23 @@ def export_fertility(project, out_dir) -> list[str]:
         f: round(float(((lim == i) & soil).sum()) / max(int(soil.sum()), 1), 4)
         for i, f in enumerate(FACTORS)
     }
+    if phc is not None:
+        # what sets the pH: pH 8.3 on bare calcareous ground is the calcite - air CO2
+        # equilibrium, not a clip (TG2-SOIL-02)
+        summ["ph_control_share"] = {
+            n: round(float(((phc == i) & soil).sum()) / max(int(soil.sum()), 1), 4)
+            for i, n in enumerate(PH_CONTROL_NAMES)
+        }
+    if "soil_age_yr" in r.layers:
+        age = np.asarray(r.layers["soil_age_yr"], np.float64)
+        capped = soil & (age >= SOIL_AGE_CAP_YR * (1.0 - 1e-6))
+        summ["soil_age_at_model_cap"] = {
+            "cap_yr": SOIL_AGE_CAP_YR,
+            "hexes": int(capped.sum()),
+            "share": round(float(capped.sum()) / max(int(soil.sum()), 1), 4),
+            "meaning": "regolith residence time (depth / erosion rate) of 4 Myr or more: the "
+            "soil is taken as at steady state, its true age is not resolved",
+        }
     summ["fields"] = {c: _stats(a[soil]) for c, a, _f in cols_spec}
     summ["suitability"] = {n: _stats(a[soil]) for n, a in suits}
     if dom is not None:

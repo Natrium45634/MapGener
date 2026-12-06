@@ -323,6 +323,11 @@ def test_s03_physical_ranges(scenes, hist_project):
 def test_s04_n10_no_soil_is_nodata(hist_project):
     L = hist_project.resources.layers
     soil = hist_project.env.layers["soil_present"].astype(bool)
+    B = hist_project.biomes.layers if hist_project.biomes is not None else {}
+    if "glacier_fraction" in B:  # no soil under a glacier or open water (SOIL-04)
+        soil &= ~(np.nan_to_num(B["glacier_fraction"]) > 0.5)
+    if "cover_open_water" in B:
+        soil &= ~(np.nan_to_num(B["cover_open_water"]) >= 0.5)
     for name in (
         "soil_ph",
         "soil_soc_kg_m2",

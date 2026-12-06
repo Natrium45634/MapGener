@@ -146,7 +146,8 @@ def stage_keys(config: Config, geometry: WorldGeometry, pad: int) -> dict[str, s
     lay = geometry.layout
     raster_in = (plates, crust, lay.width, lay.height, lay.spacing_km, lay.x0, lay.y0, pad)
     if config.plates.ridge_segment_km > 0:
-        raster_in += (motion,)  # ridge segments follow the spreading direction
+        # ridge segments follow the spreading direction; 1.26 segments follow the rift
+        raster_in += (motion, "ridge-segments-2")
     raster = _key("raster", *raster_in)
     boundaries = _key("boundaries", raster, motion, asdict(config.boundaries))
     fields = _key("fields", boundaries, asdict(config.fields))

@@ -65,6 +65,9 @@ TRANSPORTED = (
 KG_PER_MOLC_BC = 0.017  # Ca/Mg mix: ~17 g per mol of charge
 KG_PER_MOLC_K = 0.0391
 EC_BRINE_MAX_DS_M = 250.0  # asymptotic EC of a saturated chloride brine [A]
+#: what sets the profile pH: base saturation of the exchange complex, calcite - CO2 with
+#: respired CO2, calcite at atmospheric CO2 (no plant cover: pH 8.3), soda (ESP > 15)
+PH_CONTROL_NAMES = ("exchange", "calcite_soil_co2", "calcite_atmospheric_co2", "sodic")
 PCO2_ATM = 4.0e-4  # atm
 PCO2_RESPIRATION_MAX = 0.005  # atm: the CO2 a soil sample keeps in the lab suspension (pH is
 # measured there), from desert crusts (8.3) to productive calcareous loams (~7.55) [A]
@@ -594,8 +597,14 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
     # on one value (TG2-SOIL-02)
     pco2 = PCO2_ATM + PCO2_RESPIRATION_MAX * np.clip(npp / 0.6, 0.0, 1.0)
     ph_calcite = 8.3 - (2.0 / 3.0) * np.log10(pco2 / PCO2_ATM)
+    # what sets the pH (exported: TG2-SOIL-02 asked for the reason of the saturated values)
+    ph_control = np.zeros(ph.shape, np.uint8)  # PH_CONTROL_NAMES
+    calc = (carb_left > 0.0) & (ph_calcite >= ph)
+    ph_control[calc] = np.where(npp[calc] > 0.0, 1, 2)
     ph = np.where(carb_left > 0.0, np.maximum(ph, ph_calcite), ph)
-    ph = np.where(esp > 15.0, np.maximum(ph, 8.3 + 0.02 * (esp - 15.0)), ph)
+    soda = esp > 15.0
+    ph_control[soda & (8.3 + 0.02 * (esp - 15.0) >= ph)] = 3
+    ph = np.where(soda, np.maximum(ph, 8.3 + 0.02 * (esp - 15.0)), ph)
     ash = 0.0 if inp.ash_stress is None else np.clip(np.nan_to_num(inp.ash_stress), 0.0, 1.0)
     acid_eq = cec_molc * (1.0 - bs)
     buffer = cec_molc / dph_dbs(bs, prm) + 2.0 * carb_left / 0.05
@@ -689,6 +698,7 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
         "cec_molc_m2": cec_molc,
         "base_saturation": bs,
         "ph": ph,
+        "ph_control": ph_control,
         "ph_layers": ph_layers,
         "acid_equivalent_molc_m2": acid_eq,
         "buffer_molc_m2_per_ph": buffer,
