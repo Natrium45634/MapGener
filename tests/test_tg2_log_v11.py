@@ -186,3 +186,22 @@ def test_forearc_slope_takes_the_coast_off_the_trench():
     m2, _ = B.forearc_slope(z, side, t, marine, np.zeros_like(marine), nbr, 2500.0, 100.0,
                             25.0, 0.0)  # fmt: skip
     assert not m2.any()
+
+
+def test_forearc_distance_is_smoothed_over_the_hex_graph():
+    """1.25: the raster trench distance alternating 27/40 km between hexes is evened out."""
+    from hexworld.geomorph.bathymetry import _hex_smooth
+
+    n = 40
+    nbr = np.full((n, 6), -1)
+    for i in range(n):
+        if i > 0:
+            nbr[i, 0] = i - 1
+        if i < n - 1:
+            nbr[i, 1] = i + 1
+    t = np.where(np.arange(n) % 2 == 0, 27.0, 40.0)
+    t[-3:] = np.nan
+    s = _hex_smooth(t, nbr, 3)
+    inner = s[3:-6]
+    assert np.ptp(inner) < 2.5 and abs(inner.mean() - 33.5) < 1.0
+    assert np.isnan(s[-3:]).all()
