@@ -449,18 +449,26 @@ def compose_sea_floor(
 
     # -- 9d. intraplate volcanic groups on thermal swells (plate frame), off the trenches ----
     # (Canaries, Azores, Cape Verde): island groups that no subduction zone made
-    far_from_trench = ~(np.isfinite(tdist) & (tdist < 350.0))
+    # no group within 300 km of a trench or 60 km of continental crust; the swell and the
+    # shields fade in over the next 250 / 150 km (a hard mask cut the swell into a 1.5 km
+    # step, world #20 hex 255,20)
+    def _ramp(v):
+        return v * v * (3.0 - 2.0 * v)
+
+    w_trench = np.where(np.isfinite(tdist), _ramp(np.clip((tdist - 300.0) / 250.0, 0, 1)), 1.0)
+    vg_weight = w_trench * _ramp(np.clip((u - 60.0) / 150.0, 0.0, 1.0))
     vg, vg_top, vg_kind, vg_group, vg_rows, vg_summary = volcanic_clusters(
         seed,
         mx,
         my,
         age,
-        marine & (u > 60.0) & far_from_trench,
+        marine & (vg_weight > 0.0),
         spacing,
         params.ridge_depth_m,
         blend,
         float(getattr(params, "intraplate_groups", 0.0)),
         params.island_amount,
+        weight=vg_weight,
     )
     floor = floor + vg
 

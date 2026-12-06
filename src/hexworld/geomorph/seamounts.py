@@ -274,7 +274,7 @@ def cluster_catalogue(seed: str, x0, y0, x1, y1, density: float = 1.0):
 
 
 def volcanic_clusters(seed, mx, my, age_ma, marine, spacing_km, ridge_depth_m, blend,
-                      density=1.0, amount=1.0):  # fmt: skip
+                      density=1.0, amount=1.0, weight=None):  # fmt: skip
     """Relief (m) of intraplate volcanic island groups away from plate boundaries [Ф/А].
 
     Groups of 1-12 large shields on a thermal swell, with an age progression along the
@@ -284,6 +284,9 @@ def volcanic_clusters(seed, mx, my, age_ma, marine, spacing_km, ridge_depth_m, b
     was eroded (``ISLAND_EROSION_M_PER_MA``); a top that sank below the wave base after
     standing above it is a guyot. Heights are averaged over the hex footprint like the
     seamount field (``r_eff = sqrt(r^2 + (0.6 s)^2)``, volume kept).
+
+    ``weight`` (0..1 per point, default 1) fades the swell and the shields towards masked
+    floor (trenches, continental margins), so a group near them has no cliff at the mask.
 
     Returns ``relief``, ``summit`` (m vs the datum, NaN off edifices), ``kind`` (0 none,
     1 seamount, 2 guyot, 3 island), ``group`` (id or -1), ``rows`` (group catalogue) and a
@@ -309,11 +312,13 @@ def volcanic_clusters(seed, mx, my, age_ma, marine, spacing_km, ridge_depth_m, b
     h = h * lift
     px, py = mx[m], my[m]
     age_here = np.nan_to_num(age_ma[m], nan=100.0)
+    wt = np.ones(m.size) if weight is None else np.clip(np.asarray(weight, float)[m], 0.0, 1.0)
     # the swell: a broad flat dome under the group, fixed in the plate frame
     swell = np.zeros(m.size)
     for cx, cy, sr, sh, _g in groups:
         d2 = ((px - cx) ** 2 + (py - cy) ** 2) / (sr * sr)
         swell = np.maximum(swell, sh * lift * np.exp(-0.5 * d2 * d2))
+    swell = swell * wt
     # every edifice stands on the crust of the hex it covers (a local value: no search for
     # the vent's own hex, which would make the relief depend on the window)
     tree = cKDTree(np.column_stack([ex, ey]))
@@ -329,7 +334,7 @@ def volcanic_clusters(seed, mx, my, age_ma, marine, spacing_km, ridge_depth_m, b
     ps_then = parsons_sclater_depth(a_then, ridge_depth_m, blend_ma=blend)
     ps_now = parsons_sclater_depth(age_here, ridge_depth_m, blend_ma=blend)[:, None]
     floor_then = -ps_then + swell[:, None]
-    h_pair = np.clip(np.minimum(h[idx_c], cap[idx_c] - floor_then), 0.0, None)
+    h_pair = np.clip(np.minimum(h[idx_c] * wt[:, None], cap[idx_c] - floor_then), 0.0, None)
     top_then = floor_then + h_pair
     # erosion of the part above the sea; a top worn to the wave base is planed (guyot)
     above = np.clip(top_then - WAVE_BASE_M, 0.0, None)

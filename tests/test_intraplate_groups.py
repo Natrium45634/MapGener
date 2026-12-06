@@ -78,3 +78,25 @@ def test_old_settings_read_without_groups():
     data["terrain"].pop("intraplate_groups")
     assert Config.from_dict(data).terrain.intraplate_groups == 0.0
     assert Config().terrain.intraplate_groups == 1.0
+
+
+def test_weight_fades_groups_without_a_cliff():
+    """1.25: near trenches and continents the swell fades instead of ending in a step."""
+    mx, my = _floor()
+    age = np.full(mx.size, 30.0)
+    marine = np.ones(mx.size, dtype=bool)
+    full = volcanic_clusters("seedA", mx, my, age, marine, 25.0, 2600.0, BLEND)[0]
+    one = volcanic_clusters(
+        "seedA", mx, my, age, marine, 25.0, 2600.0, BLEND, weight=np.ones(mx.size)
+    )[0]
+    assert np.allclose(full, one)
+    zero = volcanic_clusters(
+        "seedA", mx, my, age, marine, 25.0, 2600.0, BLEND, weight=np.zeros(mx.size)
+    )[0]
+    assert (zero == 0.0).all()
+    # a 250 km smooth ramp: nothing on the masked side, never more than the unfaded relief
+    v = np.clip((mx - 8000.0) / 250.0, 0.0, 1.0)
+    w = v * v * (3.0 - 2.0 * v)
+    faded = volcanic_clusters("seedA", mx, my, age, marine, 25.0, 2600.0, BLEND, weight=w)[0]
+    assert (faded[mx < 8000.0] == 0.0).all()
+    assert np.all(faded <= full + 1e-9)
