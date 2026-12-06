@@ -164,7 +164,7 @@ def island_stats(project) -> dict:
 
 
 #: Island genesis classes of :func:`island_genesis`, in the order they are tested.
-GENESIS = ("hotspot", "arc_trench", "seamount", "shelf", "continental", "other")
+GENESIS = ("hotspot", "intraplate_group", "arc_trench", "seamount", "shelf", "continental", "other")
 
 
 def _opt(store, name):
@@ -178,6 +178,7 @@ def island_genesis(project, lab, islands) -> dict:
     """Islands by what made them (ARC-01 / ARC-04: genesis shares), from the stored layers:
 
     * ``hotspot`` - a hotspot volcano of the history stands on the island;
+    * ``intraplate_group`` - an intraplate volcanic group (``volcanic_group_m`` > 1 km);
     * ``arc_trench`` - half of it within 450 km of a trench on the overriding plate, or on
       an island-arc platform;
     * ``seamount`` - an intraplate seamount-field edifice; ``shelf`` - a shelf high;
@@ -196,6 +197,7 @@ def island_genesis(project, lab, islands) -> dict:
     terrain = getattr(project, "terrain", None)
     arcp = _opt(terrain, "arc_platform_m")
     smf = _opt(terrain, "seamount_field_m")
+    vgrp = _opt(terrain, "volcanic_group_m")
     shelf = _opt(terrain, "shelf_highs_m")
     hot_ids = {int(v["id"]) for v in (hist.volcanoes or []) if v.get("kind") == "hotspot"}
     out = {g: {"islands": 0, "hexes": 0} for g in GENESIS}
@@ -203,6 +205,8 @@ def island_genesis(project, lab, islands) -> dict:
         m = lab == comp
         if vid is not None and hot_ids and any(int(i) in hot_ids for i in np.unique(vid[m])):
             g = "hotspot"
+        elif vgrp is not None and (vgrp[m] > 1000.0).mean() >= 0.3:
+            g = "intraplate_group"
         elif (side is not None and td is not None and ((side[m] == -1) & (td[m] < 450.0)).mean()
               >= 0.5) or (arcp is not None and (arcp[m] > 50.0).mean() >= 0.3):  # fmt: skip
             g = "arc_trench"

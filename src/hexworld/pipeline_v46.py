@@ -53,12 +53,11 @@ def _plain(obj):
 
 
 def terrain_stage_keys(config, hist_keys: dict) -> dict:
-    base = _key(
-        "v46_terrain",
-        hist_keys.get("v3_raster"),
-        asdict(config.terrain),
-        TERRAIN_ALGORITHM_VERSION,
-    )
+    params = asdict(config.terrain)
+    for name in ("forearc_width_km", "intraplate_groups"):
+        if not params.get(name):
+            params.pop(name, None)  # switched off: the key of a world saved by <= 1.24
+    base = _key("v46_terrain", hist_keys.get("v3_raster"), params, TERRAIN_ALGORITHM_VERSION)
     return {"v46_terrain": base}
 
 

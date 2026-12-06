@@ -31,7 +31,7 @@ from ..noise import FractalNoise
 from ..rng import Stream
 from .margins import ACTIVE, PASSIVE, TRANSFORM, classify_margin, margin_profile, margin_weights
 from .ocean_age import flowline_age, parsons_sclater_depth
-from .seamounts import arc_platform, seamount_field, shelf_highs
+from .seamounts import arc_platform, seamount_field, shelf_highs, volcanic_clusters
 
 #: offsets of the 7-point footprint sample (centre + 6 at 0.55 of the hex radius)
 _RING = [(0.0, 0.0)] + [(np.cos(a), np.sin(a)) for a in np.arange(6) * np.pi / 3.0]
@@ -447,6 +447,23 @@ def compose_sea_floor(
     )
     floor = floor + smf
 
+    # -- 9d. intraplate volcanic groups on thermal swells (plate frame), off the trenches ----
+    # (Canaries, Azores, Cape Verde): island groups that no subduction zone made
+    far_from_trench = ~(np.isfinite(tdist) & (tdist < 350.0))
+    vg, vg_top, vg_kind, vg_group, vg_rows, vg_summary = volcanic_clusters(
+        seed,
+        mx,
+        my,
+        age,
+        marine & (u > 60.0) & far_from_trench,
+        spacing,
+        params.ridge_depth_m,
+        blend,
+        float(getattr(params, "intraplate_groups", 0.0)),
+        params.island_amount,
+    )
+    floor = floor + vg
+
     # -- 10. compose: replace the baseline + trench parts on the sea floor --------------------
     residual = z3 - flat("base_component_m") - flat("trench_relief_m")
     # on an island-arc platform the platform is the arc crust: the v3 arc uplift that the
@@ -493,6 +510,7 @@ def compose_sea_floor(
         on_floor, age, vage, np.nan_to_num(summit, nan=-1e4) + delta, params.ridge_depth_m, blend
     )
     smt = np.where((smt == 0) & (smf_kind > 0), smf_kind, smt).astype(np.uint8)
+    smt = np.where((smt == 0) & (vg_kind > 0), vg_kind, smt).astype(np.uint8)
 
     margin = np.where(marine & (u < ws + wr), classify_margin(weights), 0).astype(np.uint8)
 
@@ -522,6 +540,8 @@ def compose_sea_floor(
         "slope_width_km": grid(np.where(marine, ws, 0.0)),
         "arc_platform_m": grid(arc),
         "seamount_field_m": grid(smf),
+        "volcanic_group_m": grid(vg),
+        "volcanic_group_id": grid(vg_group, np.int32),
         "shelf_highs_m": grid(shelf_hi),
         "rise_width_km": grid(np.where(marine, wr, 0.0)),
     }
@@ -554,6 +574,9 @@ def compose_sea_floor(
         "shelf_island_hexes": int(((shelf_hi > 0) & (z_new > sea_level_m)).sum()),
         "arc_island_hexes": int(((arc > 100.0) & (z_new > sea_level_m)).sum()),
         **smf_summary,
+        **vg_summary,
+        "volcanic_groups": vg_rows,
+        "volcanic_group_island_hexes": int(((vg > 100.0) & (z_new > sea_level_m)).sum()),
         "guyots": int((smt == 2).sum()),
         "age_estimation_mode": "approx",
         "max_trench_depth_m": float(-(z_new[trench_axis]).min()) if trench_axis.any() else None,

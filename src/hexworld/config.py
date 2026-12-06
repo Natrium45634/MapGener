@@ -384,6 +384,10 @@ class TerrainParams:
     #: Islands of the world: 0 none, 1 Earth-like, 3 archipelago world. Scales the seamount
     #: field, the shelf archipelagos and the crest of the island-arc platforms [А].
     island_amount: float = 1.0
+    #: Intraplate volcanic island groups on thermal swells, away from plate boundaries
+    #: (Canaries, Azores, Cape Verde): multiplier of their density, about one group per
+    #: 3e7 km^2 of sea floor at 1 (HexWorld 1.25). 0 = none, as in earlier versions.
+    intraplate_groups: float = 1.0
 
     def __post_init__(self):
         # JSON gives lists: keep tuples, so a loaded config equals the saved one
@@ -881,6 +885,8 @@ class Config:
             raise ConfigError("terrain.foreland_fill must be within [0, 1]")
         if not 0.0 <= te.island_amount <= 3.0:
             raise ConfigError("terrain.island_amount must be within [0, 3]")
+        if not 0.0 <= te.intraplate_groups <= 5.0:
+            raise ConfigError("terrain.intraplate_groups must be within [0, 5]")
         if not 0.0 <= te.sag_density <= 20.0:
             raise ConfigError("terrain.sag_density must be within [0, 20]")
         tc = self.topoclimate
@@ -1066,6 +1072,9 @@ class Config:
         if "terrain" in data and "forearc_width_km" not in data["terrain"]:
             # saved before the forearc slope (HexWorld 1.25): the trench of that time
             data["terrain"] = {**data["terrain"], "forearc_width_km": 0.0}
+        if "terrain" in data and "intraplate_groups" not in data["terrain"]:
+            # saved before the intraplate volcanic groups (HexWorld 1.25): none, as then
+            data["terrain"] = {**data["terrain"], "intraplate_groups": 0.0}
         if "plates" in data and "ridge_segment_km" not in data["plates"]:
             # saved before the ridge segments (HexWorld 1.25): the smooth borders of that time
             data["plates"] = {**data["plates"], "ridge_segment_km": 0.0}

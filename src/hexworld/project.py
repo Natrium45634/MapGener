@@ -319,6 +319,8 @@ TERRAIN_LAYER_SPECS: dict[str, tuple[str, str]] = {
     "slope_width_km": ("km", "continental slope width of the local margin"),
     "arc_platform_m": ("m", "island-arc platform added on the overriding oceanic plate"),
     "seamount_field_m": ("m", "relief of the intraplate seamount field (hex mean)"),
+    "volcanic_group_m": ("m", "relief of an intraplate volcanic island group and its swell"),
+    "volcanic_group_id": ("", "intraplate volcanic group of the hex (-1 none)"),
     "shelf_highs_m": ("m", "island highs of shallow continental shelves (archipelagos)"),
     "rise_width_km": ("km", "continental rise width of the local margin"),
     "oceanic_plateau_m": ("m", "height of an oceanic plateau"),
