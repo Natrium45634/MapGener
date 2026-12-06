@@ -1,0 +1,66 @@
+{
+ "Norway": {
+  "straight_share": 0.2,
+  "median_minor_major": 0.093
+ },
+ "Greece_Aegean": {
+  "straight_share": 0.0,
+  "median_minor_major": 0.3202
+ },
+ "Italy_Adriatic": {
+  "straight_share": 0.07,
+  "median_minor_major": 0.2333
+ },
+ "Iberia": {
+  "straight_share": 0.335,
+  "median_minor_major": 0.0677
+ },
+ "Morocco_Atlantic": {
+  "straight_share": 0.412,
+  "median_minor_major": 0.0377
+ },
+ "US_East": {
+  "straight_share": 0.133,
+  "median_minor_major": 0.1221
+ },
+ "US_Gulf": {
+  "straight_share": 0.135,
+  "median_minor_major": 0.0684
+ },
+ "Chile_south": {
+  "straight_share": 0.0,
+  "median_minor_major": 0.2602
+ },
+ "Argentina_Atl": {
+  "straight_share": 0.086,
+  "median_minor_major": 0.1937
+ },
+ "Australia_S": {
+  "straight_share": 0.28,
+  "median_minor_major": 0.3374
+ },
+ "Japan_Korea": {
+  "straight_share": 0.069,
+  "median_minor_major": 0.3256
+ },
+ "Brit_Isles": {
+  "straight_share": 0.057,
+  "median_minor_major": 0.4348
+ },
+ "Baltic_Finland": {
+  "straight_share": 0.075,
+  "median_minor_major": 0.3657
+ },
+ "w21_v2": {
+  "straight_share": 0.743,
+  "median_minor_major": 0.0136
+ },
+ "w21_v3": {
+  "straight_share": 0.61,
+  "median_minor_major": 0.0185
+ },
+ "w21_final": {
+  "straight_share": 0.465,
+  "median_minor_major": 0.0358
+ }
+}

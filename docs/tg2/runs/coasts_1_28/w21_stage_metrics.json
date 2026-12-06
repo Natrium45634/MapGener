@@ -1,0 +1,374 @@
+{
+ "geo(v2) land": {
+  "world": {
+   "coast_km": 193268.0,
+   "coast_hexes": 6689,
+   "dir_share": [
+    0.343,
+    0.331,
+    0.326
+   ],
+   "tips_per_1000km": 0.25,
+   "notches_per_1000km": 0.27,
+   "perim_ratio_1_to_5": 1.005,
+   "perim_ratio_5_to_17": 1.061,
+   "richardson_D": 1.026,
+   "land_share": 0.501
+  },
+  "N_Fenonor": {
+   "coast_km": 1674.0,
+   "coast_hexes": 59,
+   "dir_share": [
+    0.353,
+    0.466,
+    0.181
+   ],
+   "tips_per_1000km": 0.0,
+   "notches_per_1000km": 0.0,
+   "perim_ratio_1_to_5": 1.0,
+   "perim_ratio_5_to_17": 1.026,
+   "richardson_D": 1.011,
+   "land_share": 0.956
+  },
+  "Galanzia": {
+   "coast_km": 17234.0,
+   "coast_hexes": 605,
+   "dir_share": [
+    0.319,
+    0.348,
+    0.333
+   ],
+   "tips_per_1000km": 0.12,
+   "notches_per_1000km": 0.23,
+   "perim_ratio_1_to_5": 0.999,
+   "perim_ratio_5_to_17": 1.07,
+   "richardson_D": 1.03,
+   "land_share": 0.865
+  },
+  "Norengria": {
+   "coast_km": 8473.0,
+   "coast_hexes": 296,
+   "dir_share": [
+    0.484,
+    0.22,
+    0.296
+   ],
+   "tips_per_1000km": 0.0,
+   "notches_per_1000km": 0.0,
+   "perim_ratio_1_to_5": 0.99,
+   "perim_ratio_5_to_17": 1.026,
+   "richardson_D": 1.007,
+   "land_share": 0.645
+  }
+ },
+ "hist(v3) land": {
+  "world": {
+   "coast_km": 267097.0,
+   "coast_hexes": 9063,
+   "dir_share": [
+    0.341,
+    0.328,
+    0.332
+   ],
+   "tips_per_1000km": 0.96,
+   "notches_per_1000km": 0.67,
+   "perim_ratio_1_to_5": 1.083,
+   "perim_ratio_5_to_17": 1.161,
+   "richardson_D": 1.084,
+   "land_share": 0.472
+  },
+  "N_Fenonor": {
+   "coast_km": 4850.0,
+   "coast_hexes": 167,
+   "dir_share": [
+    0.247,
+    0.321,
+    0.432
+   ],
+   "tips_per_1000km": 0.41,
+   "notches_per_1000km": 0.41,
+   "perim_ratio_1_to_5": 0.986,
+   "perim_ratio_5_to_17": 1.146,
+   "richardson_D": 1.05,
+   "land_share": 0.128
+  },
+  "Galanzia": {
+   "coast_km": 12543.0,
+   "coast_hexes": 443,
+   "dir_share": [
+    0.333,
+    0.334,
+    0.334
+   ],
+   "tips_per_1000km": 0.64,
+   "notches_per_1000km": 1.12,
+   "perim_ratio_1_to_5": 1.071,
+   "perim_ratio_5_to_17": 1.059,
+   "richardson_D": 1.054,
+   "land_share": 0.828
+  },
+  "Norengria": {
+   "coast_km": 17032.0,
+   "coast_hexes": 596,
+   "dir_share": [
+    0.401,
+    0.333,
+    0.266
+   ],
+   "tips_per_1000km": 0.47,
+   "notches_per_1000km": 0.7,
+   "perim_ratio_1_to_5": 1.018,
+   "perim_ratio_5_to_17": 1.045,
+   "richardson_D": 1.025,
+   "land_share": 0.67
+  }
+ },
+ "terrain pre-v4": {
+  "world": {
+   "coast_km": 336566.0,
+   "coast_hexes": 11050,
+   "dir_share": [
+    0.347,
+    0.322,
+    0.331
+   ],
+   "tips_per_1000km": 1.55,
+   "notches_per_1000km": 0.57,
+   "perim_ratio_1_to_5": 1.175,
+   "perim_ratio_5_to_17": 1.341,
+   "richardson_D": 1.17,
+   "land_share": 0.459
+  },
+  "N_Fenonor": {
+   "coast_km": 5297.0,
+   "coast_hexes": 173,
+   "dir_share": [
+    0.262,
+    0.324,
+    0.414
+   ],
+   "tips_per_1000km": 1.89,
+   "notches_per_1000km": 0.76,
+   "perim_ratio_1_to_5": 1.079,
+   "perim_ratio_5_to_17": 1.151,
+   "richardson_D": 1.075,
+   "land_share": 0.128
+  },
+  "Galanzia": {
+   "coast_km": 11691.0,
+   "coast_hexes": 404,
+   "dir_share": [
+    0.333,
+    0.335,
+    0.332
+   ],
+   "tips_per_1000km": 1.28,
+   "notches_per_1000km": 1.2,
+   "perim_ratio_1_to_5": 1.05,
+   "perim_ratio_5_to_17": 1.081,
+   "richardson_D": 1.049,
+   "land_share": 0.83
+  },
+  "Norengria": {
+   "coast_km": 17826.0,
+   "coast_hexes": 604,
+   "dir_share": [
+    0.402,
+    0.323,
+    0.274
+   ],
+   "tips_per_1000km": 1.35,
+   "notches_per_1000km": 1.01,
+   "perim_ratio_1_to_5": 1.081,
+   "perim_ratio_5_to_17": 1.045,
+   "richardson_D": 1.045,
+   "land_share": 0.671
+  }
+ },
+ "hydro pre-erosion z>0": {
+  "world": {
+   "coast_km": 467740.0,
+   "coast_hexes": 15631,
+   "dir_share": [
+    0.336,
+    0.336,
+    0.327
+   ],
+   "tips_per_1000km": 2.15,
+   "notches_per_1000km": 2.03,
+   "perim_ratio_1_to_5": 1.409,
+   "perim_ratio_5_to_17": 1.386,
+   "richardson_D": 1.245,
+   "land_share": 0.42
+  },
+  "N_Fenonor": {
+   "coast_km": 5167.0,
+   "coast_hexes": 171,
+   "dir_share": [
+    0.26,
+    0.33,
+    0.411
+   ],
+   "tips_per_1000km": 1.94,
+   "notches_per_1000km": 1.55,
+   "perim_ratio_1_to_5": 1.162,
+   "perim_ratio_5_to_17": 1.172,
+   "richardson_D": 1.113,
+   "land_share": 0.098
+  },
+  "Galanzia": {
+   "coast_km": 50114.0,
+   "coast_hexes": 1738,
+   "dir_share": [
+    0.309,
+    0.37,
+    0.321
+   ],
+   "tips_per_1000km": 1.74,
+   "notches_per_1000km": 1.9,
+   "perim_ratio_1_to_5": 1.345,
+   "perim_ratio_5_to_17": 1.401,
+   "richardson_D": 1.229,
+   "land_share": 0.587
+  },
+  "Norengria": {
+   "coast_km": 28608.0,
+   "coast_hexes": 931,
+   "dir_share": [
+    0.376,
+    0.339,
+    0.285
+   ],
+   "tips_per_1000km": 3.57,
+   "notches_per_1000km": 2.13,
+   "perim_ratio_1_to_5": 1.459,
+   "perim_ratio_5_to_17": 1.138,
+   "richardson_D": 1.184,
+   "land_share": 0.64
+  }
+ },
+ "hydro final": {
+  "world": {
+   "coast_km": 337808.0,
+   "coast_hexes": 11091,
+   "dir_share": [
+    0.347,
+    0.322,
+    0.331
+   ],
+   "tips_per_1000km": 1.57,
+   "notches_per_1000km": 0.61,
+   "perim_ratio_1_to_5": 1.175,
+   "perim_ratio_5_to_17": 1.345,
+   "richardson_D": 1.171,
+   "land_share": 0.459
+  },
+  "N_Fenonor": {
+   "coast_km": 5268.0,
+   "coast_hexes": 172,
+   "dir_share": [
+    0.26,
+    0.323,
+    0.416
+   ],
+   "tips_per_1000km": 1.9,
+   "notches_per_1000km": 0.57,
+   "perim_ratio_1_to_5": 1.076,
+   "perim_ratio_5_to_17": 1.151,
+   "richardson_D": 1.074,
+   "land_share": 0.128
+  },
+  "Galanzia": {
+   "coast_km": 11720.0,
+   "coast_hexes": 404,
+   "dir_share": [
+    0.335,
+    0.334,
+    0.331
+   ],
+   "tips_per_1000km": 1.37,
+   "notches_per_1000km": 1.02,
+   "perim_ratio_1_to_5": 1.056,
+   "perim_ratio_5_to_17": 1.078,
+   "richardson_D": 1.05,
+   "land_share": 0.83
+  },
+  "Norengria": {
+   "coast_km": 17883.0,
+   "coast_hexes": 605,
+   "dir_share": [
+    0.403,
+    0.325,
+    0.272
+   ],
+   "tips_per_1000km": 1.51,
+   "notches_per_1000km": 0.89,
+   "perim_ratio_1_to_5": 1.084,
+   "perim_ratio_5_to_17": 1.046,
+   "richardson_D": 1.047,
+   "land_share": 0.671
+  }
+ },
+ "volcanism": {
+  "world": {
+   "coast_km": 337923.0,
+   "coast_hexes": 11093,
+   "dir_share": [
+    0.347,
+    0.322,
+    0.331
+   ],
+   "tips_per_1000km": 1.57,
+   "notches_per_1000km": 0.61,
+   "perim_ratio_1_to_5": 1.175,
+   "perim_ratio_5_to_17": 1.345,
+   "richardson_D": 1.171,
+   "land_share": 0.459
+  },
+  "N_Fenonor": {
+   "coast_km": 5268.0,
+   "coast_hexes": 172,
+   "dir_share": [
+    0.26,
+    0.323,
+    0.416
+   ],
+   "tips_per_1000km": 1.9,
+   "notches_per_1000km": 0.57,
+   "perim_ratio_1_to_5": 1.076,
+   "perim_ratio_5_to_17": 1.151,
+   "richardson_D": 1.074,
+   "land_share": 0.128
+  },
+  "Galanzia": {
+   "coast_km": 11720.0,
+   "coast_hexes": 404,
+   "dir_share": [
+    0.335,
+    0.334,
+    0.331
+   ],
+   "tips_per_1000km": 1.37,
+   "notches_per_1000km": 1.02,
+   "perim_ratio_1_to_5": 1.056,
+   "perim_ratio_5_to_17": 1.078,
+   "richardson_D": 1.05,
+   "land_share": 0.83
+  },
+  "Norengria": {
+   "coast_km": 17883.0,
+   "coast_hexes": 605,
+   "dir_share": [
+    0.403,
+    0.325,
+    0.272
+   ],
+   "tips_per_1000km": 1.51,
+   "notches_per_1000km": 0.89,
+   "perim_ratio_1_to_5": 1.084,
+   "perim_ratio_5_to_17": 1.046,
+   "richardson_D": 1.047,
+   "land_share": 0.671
+  }
+ }
+}

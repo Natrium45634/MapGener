@@ -1,0 +1,197 @@
+{
+ "Norway": {
+  "coast_km": 2078.0,
+  "coast_hexes": 75,
+  "dir_share": [
+   0.403,
+   0.285,
+   0.312
+  ],
+  "tips_per_1000km": 0.96,
+  "notches_per_1000km": 2.41,
+  "perim_ratio_1_to_5": 1.134,
+  "perim_ratio_5_to_17": 1.366,
+  "richardson_D": 1.154,
+  "land_share": 0.587
+ },
+ "Greece_Aegean": {
+  "coast_km": 6582.0,
+  "coast_hexes": 183,
+  "dir_share": [
+   0.3,
+   0.353,
+   0.346
+  ],
+  "tips_per_1000km": 6.08,
+  "notches_per_1000km": 4.86,
+  "perim_ratio_1_to_5": 2.682,
+  "perim_ratio_5_to_17": 1.545,
+  "richardson_D": 1.499,
+  "land_share": 0.361
+ },
+ "Italy_Adriatic": {
+  "coast_km": 6697.0,
+  "coast_hexes": 219,
+  "dir_share": [
+   0.297,
+   0.373,
+   0.33
+  ],
+  "tips_per_1000km": 2.09,
+  "notches_per_1000km": 2.39,
+  "perim_ratio_1_to_5": 1.296,
+  "perim_ratio_5_to_17": 3.008,
+  "richardson_D": 1.439,
+  "land_share": 0.404
+ },
+ "Iberia": {
+  "coast_km": 4590.0,
+  "coast_hexes": 158,
+  "dir_share": [
+   0.33,
+   0.289,
+   0.381
+  ],
+  "tips_per_1000km": 1.09,
+  "notches_per_1000km": 0.65,
+  "perim_ratio_1_to_5": 1.1,
+  "perim_ratio_5_to_17": 1.389,
+  "richardson_D": 1.147,
+  "land_share": 0.676
+ },
+ "Morocco_Atlantic": {
+  "coast_km": 1833.0,
+  "coast_hexes": 52,
+  "dir_share": [
+   0.433,
+   0.236,
+   0.331
+  ],
+  "tips_per_1000km": 4.36,
+  "notches_per_1000km": 0.0,
+  "perim_ratio_1_to_5": 1.814,
+  "perim_ratio_5_to_17": 1.077,
+  "richardson_D": 1.23,
+  "land_share": 0.174
+ },
+ "US_East": {
+  "coast_km": 4879.0,
+  "coast_hexes": 165,
+  "dir_share": [
+   0.373,
+   0.275,
+   0.352
+  ],
+  "tips_per_1000km": 2.66,
+  "notches_per_1000km": 4.1,
+  "perim_ratio_1_to_5": 1.817,
+  "perim_ratio_5_to_17": 1.081,
+  "richardson_D": 1.257,
+  "land_share": 0.499
+ },
+ "US_Gulf": {
+  "coast_km": 2699.0,
+  "coast_hexes": 96,
+  "dir_share": [
+   0.305,
+   0.321,
+   0.374
+  ],
+  "tips_per_1000km": 4.45,
+  "notches_per_1000km": 5.56,
+  "perim_ratio_1_to_5": 1.345,
+  "perim_ratio_5_to_17": 1.037,
+  "richardson_D": 1.12,
+  "land_share": 0.417
+ },
+ "Chile_south": {
+  "coast_km": 2569.0,
+  "coast_hexes": 87,
+  "dir_share": [
+   0.433,
+   0.371,
+   0.197
+  ],
+  "tips_per_1000km": 2.34,
+  "notches_per_1000km": 1.95,
+  "perim_ratio_1_to_5": 1.618,
+  "perim_ratio_5_to_17": 1.294,
+  "richardson_D": 1.294,
+  "land_share": 0.65
+ },
+ "Argentina_Atl": {
+  "coast_km": 2613.0,
+  "coast_hexes": 93,
+  "dir_share": [
+   0.348,
+   0.309,
+   0.343
+  ],
+  "tips_per_1000km": 2.3,
+  "notches_per_1000km": 2.3,
+  "perim_ratio_1_to_5": 1.341,
+  "perim_ratio_5_to_17": 1.25,
+  "richardson_D": 1.191,
+  "land_share": 0.618
+ },
+ "Australia_S": {
+  "coast_km": 3074.0,
+  "coast_hexes": 100,
+  "dir_share": [
+   0.329,
+   0.3,
+   0.371
+  ],
+  "tips_per_1000km": 2.6,
+  "notches_per_1000km": 1.3,
+  "perim_ratio_1_to_5": 1.532,
+  "perim_ratio_5_to_17": 1.149,
+  "richardson_D": 1.221,
+  "land_share": 0.514
+ },
+ "Japan_Korea": {
+  "coast_km": 8285.0,
+  "coast_hexes": 259,
+  "dir_share": [
+   0.362,
+   0.305,
+   0.333
+  ],
+  "tips_per_1000km": 3.86,
+  "notches_per_1000km": 2.41,
+  "perim_ratio_1_to_5": 1.476,
+  "perim_ratio_5_to_17": 2.103,
+  "richardson_D": 1.374,
+  "land_share": 0.238
+ },
+ "Brit_Isles": {
+  "coast_km": 7650.0,
+  "coast_hexes": 245,
+  "dir_share": [
+   0.336,
+   0.304,
+   0.36
+  ],
+  "tips_per_1000km": 3.01,
+  "notches_per_1000km": 3.14,
+  "perim_ratio_1_to_5": 1.55,
+  "perim_ratio_5_to_17": 1.81,
+  "richardson_D": 1.339,
+  "land_share": 0.365
+ },
+ "Baltic_Finland": {
+  "coast_km": 5543.0,
+  "coast_hexes": 176,
+  "dir_share": [
+   0.383,
+   0.299,
+   0.318
+  ],
+  "tips_per_1000km": 3.25,
+  "notches_per_1000km": 2.17,
+  "perim_ratio_1_to_5": 1.371,
+  "perim_ratio_5_to_17": 2.353,
+  "richardson_D": 1.396,
+  "land_share": 0.723
+ }
+}
