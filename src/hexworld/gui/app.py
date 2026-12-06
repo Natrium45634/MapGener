@@ -473,6 +473,10 @@ class MainWindow(QMainWindow):
             tip="Контуры тел, лоты с единицами и ключами, план и журнал масс")  # fmt: skip
         act(world, "🌿 Экспорт природы 5.5 (JSON, CSV)…", self.export_biosphere,
             tip="Сводка, гексы, аналоги и ареалы, ресурсы, выбранный гекс")  # fmt: skip
+        act(world, "🌱 Экспорт плодородия (CSV, JSON)…", self.export_fertility,
+            tip="Плодородие почв по гексам: классы, лимитирующие факторы, сводка")  # fmt: skip
+        act(world, "⛰ Экспорт высот (CSV, JSON)…", self.export_elevation,
+            tip="Высоты и глубины по гексам, гипсометрия, крайние точки, вершины")  # fmt: skip
         act(world, "🤖 Экспорт для анализа ИИ…", self.open_ai_export, "Ctrl+Alt+E",
             tip="Паспорт мира 00_WORLD.md и тематические PNG с общей рамкой и ID")  # fmt: skip
         act(world, "PNG этой вкладки…", self.export_png)
@@ -1941,6 +1945,34 @@ class MainWindow(QMainWindow):
             return []
         files = export_minerals(self.project, folder)
         self.statusBar().showMessage(f"Недра экспортированы: {len(files)} файла → {folder}")
+        return files
+
+    def export_fertility(self, folder: str | None = None) -> list[str]:
+        from ..data_export import export_fertility
+
+        if self.project is None or getattr(self.project, "resources", None) is None:
+            msg = "В этом мире нет почв 5.2: включите плодородие и ресурсы в настройках."
+            QMessageBox.information(self, "Экспорт плодородия", msg)
+            return []
+        folder = folder or QFileDialog.getExistingDirectory(self, "Папка для экспорта плодородия")
+        if not folder:
+            return []
+        files = export_fertility(self.project, folder)
+        self.statusBar().showMessage(f"Плодородие экспортировано: {len(files)} файла → {folder}")
+        return files
+
+    def export_elevation(self, folder: str | None = None) -> list[str]:
+        from ..data_export import export_elevation
+
+        if self.project is None or getattr(self.project, "hydro", None) is None:
+            msg = "В этом мире ещё нет рельефа с уровнем моря."
+            QMessageBox.information(self, "Экспорт высот", msg)
+            return []
+        folder = folder or QFileDialog.getExistingDirectory(self, "Папка для экспорта высот")
+        if not folder:
+            return []
+        files = export_elevation(self.project, folder)
+        self.statusBar().showMessage(f"Высоты экспортированы: {len(files)} файла → {folder}")
         return files
 
     def export_biosphere(self, folder: str | None = None) -> list[str]:

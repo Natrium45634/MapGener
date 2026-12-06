@@ -1,0 +1,334 @@
+"""Data exports of soil fertility (v5.2) and elevations, in the manner of the 5.5.1 mineral
+export (``minerals/export.py``): a per-hex CSV with units in the header, a JSON summary, an NPZ
+of the dense fields and a manifest (versions, seed, CRS, units, file list).
+
+Coordinates are the planar world frame of HexWorld (x east, y south, km); ``col`` / ``row`` are
+the hex offsets the map and the hex panel show. Heights are relative to the sea surface.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+CRS_NOTE = ("planar world frame of HexWorld: x east, y south, kilometres (not WGS84); col / row "
+            "are the hex offsets of the map")  # fmt: skip
+
+FERTILITY_CLASSES = ((0.0, "very_low"), (0.2, "low"), (0.4, "medium"), (0.6, "high"),
+                     (0.8, "very_high"))  # fmt: skip
+LAND_BANDS_M = (-1e9, 0.0, 200.0, 500.0, 1000.0, 2000.0, 3000.0, 4000.0, 5000.0, 1e9)
+DEPTH_BANDS_M = (0.0, 200.0, 1000.0, 3000.0, 5000.0, 7000.0, 1e9)
+
+#: per-hex columns of the fertility table: (CSV column, project layer, format)
+FERTILITY_COLUMNS = (
+    ("fertility_potential", "soil_fertility_potential", "{:.4f}"),
+    ("nutrient_index", "soil_nutrient_supply_index", "{:.4f}"),
+    ("water_index", "soil_water_supply_index", "{:.4f}"),
+    ("rooting_index", "soil_rooting_index", "{:.4f}"),
+    ("oxic_fraction", "soil_oxic_fraction", "{:.4f}"),
+    ("erosion_risk", "soil_erosion_risk", "{:.4f}"),
+    ("ph", "soil_ph", "{:.3f}"),
+    ("soc_kg_m2", "soil_soc_kg_m2", "{:.4g}"),
+    ("nitrate_N_kg_m2", "soil_nitrate_N_kg_m2", "{:.4g}"),
+    ("ammonium_N_kg_m2", "soil_ammonium_N_kg_m2", "{:.4g}"),
+    ("P_labile_kg_m2", "soil_P_labile_kg_m2", "{:.4g}"),
+    ("K_exchange_kg_m2", "soil_K_exchange_kg_m2", "{:.4g}"),
+    ("cec_cmolc_kg", "soil_cec_cmolc_kg", "{:.4g}"),
+    ("base_saturation", "soil_base_saturation_frac", "{:.4f}"),
+    ("salinity_ec_ds_m", "soil_salinity_ec_ds_m", "{:.4g}"),
+    ("esp_pct", "soil_esp_pct", "{:.4g}"),
+    ("soil_age_yr", "soil_age_yr", "{:.4g}"),
+)
+
+ELEVATION_COLUMNS = (
+    ("pre_erosion_m", "pre_erosion_elevation_m"),
+    ("erosion_change_m", "v4_delta_elevation_m"),
+    ("slope_m_per_km", "slope_m_per_km"),
+    ("local_relief_m", "local_relief_m"),
+    ("water_depth_m", "water_depth_m"),
+    ("sediment_thickness_m", "sediment_thickness_m"),
+)
+
+
+def _layer(project, name):
+    try:
+        a = project.layer(name)
+    except Exception:  # noqa: BLE001 - a missing layer is an empty column, not an error
+        return None
+    a = np.asarray(a)
+    return a if a.ndim == 2 else None
+
+
+def _manifest(project, kind, files, units, extra=None) -> dict:
+    from .version import GENERATOR_VERSION, PRODUCT_VERSION, SCHEMA_VERSION
+
+    cfg = project.config
+    return {
+        "kind": kind,
+        "product_version": PRODUCT_VERSION,
+        "generator_version": GENERATOR_VERSION,
+        "schema_version": SCHEMA_VERSION,
+        "seed": cfg.seed,
+        "size_hexes": [int(cfg.width), int(cfg.height)],
+        "hex_spacing_km": float(project.layout.spacing_km),
+        "hex_area_km2": round(float(project.layout.hex_area_km2), 3),
+        "crs": CRS_NOTE,
+        "units": units,
+        "files": [Path(f).name for f in files],
+        **(extra or {}),
+    }
+
+
+def _write(path: Path, obj) -> str:
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return str(path)
+
+
+def _stats(v: np.ndarray) -> dict:
+    v = v[np.isfinite(v)]
+    if not v.size:
+        return {"n": 0}
+    q = np.percentile(v, [5, 25, 50, 75, 95])
+    return {"n": int(v.size), "mean": round(float(v.mean()), 4), "min": round(float(v.min()), 4),
+            "p05": round(float(q[0]), 4), "p25": round(float(q[1]), 4),
+            "p50": round(float(q[2]), 4), "p75": round(float(q[3]), 4),
+            "p95": round(float(q[4]), 4), "max": round(float(v.max()), 4)}  # fmt: skip
+
+
+def _biome_names(project):
+    dom = _layer(project, "dominant_land_biome")
+    if dom is None:
+        return None, None
+    from .biomes.registry import BIOMES
+
+    return dom, [b.id for b in BIOMES]
+
+
+def _sea_rel(project, z):
+    hydro = getattr(project, "hydro", None)
+    sea = float(hydro.sea_level_m) if hydro is not None else 0.0
+    return np.asarray(z, np.float64) - sea, sea
+
+
+# -- fertility -----------------------------------------------------------------------------------
+def fertility_class(v: np.ndarray) -> np.ndarray:
+    """Index into ``FERTILITY_CLASSES`` (-1 where no soil)."""
+    edges = np.array([lo for lo, _n in FERTILITY_CLASSES[1:]])
+    out = np.digitize(np.nan_to_num(v, nan=-1.0), edges)
+    return np.where(np.isfinite(v), out, -1)
+
+
+def export_fertility(project, out_dir) -> list[str]:
+    """Soil fertility of every hex with soil (CSV), a summary by class, limiting factor, biome
+    and landmass (JSON), the dense soil fields (NPZ) and a manifest."""
+    r = getattr(project, "resources", None)
+    if r is None:
+        raise ValueError("no v5.2 soil fertility in this project")
+    from .pipeline_v52 import RESOURCE_LAYER_SPECS, STORED_PROFILES
+    from .resources.soil import FACTORS
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    lay = project.layout
+    pot = np.asarray(r.layers["soil_fertility_potential"], np.float64)
+    soil = np.isfinite(pot)
+    rows, cols = np.nonzero(soil)
+    cx, cy = lay.centers()
+    z = _layer(project, "elevation_m")
+    zr = _sea_rel(project, z)[0] if z is not None else None
+    lim = np.asarray(r.layers.get("soil_limiting_factor", np.zeros(pot.shape, np.uint8)))
+    dom, bnames = _biome_names(project)
+    bname = (lambda b: bnames[b] if b < len(bnames) else str(b)) if dom is not None else None
+    lid = _layer(project, "landmass_id")
+    cls = fertility_class(pot)
+    cols_spec = [(c, np.asarray(r.layers[k], np.float64), f) for c, k, f in FERTILITY_COLUMNS
+                 if k in r.layers]  # fmt: skip
+    suits = [(f"suitability_{p}", np.asarray(r.layers[f"suitability_{p}"], np.float64))
+             for p in STORED_PROFILES
+             if f"suitability_{p}" in r.layers and p != "native_generic"]  # fmt: skip
+
+    files = []
+    p = out / "fertility_hexes.csv"
+    with open(p, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        head = ["col", "row", "x_km", "y_km", "elevation_m", "landmass_id", "biome",
+                "fertility_class", "limiting_factor"]  # fmt: skip
+        w.writerow(head + [c for c, _a, _f in cols_spec] + [n for n, _a in suits])
+        for rr, cc in zip(rows.tolist(), cols.tolist(), strict=True):
+            k = int(lim[rr, cc])
+            row = [cc, rr, f"{cx[rr, cc]:.3f}", f"{cy[rr, cc]:.3f}",
+                   "" if zr is None else f"{zr[rr, cc]:.1f}",
+                   "" if lid is None else int(lid[rr, cc]),
+                   "" if dom is None else bname(int(dom[rr, cc])),
+                   FERTILITY_CLASSES[int(cls[rr, cc])][1],
+                   FACTORS[k] if 0 <= k < len(FACTORS) else ""]  # fmt: skip
+            for _c, a, f in cols_spec:
+                v = a[rr, cc]
+                row.append(f.format(v) if np.isfinite(v) else "")
+            for _n, a in suits:
+                v = a[rr, cc]
+                row.append(f"{v:.4f}" if np.isfinite(v) else "")
+            w.writerow(row)
+    files.append(str(p))
+
+    area = float(lay.hex_area_km2)
+    summ = {"soil_hexes": int(soil.sum()), "soil_area_km2": round(float(soil.sum()) * area, 1)}
+    summ["by_class"] = {
+        name: {"hexes": int((cls == i).sum()), "area_km2": round(float((cls == i).sum()) * area, 1),
+               "share": round(float((cls == i).sum()) / max(int(soil.sum()), 1), 4)}
+        for i, (_lo, name) in enumerate(FERTILITY_CLASSES)
+    }  # fmt: skip
+    summ["limiting_factor_share"] = {
+        f: round(float(((lim == i) & soil).sum()) / max(int(soil.sum()), 1), 4)
+        for i, f in enumerate(FACTORS)
+    }
+    summ["fields"] = {c: _stats(a[soil]) for c, a, _f in cols_spec}
+    summ["suitability"] = {n: _stats(a[soil]) for n, a in suits}
+    if dom is not None:
+        by = {}
+        for b in np.unique(dom[soil]):
+            m = soil & (dom == b)
+            by[bname(int(b))] = {"hexes": int(m.sum()),
+                                 "fertility_mean": round(float(pot[m].mean()), 4)}  # fmt: skip
+        summ["by_biome"] = dict(sorted(by.items(), key=lambda kv: -kv[1]["hexes"]))
+    if lid is not None:
+        by = {}
+        for k in np.unique(lid[soil]):
+            m = soil & (lid == k)
+            if m.sum() >= 20:
+                by[str(int(k))] = {"hexes": int(m.sum()),
+                                   "fertility_mean": round(float(pot[m].mean()), 4),
+                                   "high_share": round(float((cls[m] >= 3).mean()), 4)}  # fmt: skip
+        summ["by_landmass"] = dict(sorted(by.items(), key=lambda kv: -kv[1]["hexes"]))
+    budget = (r.summary or {}).get("element_budget_over_soil_age")
+    if budget:
+        summ["element_budget_over_soil_age"] = budget
+    files.append(_write(out / "fertility_summary.json", summ))
+
+    p = out / "fertility_fields.npz"
+    dense = {k: v for k, v in r.layers.items() if k.startswith(("soil_", "suitability_"))}
+    np.savez_compressed(p, **dense)
+    files.append(str(p))
+
+    units = {k: {"unit": RESOURCE_LAYER_SPECS[k][0], "meaning": RESOURCE_LAYER_SPECS[k][1]}
+             for k in dense if k in RESOURCE_LAYER_SPECS}  # fmt: skip
+    files.append(_write(out / "fertility_manifest.json", _manifest(
+        project, "soil_fertility", files + ["fertility_manifest.json"], units,
+        {"classes": {n: f">= {lo}" for lo, n in FERTILITY_CLASSES},
+         "limiting_factors": list(FACTORS),
+         "algorithm_version": (r.summary or {}).get("algorithm_version"),
+         "note": "natural (edaphic) potential of the native soil, not a crop yield"})))  # fmt: skip
+    return files
+
+
+# -- elevations ----------------------------------------------------------------------------------
+def export_elevation(project, out_dir) -> list[str]:
+    """Height or depth of every hex (CSV), hypsometry, extremes, named summits and the terrain
+    audit (JSON), the dense height fields (NPZ) and a manifest."""
+    z_abs = _layer(project, "elevation_m")
+    if z_abs is None:
+        raise ValueError("no elevation in this project")
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    lay = project.layout
+    z, sea = _sea_rel(project, z_abs)
+    land = _layer(project, "land_mask")
+    land = (z > 0.0) if land is None else land.astype(bool)
+    ocean = _layer(project, "ocean_mask")
+    ocean = ~land if ocean is None else ocean.astype(bool)
+    lake = _layer(project, "lake_id")
+    lake = np.zeros(z.shape, bool) if lake is None else lake >= 0
+    cx, cy = lay.centers()
+    extra = [(c, _layer(project, k)) for c, k in ELEVATION_COLUMNS]
+    extra = [(c, np.asarray(a, np.float64) - (sea if c == "pre_erosion_m" else 0.0))
+             for c, a in extra if a is not None]  # fmt: skip
+    lid = _layer(project, "landmass_id")
+
+    files = []
+    p = out / "elevation_hexes.csv"
+    wet = np.where(ocean, "ocean", "inland_water")
+    surface = np.where(land, np.where(lake, "lake", "land"), wet)
+    with open(p, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["col", "row", "x_km", "y_km", "elevation_m", "surface", "landmass_id"]
+                   + [c for c, _a in extra])  # fmt: skip
+        h, wd = z.shape
+        for rr in range(h):
+            for cc in range(wd):
+                row = [cc, rr, f"{cx[rr, cc]:.3f}", f"{cy[rr, cc]:.3f}", f"{z[rr, cc]:.1f}",
+                       surface[rr, cc], "" if lid is None else int(lid[rr, cc])]  # fmt: skip
+                for _c, a in extra:
+                    v = a[rr, cc]
+                    row.append(f"{v:.2f}" if np.isfinite(v) else "")
+                w.writerow(row)
+    files.append(str(p))
+
+    area = float(lay.hex_area_km2)
+    zl, zo = z[land], -z[ocean]
+    summ = {"sea_level_datum_m": round(sea, 2), "land_share": round(float(land.mean()), 4),
+            "land": _stats(zl), "ocean_depth": _stats(zo)}  # fmt: skip
+    hl = np.histogram(zl, bins=LAND_BANDS_M)[0]
+    summ["land_bands_m"] = [
+        {"from": None if lo < -1e8 else lo, "to": None if hi > 1e8 else hi,
+         "hexes": int(n), "area_km2": round(n * area, 1), "share": round(n / max(zl.size, 1), 4)}
+        for lo, hi, n in zip(LAND_BANDS_M[:-1], LAND_BANDS_M[1:], hl, strict=True)
+    ]  # fmt: skip
+    ho = np.histogram(zo, bins=DEPTH_BANDS_M)[0]
+    summ["ocean_depth_bands_m"] = [
+        {"from": lo, "to": None if hi > 1e8 else hi, "hexes": int(n),
+         "area_km2": round(n * area, 1), "share": round(n / max(zo.size, 1), 4)}
+        for lo, hi, n in zip(DEPTH_BANDS_M[:-1], DEPTH_BANDS_M[1:], ho, strict=True)
+    ]  # fmt: skip
+
+    def top(mask, sign, k=10):
+        idx = np.flatnonzero(mask.ravel())
+        if not idx.size:
+            return []
+        vals = sign * z.ravel()[idx]
+        order = idx[np.argsort(-vals, kind="stable")[:k]]
+        return [{"col": int(i % z.shape[1]), "row": int(i // z.shape[1]),
+                 "elevation_m": round(float(z.ravel()[i]), 1)} for i in order]  # fmt: skip
+
+    summ["highest"] = top(land, 1.0)
+    summ["deepest"] = top(ocean, -1.0)
+    try:
+        from .toponymy.places import point_names
+
+        named = point_names(project)
+        peaks = []
+        for i, (title, typ) in named.items():
+            peaks.append({"col": int(i % z.shape[1]), "row": int(i // z.shape[1]),
+                          "name": title, "type": typ,
+                          "elevation_m": round(float(z.ravel()[int(i)]), 1)})  # fmt: skip
+        summ["named_points"] = sorted(peaks, key=lambda d: -d["elevation_m"])
+    except Exception:  # noqa: BLE001 - names are an extra, never a reason to fail the export
+        summ["named_points"] = []
+    if getattr(project, "hydro", None) is not None:
+        from .terrain_audit import audit
+
+        summ["terrain_audit"] = audit(project)
+    files.append(_write(out / "elevation_summary.json", summ))
+
+    p = out / "elevation_fields.npz"
+    fields = {"elevation_m": z.astype(np.float32), "land_mask": land, "ocean_mask": ocean}
+    for c, a in extra:
+        fields[c] = a.astype(np.float32)
+    np.savez_compressed(p, **fields)
+    files.append(str(p))
+
+    units = {"elevation_m": "m above (+) or below (-) the sea surface",
+             "pre_erosion_m": "m, surface before the erosion stage, relative to the sea surface",
+             "erosion_change_m": "m, after minus before the erosion stage",
+             "slope_m_per_km": "m/km, steepest slope to a neighbouring hex",
+             "local_relief_m": "m, height range inside the hex",
+             "water_depth_m": "m, water surface minus solid surface (0 on dry land)",
+             "sediment_thickness_m": "m of loose sediment",
+             "surface": "land / lake / ocean / inland_water"}  # fmt: skip
+    files.append(_write(out / "elevation_manifest.json", _manifest(
+        project, "elevation", files + ["elevation_manifest.json"], units,
+        {"datum": "heights are relative to the sea surface; sea_level_datum_m is that surface "
+                  "in the model's own datum"})))  # fmt: skip
+    return files

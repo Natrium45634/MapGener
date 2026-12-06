@@ -983,6 +983,21 @@ def cmd_resources(args) -> int:
     if args.export:
         files = export_resources(project, args.export)
         print(f"  exported to {args.export}: {', '.join(files)}")
+    if args.export_fertility:
+        from .data_export import export_fertility
+
+        files = export_fertility(project, args.export_fertility)
+        print(f"  fertility exported to {args.export_fertility}: {len(files)} files")
+    return 0
+
+
+def cmd_elevation_export(args) -> int:
+    """Heights and depths of every hex, hypsometry, extremes, named summits (CSV, JSON, NPZ)."""
+    from .data_export import export_elevation
+
+    project = load_project(args.project)
+    files = export_elevation(project, args.out)
+    print(f"elevation exported to {args.out}: {', '.join(files)}")
     return 0
 
 
@@ -1520,7 +1535,13 @@ def build_parser() -> argparse.ArgumentParser:
                     help="ground truth: also hidden (not cropping out) bodies")  # fmt: skip
     rs.add_argument("--export", metavar="DIR",
                     help="GeoJSON systems, JSON bodies, CSV totals, NPZ fields")  # fmt: skip
+    rs.add_argument("--export-fertility", metavar="DIR",
+                    help="soil fertility per hex: CSV, summary, NPZ, manifest")  # fmt: skip
     rs.set_defaults(func=cmd_resources)
+    ee = sub.add_parser("elevation-export", help="heights and depths per hex, hypsometry, peaks")
+    ee.add_argument("project")
+    ee.add_argument("out", help="output folder")
+    ee.set_defaults(func=cmd_elevation_export)
     bg = sub.add_parser("bio-generate", help="TZ 5.5: add the biosphere to a saved world (copy)")
     bg.add_argument("project")
     bg.add_argument("--out", help="folder of the derived copy (never the source)")
