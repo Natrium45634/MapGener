@@ -56,6 +56,13 @@ class CryoParams:
     glen_a_pa3_yr: float = 1.0e-16  # Glen A (Pa^-3 a^-1), about -10 degC ice
     flow: bool = True
     flow_every_years: int = 1
+    # after the spin-up, ice that still thins (surface balance + ice inflow < 0) is a relic
+    # of the seed, not ice the present climate keeps: it retreats to the equilibrium
+    # extent. A 100-year spin-up cannot melt a seeded 1.3 km sheet, so without this the
+    # seed decided the glaciers: ice on mountains with 17 mm/yr of snow, whole hexes
+    # glaciated down to the valley floors (TG2-18, world #21)
+    equilibrium_retreat: bool = True
+    retreat_tolerance_mm_yr: float = 1.0
 
 
 def _phase(t):
@@ -78,9 +85,17 @@ def month_step(state, p, t, pet, days, cp: CryoParams):
     snowfall = p * _phase(t)
     rain = p - snowfall
     snow = snow + snowfall
-    sub = np.where(t < 0.0, cp.sublimation_share * pet, 0.0)
-    sub = np.minimum(sub, snow)
+    sub_pot = np.where(t < 0.0, cp.sublimation_share * pet, 0.0)
+    sub = np.minimum(sub_pot, snow)
     snow = snow - sub
+    # bare firn and ice sublimate too once the snow is gone (the dry Andes, blue-ice areas):
+    # without it a cold desert never lost a seeded ice cap (TG2-18)
+    left_s = sub_pot - sub
+    s_firn = np.minimum(left_s, firn)
+    firn = firn - s_firn
+    s_ice = np.minimum(left_s - s_firn, ice)
+    ice = ice - s_ice
+    sub = sub + s_firn + s_ice
     pdd = positive_degree_days(t, cp.daily_sd_c, days)
     pot = cp.k_snow_mm * pdd
     m_snow = np.minimum(snow, pot)
@@ -236,9 +251,20 @@ def run_cryosphere(units_hex, weights, dry, t_m, p_m, pet_m, z_hex, nbr, spacing
         for k in acc:
             acc[k] += year_acc[k]
         last_year = year_acc
-    mass1 = _total(state)
     years = max(cp.spinup_years, 1)
-    resid = mass1 - (mass0 + acc["snowfall"] - acc["melt"] - acc["sublimation"] + flux_net)
+    retreat = np.zeros(U)
+    if cp.equilibrium_retreat and cp.spinup_years > 0:
+        bal = last_year["snowfall"] - last_year["melt"] - last_year["sublimation"]
+        # ice flow of the last year: the mean over the spin-up (flux_net / years) mixes in
+        # the early redistribution of the seed
+        thinning = bal + flux_net / years
+        dead = (state["ice"] > 0.0) & (thinning < -cp.retreat_tolerance_mm_yr)
+        retreat = np.where(dead, state["ice"], 0.0)
+        state["ice"] = state["ice"] - retreat
+    mass1 = _total(state)
+    resid = mass1 - (
+        mass0 + acc["snowfall"] - acc["melt"] - acc["sublimation"] + flux_net - retreat
+    )
     ice_m = ice_thickness_m(state["ice"])
     rho = firn_density(state["firn_age"], t_mean, cp.firn_tau_yr)
     balance = last_year.get("snowfall", np.zeros(U)) - last_year.get("melt", np.zeros(U)) - \
@@ -261,6 +287,7 @@ def run_cryosphere(units_hex, weights, dry, t_m, p_m, pet_m, z_hex, nbr, spacing
         "annual_sublimation_mm": last_year.get("sublimation", np.zeros(U)),
         "annual_snowfall_mm": last_year.get("snowfall", np.zeros(U)),
         "ice_flux_net_mm_yr": flux_net / years,
+        "ice_retreat_mm": retreat,
     }
     hx = {
         "ice_thickness_m": hex_mean(ice_m),
@@ -277,6 +304,9 @@ def run_cryosphere(units_hex, weights, dry, t_m, p_m, pet_m, z_hex, nbr, spacing
         "max_ice_thickness_m": float(hx["ice_thickness_m"].max()) if n_hex else 0.0,
         "seeded_paleo_ice_hexes": int(seeded_hex.sum()),
         "total_snowfall_area_mm": total_snowfall,
+        # relic seed ice removed by the equilibrium retreat (area-weighted mm w.e.)
+        "equilibrium_retreat_area_mm": float((w * retreat).sum()),
+        "equilibrium_retreat_units": int((retreat > 0).sum()),
     }
     return CryoResult(unit=unit, hex=hx, summary=summary)
 

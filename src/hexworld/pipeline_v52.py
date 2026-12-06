@@ -272,6 +272,7 @@ def run_resources(config, project, report=lambda f: None) -> dict:
                 eroded_soil_kg_m2_yr
                 * np.nan_to_num(st1["soc_layers_kg_m2"][0])
                 / np.maximum(np.nan_to_num(st1["layer_thickness_m"][0]) * fe_top, 1e-9),  # C
+                eroded_soil_kg_m2_yr,  # the fine earth that carries them
             ],
             axis=1,
         )
@@ -290,7 +291,7 @@ def run_resources(config, project, report=lambda f: None) -> dict:
             "exported_kg_yr": float(exported[k]),
             "residual_kg_yr": float(src[:, k].sum() - deposited[:, k].sum() - exported[k]),
         }
-        for k, el in enumerate(("P", "C"))
+        for k, el in enumerate(("P", "C", "fine_earth"))
     }
     timings["transport"] = time.perf_counter() - t2
 
@@ -298,6 +299,7 @@ def run_resources(config, project, report=lambda f: None) -> dict:
     t3 = time.perf_counter()
     inp.deposition_p_kg_m2_yr = np.where(present & ~lake, deposited[:, 0] / area_m2, 0.0)
     inp.deposition_c_kg_m2_yr = np.where(present & ~lake, deposited[:, 1] / area_m2, 0.0)
+    inp.deposition_fe_kg_m2_yr = np.where(present & ~lake, deposited[:, 2] / area_m2, 0.0)
     st = sl.compute_fertility_static(inp, soil_prm)
     timings["soil_pass2"] = time.perf_counter() - t3
     report(0.5)

@@ -451,6 +451,7 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         "lake_level_m": g(hyd["lake_level_m"]),
         "lake_depth_m": g(hyd["lake_depth_m"]),
         "endorheic_mask": g(hyd["endorheic_mask"], np.bool_),
+        "playa_mask": g(hyd["playa_mask"], np.bool_),
         "channel_loss_m3_s": g(hyd["channel_loss_m3_s"]),
         "outflow_share": g(np.where(sea.ravel(), 1.0, hyd["outflow_share"])),
         "no_outflow_mask": g(~sea.ravel() & (hyd["outflow_share"] < 0.1), np.bool_),

@@ -225,6 +225,62 @@ def export_fertility(project, out_dir) -> list[str]:
 
 
 # -- elevations ----------------------------------------------------------------------------------
+def _datum_change(project) -> float:
+    """Re-levelling of the sea surface by the TG2 erosion (``keep_land_fraction``): the
+    rock moved by this much relative to the sea surface, everywhere (TG2-16)."""
+    hydro = getattr(project, "hydro", None)
+    b = getattr(hydro, "budget", None) or {}
+    return -float(b.get("tg2_sea_level_shift_m", 0.0) or 0.0)
+
+
+def _change_components(project, cols: dict) -> list:
+    """Split of ``erosion_change_m`` into datum, erosion, deposition, canyons / fans and
+    the rest; the components add up to the total."""
+    tot = cols.get("erosion_change_m")
+    if tot is None:
+        return []
+    datum = _datum_change(project)
+    phys = tot - datum
+    ero = _layer(project, "v4_erosion_m")
+    dep = _layer(project, "v4_deposition_m")
+    ero = np.zeros_like(tot) if ero is None else np.nan_to_num(ero.astype(np.float64))
+    dep = np.zeros_like(tot) if dep is None else np.nan_to_num(dep.astype(np.float64))
+    fan = _layer(project, "canyon_fan_delta_m")
+    fan = np.zeros_like(tot) if fan is None else np.nan_to_num(fan.astype(np.float64))
+    other = phys - dep + ero - fan
+    return [("datum_change_m", np.full_like(tot, datum)), ("physical_change_m", phys),
+            ("eroded_m", ero), ("deposited_m", dep), ("canyon_fan_m", fan),
+            ("other_change_m", other)]  # fmt: skip
+
+
+def _change_summary(project, cols: dict, land, ocean) -> dict:
+    if "physical_change_m" not in cols:
+        return {}
+    out = {"datum_change_m": round(_datum_change(project), 3),
+           "note": "erosion_change_m = datum_change_m + physical_change_m; physical_change_m "
+                   "= deposited_m - eroded_m + canyon_fan_m + other_change_m"}  # fmt: skip
+    for name, m in (("land", land), ("ocean", ocean)):
+        if m.any():
+            out[name] = {k: round(float(np.nanmean(cols[k][m])), 3)
+                         for k in ("physical_change_m", "eroded_m", "deposited_m",
+                                   "canyon_fan_m", "other_change_m")}  # fmt: skip
+    parts = cols["datum_change_m"] + cols["physical_change_m"]
+    out["max_abs_sum_error_m"] = float(np.nanmax(np.abs(parts - cols["erosion_change_m"])))
+    return out
+
+
+def _peak_from_title(title: str):
+    import re
+
+    m = re.search(r"\(([\d\s\u00a0−-]+)\s*м\)", title or "")
+    if not m:
+        return None
+    try:
+        return float(m.group(1).replace("\u00a0", "").replace(" ", "").replace("−", "-"))
+    except ValueError:
+        return None
+
+
 def export_elevation(project, out_dir) -> list[str]:
     """Height or depth of every hex (CSV), hypsometry, extremes, named summits and the terrain
     audit (JSON), the dense height fields (NPZ) and a manifest."""
@@ -239,12 +295,20 @@ def export_elevation(project, out_dir) -> list[str]:
     land = (z > 0.0) if land is None else land.astype(bool)
     ocean = _layer(project, "ocean_mask")
     ocean = ~land if ocean is None else ocean.astype(bool)
-    lake = _layer(project, "lake_id")
-    lake = np.zeros(z.shape, bool) if lake is None else lake >= 0
+    # standing inland water: the hexes the water actually covers (depth > 0); a lake id on a
+    # dry floor (old projects) is not a lake hex (TG2-13)
+    lake = _layer(project, "inland_water_mask")
+    if lake is None:
+        lake = _layer(project, "lake_id")
+        lake = np.zeros(z.shape, bool) if lake is None else lake >= 0
+    lake = lake.astype(bool) & land
+    playa = _layer(project, "playa_mask")
+    playa = np.zeros(z.shape, bool) if playa is None else playa.astype(bool) & land & ~lake
     cx, cy = lay.centers()
     extra = [(c, _layer(project, k)) for c, k in ELEVATION_COLUMNS]
     extra = [(c, np.asarray(a, np.float64) - (sea if c == "pre_erosion_m" else 0.0))
              for c, a in extra if a is not None]  # fmt: skip
+    extra += _change_components(project, dict(extra))
     lid = _layer(project, "landmass_id")
 
     files = []
@@ -253,13 +317,14 @@ def export_elevation(project, out_dir) -> list[str]:
     surface = np.where(land, np.where(lake, "lake", "land"), wet)
     with open(p, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["col", "row", "x_km", "y_km", "elevation_m", "surface", "landmass_id"]
-                   + [c for c, _a in extra])  # fmt: skip
+        w.writerow(["col", "row", "x_km", "y_km", "elevation_m", "surface", "dry_lake_bed",
+                    "landmass_id"] + [c for c, _a in extra])  # fmt: skip
         h, wd = z.shape
         for rr in range(h):
             for cc in range(wd):
                 row = [cc, rr, f"{cx[rr, cc]:.3f}", f"{cy[rr, cc]:.3f}", f"{z[rr, cc]:.1f}",
-                       surface[rr, cc], "" if lid is None else int(lid[rr, cc])]  # fmt: skip
+                       surface[rr, cc], int(playa[rr, cc]),
+                       "" if lid is None else int(lid[rr, cc])]  # fmt: skip
                 for _c, a in extra:
                     v = a[rr, cc]
                     row.append(f"{v:.2f}" if np.isfinite(v) else "")
@@ -268,8 +333,22 @@ def export_elevation(project, out_dir) -> list[str]:
 
     area = float(lay.hex_area_km2)
     zl, zo = z[land], -z[ocean]
-    summ = {"sea_level_datum_m": round(sea, 2), "land_share": round(float(land.mean()), 4),
+    n_all = max(z.size, 1)
+    summ = {"sea_level_datum_m": round(sea, 2),
+            # non-ocean share (dry land + inland water); kept under its old name
+            "land_share": round(float(land.mean()), 4),
+            "shares": {"non_ocean": round(float(land.sum() / n_all), 6),
+                       "dry_land": round(float((land & ~lake).sum() / n_all), 6),
+                       "inland_water": round(float(lake.sum() / n_all), 6),
+                       "dry_lake_bed": round(float(playa.sum() / n_all), 6),
+                       "ocean": round(float(ocean.sum() / n_all), 6),
+                       "dry_land_below_sea_level": round(
+                           float((land & ~lake & (z < 0)).sum() / n_all), 6)},
             "land": _stats(zl), "ocean_depth": _stats(zo)}  # fmt: skip
+    ice = _layer(project, "glacier_fraction")
+    if ice is not None:
+        summ["shares"]["ice_covered_equivalent"] = round(float(np.nansum(ice) / n_all), 6)
+    summ["height_change"] = _change_summary(project, dict(extra), land, ocean)
     hl = np.histogram(zl, bins=LAND_BANDS_M)[0]
     summ["land_bands_m"] = [
         {"from": None if lo < -1e8 else lo, "to": None if hi > 1e8 else hi,
@@ -302,7 +381,8 @@ def export_elevation(project, out_dir) -> list[str]:
         for i, (title, typ) in named.items():
             peaks.append({"col": int(i % z.shape[1]), "row": int(i // z.shape[1]),
                           "name": title, "type": typ,
-                          "elevation_m": round(float(z.ravel()[int(i)]), 1)})  # fmt: skip
+                          "elevation_m": round(float(z.ravel()[int(i)]), 1),
+                          "peak_elevation_m": _peak_from_title(title)})  # fmt: skip
         summ["named_points"] = sorted(peaks, key=lambda d: -d["elevation_m"])
     except Exception:  # noqa: BLE001 - names are an extra, never a reason to fail the export
         summ["named_points"] = []
@@ -313,7 +393,9 @@ def export_elevation(project, out_dir) -> list[str]:
     files.append(_write(out / "elevation_summary.json", summ))
 
     p = out / "elevation_fields.npz"
-    fields = {"elevation_m": z.astype(np.float32), "land_mask": land, "ocean_mask": ocean}
+    fields = {"elevation_m": z.astype(np.float32), "land_mask": land, "ocean_mask": ocean,
+              "dry_land_mask": land & ~lake, "inland_water_mask": lake,
+              "dry_lake_bed_mask": playa}  # fmt: skip
     for c, a in extra:
         fields[c] = a.astype(np.float32)
     np.savez_compressed(p, **fields)
@@ -326,7 +408,20 @@ def export_elevation(project, out_dir) -> list[str]:
              "local_relief_m": "m, height range inside the hex",
              "water_depth_m": "m, water surface minus solid surface (0 on dry land)",
              "sediment_thickness_m": "m of loose sediment",
-             "surface": "land / lake / ocean / inland_water"}  # fmt: skip
+             "datum_change_m": "m, part of erosion_change_m that is the re-levelled sea "
+                               "surface (the same for every hex; not erosion)",
+             "physical_change_m": "m, erosion_change_m without datum_change_m",
+             "eroded_m": "m of rock and sediment removed (>= 0)",
+             "deposited_m": "m of sediment deposited (>= 0)",
+             "canyon_fan_m": "m, submarine canyon incision / fan deposition (sea hexes)",
+             "other_change_m": "m, physical_change_m - deposited_m + eroded_m - canyon_fan_m: "
+                               "tectonic uplift and rebound during erosion, sub-hex "
+                               "smoothing of closed depressions",
+             "surface": "land (dry) / lake (standing inland water, depth > 0) / ocean / "
+                        "inland_water (below-sea water outside the world ocean)",
+             "dry_lake_bed": "1 = floor of a closed basin left dry by the evaporation "
+                             "balance (playa / seasonal pan); surface stays land",
+             "land_mask": "non-ocean: dry land and inland water together"}  # fmt: skip
     files.append(_write(out / "elevation_manifest.json", _manifest(
         project, "elevation", files + ["elevation_manifest.json"], units,
         {"datum": "heights are relative to the sea surface; sea_level_datum_m is that surface "

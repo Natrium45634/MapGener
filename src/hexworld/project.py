@@ -255,6 +255,11 @@ HYDRO_LAYER_SPECS: dict[str, tuple[str, str, str]] = {
     "lake_level_m": ("float32", "m", "lake water level (NaN = no lake)"),
     "lake_depth_m": ("float32", "m", "lake depth (NaN = no lake)"),
     "endorheic_mask": ("bool", "bool", "drains to a closed (terminal) lake"),
+    "playa_mask": (
+        "bool",
+        "bool",
+        "floor of a closed basin the evaporation balance leaves dry: playa / seasonal pan",
+    ),
     "channel_loss_m3_s": ("float32", "m3/s", "transmission loss of the channel in the hex"),
     "outflow_share": ("float32", "0..1", "share of the hex's water reaching sea or window edge"),
     "no_outflow_mask": ("bool", "bool", "less than 10 % of the water reaches an outlet"),

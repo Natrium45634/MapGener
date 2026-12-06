@@ -314,12 +314,12 @@ def test_v5_firn_densifies_with_age():
     assert np.all(np.diff(rho) > 0) and rho[-1] <= cr.RHO_ICE and rho[0] == cr.RHO_SNOW
 
 
-def _one_hex_cryo(t, p, years=30, seed=None):
+def _one_hex_cryo(t, p, years=30, seed=None, retreat=True, pet=0.0):
     nbr = np.full((1, 6), -1, dtype=np.int64)
-    cp = cr.CryoParams(spinup_years=years)
+    cp = cr.CryoParams(spinup_years=years, equilibrium_retreat=retreat)
     return cr.run_cryosphere(
         np.zeros(1, dtype=np.int64), np.ones(1), np.ones(1, bool), np.full((12, 1), t),
-        np.full((12, 1), p), np.zeros((12, 1)), np.zeros(1), nbr, 25.0, 1, cp,
+        np.full((12, 1), p), np.full((12, 1), pet), np.zeros(1), nbr, 25.0, 1, cp,
         seed_ice_hex=seed,
     )  # fmt: skip
 
@@ -336,10 +336,27 @@ def test_v5_accumulation_builds_firn_and_ice():
 
 
 def test_v5_t16_seeded_ice_shrinks_slowly_under_negative_balance():
-    r1 = _one_hex_cryo(-2.0, 5.0, years=1, seed=np.array([1500.0]))
-    r10 = _one_hex_cryo(-2.0, 5.0, years=10, seed=np.array([1500.0]))
+    r1 = _one_hex_cryo(-2.0, 5.0, years=1, seed=np.array([1500.0]), retreat=False)
+    r10 = _one_hex_cryo(-2.0, 5.0, years=10, seed=np.array([1500.0]), retreat=False)
     h1, h10 = r1.hex["ice_thickness_m"][0], r10.hex["ice_thickness_m"][0]
     assert 0 < h10 < h1 <= 1500.0 + 1e-6
+
+
+def test_tg2_18_relic_seed_ice_retreats_where_the_climate_cannot_keep_it():
+    """TG2-18: a 1.5 km seed in a climate with a negative balance (a dry cold range: no
+    melt, but sublimation above the snowfall; a mild range: melt) is a relic after the
+    spin-up and retreats; a cold, snowy range keeps its ice. The mass audit stays closed."""
+    seed = np.array([1500.0])
+    # 24 mm/yr of snow, 36 mm/yr of sublimation (12 % of a 25 mm/month PET)
+    dry_cold = _one_hex_cryo(-15.0, 2.0, years=30, seed=seed, pet=25.0)
+    mild = _one_hex_cryo(-2.0, 5.0, years=30, seed=seed)
+    snowy = _one_hex_cryo(-12.0, 60.0, years=30, seed=seed)
+    assert dry_cold.hex["ice_thickness_m"][0] == 0.0
+    assert mild.hex["ice_thickness_m"][0] == 0.0
+    assert snowy.hex["ice_thickness_m"][0] > 1000.0
+    for r in (dry_cold, mild, snowy):
+        assert r.summary["mass_residual_mm_max"] < 1e-6
+    assert dry_cold.summary["equilibrium_retreat_units"] == 1
 
 
 def test_v5_ice_flow_conserves_volume_and_spreads():

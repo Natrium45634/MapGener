@@ -544,3 +544,31 @@ def test_rooting_follows_the_thawed_warm_season():
     assert 0.15 < tundra[0] < 0.6
     assert temperate[0] == 1.0
     assert rooting_index(np.array([0.5]), np.array([0.2]), t12(10.0, 10.0))[0] == 0.4
+
+
+def test_soil01_alluvial_phosphorus_is_buried_with_its_sediment():
+    """TG2-SOIL-01: a terminal sink receiving a whole catchment's eroded soil kept every
+    kg of P for the soil age (2.4 t P/m2 in a 1.5 t/m2 profile). With the fine earth that
+    carries it, the profile is buried from below and P stays at the sediment's level."""
+    names, inp = _columns()
+    n = len(names)
+    conc = 2e-3  # kg P per kg of delivered fine earth (2000 ppm, a P-rich alluvium)
+    dep_fe = np.full(n, 5.0)  # kg/m2/yr: ~3 mm/yr of alluvium
+    inp.deposition_p_kg_m2_yr = dep_fe * conc
+    inp.deposition_fe_kg_m2_yr = dep_fe
+    inp.soil_age_yr = np.full(n, 4e6)
+    st = sl.compute_fertility_static(inp)
+    mass = np.nansum(st["layer_thickness_m"] * st["bulk_density_kg_m3"], axis=0)
+    p = sum(st[k] for k in ("p_primary_kg_m2", "p_labile_kg_m2", "p_sorbed_kg_m2",
+                            "p_organic_kg_m2", "p_occluded_kg_m2"))  # fmt: skip
+    ok = np.asarray(inp.soil_present, bool) & (mass > 0)
+    # the sediment level (P of the parent rock and the burial lag on top), never the mass
+    assert np.all(p[ok] <= 2.0 * conc * mass[ok] + 1e-6)
+    # without the carrier (old behaviour) the same input piles up far beyond that
+    inp.deposition_fe_kg_m2_yr = None
+    st0 = sl.compute_fertility_static(inp)
+    p0 = sum(st0[k] for k in ("p_primary_kg_m2", "p_labile_kg_m2", "p_sorbed_kg_m2",
+                              "p_organic_kg_m2", "p_occluded_kg_m2"))  # fmt: skip
+    assert np.nanmax(p0[ok] / mass[ok]) > 0.1  # 4 Myr x 10 g/m2/yr kept
+    for el in ("P",):
+        assert st["budget"][el]["max_relative_residual"] < 1e-9

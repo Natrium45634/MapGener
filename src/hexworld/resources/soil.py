@@ -64,6 +64,10 @@ TRANSPORTED = (
 
 KG_PER_MOLC_BC = 0.017  # Ca/Mg mix: ~17 g per mol of charge
 KG_PER_MOLC_K = 0.0391
+EC_BRINE_MAX_DS_M = 250.0  # asymptotic EC of a saturated chloride brine [A]
+PCO2_ATM = 4.0e-4  # atm
+PCO2_RESPIRATION_MAX = 0.005  # atm: the CO2 a soil sample keeps in the lab suspension (pH is
+# measured there), from desert crusts (8.3) to productive calcareous loams (~7.55) [A]
 PARTICLE_DENSITY = 2650.0  # kg/m3, mineral particles (not for peat: Adams mixing below)
 OM_PARTICLE_BD = 244.0  # kg/m3, Adams (1973) bulk density of pure organic matter
 OC_TO_OM = 1.724  # van Bemmelen factor
@@ -333,6 +337,8 @@ class FertilityInputs:
     deposition_k_kg_m2_yr: np.ndarray = field(default=None)
     deposition_bc_kg_m2_yr: np.ndarray = field(default=None)
     deposition_c_kg_m2_yr: np.ndarray = field(default=None)
+    # fine earth arriving with those inputs (kg/m2/yr): it buries the profile from below
+    deposition_fe_kg_m2_yr: np.ndarray = field(default=None)
     ash_stress: np.ndarray = field(default=None)  # 0..1 v5.1 volcanic ash stress
     tephra_m: np.ndarray = field(default=None)
 
@@ -396,6 +402,22 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
     theta_d = np.maximum(fc * np.maximum(depth, 0.05), 0.005)  # m of water at FC in the profile
     erosion = np.maximum(np.nan_to_num(inp.soil_erosion_m_yr), 0.0)
     k_eros = np.where(depth > 0.0, erosion / np.maximum(depth, 0.05), 0.0)
+    # burial: alluvium arriving on top pushes the oldest material out of the profile depth.
+    # Elements delivered with the sediment then stay at the sediment's own concentration
+    # (input / burial rate = concentration x profile mass) instead of piling up for the
+    # whole soil age (TG2-SOIL-01: 2.4 t P/m2 in a 3.3 t/m2 profile at a terminal sink)
+    dep_fe = (
+        np.zeros(n)
+        if inp.deposition_fe_kg_m2_yr is None
+        else np.maximum(np.nan_to_num(inp.deposition_fe_kg_m2_yr), 0.0)
+    )
+    bd0 = np.clip(
+        (1.0 - np.clip(np.nan_to_num(inp.porosity_mineral, nan=0.45), 0.2, 0.8)) * PARTICLE_DENSITY,
+        900.0,
+        1800.0,
+    )
+    fe_guess = np.maximum(depth, 0.05) * bd0 * (1.0 - coarse)
+    k_bury = np.where(depth > 0.0, dep_fe / np.maximum(fe_guess, 1e-3), 0.0)
 
     # -- organic carbon (RothC) ------------------------------------------------------------
     npp = miami_npp_kg_c(t_ann, p_ann) * veg
@@ -419,7 +441,7 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
     # layer, the profile follows the depth distribution of SOC [A]
     shares = soc_depth_shares(depth, tree)
     to_profile = 1.0 / np.maximum(shares[0], 0.05)
-    eq = rothc_equilibrium(c_input, dpm_share, 100.0 * clay, m_rate, k_eros)
+    eq = rothc_equilibrium(c_input, dpm_share, 100.0 * clay, m_rate, k_eros + k_bury)
     approach = 1.0 - np.exp(-K_HUM * m_rate * age)  # humus pool still building in young soils
     eq = {k_: v * to_profile for k_, v in eq.items()}
     hum = eq["hum"] * approach
@@ -473,7 +495,7 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
     tp[:, 4, 2] = prm.k_occlude * oxide * f_w  # sorbed -> occluded by Fe/Al oxides
     lp = np.zeros((n, 5))
     lp[:, 1] = q / theta_d * prm.p_solution_share
-    lp += k_eros[:, None]
+    lp += (k_eros + k_bury)[:, None]
     bp = np.zeros((n, 5))
     bp[:, 0] = prm.dust_p_kg_m2_yr
     if inp.deposition_p_kg_m2_yr is not None:
@@ -483,7 +505,9 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
     xp, p_exp, p_add = integrate_linear(tp, lp, bp, x0, age, prm.integration_steps)
 
     # -- base cations and potassium: primary minerals and the exchange complex -------------
-    om_frac = np.nan_to_num(soc) * OC_TO_OM / np.maximum(fe_mass, 1e-9)
+    # mass share of organic matter: at most the whole soil (a thin peat had OM > the fine earth
+    # mass and a CEC of 1100 cmolc/kg, TG2-SOIL-03)
+    om_frac = np.clip(np.nan_to_num(soc) * OC_TO_OM / np.maximum(fe_mass, 1e-9), 0.0, 1.0)
     # CEC (cmolc/kg): clay minerals lose charge as kaolinite / oxides form; organic matter
     # 200 cmolc/kg at pH 7 [A after Parfitt et al. 1995]
     cec_clay = (10.0 + 70.0 * smect * (1.0 - oxide)) * (1.0 - 0.5 * oxide)
@@ -556,13 +580,21 @@ def compute_fertility_static(inp: FertilityInputs, prm: SoilChemParams | None = 
     )
     # only the dissolved part counts for EC: above saturation the salt is solid
     tds_mg_l = np.minimum(salt / sat_water_m3, 360.0) * 1000.0
-    ec = tds_mg_l / 640.0
+    # EC = TDS / 640 holds for fresh to brackish water; concentrated brines conduct less per
+    # gram (ion pairing): saturated NaCl (360 g/L) is ~220-250 dS/m, not 562 (TG2-SOIL-03)
+    ec = EC_BRINE_MAX_DS_M * -np.expm1(-tds_mg_l / (640.0 * EC_BRINE_MAX_DS_M))
     # sodicity: marine / closed-basin salts are Na-rich; leaching keeps the exchange clean
     esp = np.clip(100.0 * salt / np.maximum(salt + 0.02 * cec_molc, 1e-9), 0.0, 60.0)
 
     # -- pH and buffering ---------------------------------------------------------------------
     ph = ph_from_base_saturation(bs, prm)
-    ph = np.where(carb_left > 0.0, np.maximum(ph, 7.9), ph)
+    # calcareous soils: calcite - CO2 equilibrium, pH = 8.3 - 2/3 log10(pCO2 / pCO2_atm); the
+    # soil air holds more CO2 where roots and microbes respire (up to ~0.5 % under productive
+    # cover, muted in the lab suspension). The old fixed floor of 7.9 put 36 % of all soils
+    # on one value (TG2-SOIL-02)
+    pco2 = PCO2_ATM + PCO2_RESPIRATION_MAX * np.clip(npp / 0.6, 0.0, 1.0)
+    ph_calcite = 8.3 - (2.0 / 3.0) * np.log10(pco2 / PCO2_ATM)
+    ph = np.where(carb_left > 0.0, np.maximum(ph, ph_calcite), ph)
     ph = np.where(esp > 15.0, np.maximum(ph, 8.3 + 0.02 * (esp - 15.0)), ph)
     ash = 0.0 if inp.ash_stress is None else np.clip(np.nan_to_num(inp.ash_stress), 0.0, 1.0)
     acid_eq = cec_molc * (1.0 - bs)

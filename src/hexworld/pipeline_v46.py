@@ -350,6 +350,11 @@ def finish_terrain(config, project) -> None:
                 for k, v in water_layers(z_new, sea_level, ocean, L["lake_level_m"]).items()
             }
         )
+        # the slope belongs to the final surface (TG2-14: the v4 slope missed the canyon /
+        # fan change of the sea hexes and of their land neighbours)
+        from .pipeline_v4 import _slope
+
+        L["slope_m_per_km"] = _slope(z_new, layout).reshape(z.shape).astype(np.float32)
         T["submarine_canyon_mask"] = (res["canyon_id"] >= 0).astype(np.bool_)
         T["canyon_depth_m"] = res["canyon_depth_m"].astype(np.float32)
         T["canyon_incision_m"] = res["incision_m"].astype(np.float32)

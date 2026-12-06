@@ -307,6 +307,7 @@ def hydrology(
     level = np.full(n, np.nan, dtype=np.float32)
     depth = np.full(n, np.nan, dtype=np.float32)
     closed_water = np.zeros(n, dtype=bool)
+    playa = np.zeros(n, dtype=bool)
     endorheic_terminal = np.zeros(n, dtype=bool)
     table = []
     dry_basins: list[dict] = []
@@ -325,7 +326,24 @@ def hydrology(
             fit = int(np.searchsorted(-budget, 0.0))  # first index where budget < 0
             fit = max(fit, 0)
             water = order_z[:fit]
-            lvl = float(z[water].max()) if fit else float(z[order_z[0]])
+            if fit:
+                # the level lies between the last flooded hex and the next one, where the
+                # surplus left after the flooded hexes is used up (the old level was the
+                # floor of the last hex: its depth was exactly 0, TG2-13)
+                z_last = float(z[order_z[fit - 1]])
+                lvl = z_last
+                if fit < order_z.size:
+                    cost = -float(net[order_z[fit]])
+                    share = float(budget[fit - 1]) / cost if cost > 0.0 else 0.0
+                    lvl = z_last + min(max(share, 0.0), 1.0) * (float(z[order_z[fit]]) - z_last)
+                # a hex the water does not cover (a flat floor at the level) is a dry or
+                # seasonal pan, not a lake hex with depth 0
+                wet = lvl - z[water] > 0.01
+                playa[water[~wet]] = True
+                water = water[wet]
+            else:
+                lvl = float(z[order_z[0]])
+                playa[order_z[0]] = True
             endorheic_terminal[cells] = True
         if water.size:
             lake_id[water] = lid
@@ -420,6 +438,7 @@ def hydrology(
         "lake_level_m": level,
         "lake_depth_m": depth,
         "closed_lake": closed_water,
+        "playa_mask": playa,
         "basin_id": basin_id,
         "endorheic_mask": endorheic,
         "lakes": table,

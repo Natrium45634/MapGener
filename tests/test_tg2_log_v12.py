@@ -1,0 +1,56 @@
+"""TerraSpan TG2 issue log v1.2 (world #21 ``qyuZcrTz``): flat filled basins, zero-depth
+lakes, slope of the final surface, export semantics."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from hexworld.geometry import HexLayout
+from hexworld.stages.hydrology import hex_graph, hydrology
+from hexworld.tg2 import erosion as E
+
+
+def test_lake_fill_is_a_graded_plain_not_one_level():
+    """TG2-12: a lake filled with sediment was one exact height over 2460 hexes. With a
+    rise per cell the fill is a plain above the outlet level; the mass is the same."""
+    n = 40
+    zl = np.full(n, -100.0)
+    zr = np.full(n, -60.0)
+    f = np.full(n, 0.3)
+    dep = np.zeros(n)
+    rdep = np.zeros(n)
+    area, solid = 5e8, 1600.0
+    rise = np.arange(n) * 2.5  # 2.5 m per hex step away from the outlet
+    mass = 1.2e15  # fills the valleys and buries most interfluves
+    excess, level = E._fill_lake(np.arange(n), mass, 0.0, zl, zr, f, area, solid, dep, rdep, rise)
+    assert excess == 0.0
+    assert dep.sum() == np.float64(mass) or abs(dep.sum() - mass) < 1e-6 * mass
+    filled = f * zl + (1.0 - f) * zr  # hex mean surface
+    assert np.unique(np.round(filled, 6)).size > n // 2  # no single fill level
+    assert np.all(np.diff(filled) >= -1e-9)  # rises away from the outlet: no new pits
+    # without the rise the old flat fill
+    zl2, zr2 = np.full(n, -100.0), np.full(n, -60.0)
+    E._fill_lake(np.arange(n), mass, 0.0, zl2, zr2, f, area, solid, np.zeros(n), np.zeros(n))
+    flat = f * zl2 + (1.0 - f) * zr2
+    assert np.unique(np.round(flat, 6)).size == 1
+
+
+def test_closed_lake_has_no_zero_depth_hexes():
+    """TG2-13: the level of a closed lake was the floor of its highest flooded hex (depth
+    exactly 0 there). The level now lies between that hex and the next one, and a flat
+    floor the balance cannot cover is a dry pan, not a lake hex."""
+    lay = HexLayout(width=12, height=10, spacing_km=25.0, x0=0.0, y0=0.0)
+    g = hex_graph(lay)
+    n = lay.width * lay.height
+    r, c = np.divmod(np.arange(n), lay.width)
+    d = np.hypot(r - 5, c - 6)
+    z = 200.0 + 40.0 * d  # a bowl around (6, 5)
+    z[(d < 2.5)] = 100.0  # its floor is flat: one height over several hexes
+    sea = np.zeros(n, bool)
+    area = lay.hex_area_km2 * 1e6
+    for evap in (900.0, 2500.0):  # a lake that covers the flat floor, and a dry pan
+        hyd = hydrology(z, sea, g, area, np.full(n, 80.0), np.full(n, 300.0), np.full(n, evap))
+        lake = hyd["lake_id"] >= 0
+        assert np.all(hyd["lake_depth_m"][lake] > 0.0)
+        assert not (lake & hyd["playa_mask"]).any()
+        assert (lake | hyd["playa_mask"]).any()

@@ -84,6 +84,14 @@ class Params:
     # alluvial grade: a river does not cut below this slope to its receiver (Amazon ~2e-5,
     # Ob ~4e-5); 3000 km of lowland river keep ~100 m, not 0 m, at their head
     alluvial_slope: float = 3.0e-5
+    # lake fills are graded plains rising upstream from the outlet by the river grade below
+    # (False: the fill of 1.25 and earlier, one flat level per lake)
+    lake_fill_graded: bool = True
+    # steepest grade of such a plain. The default is alluvial_slope (0.03 m/km, the Amazon
+    # lowland; lacustrine plains are as flat): with 0.1-0.3 m/km the wedges built above the
+    # spill of the many shallow lakes of a noisy table held the knickpoint back at coarse
+    # steps (test T27: 6 / 24 steps 0.29 instead of 0.53; 0.03 m/km gives 0.59)
+    lake_fill_max_slope: float = 3.0e-5
     # graded river (Mackin 1948): an alluvial river keeps the slope that carries its load
     # with its discharge, S = c Q^-b (m^3/s; Leopold & Wolman 1957 slope-discharge relation,
     # b = 0.44). c = 2.3e-3 gives 4e-5 at 10^4 m^3/s (lower Mississippi ~5e-5), 3e-4 at
@@ -421,6 +429,9 @@ def step(
     sr = _route_sediment(
         rt, load, cap, state.z_valley, state.z_ridge, vol_per_kg, f, A, solid_sed, lake, sea,
         frz, graph,
+        np.clip(grade, p.alluvial_slope, p.lake_fill_max_slope) * dist
+        if p.lake_fill_graded
+        else None,
     )  # fmt: skip
     deposited, rdep = sr["dep"], sr["ridge_dep"]
     out_sea, out_edge = sr["out_sea"], sr["out_edge"]
@@ -482,7 +493,9 @@ def step(
     return info
 
 
-def _route_sediment(rt, load, cap, z_valley, z_ridge, vpk, f, A, solid, lake, sea, frz, graph):
+def _route_sediment(
+    rt, load, cap, z_valley, z_ridge, vpk, f, A, solid, lake, sea, frz, graph, drop=None
+):
     """Downstream sediment routing, one flow-tree level at a time (vectorised).
 
     The cells of one level (same number of steps to their outlet) are independent: all
@@ -495,7 +508,12 @@ def _route_sediment(rt, load, cap, z_valley, z_ridge, vpk, f, A, solid, lake, se
     Lakes are single depositional bodies: everything that enters a lake is pooled and
     fills it from the bottom up (by level), whatever the routing path inside the lake; the
     excess leaves through the spill hex. A per-hex path deposit leaves the deep centre of a
-    subsiding basin empty (measured: 6000 hexes of > 100 m deep pits)."""
+    subsiding basin empty (measured: 6000 hexes of > 100 m deep pits).
+
+    ``drop`` (m per hex, optional): the graded fall from a hex to its receiver. The fill of a
+    lake is then a depositional plain that rises upstream from the lake's outlet (or its
+    lowest point) along the flow paths by that grade, not one flat level: a flat fill gave
+    a 1.3 million km^2 plain at exactly one height with zero relief (TG2-12, world #21)."""
     from .routing import flow_levels
 
     n = z_valley.size
@@ -513,6 +531,15 @@ def _route_sediment(rt, load, cap, z_valley, z_ridge, vpk, f, A, solid, lake, se
     members = _members(lid, spill.size)
     lvl_of = rt.routing_m
     depth, levels = flow_levels(rc, rt.order)
+    # rise of the graded fill above the lake's outlet, accumulated along the flow tree
+    off = np.zeros(n)
+    if drop is not None and (lid >= 0).any():
+        dr = np.asarray(drop, np.float64)
+        for idx in levels[1:]:
+            k = idx[lid[idx] >= 0]
+            if k.size:
+                same = lid[rc[k]] == lid[k]
+                off[k] = np.where(same, off[rc[k]] + dr[k], 0.0)
     # lakes grouped by the level of their spill hex
     by_level: dict[int, list[int]] = {}
     for k, sc in enumerate(spill.tolist()):
@@ -525,7 +552,17 @@ def _route_sediment(rt, load, cap, z_valley, z_ridge, vpk, f, A, solid, lake, se
             sc = int(spill[k])
             cells = members[k]
             excess, level = _fill_lake(
-                cells, pool[k], float(lvl_of[cells[0]]), zl, zr, f, A, solid, dep, ridge_dep
+                cells,
+                pool[k],
+                float(lvl_of[cells[0]]),
+                zl,
+                zr,
+                f,
+                A,
+                solid,
+                dep,
+                ridge_dep,
+                off[cells],
             )
             ld[sc] += excess
             if level < donor_min[sc]:
@@ -563,7 +600,9 @@ def _route_sediment(rt, load, cap, z_valley, z_ridge, vpk, f, A, solid, lake, se
         np.minimum.at(donor_min, rr, zl[c])
     # a lake without a spill hex keeps its pool as a deposit at its floor (no ceiling)
     for k in np.flatnonzero((spill < 0) & (pool > 0)).tolist():
-        _fill_lake(members[k], pool[k], math.inf, zl, zr, f, A, solid, dep, ridge_dep)
+        _fill_lake(
+            members[k], pool[k], math.inf, zl, zr, f, A, solid, dep, ridge_dep, off[members[k]]
+        )
     return {
         "dep": dep, "ridge_dep": ridge_dep, "flux": flx, "delivered": dlv,
         "out_sea": out_sea, "out_edge": out_edge, "z_valley": zl, "z_ridge": zr,
@@ -606,10 +645,12 @@ def _members(lid, nbodies):
     return [order[a:b] for a, b in zip(start, stop, strict=True)]
 
 
-def _fill_lake(cells, mass_kg, ceiling, zl, zr_a, f, area, solid, dep, ridge_dep):
+def _fill_lake(cells, mass_kg, ceiling, zl, zr_a, f, area, solid, dep, ridge_dep, off=None):
     """Fill one lake body bottom-up with ``mass_kg`` of solids, not above ``ceiling``.
-    Each hex holds ``f (L - z_v)`` up to its ridge and the full hex above it. Updates the
-    height arrays in place; returns (excess kg, fill level)."""
+    Each hex holds ``f (L - z_v)`` up to its ridge and the full hex above it. ``off`` (m per
+    cell, >= 0) raises the fill surface of each cell above the level ``L`` of the outlet
+    (a graded depositional plain); the level itself stays at or below the ceiling. Updates
+    the height arrays in place; returns (excess kg, fill level at the outlet)."""
     cells = np.asarray(cells, dtype=np.int64)
     if cells.size == 0:
         return mass_kg, math.inf
@@ -618,12 +659,14 @@ def _fill_lake(cells, mass_kg, ceiling, zl, zr_a, f, area, solid, dep, ridge_dep
         return mass_kg, float(zv.min())
     zr = zr_a[cells]
     fv = np.asarray(f)[cells]
+    rise = np.zeros(cells.size) if off is None else np.maximum(np.asarray(off, np.float64), 0.0)
     vol = mass_kg / solid  # bulk m^3
     zt = np.maximum(zr, zv)
 
     def cap(level):
-        a = fv * np.clip(level - zv, 0.0, zt - zv)
-        b = np.maximum(level - zt, 0.0)
+        lv = level + rise
+        a = fv * np.clip(lv - zv, 0.0, zt - zv)
+        b = np.maximum(lv - zt, 0.0)
         return float(np.sum(a + b)) * area
 
     top = ceiling if math.isfinite(ceiling) else float(zr.max()) + vol / (area * cells.size) + 1.0
@@ -632,7 +675,7 @@ def _fill_lake(cells, mass_kg, ceiling, zl, zr_a, f, area, solid, dep, ridge_dep
         level = top
         excess = (vol - cap(top)) * solid
     else:
-        lo, hi = float(zv.min()), top
+        lo, hi = float((zv - rise).min()), top
         for _ in range(60):
             mid = 0.5 * (lo + hi)
             if cap(mid) < vol:
@@ -640,16 +683,18 @@ def _fill_lake(cells, mass_kg, ceiling, zl, zr_a, f, area, solid, dep, ridge_dep
             else:
                 hi = mid
         level = hi
-    wet = level > zv
+    lvc = level + rise
+    wet = lvc > zv
     if wet.any():
         cw = cells[wet]
         zvw, ztw, fw = zv[wet], zt[wet], fv[wet]
-        dv = np.minimum(level, ztw) - zvw
-        above = np.maximum(level - ztw, 0.0)
+        level_w = lvc[wet]
+        dv = np.minimum(level_w, ztw) - zvw
+        above = np.maximum(level_w - ztw, 0.0)
         dep[cw] += (fw * dv + above) * area * solid
         ab = above > 0.0
-        zr_a[cw[ab]] = level
-        zl[cw[ab]] = level
+        zr_a[cw[ab]] = level_w[ab]
+        zl[cw[ab]] = level_w[ab]
         ridge_dep[cw[ab]] += above[ab]
         zl[cw[~ab]] = zvw[~ab] + dv[~ab]
     return excess, level

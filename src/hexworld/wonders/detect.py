@@ -151,7 +151,13 @@ def summit_peaks(world, min_prominence_m: float = 300.0):
         uz = np.asarray(units["z_surface_m"], float).ravel()
         best = np.full(world.n, -np.inf)
         np.maximum.at(best, uh, uz)
-        zmax = np.where(np.isfinite(best[peaks]), best[peaks], np.nan)
+        # the units describe the relief inside the hex at the time of stage 4.7; later
+        # stages move the hex surface (TG2-17: a label of 7206 m on a hex whose mean is
+        # 7259 m). The summit is the final hex mean plus the units' rise above their mean.
+        cnt = np.bincount(uh, minlength=world.n)
+        mean = np.bincount(uh, weights=uz, minlength=world.n) / np.maximum(cnt, 1)
+        rise = np.maximum(best[peaks] - mean[peaks], 0.0)
+        zmax = np.where(np.isfinite(best[peaks]), world.z[peaks] + rise, np.nan)
     return peaks, prom, col, unbounded, iso, zmax
 
 
