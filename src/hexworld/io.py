@@ -232,6 +232,9 @@ def _write_v4_data(project: Project, path: Path) -> None:
             "river_systems": h.river_systems,
             "river_segments": h.rivers,
             "lakes": h.lakes,
+            "lake_bodies": getattr(h, "lake_bodies", []),
+            "lakes_hydrology": getattr(h, "lakes_hydrology", []),
+            "lake_inventory": getattr(h, "lake_inventory", {}),
             "basins": h.basins,
             "landmasses": h.landmasses,
             "river_name_overrides": dict(getattr(h, "river_name_overrides", {}) or {}),
@@ -1922,6 +1925,9 @@ def _load_hydro(project: Project, path: Path, manifest: dict, config, verify) ->
         rivers=doc["river_segments"],
         river_systems=doc["river_systems"],
         lakes=doc["lakes"],
+        lake_bodies=list(doc.get("lake_bodies", []) or []),
+        lakes_hydrology=list(doc.get("lakes_hydrology", []) or []),
+        lake_inventory=dict(doc.get("lake_inventory", {}) or {}),
         basins=doc["basins"],
         landmasses=doc["landmasses"],
         budget=doc["sediment_budget_m3"],
@@ -1953,6 +1959,17 @@ def _load_hydro(project: Project, path: Path, manifest: dict, config, verify) ->
             "sediment_thickness_m": layers["sediment_thickness_m"].astype(np.float64).ravel(),
             "sediment_flux_m3_yr": layers["sediment_flux_m3_yr"].astype(np.float64).ravel(),
             "sediment_delivery_m3_yr": layers["sediment_delivery_m3_yr"].astype(np.float64).ravel(),
+            **{
+                name: layers[name].astype(np.float64).ravel()
+                for name in (
+                    "valley_floor_m",
+                    "ridge_m",
+                    "valley_fraction",
+                    "drained_pit_fill_m",
+                    "valley_pond_fill_m",
+                )
+                if name in layers
+            },
             "budget": hydro.budget,
             "steps": hydro.steps,
         }

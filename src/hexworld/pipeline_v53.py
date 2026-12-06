@@ -87,7 +87,10 @@ def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
     n = lay.width * lay.height
     nbr = _hex_neighbours(lay)
     ocean = ocean_hex.ravel()
-    land = L["land_mask"].ravel().astype(bool) & (L["lake_id"].ravel() < 0) & ~ocean
+    # the lakes of the hydrology (before the subglacial ones are taken off: a reused hydro
+    # stage and a fresh one feed the same spin-up)
+    lakes_h = L.get("lake_id_hydrology", L["lake_id"])
+    land = L["land_mask"].ravel().astype(bool) & (lakes_h.ravel() < 0) & ~ocean
     bed = (L["elevation_m"].astype(np.float64) - project.hydro.sea_level_m).ravel()
     M = project.env.monthly
     t_m = M["temperature_monthly_c"].reshape(12, n).astype(np.float64)
@@ -308,6 +311,10 @@ def run_earth(config, project, progress=None) -> dict:
             shape,
             None if progress is None else (lambda f: progress(0.1 + 0.8 * f)),
         )
+    lake_summary = None
+    if "land_ice_thickness_m" in out:
+        lake_summary = _reconcile_lakes(config, project, out["land_ice_thickness_m"])
+        lake_hex = (L["lake_id"] >= 0) & ~ocean_hex
     morpho_summary = None
     if getattr(config.earth, "morphodynamics", False):
         morpho_summary = _morphodynamics(project, out, ocean_hex, lake_hex, shape)
@@ -342,6 +349,7 @@ def run_earth(config, project, progress=None) -> dict:
         "lake_ice_hexes": int((lake_ice > 0).sum()),
         "ice": ice_summary,
         "morphodynamics": morpho_summary,
+        "subglacial_lakes": lake_summary,
         "conventions": {"current_v_ms / winds_aloft_v_ms": "+ south (map y), like wind_v_ms",
                         "realm": "1 land, 2 inland water, 3 ocean",
                         "ice_cover": "0 none, 1 seasonal sea ice, 2 multiyear, 3 fast, 4 lake, "
@@ -367,3 +375,30 @@ def run_v53(config, geometry, project, old_keys: dict, old_cache: dict, report):
     if res["summary"]["coupler"].get("status") == "NOT_CONVERGED":
         data.warnings.append("v5.3: ocean-ice-climate coupler NOT_CONVERGED (see the report)")
     return data, {"v53_earth": data}, []
+
+
+def _reconcile_lakes(config, project, ice) -> dict:
+    """Lakes under the ice sheet become subglacial; the lake inventory of the hexes is
+    recomputed without them (TZ Mountain lakes section 7)."""
+    from .lakes import inventory as LI
+
+    hydro = project.hydro
+    L = hydro.layers
+    info = LI.reconcile_subglacial(hydro, ice)
+    if "lake_body_id" not in L or not getattr(hydro, "lake_bodies", None):
+        return info
+    shape = L["lake_id"].shape
+    bodies = [b for b in hydro.lake_bodies]
+    inv, summary = LI.build_inventory(
+        L, bodies, project.layout.hex_area_km2, LI.drivers_from_layers(L, ice), config.seed
+    )
+    L.update({k: np.asarray(v).reshape(shape) for k, v in inv.items()})
+    if "lake_rejection_reason" in L:
+        r = L["lake_rejection_reason"].copy()
+        r[L["lake_subglacial_mask"]] = LI.REJECT["subglacial"]
+        L["lake_rejection_reason"] = r
+    old = dict(getattr(hydro, "lake_inventory", {}) or {})
+    summary["glacial_scour"] = old.get("glacial_scour")
+    summary["subglacial"] = info
+    hydro.lake_inventory = summary
+    return info

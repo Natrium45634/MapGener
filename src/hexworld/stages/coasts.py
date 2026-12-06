@@ -102,6 +102,29 @@ def _sampling(layout):
     return (layout.spacing_km, 0.75 * layout.spacing_km * 2.0 / math.sqrt(3.0))
 
 
+def lgm_ice_extent(land, t, amp, precip, latf, inland_max):
+    """Ice of the last glacial maximum: cooler by 6 + 0.1 * |lat| degrees; wet mountain
+    coasts glaciate first (Chile, Norway), lowlands only when cold. ``inland_max``: the
+    highest land within ~2 hexes (m above sea)."""
+    lgm_summer = t + amp - (6.0 + 0.1 * latf)
+    threshold = 4.0 + 3.0 * np.clip((precip - 800.0) / 1500.0, 0.0, 1.0) + 0.003 * inland_max
+    return land & (lgm_summer < threshold) & (precip > 250.0)
+
+
+def lgm_ice_from_climate(z, land, sea_level_m, clim: dict):
+    """:func:`lgm_ice_extent` from the hex climate fields (shape of ``z``)."""
+    h = np.maximum(np.asarray(z, np.float64) - sea_level_m, 0.0)
+    inland_max = ndimage.maximum_filter(np.where(land, h, 0.0), size=5)
+    return lgm_ice_extent(
+        land,
+        np.asarray(clim["temperature_mean_c"], np.float64).reshape(h.shape),
+        np.asarray(clim["temperature_seasonal_c"], np.float64).reshape(h.shape),
+        np.asarray(clim["precipitation_mm_yr"], np.float64).reshape(h.shape),
+        np.abs(np.asarray(clim["latitude_deg"], np.float64)).reshape(h.shape),
+        inland_max,
+    )
+
+
 def coast_fields(layout, layers: dict, hist_layers: dict, ridges, sea_level_m: float, seed: int):
     """Drivers and type of every coastal hex. ``layers`` are the final v4 hex layers."""
     z = np.asarray(layers["elevation_m"], dtype=np.float64)
@@ -222,11 +245,7 @@ def coast_fields(layout, layers: dict, hist_layers: dict, ridges, sea_level_m: f
     amp = np.asarray(layers["temperature_seasonal_c"], dtype=np.float64)
     glacial = np.asarray(layers["glacial_potential"], dtype=np.float64)
     latf = np.abs(np.asarray(layers["latitude_deg"], dtype=np.float64))
-    # the last glacial maximum: cooler by 6 + 0.1 * |lat| degrees; wet mountain coasts
-    # glaciate first (Chile, Norway), lowlands only when cold
-    lgm_summer = t + amp - (6.0 + 0.1 * latf)
-    threshold = 4.0 + 3.0 * np.clip((precip - 800.0) / 1500.0, 0.0, 1.0) + 0.003 * inland_max
-    lgm_ice = land & (lgm_summer < threshold) & (precip > 250.0)
+    lgm_ice = lgm_ice_extent(land, t, amp, precip, latf, inland_max)
     boundary = np.asarray(hist_layers["boundary_class"])
     active = ndimage.maximum_filter((boundary == 1) | (boundary == 2), size=5) > 0
     volcano = np.asarray(hist_layers["volcano_id"]) >= 0

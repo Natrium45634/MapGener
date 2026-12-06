@@ -30,6 +30,10 @@ from . import erosion as E
 
 # fill the depressions that the last step's sediment inflow fills (TG2-02, 1.26)
 FILL_TRANSIENT_LAKES = True
+#: A valley-floor pond that its sediment fills within one glacial-interglacial cycle
+#: (~100 kyr: the pluvials, ice advances and base-level swings that reset lake basins)
+#: is an alluvial plain, not a lake of the map (1.28, ADR-TG2-013).
+LAKE_PERSISTENCE_YR = 100_000.0
 
 
 def engine_params(config) -> EN.EngineParams:
@@ -133,10 +137,22 @@ def evolve_tg2(
     dt_last = dt_active if active_steps else (p.platform_history_yr / max(p.platform_steps, 1))
     flux_m3_yr = st.flux_kg / solid / dt_last if dt_last > 0 else np.zeros(n)
     transient = np.zeros(n)
+    valley_fill = np.zeros(n)
+    # the drainage surface of the pipeline's hydrology: the valley floors (water runs and
+    # ponds there; the hex mean holds pits over drained valleys, ADR-TG2-013)
+    zv_out = np.asarray(st.z_valley - sh, np.float64).copy()
+    zr_out = np.asarray(st.z_ridge - sh, np.float64).copy()
     if FILL_TRANSIENT_LAKES and dt_last > 0:
         z_out, transient = sediment_filled_depressions(
             z_out, sea, graph, flux_m3_yr, dt_last, area, p.erosion.alluvial_slope, edge_outlet
         )
+        # the same fill on the valley floors, with the volume of a valley-floor pond
+        zv_out, valley_fill = sediment_filled_depressions(
+            zv_out, sea, graph, flux_m3_yr, LAKE_PERSISTENCE_YR, area, p.erosion.alluvial_slope,
+            edge_outlet, ridge=zr_out, valley_fraction=f,
+        )  # fmt: skip
+    zv_out = np.where(sea, z_out, zv_out)
+    zr_out = np.maximum(zr_out, np.maximum(zv_out, z_out))
     budget = _budget(res.ledger_platform, res.ledger_active, solid, res)
     budget["tg2_drained_depressions_filled_m3"] = float(fill.sum() * area)
     budget["tg2_drained_depression_hexes"] = int((fill > 0).sum())
@@ -166,6 +182,12 @@ def evolve_tg2(
             )
     return {
         "elevation": z_out + sea_level_m,
+        "valley_floor_m": zv_out + sea_level_m,
+        "ridge_m": zr_out + sea_level_m,
+        "valley_fraction": np.broadcast_to(np.asarray(f, np.float64), (n,)).copy(),
+        # depressions that hold no lake, for the diagnostics (TZ Mountain lakes section 10)
+        "drained_pit_fill_m": np.asarray(fill, np.float64),
+        "valley_pond_fill_m": np.asarray(valley_fill, np.float64),
         "erosion_total_m": np.where(land, st.eroded_m, 0.0),
         "deposition_total_m": np.where(land, st.deposited_m + transient, 0.0),
         "sediment_thickness_m": sediment + transient,
@@ -215,7 +237,8 @@ def drained_depressions_filled(z_mean, z_valley, z_ridge, sea, graph, edge_outle
 
 
 def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, grade,
-                                edge_outlet=None, max_rounds=12):  # fmt: skip
+                                edge_outlet=None, max_rounds=12, ridge=None,
+                                valley_fraction=None):  # fmt: skip
     """Depressions of the final surface that their own sediment inflow fills within
     ``years`` (the last TG2 step), graded as a plain (TG2-02, log v1.2).
 
@@ -237,7 +260,17 @@ def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, 
     the same way in the next round: filled and graded if its own sediment fills it, or
     if it is shallower than the plain's rise over two hexes; otherwise it stays a lake
     dammed by aggradation (the ria lakes of Amazon tributaries). Returns (surface, fill
-    in m)."""
+    in m).
+
+    With ``ridge`` and ``valley_fraction`` the surface is the valley floor of the TG2
+    two-level hexes: a pond on it holds only the volume up to its level of the hex
+    hypsometry (:func:`hexworld.stages.hydrology.lake_volume_m3`), not the whole hex, and
+    the sediment supply is routed: each hex adds what it produces (its outflux minus the
+    influx of the TG2 drainage, a lake catches everything), the sum runs down the current
+    surface and stops in the ponds not yet filled, so a pond on a river gets the load of
+    the filled ponds upstream in the next round (a chain of lakes on a large river fills
+    from the top instead of starving below the first lake)."""
+    from ..stages.hydrology import lake_volume_m3
     from .routing import fast_route
 
     z0 = np.asarray(z_mean, np.float64).ravel()
@@ -253,9 +286,16 @@ def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, 
     qpos = q[(q > 0) & ~sea]
     qref = float(np.median(qpos)) if qpos.size else 1.0
     gq = grade * np.clip((np.maximum(q, 1e-12) / qref) ** -0.25, 0.5, 2.0)
+    routed = ridge is not None
+    if routed:
+        a0 = fast_route(z0, sea | border, graph)
+        own = a0.receiver != np.arange(n)
+        prod = np.maximum(q - np.bincount(a0.receiver[own], q[own], minlength=n), 0.0)
     kept = np.zeros(n, bool)  # lakes judged to stay: not reconsidered
     plain = np.zeros(n, bool)  # hexes the fill has graded
-    for rnd in range(max_rounds):
+    # a routed supply can reach a pond in a later round: ponds are judged again until no
+    # pond fills (the plain grows by whole bodies, so a few dozen rounds settle it)
+    for rnd in range(max_rounds if not routed else max(max_rounds, 48)):
         a = fast_route(z, sea | border, graph)
         lvl = a.routing_m
         pit = (lvl > z + 1e-6) & ~sea & ~kept
@@ -263,17 +303,25 @@ def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, 
             break
         lid, _spill = E._lake_bodies(pit, a.receiver, lvl, graph)
         nb = int(lid.max()) + 1
-        vol = np.bincount(lid[pit], (lvl - z)[pit] * area_m2, nb)
+        if ridge is None:
+            v_hex = (lvl - z)[pit] * area_m2
+        else:
+            top = np.maximum(np.asarray(ridge, np.float64).ravel(), z)
+            fv = np.broadcast_to(np.asarray(valley_fraction, np.float64), z.shape)
+            v_hex = lake_volume_m3(lvl[pit], z[pit], top[pit], fv[pit], area_m2)
+        vol = np.bincount(lid[pit], v_hex, nb)
         rc = a.receiver
         into = ~pit & (lid[rc] >= 0)  # hexes that drain into a body from outside it
-        sed_in = np.bincount(lid[rc[into]], q[into], nb)
+        supply = _routed_supply(prod, a, pit) if routed else q
+        sed_in = np.bincount(lid[rc[into]], supply[into], nb)
         full = sed_in * float(years) >= vol
         if rnd > 0:  # ponds the plain made: a sub-hex step of it is always graded over
             depth = np.zeros(nb)
             np.maximum.at(depth, lid[pit], (lvl - z)[pit])
             full |= depth <= 2.0 * grade * step + 1e-6
         fill_it = pit & full[np.maximum(lid, 0)]
-        kept |= pit & ~fill_it
+        if not routed:
+            kept |= pit & ~fill_it
         if not fill_it.any():
             break
         plain |= fill_it
@@ -293,6 +341,20 @@ def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, 
             f[idx] = new
         z[idx] = np.where(np.isfinite(f[idx]), np.maximum(f[idx], z[idx]), z[idx])
     return z, z - z0
+
+
+def _routed_supply(prod, routing, trap):
+    """Sediment production summed down ``routing`` (upstream first); the ``trap`` hexes
+    (ponds) keep what reaches them."""
+    acc = np.asarray(prod, np.float64).copy()
+    rc = routing.receiver.tolist()
+    tr = np.asarray(trap, bool).tolist()
+    acc_l = acc.tolist()
+    for c in routing.order[::-1].tolist():
+        r = rc[c]
+        if r != c and not tr[c]:
+            acc_l[r] += acc_l[c]
+    return np.asarray(acc_l)
 
 
 def _budget(l1: E.Ledger, l2: E.Ledger, solid: float, res) -> dict:

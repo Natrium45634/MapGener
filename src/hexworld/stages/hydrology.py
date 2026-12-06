@@ -172,6 +172,49 @@ def accumulate(routing: Routing, source: np.ndarray) -> np.ndarray:
     return acc
 
 
+def lake_fraction(level, floor, top, valley_fraction):
+    """Share of a hex under water at ``level`` (m): the valley floors (``valley_fraction``
+    of the hex, at ``floor``) flood first, then the slopes up to the interfluves. The
+    slopes are spread evenly between ``floor`` and ``2 top - floor``, so their mean height
+    is ``top`` (the TG2 ridge level). ``valley_fraction`` 1 = a flat hex: all or nothing."""
+    floor = np.asarray(floor, dtype=np.float64)
+    span = np.maximum(np.asarray(top, dtype=np.float64) - floor, 1.0)
+    rise = np.asarray(level, dtype=np.float64) - floor
+    slopes = np.clip(rise / (2.0 * span), 0.0, 1.0)
+    f = np.asarray(valley_fraction, dtype=np.float64)
+    return np.where(rise > 0.01, f + (1.0 - f) * slopes, 0.0)
+
+
+def lake_volume_m3(level, floor, top, valley_fraction, cell_area_m2):
+    """Water volume per hex at ``level`` for the hypsometry of :func:`lake_fraction`."""
+    floor = np.asarray(floor, dtype=np.float64)
+    span = np.maximum(np.asarray(top, dtype=np.float64) - floor, 1.0)
+    d = np.maximum(np.asarray(level, dtype=np.float64) - floor, 0.0)
+    ramp = np.where(d <= 2.0 * span, d * d / (4.0 * span), d - span)
+    f = np.asarray(valley_fraction, dtype=np.float64)
+    return (f * d + (1.0 - f) * ramp) * cell_area_m2
+
+
+def _closed_level(inflow, net, floor, top, valley_fraction, spill, iters=48):
+    """Level of a closed lake where evaporation from its area balances the inflow:
+    ``inflow + sum(phi(L) * (P - E) * A) = 0`` (bisection; the area grows with L)."""
+
+    def budget(level):
+        return inflow + float((lake_fraction(level, floor, top, valley_fraction) * net).sum())
+
+    lo = float(np.min(floor)) + 0.02
+    if budget(lo) < 0.0:
+        return lo - 0.02  # even the deepest pool evaporates: a dry pan
+    a, b = lo, float(spill)
+    for _ in range(iters):
+        m = 0.5 * (a + b)
+        if budget(m) >= 0.0:
+            a = m
+        else:
+            b = m
+    return a
+
+
 @dataclass
 class Lakes:
     lake_id: np.ndarray  # int32 per cell, -1 = none
@@ -194,6 +237,9 @@ def hydrology(
     channel_loss=0.0,
     choice=None,
     edge_outlet=None,
+    valley_floor=None,
+    ridge=None,
+    valley_fraction=None,
 ):
     """Routing, discharge with lake balances, basins. Returns a dict of arrays + tables.
 
@@ -209,13 +255,32 @@ def hydrology(
     ``edge_outlet`` (bool per cell): border cells that may drain out of the domain; ``None``
     makes every border cell an outlet (a closed raster). The pipeline passes the crossings of
     the world drainage, so a cut-out window does not leak water through every edge.
+
+    ``valley_floor`` / ``ridge`` (m per cell, TG2 two-level hexes): water runs and ponds on
+    the valley floors, which cover the share ``valley_fraction`` (per cell) of a hex; the
+    rest of the hex rises to the interfluves. Routing and depressions then use the valley-
+    floor surface (a pit of the hex mean over a drained valley floor is no lake: its water
+    leaves through a gorge narrower than a hex), and a lake at level L covers the share
+    :func:`lake_fraction` of each hex, which also enters its water balance. A hex is a lake
+    hex (``lake_id``) where the water covers at least half of it; smaller covers are sub-hex
+    lakes (``lake_fraction`` / ``lake_body_id``, table ``lake_bodies``). Without them every
+    flooded hex is wholly water, as before.
     """
     n = z.size
+    z = np.asarray(z, dtype=np.float64)
+    sea = np.asarray(sea, dtype=bool)
     border = graph.border if edge_outlet is None else graph.border & np.asarray(edge_outlet)
     outlet = sea | (border & ~sea)
-    routing = route(z, outlet, graph, choice)
+    subhex = valley_floor is not None
+    if subhex:
+        zw = np.where(sea, z, np.asarray(valley_floor, dtype=np.float64).ravel())
+        z_top = np.maximum(np.where(sea, z, np.asarray(ridge, dtype=np.float64).ravel()), zw)
+        f_v = np.broadcast_to(np.asarray(valley_fraction, dtype=np.float64), (n,)).ravel()
+    else:
+        zw, z_top, f_v = z, z, np.ones(n)
+    routing = route(zw, outlet, graph, choice)
     rc = routing.receiver
-    depth_flood = routing.routing_m - z
+    depth_flood = routing.routing_m - zw
     in_dep = (depth_flood > 0.01) & ~routing.outlet
 
     # depressions = connected cells under the flood level
@@ -252,7 +317,10 @@ def hydrology(
 
     net = (np.asarray(precip_mm_yr) - np.asarray(open_water_evap_mm_yr)) / 1000.0 * cell_area_m2
     source = np.where(sea, 0.0, np.asarray(runoff_mm_yr) / 1000.0 * cell_area_m2)  # m^3/yr
-    source = np.where(lake_cells, 0.0, source)
+    # share of each hex under the spill level of its depression (1 without sub-hex relief)
+    phi_spill = np.where(lake_cells, lake_fraction(routing.routing_m, zw, z_top, f_v), 0.0)
+    source = source * (1.0 - phi_spill)
+    net_spill = net * phi_spill
     if external_inflow_m3_s is not None:
         source = source + np.asarray(external_inflow_m3_s) * SECONDS_PER_YEAR
 
@@ -288,7 +356,7 @@ def hydrology(
             remaining[k] -= 1
             acc[cc] = 0.0
             if remaining[k] == 0:
-                total_net = float(net[comps[k]].sum())
+                total_net = float(net_spill[comps[k]].sum())
                 out = max(0.0, inflow[k] + total_net)
                 outflow[k] = out
                 if r != cc:
@@ -312,13 +380,94 @@ def hydrology(
     table = []
     dry_basins: list[dict] = []
     lid = 0
+    frac = np.zeros(n, dtype=np.float32)  # share of each hex under lake water
+    body_id = np.full(n, -1, dtype=np.int32)
+    bodies: list[dict] = []
+    aridity = np.asarray(precip_mm_yr, np.float64) / np.maximum(
+        np.asarray(open_water_evap_mm_yr, np.float64), 1.0
+    )
     for k, cells in enumerate(comps):
         if not is_lake_comp[k]:
             continue
         flood_level = float(routing.routing_m[cells].max())
-        closed = outflow.get(k, 0.0) <= 0.0 and (inflow[k] + float(net[cells].sum())) < 0.0
+        closed = outflow.get(k, 0.0) <= 0.0 and (inflow[k] + float(net_spill[cells].sum())) < 0.0
         water = cells
         lvl = flood_level
+        if subhex:
+            zc, ztc = zw[cells], z_top[cells]
+            if closed:
+                lvl = _closed_level(inflow[k], net[cells], zc, ztc, f_v[cells], flood_level)
+                endorheic_terminal[cells] = True
+            phi = lake_fraction(lvl, zc, ztc, f_v[cells])
+            wet = phi > 0.0
+            water = cells[phi >= 0.5]
+            body = {
+                "id": len(bodies),
+                "lake_id": lid if water.size else -1,
+                "hexes": int(wet.sum()),
+                "lake_hexes": int(water.size),
+                "area_km2": round(float(phi.sum()) * cell_area_m2 / 1e6, 3),
+                "volume_km3": round(
+                    float(lake_volume_m3(lvl, zc, ztc, f_v[cells], cell_area_m2).sum()) / 1e9, 5
+                ),
+                "level_m": round(lvl, 2),
+                "max_depth_m": round(max(lvl - float(zc.min()), 0.0), 2),
+                "spill_level_m": round(flood_level, 2),
+                "depression_depth_m": round(flood_level - float(zc.min()), 2),
+                "potential_volume_km3": round(
+                    float(lake_volume_m3(flood_level, zc, ztc, f_v[cells], cell_area_m2).sum())
+                    / 1e9,
+                    5,
+                ),
+                "closed": bool(closed),
+                "seasonal": False,
+                "inflow_m3_s": round(inflow[k] / SECONDS_PER_YEAR, 4),
+                "outflow_m3_s": round(outflow.get(k, 0.0) / SECONDS_PER_YEAR, 4),
+                "deepest_cell": int(cells[np.argmin(zc)]),
+            }
+            if closed and not water.size:
+                # a small closed lake of a dry climate dries out in the dry season (a pan)
+                body["seasonal"] = bool(float(aridity[cells[np.argmin(zc)]]) < 0.5)
+                if body["seasonal"] or not wet.any():
+                    playa[cells[wet] if wet.any() else cells[np.argmin(zc)]] = True
+            if wet.any():
+                frac[cells[wet]] = phi[wet]
+                body_id[cells[wet]] = body["id"]
+                bodies.append(body)
+            if water.size:
+                lake_id[water] = lid
+                level[water] = lvl
+                depth[water] = np.maximum(lvl - zw[water], 0.0)
+                if closed:
+                    closed_water[water] = True
+            if not water.size:
+                if not wet.any():
+                    dry_basins.append(
+                        {
+                            "basin_cells": int(cells.size),
+                            "floor_m": round(lvl, 2),
+                            "inflow_m3_s": round(inflow[k] / SECONDS_PER_YEAR, 4),
+                            "cell": int(cells[np.argmin(zc)]),
+                        }
+                    )
+                continue
+            table.append(
+                {
+                    "id": lid,
+                    "cells": int(water.size),
+                    "area_km2": body["area_km2"],
+                    "level_m": round(lvl, 2),
+                    "max_depth_m": body["max_depth_m"],
+                    "basin_cells": int(cells.size),
+                    "closed": bool(closed),
+                    "inflow_m3_s": round(inflow[k] / SECONDS_PER_YEAR, 4),
+                    "outflow_m3_s": round(outflow.get(k, 0.0) / SECONDS_PER_YEAR, 4),
+                    "spill_cell": int(rc[exits[k][-1]]) if exits.get(k) else -1,
+                    "body_id": body["id"],
+                }
+            )
+            lid += 1
+            continue
         if closed:
             # the lake shrinks until evaporation balances the inflow
             order_z = cells[np.argsort(z[cells], kind="stable")]
@@ -351,6 +500,25 @@ def hydrology(
             depth[water] = np.maximum(lvl - z[water], 0.0)
             if closed:
                 closed_water[water] = True
+            frac[water] = 1.0
+            body_id[water] = len(bodies)
+            bodies.append(
+                {
+                    "id": len(bodies),
+                    "lake_id": lid,
+                    "hexes": int(water.size),
+                    "lake_hexes": int(water.size),
+                    "area_km2": round(water.size * cell_area_m2 / 1e6, 3),
+                    "volume_km3": round(float(depth[water].sum()) * cell_area_m2 / 1e9, 5),
+                    "level_m": round(lvl, 2),
+                    "max_depth_m": round(float(depth[water].max()), 2),
+                    "closed": bool(closed),
+                    "seasonal": False,
+                    "inflow_m3_s": round(inflow[k] / SECONDS_PER_YEAR, 4),
+                    "outflow_m3_s": round(outflow.get(k, 0.0) / SECONDS_PER_YEAR, 4),
+                    "deepest_cell": int(water[np.argmin(z[water])]),
+                }
+            )
         area_km2 = water.size * cell_area_m2 / 1e6
         if not water.size:
             # the closed basin's inflow evaporates before a lake can form: a dry pan
@@ -376,6 +544,7 @@ def hydrology(
                 "inflow_m3_s": round(inflow[k] / SECONDS_PER_YEAR, 4),
                 "outflow_m3_s": round(outflow.get(k, 0.0) / SECONDS_PER_YEAR, 4),
                 "spill_cell": int(rc[exits[k][-1]]) if exits.get(k) else -1,
+                "body_id": len(bodies) - 1,
             }
         )
         lid += 1
@@ -385,6 +554,13 @@ def hydrology(
         Routing(rc, routing.rank, routing.order, routing.routing_m, routing.outlet),
         np.where(sea, 0.0, cell_area_m2 / 1e6),
     )
+    if bodies:
+        catch = np.zeros(len(bodies))
+        has = body_id >= 0
+        np.maximum.at(catch, body_id[has], area_acc[has])
+        for b, a in zip(bodies, catch, strict=True):
+            b["catchment_area_km2"] = round(float(a), 1)
+            b["balance"] = "seasonal" if b["seasonal"] else ("closed" if b["closed"] else "open")
 
     # basins: every land cell belongs to one terminal (sea, window edge or closed lake)
     basin_term = np.full(n, -1, dtype=np.int64)
@@ -442,6 +618,9 @@ def hydrology(
         "basin_id": basin_id,
         "endorheic_mask": endorheic,
         "lakes": table,
+        "lake_fraction": frac,
+        "lake_body_id": body_id,
+        "lake_bodies": bodies,
         "dry_basins": dry_basins,
         "basins": basins,
         "depression": comp,

@@ -27,7 +27,7 @@ HISTORY_ALGORITHM_VERSION = "geohistory-6"
 MOUNTAINS_ALGORITHM_VERSION = "mountains-3"
 #: v4.0 climate, hydrology and landscape evolution.
 CLIMATE_ALGORITHM_VERSION = "climate-4"
-HYDRO_ALGORITHM_VERSION = "hydro-5"
+HYDRO_ALGORITHM_VERSION = "hydro-6"
 #: TG2 terrain engine (package tg2, the default since 1.23), only in the keys of its worlds.
 TG2_ALGORITHM_VERSION = "tg2-m3-5"
 ENV_ALGORITHM_VERSION = "environment-1"

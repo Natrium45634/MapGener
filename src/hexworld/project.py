@@ -377,6 +377,12 @@ class HydroData:
     #: version of the river network the save was written with (None: older than 6.1.2,
     #: the network is rebuilt from the saved owner fields, T84)
     hydrography_saved_version: str | None = None
+    #: every lake water body, resolved (``lake_id``) or sub-hex (``lake_body_id``), 1.28
+    lake_bodies: list[dict] = field(default_factory=list)
+    #: the lakes table of the hydrology before the subglacial ones left it (Earth stage)
+    lakes_hydrology: list[dict] = field(default_factory=list)
+    #: per-hex lake inventory summary (TZ Mountain lakes section 6)
+    lake_inventory: dict = field(default_factory=dict)
 
     def content_hashes(self) -> dict[str, str]:
         return {

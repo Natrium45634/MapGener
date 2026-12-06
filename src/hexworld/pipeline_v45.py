@@ -163,7 +163,8 @@ def seasonal_inputs(config, project) -> dict:
             latitude, earth=config.earth, atmosphere=atmosphere_settings(config),
         )  # fmt: skip
     z = hydro.layers["elevation_m"].astype(np.float64)
-    lakes = hydro.layers["lake_id"] >= 0
+    # the lakes of the hydrology (the Earth stage may later take the subglacial ones off)
+    lakes = hydro.layers.get("lake_id_hydrology", hydro.layers["lake_id"]) >= 0
     return hex_climate(config.climate, wc, project.layout, z, hydro.sea_level_m, lakes).seasons
 
 
@@ -241,7 +242,7 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     sea_level = float(hydro.sea_level_m)
     z = L["elevation_m"].astype(np.float64)
     land = L["land_mask"].astype(bool)
-    lake = L["lake_id"] >= 0
+    lake = L.get("lake_id_hydrology", L["lake_id"]) >= 0
     lat = L["latitude_deg"].astype(np.float64)
 
     # -- Gate 1: twelve months --------------------------------------------------------------
@@ -414,8 +415,9 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     report("v45_wetness", 0.9988)
     river = L["river_mask"].astype(bool)
     twi_value, twi_anom = env.twi(L["flow_accumulation_area_km2"], slope, layout.spacing_km)
+    lake_level = L.get("lake_level_m_hydrology", L["lake_level_m"]).astype(np.float64)
     reference = np.where(
-        river, z, np.where(lake, L["lake_level_m"].astype(np.float64),
+        river, z, np.where(lake, lake_level,
                            np.where(~land, sea_level, np.nan))
     )  # fmt: skip
     rc = L["flow_receiver"]

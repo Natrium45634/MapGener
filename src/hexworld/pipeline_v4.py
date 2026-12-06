@@ -23,6 +23,7 @@ import numpy as np
 from .atmosphere import settings as atmosphere_settings
 from .atmosphere.normals import ALGORITHM_VERSION as ATMOSPHERE_ALGORITHM_VERSION
 from .geomorph.surface_water import ocean_mask, water_layers, world_ocean_hexes
+from .lakes.glacial import glacial_scour_m
 from .pipeline_v2 import _component_table, _names
 from .project import HydroData
 from .stages import raster as raster_stage
@@ -35,7 +36,7 @@ from .stages.climate import (
     resolve_latitude,
     world_climate,
 )
-from .stages.coasts import coast_fields
+from .stages.coasts import coast_fields, lgm_ice_from_climate
 from .stages.hydrology import (
     accumulate,
     grid_graph,
@@ -69,6 +70,9 @@ _EVOLVED_FIELDS = (
     "sediment_flux_m3_yr",
     "sediment_delivery_m3_yr",
 )
+#: TG2 two-level hexes: the drainage surface of the lakes (1.28, ADR-TG2-013)
+_SUBHEX_FIELDS = ("valley_floor_m", "ridge_m", "valley_fraction")
+_LAKE_DIAG_FIELDS = ("drained_pit_fill_m", "valley_pond_fill_m")
 
 
 def upstream_keys(hist, terrain) -> dict:
@@ -339,8 +343,9 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         )
         # the stored layers are float32: round the fresh result the same way, so a project
         # loaded from disk and one generated now feed the identical surface to the network
-        for name in _EVOLVED_FIELDS:
-            evo[name] = np.asarray(evo[name], dtype=np.float32).astype(np.float64)
+        for name in _EVOLVED_FIELDS + _SUBHEX_FIELDS + _LAKE_DIAG_FIELDS:
+            if name in evo:
+                evo[name] = np.asarray(evo[name], dtype=np.float32).astype(np.float64)
     cache["v4_evolution"] = evo
     timings["v4_evolution"] = round(time.perf_counter() - t0, 4)
 
@@ -350,10 +355,27 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
     z = np.asarray(evo["elevation"], dtype=np.float64).reshape(shape)
     net = cached("v4_network")
     ocean_final = ocean_mask(z, sea_level, graph.nbr, ocean_world)
+    subhex = {}
+    if all(name in evo for name in _SUBHEX_FIELDS):
+        subhex = {
+            "valley_floor": evo["valley_floor_m"],
+            "ridge": evo["ridge_m"],
+            "valley_fraction": evo["valley_fraction"],
+        }
     if net is None:
         sea = ocean_final.ravel()
         area = layout.hex_area_km2 * 1e6
         clim = hex_climate(config.climate, wc, layout, z, sea_level, ocean=ocean_final)
+        glacial = None
+        if subhex:
+            # the rock basins of the last glacial maximum (TZ Mountain lakes section 7):
+            # on the valley floors the lakes pond on, not on the elevation of the map
+            lgm = lgm_ice_from_climate(z, ~ocean_final, sea_level, clim)
+            scour, duration, scour_info = glacial_scour_m(
+                layout, lgm, subhex["valley_floor"], subhex["ridge"], sea, config.seed
+            )
+            glacial = {"scour_m": scour, "duration": duration, "summary": scour_info}
+            subhex = dict(subhex, valley_floor=subhex["valley_floor"] - scour)
         hyd = hydrology(
             z.ravel(),
             sea,
@@ -367,6 +389,7 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             config.hydrology.channel_loss,
             routing_choice(config.seed, z.size, config.hydrology.routing, layout),
             climate_entry.get("edge_outlet"),
+            **subhex,
         )
         # open water: recompute the climate fields of lake hexes with lakes as water
         lakes_mask = (hyd["lake_id"] >= 0).reshape(shape)
@@ -390,6 +413,7 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             "segments": segments,
             "mouths": mouths,
             "systems": river_systems(segments),
+            "glacial": glacial,
         }
     cache["v4_network"] = net
     clim, hyd = net["climate"], net["hyd"]
@@ -450,6 +474,9 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         "lake_id": g(hyd["lake_id"], np.int32),
         "lake_level_m": g(hyd["lake_level_m"]),
         "lake_depth_m": g(hyd["lake_depth_m"]),
+        "lake_fraction": g(hyd["lake_fraction"]),
+        "lake_body_id": g(hyd["lake_body_id"], np.int32),
+        **{name: g(evo[name]) for name in _SUBHEX_FIELDS + _LAKE_DIAG_FIELDS if name in evo},
         "endorheic_mask": g(hyd["endorheic_mask"], np.bool_),
         "playa_mask": g(hyd["playa_mask"], np.bool_),
         "channel_loss_m3_s": g(hyd["channel_loss_m3_s"]),
@@ -484,6 +511,8 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         layout, layers, hist.layers, hist.plan.get("ridges", []), sea_level, 0
     )
     layers.update(coast_layers)
+    lake_inventory = _lake_inventory(config, layers, hyd, net.get("glacial"), evo, hist, terrain,
+                                     layout, shape)  # fmt: skip
     # river segments: keep the geometry, drop the cell lists from the public table
     rivers = [
         {k: v for k, v in seg.items() if k != "cells"} | {"hexes": len(seg["cells"])}
@@ -562,6 +591,8 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         rivers=rivers,
         river_systems=net["systems"],
         lakes=hyd["lakes"],
+        lake_bodies=hyd.get("lake_bodies", []),
+        lake_inventory=lake_inventory,
         basins=hyd["basins"],
         landmasses=lands,
         budget=evo["budget"],
@@ -572,3 +603,54 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         timings=timings,
     )
     return data, cache, reused
+
+
+def _lake_inventory(config, layers, hyd, glacial, evo, hist, terrain, layout, shape) -> dict:
+    """Origin classes of the lake bodies, the per-hex lake inventory and the reasons a
+    depression holds no lake (TZ Mountain lakes sections 5, 6, 10); adds the layers."""
+    from .lakes import inventory as LI
+
+    n = layout.width * layout.height
+    bodies = hyd.get("lake_bodies", [])
+    scour = None if glacial is None else np.asarray(glacial["scour_m"], np.float64)
+    duration = np.zeros(n) if glacial is None else np.asarray(glacial["duration"], np.float64)
+    layers["glacial_scour_m"] = (
+        scour.reshape(shape).astype(np.float32)
+        if scour is not None
+        else (np.zeros(shape, np.float32))
+    )
+    layers["lgm_ice_duration"] = duration.reshape(shape).astype(np.float32)
+    volcano = (
+        np.asarray(hist.layers["volcano_id"]).ravel() >= 0 if "volcano_id" in hist.layers else None
+    )
+    tect = None
+    if terrain is not None and "basin_id" in terrain.layers:
+        tect = np.asarray(terrain.layers["basin_id"]).ravel() >= 0
+    relief = (
+        np.asarray(layers["ridge_m"], np.float64).ravel()
+        - np.asarray(layers["valley_floor_m"], np.float64).ravel()
+        if "ridge_m" in layers
+        else None
+    )
+    origins = LI.body_origins(bodies, scour, volcano, tect, duration, relief)
+    for b, o in zip(bodies, origins, strict=True):
+        b["origin"] = o
+    body = np.asarray(hyd["lake_body_id"]).ravel()
+    origin = np.array([LI.CODE[b["origin"]] for b in bodies] + [0], np.uint8)
+    layers["lake_origin"] = origin[np.where(body >= 0, body, -1)].reshape(shape)
+    inv, summary = LI.build_inventory(
+        layers, bodies, layout.hex_area_km2, LI.drivers_from_layers(layers), config.seed
+    )
+    layers.update({k: np.asarray(v).reshape(shape) for k, v in inv.items()})
+    layers["lake_rejection_reason"] = LI.rejection_reasons(
+        n,
+        evo.get("drained_pit_fill_m"),
+        evo.get("valley_pond_fill_m"),
+        hyd.get("depression"),
+        hyd.get("flood_depth_m"),
+        body,
+        [d["cell"] for d in hyd.get("dry_basins", [])],
+    ).reshape(shape)
+    if glacial is not None:
+        summary["glacial_scour"] = glacial["summary"]
+    return summary
