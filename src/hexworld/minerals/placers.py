@@ -25,8 +25,14 @@ GRAIN = {"Au": (19.3, 0.0), "Pt": (21.0, 0.0), "Pd": (12.0, 0.0), "Sn": (6.9, 0.
          "La": (5.1, 0.03), "Nd": (5.1, 0.03)}  # fmt: skip
 #: weathering-profile models: their metals are not carried by resistant heavy grains
 NO_HEAVY_MINERAL_SOURCES = {"REE_CLAY", "NI_LATERITE", "BAUXITE", "KAOLIN", "VERMICULITE"}
-#: minimum contained mass (t) of a placer lot [К]; less stays a dispersed store
-MIN_LOT_T = {"Au": 0.05, "Pt": 0.05, "Pd": 0.05, "diamond": 2e-4, "corundum": 0.5}
+#: minimum contained mass (t) of a placer lot [К]; less stays a dispersed store. 1.27: the
+#: smallest placers of the commodity in the grade-tonnage compilations (5 t of Ti or Ce in a
+#: river reach is not a deposit; with the Earth-calibrated sources the 5 t floor made one
+#: placer lot per hex downstream of every source, 18 800 on world #21; gold placers of
+#: 0.05-0.5 t were 10 000 of them)
+MIN_LOT_T = {"Au": 0.5, "Pt": 0.3, "Pd": 0.3, "diamond": 2e-4, "corundum": 0.5,
+             "Sn": 300.0, "W": 500.0, "Ti": 1.0e4, "Zr": 1.0e3, "Ce": 200.0, "La": 100.0,
+             "Nd": 100.0, "garnet": 1.0e3}  # fmt: skip
 
 #: Heavy minerals of ordinary crust (MIN-33): ilmenite / rutile (Ti), zircon (Zr) and
 #: monazite (Ce, La, Nd) are accessory minerals of most granites, gneisses and basalts. The

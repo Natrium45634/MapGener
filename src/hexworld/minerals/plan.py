@@ -41,8 +41,9 @@ BYPRODUCTS = {
 #: resistant, dense commodities released to placers when a body erodes
 PLACER_COMMODITIES = ("Au", "Pt", "Pd", "Sn", "diamond", "corundum", "Ti", "Zr", "garnet",
                       "W", "Ce", "La", "Nd")  # fmt: skip
-#: provisional anchor probability per eligible volcanic system [К]
-OBJECT_P = {"PORPHYRY": 0.12, "EPITHERMAL": 0.12, "VOLCANIC_GLASS": 0.1, "GEOTHERMAL": 0.25,
+#: anchor probability per eligible volcanic system [К]; PORPHYRY 0.12 -> 0.32 in 1.27 (Earth
+#: calibration: about half of the known porphyries are at live arcs, see gates.LAM_CALIBRATED)
+OBJECT_P = {"PORPHYRY": 0.32, "EPITHERMAL": 0.12, "VOLCANIC_GLASS": 0.1, "GEOTHERMAL": 0.25,
             "SMS": 0.15}  # fmt: skip
 
 

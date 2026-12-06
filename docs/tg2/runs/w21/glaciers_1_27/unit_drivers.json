@@ -1,0 +1,433 @@
+{
+ "units_per_dry_mountain_hex": {
+  "p10": 1.0,
+  "p50": 2.0,
+  "p90": 4.0
+ },
+ "ohmura_ratio": [
+  {
+   "ratio": "0-0.25",
+   "n": 22830,
+   "glaciated": 0.002
+  },
+  {
+   "ratio": "0.25-0.5",
+   "n": 7385,
+   "glaciated": 0.011
+  },
+  {
+   "ratio": "0.5-0.8",
+   "n": 3731,
+   "glaciated": 0.043
+  },
+  {
+   "ratio": "0.8-1.25",
+   "n": 3625,
+   "glaciated": 0.106
+  },
+  {
+   "ratio": "1.25-2",
+   "n": 3965,
+   "glaciated": 0.349
+  },
+  {
+   "ratio": "2-4",
+   "n": 5609,
+   "glaciated": 0.537
+  },
+  {
+   "ratio": "4-1000000000.0",
+   "n": 9506,
+   "glaciated": 0.908
+  }
+ ],
+ "aspect": [
+  {
+   "z": "2000-2500",
+   "pole_n": 2,
+   "pole_glac": 0.0,
+   "equa_n": 3,
+   "equa_glac": 0.333,
+   "pole_Tjja": 3.43,
+   "equa_Tjja": 1.18,
+   "pole_rad": 24.5,
+   "equa_rad": 21.6,
+   "pole_melt": 64,
+   "equa_melt": 492
+  },
+  {
+   "z": "2500-3000",
+   "pole_n": 4,
+   "pole_glac": 0.5,
+   "equa_n": 1,
+   "equa_glac": 0.0,
+   "pole_Tjja": -2.33,
+   "equa_Tjja": 1.91,
+   "pole_rad": 23.4,
+   "equa_rad": 28.3,
+   "pole_melt": 542,
+   "equa_melt": 28
+  },
+  {
+   "z": "3000-4000",
+   "pole_n": 9,
+   "pole_glac": 0.225,
+   "equa_n": 15,
+   "equa_glac": 0.577,
+   "pole_Tjja": -4.35,
+   "equa_Tjja": -6.43,
+   "pole_rad": 25.6,
+   "equa_rad": 24.3,
+   "pole_melt": 168,
+   "equa_melt": 81
+  },
+  {
+   "z": "4000-5000",
+   "pole_n": 8,
+   "pole_glac": 0.77,
+   "equa_n": 6,
+   "equa_glac": 0.759,
+   "pole_Tjja": -9.18,
+   "equa_Tjja": -11.19,
+   "pole_rad": 27.1,
+   "equa_rad": 25.5,
+   "pole_melt": 14,
+   "equa_melt": 9
+  }
+ ],
+ "windward_lee": [
+  {
+   "side": "lee<0.85",
+   "z": "2500-3500",
+   "n": 470,
+   "P": 305,
+   "snowfall": 293,
+   "glaciated": 0.241
+  },
+  {
+   "side": "lee<0.85",
+   "z": "3500-5000",
+   "n": 490,
+   "P": 185,
+   "snowfall": 185,
+   "glaciated": 0.598
+  },
+  {
+   "side": "neutral",
+   "z": "2500-3500",
+   "n": 16497,
+   "P": 288,
+   "snowfall": 274,
+   "glaciated": 0.377
+  },
+  {
+   "side": "neutral",
+   "z": "3500-5000",
+   "n": 6309,
+   "P": 202,
+   "snowfall": 201,
+   "glaciated": 0.54
+  },
+  {
+   "side": "windward>1.15",
+   "z": "2500-3500",
+   "n": 710,
+   "P": 473,
+   "snowfall": 453,
+   "glaciated": 0.435
+  },
+  {
+   "side": "windward>1.15",
+   "z": "3500-5000",
+   "n": 812,
+   "P": 278,
+   "snowfall": 278,
+   "glaciated": 0.68
+  }
+ ],
+ "continentality": [
+  {
+   "range_c": "0-15",
+   "n": 996,
+   "P": 170,
+   "Tjja": -3.6,
+   "glaciated": 0.296
+  },
+  {
+   "range_c": "15-25",
+   "n": 18129,
+   "P": 307,
+   "Tjja": -2.4,
+   "glaciated": 0.398
+  },
+  {
+   "range_c": "25-35",
+   "n": 5879,
+   "P": 185,
+   "Tjja": -5.7,
+   "glaciated": 0.594
+  },
+  {
+   "range_c": "35-99",
+   "n": 950,
+   "P": 72,
+   "Tjja": -6.9,
+   "glaciated": 0.273
+  }
+ ],
+ "snow_x_tjja": [
+  {
+   "snowfall": "0-200",
+   "Tjja": "-99-0",
+   "n": 15156,
+   "glaciated": 0.302,
+   "melt": 170
+  },
+  {
+   "snowfall": "0-200",
+   "Tjja": "0-4",
+   "n": 3764,
+   "glaciated": 0.007,
+   "melt": 300
+  },
+  {
+   "snowfall": "0-200",
+   "Tjja": "4-8",
+   "n": 2183,
+   "glaciated": 0.0,
+   "melt": 38
+  },
+  {
+   "snowfall": "0-200",
+   "Tjja": "8-99",
+   "n": 2902,
+   "glaciated": 0.0,
+   "melt": 40
+  },
+  {
+   "snowfall": "200-500",
+   "Tjja": "-99-0",
+   "n": 7514,
+   "glaciated": 0.718,
+   "melt": 193
+  },
+  {
+   "snowfall": "200-500",
+   "Tjja": "0-4",
+   "n": 2285,
+   "glaciated": 0.018,
+   "melt": 655
+  },
+  {
+   "snowfall": "200-500",
+   "Tjja": "4-8",
+   "n": 1196,
+   "glaciated": 0.0,
+   "melt": 338
+  },
+  {
+   "snowfall": "200-500",
+   "Tjja": "8-99",
+   "n": 651,
+   "glaciated": 0.0,
+   "melt": 305
+  },
+  {
+   "snowfall": "500-1000",
+   "Tjja": "-99-0",
+   "n": 1688,
+   "glaciated": 0.958,
+   "melt": 202
+  },
+  {
+   "snowfall": "500-1000",
+   "Tjja": "0-4",
+   "n": 803,
+   "glaciated": 0.097,
+   "melt": 935
+  },
+  {
+   "snowfall": "500-1000",
+   "Tjja": "4-8",
+   "n": 582,
+   "glaciated": 0.0,
+   "melt": 724
+  },
+  {
+   "snowfall": "500-1000",
+   "Tjja": "8-99",
+   "n": 307,
+   "glaciated": 0.0,
+   "melt": 650
+  },
+  {
+   "snowfall": "1000-1000000000.0",
+   "Tjja": "-99-0",
+   "n": 1059,
+   "glaciated": 1.0,
+   "melt": 190
+  },
+  {
+   "snowfall": "1000-1000000000.0",
+   "Tjja": "0-4",
+   "n": 574,
+   "glaciated": 0.766,
+   "melt": 1083
+  },
+  {
+   "snowfall": "1000-1000000000.0",
+   "Tjja": "4-8",
+   "n": 210,
+   "glaciated": 0.081,
+   "melt": 1752
+  },
+  {
+   "snowfall": "1000-1000000000.0",
+   "Tjja": "8-99",
+   "n": 71,
+   "glaciated": 0.0,
+   "melt": 1168
+  }
+ ],
+ "corr_melt_rad_within_hex": -0.074,
+ "corr_T_rad_within_hex": -0.183,
+ "rad_anomaly_sd": 0.07,
+ "T_anomaly_sd": 1.23,
+ "tjja_by_band": [
+  {
+   "lat": "30-40",
+   "z": "2500-3000",
+   "n": 2448,
+   "Tjja": 6.3,
+   "P": 153,
+   "snowfall": 113,
+   "glac": 0.002
+  },
+  {
+   "lat": "30-40",
+   "z": "3000-4000",
+   "n": 3245,
+   "Tjja": 0.4,
+   "P": 99,
+   "snowfall": 97,
+   "glac": 0.071
+  },
+  {
+   "lat": "30-40",
+   "z": "4000-5000",
+   "n": 2135,
+   "Tjja": -5.3,
+   "P": 64,
+   "snowfall": 64,
+   "glac": 0.362
+  },
+  {
+   "lat": "40-50",
+   "z": "2500-3000",
+   "n": 2523,
+   "Tjja": 0.4,
+   "P": 265,
+   "snowfall": 249,
+   "glac": 0.17
+  },
+  {
+   "lat": "40-50",
+   "z": "3000-4000",
+   "n": 2697,
+   "Tjja": -3.8,
+   "P": 208,
+   "snowfall": 208,
+   "glac": 0.478
+  },
+  {
+   "lat": "40-50",
+   "z": "4000-5000",
+   "n": 811,
+   "Tjja": -9.0,
+   "P": 131,
+   "snowfall": 131,
+   "glac": 0.76
+  },
+  {
+   "lat": "50-55",
+   "z": "2500-3000",
+   "n": 1483,
+   "Tjja": -2.0,
+   "P": 258,
+   "snowfall": 249,
+   "glac": 0.363
+  },
+  {
+   "lat": "50-55",
+   "z": "3000-4000",
+   "n": 1475,
+   "Tjja": -6.0,
+   "P": 238,
+   "snowfall": 238,
+   "glac": 0.754
+  },
+  {
+   "lat": "50-55",
+   "z": "4000-5000",
+   "n": 372,
+   "Tjja": -12.7,
+   "P": 283,
+   "snowfall": 283,
+   "glac": 0.999
+  },
+  {
+   "lat": "55-60",
+   "z": "2500-3000",
+   "n": 2621,
+   "Tjja": -3.5,
+   "P": 207,
+   "snowfall": 206,
+   "glac": 0.568
+  },
+  {
+   "lat": "55-60",
+   "z": "3000-4000",
+   "n": 1971,
+   "Tjja": -7.2,
+   "P": 196,
+   "snowfall": 196,
+   "glac": 0.817
+  },
+  {
+   "lat": "55-60",
+   "z": "4000-5000",
+   "n": 551,
+   "Tjja": -13.7,
+   "P": 204,
+   "snowfall": 204,
+   "glac": 0.992
+  },
+  {
+   "lat": "60-65",
+   "z": "2500-3000",
+   "n": 2193,
+   "Tjja": -5.6,
+   "P": 117,
+   "snowfall": 117,
+   "glac": 0.581
+  },
+  {
+   "lat": "60-65",
+   "z": "3000-4000",
+   "n": 742,
+   "Tjja": -10.0,
+   "P": 88,
+   "snowfall": 88,
+   "glac": 0.786
+  },
+  {
+   "lat": "60-65",
+   "z": "4000-5000",
+   "n": 59,
+   "Tjja": -15.8,
+   "P": 35,
+   "snowfall": 35,
+   "glac": 0.365
+  }
+ ]
+}

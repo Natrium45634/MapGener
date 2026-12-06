@@ -20,7 +20,7 @@ import numpy as np
 
 from .bodies import make_body
 from .gates import RULES, evaluate
-from .plan import poisson, rename_commodity, stable_id, stable_u
+from .plan import poisson, rename_commodity, stable_id, stable_normal, stable_u
 from .units import (
     STD_P_PA,
     STD_T_K,
@@ -90,6 +90,12 @@ def apply_coal_ranks(plan, ctx) -> None:
 
 
 # -- petroleum ---------------------------------------------------------------------------------
+#: display / size cap of the trap count of one basin (1.27) [К]
+MAX_TRAPS_PER_BASIN = 60
+TRAP_AREA_MEDIAN_KM2 = 40.0
+TRAP_AREA_LOG_SD = 1.3
+
+
 def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
     """Conventional accumulations: source -> maturity -> migration -> trap (seal, timing,
     capacity, spill). Returns the accumulations (also stored as reservoir lots)."""
@@ -104,6 +110,13 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
 
     lab, k = ndimage.label(elig.reshape(ctx.shape), structure=np.ones((3, 3), bool))
     lab = lab.ravel()
+    # the source rock of a trap province is the reduced facies of its whole sedimentary
+    # basin (the kitchen), not of the trap hexes: a trap hex has the reservoir lithology,
+    # so 1.26 read a source share of 0 everywhere and used the floor of 0.1
+    sed = np.nan_to_num(F["sedimentary_basin"]) > 0.5
+    blab, _bk = ndimage.label((sed | elig).reshape(ctx.shape), structure=np.ones((3, 3), bool))
+    blab = blab.ravel()
+    red = np.nan_to_num(F["reduced_facies"])
     led = plan.ledger
     for p in range(1, k + 1):
         idx = np.nonzero(lab == p)[0]
@@ -114,9 +127,13 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
         burial = float(
             np.median(np.maximum(ctx.basin_fill_m[idx], ctx.marine_sed_m[idx] * ctx.ocean[idx]))
         )
-        src_frac = np.nanmean(np.nan_to_num(F["reduced_facies"][idx]))
+        kitchen = np.isin(blab, np.unique(blab[idx]))
+        src_frac = float(red[kitchen].mean())
         toc = 0.02 + 0.03 * stable_u(ctx.seed, pid, "toc")  # mass fraction [К]
-        src_thick = 50.0 + 150.0 * stable_u(ctx.seed, pid, "src_thick")
+        # net source thickness summed over the source intervals of the basin: most
+        # producing basins have 2-4 (Klemme & Ulmishek 1991); 1.26 had one interval of
+        # 50-200 m and the worlds held a tenth of the Earth oil (CAL-02 calibration) [К]
+        src_thick = 150.0 + 450.0 * stable_u(ctx.seed, pid, "src_thick")
         organic_t = area_km2 * 1e6 * max(src_frac, 0.1) * src_thick * 2400.0 / 1000.0 * toc
         dur = min(pc.history_ma, 40.0) + 60.0 * stable_u(ctx.seed, pid, "basin_age")
         tr = 1.0 - math.exp(-maturity_index(burial, dur))
@@ -125,6 +142,9 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
         led.open(f"gen/{pid}", f"generated:{pid}", "hydrocarbons", generated_t, "initial")
         n_traps = max(1, poisson(rule.lam_ref * lambda_scale * float(S[idx].sum()) * pc.area_km2,
                                  stable_u(ctx.seed, pid, "traps")))  # fmt: skip
+        # 1.27: the largest structures of a basin hold most of its oil; the map keeps the
+        # MAX_TRAPS_PER_BASIN best-placed ones (the rest of the charge leaks, as before)
+        n_traps = min(n_traps, MAX_TRAPS_PER_BASIN)
         charge_ma = dur * (0.3 + 0.4 * stable_u(ctx.seed, pid, "charge"))  # before present
         remaining = generated_t * 0.1  # migration efficiency to traps [К]
         led.transfer(f"migrate/{pid}", f"generated:{pid}", f"migrating:{pid}", "hydrocarbons",
@@ -133,13 +153,19 @@ def petroleum_systems(plan, pc, lambda_scale: float = 1.0) -> list:
         for slot, i in enumerate(order):
             sid = stable_id("D", ctx.seed, "PETROLEUM", pid, slot)
             trap_age = dur * stable_u(ctx.seed, sid, "trap_age")
-            area_m2 = (2.0 + 18.0 * stable_u(ctx.seed, sid, "area")) * 1e6 * 10
+            # trap area: lognormal like the field sizes of real basins (median 40 km², the
+            # tail to ~4000 km² holds the supergiants: Ghawar ~8000, Burgan ~800 km²); 1.26
+            # drew 20-200 km² uniformly and a world had no supergiant field [К]
+            z_a = min(max(stable_normal(ctx.seed, sid, "area"), -2.5), 3.5)
+            area_m2 = TRAP_AREA_MEDIAN_KM2 * math.exp(TRAP_AREA_LOG_SD * z_a) * 1e6
             gross = area_m2 * (20.0 + 130.0 * stable_u(ctx.seed, sid, "gross"))
             ntg = 0.4 + 0.4 * stable_u(ctx.seed, sid, "ntg")
             phi = 0.08 + 0.20 * stable_u(ctx.seed, sid, "phi")
             sw = 0.25 + 0.2 * stable_u(ctx.seed, sid, "sw")
             vp = pore_volume_m3(gross, ntg, phi)
-            gas_share = min(0.9, max(0.05, tr - 0.3))  # mature -> gassier
+            # mature -> gassier; the floor stands for the gas-prone (type III, coaly) part
+            # of the source: the Earth gas/oil mass ratio of the reserves is ~0.75 [К]
+            gas_share = min(0.9, max(0.2, tr - 0.15))
             so, sg = (1 - sw) * (1 - gas_share), (1 - sw) * gas_share
             check_saturations(sw, so, sg)
             depth = max(burial * 0.7, 500.0)

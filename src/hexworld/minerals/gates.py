@@ -9,7 +9,7 @@ a probability). Intensities ``lam_ref`` (systems per km² of S-weighted area) ar
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -147,12 +147,56 @@ RULES = {
 }  # fmt: skip
 
 
+#: 1.27 Earth calibration (TZ Mineral 6.0, CAL-02): intensities of the models with a global
+#: grade-tonnage compilation, systems per km² of suitability-weighted area. Each one is set so
+#: that world #21 (199 M km² of land) holds, in the mean of 10 mineral seeds and after the
+#: depth window, the number of known Earth deposits of the model scaled to its land area
+#: (``calibration.EARTH_DEPOSITS``). The tonnage then follows from the count and the priors;
+#: no commodity is scaled directly. PASS-ON-SEED: one world, not the 30 + 100 of the TZ.
+LAM_CALIBRATED = {
+    "OROGENIC_AU": 1.8e-5,  # 311 known
+    "CARLIN": 1.9e-5,  # 40
+    "IOCG": 2.4e-6,  # 40
+    "SKARN": 2.9e-4,  # 300
+    "VMS": 1.7e-3,  # 1090; 70 % of the systems lie below the depth window
+    "SEDEX": 1.2e-5,  # 100
+    "MVT": 1.6e-4,  # 113
+    "SED_CU": 2.4e-5,  # 170
+    "POLY_VEIN": 2.6e-6,  # 75 (was 2x the Earth count)
+    "GREISEN": 2.8e-5,  # 70
+    "LCT_PEG": 2.6e-5,  # 100
+    "CARBONATITE": 3.2e-4,  # 58
+    "ALKALINE": 1.1e-4,  # 30
+    "NI_SULFIDE": 4.7e-5,  # 150
+    "NI_LATERITE": 1.8e-4,  # 72
+    "PGE_REEF": 1.0e-5,  # 6
+    "CHROM_LAYER": 4.3e-5,  # 26
+    "CHROM_POD": 6.5e-4,  # 435
+    "FE_TI_V": 4.2e-5,  # 25
+    "BIF": 1.2e-5,  # 130
+    "BAUXITE": 3.0e-5,  # 300
+    "PHOSPHORITE": 1.4e-5,  # 60
+    "KIMBERLITE": 4.4e-6,  # 64 diamond pipes
+    "U_UNCONF": 9.3e-6,  # 30
+    # fuels have no global deposit count; their density is set against the CAL-02 reserves
+    # with the field sizes of the priors [К]:
+    # traps per km² of a prospective basin: mature basins hold one field per 100-500 km²
+    # (Permian Basin, North Sea); one trap per ~5000 km² of suitability-weighted basin keeps
+    # the map readable and lets the largest structures take the charge (1.26: one trap per
+    # basin, 90 % of the migrating oil leaked past it)
+    "PETROLEUM": 8.0e-4,
+    # coal fields of ~1 Gt median in the coal-bearing basins (BGR 2020 field sizes)
+    "COAL": 2.0e-5,
+}
+RULES = {k: replace(r, lam_ref=LAM_CALIBRATED.get(k, r.lam_ref)) for k, r in RULES.items()}
+
 #: 1.27: tract channel of the object-anchored arc types in exhumed older arcs (granitoids of
 #: an arc setting without an active volcano nearby); the intensity is calibrated on the
 #: known Earth deposits (see ``calibration.EARTH_DEPOSITS``)
 PALEO_TRACT_RULES = {
-    "PORPHYRY": R(("arc", "felsic_intrusion"), (), MODERATE, age="any"),
-    "EPITHERMAL": R(("arc", "volcanic_rock"), (("hydrothermal", 0.5),), MODERATE),
+    # about half of the 422 known porphyries in exhumed arcs, half at live volcanoes
+    "PORPHYRY": R(("arc", "felsic_intrusion"), (), 2.1e-4, age="any"),
+    "EPITHERMAL": R(("arc", "volcanic_rock"), (("hydrothermal", 0.5),), 3.2e-5),
 }
 
 

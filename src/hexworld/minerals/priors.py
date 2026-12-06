@@ -178,7 +178,7 @@ PRIORS = {
                       3500, (200, 2000), "vein"),
     "VERMICULITE": P(2e6, 1.5, {"vermiculite": (20, "percent", 0.4)}, 1500, (0, 50),
                      "laterite"),
-    "PHOSPHORITE": P(1e8, 1.6, {"P": (11, "percent", 0.2)}, 2600, (0, 1500), "tabular"),
+    "PHOSPHORITE": P(3e8, 1.6, {"P": (11, "percent", 0.2)}, 2600, (0, 1500), "tabular"),
     "APATITE": P(5e7, 1.5, {"P": (6, "percent", 0.3)}, 3100, (1000, 5000), "disseminated"),
     "EVAPORITE": P(3e9, 1.5, {"salt": (85, "percent", 0.08), "potash": (2, "percent", 1.2),
                               "gypsum": (5, "percent", 0.6)}, 2170, (100, 3000), "tabular"),
@@ -194,7 +194,7 @@ PRIORS = {
                       {"carrier": "feldspar", "gem_fraction": 0.005,
                        "varieties": {"labradorite": None, "moonstone": None}}),
     # fuels (P1): coal and peat as solid lots; the petroleum system lives in fluids.py
-    "COAL": P(5e8, 1.6, {"bituminous_coal": (85, "percent", 0.05)}, 1350, (200, 3000), "seam",
+    "COAL": P(1e9, 1.6, {"bituminous_coal": (85, "percent", 0.05)}, 1350, (200, 3000), "seam",
               corr=(10000, 5000, 1)),
     "PEAT": P(2e7, 1.3, {"peat": (90, "percent", 0.05)}, 300, (0, 0), "seam"),
     "OIL_SHALE": P(2e8, 1.5, {"oil_shale": (100, "percent", 0.0)}, 2200, (0, 1500), "tabular"),
