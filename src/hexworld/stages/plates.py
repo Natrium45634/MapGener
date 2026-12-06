@@ -215,6 +215,9 @@ class RidgeStair:
 #: Ramp of ``u(s)`` across a transform, km: short against a segment, long enough for
 #: the finite-difference normals of the skeleton (1 km steps).
 TRANSFORM_RAMP_KM = 8.0
+#: slowest relative motion that still opens a rift worth segmenting: 2 mm/yr open
+#: ~80 km in the 40 Ma of a world history (world #20: the strait at hex 403,259)
+RIDGE_MIN_SPEED_MM_YR = 2.0
 
 
 def segment_divergent(model: PlateModel, motion, x, y, plate, seed: str, segment_km: float,
@@ -223,9 +226,11 @@ def segment_divergent(model: PlateModel, motion, x, y, plate, seed: str, segment
 
     ``x, y, plate`` is a raster of the unsegmented model (cell ``cell_km``) that gives
     the boundary samples; ``motion`` the plate velocities. A pair is segmented when the
-    relative motion opens the boundary (normal component > 35 % of the speed, at least
-    5 mm/yr) and the boundary is long enough for two segments. Segment lengths are
-    drawn around ``segment_km`` (0.5-1.5 x); each segment's axis sits at the median of
+    relative motion opens the boundary (normal component at least 15 % of the speed and
+    1.5 mm/yr, speed at least ``RIDGE_MIN_SPEED_MM_YR``) and the boundary is long enough
+    for two segments. Segment lengths are drawn around ``segment_km`` (0.5-1.5 x),
+    shorter for an oblique opening (e.n < 0.5: short ridges, long transforms, the Gulf of
+    California); each segment's axis sits at the median of
     the smooth boundary in it plus a small offset, so a boundary oblique to the motion
     becomes a staircase with transform offsets. Segments whose boundary piece is too
     curved (spread > the segment length) keep the smooth border.
@@ -263,25 +268,31 @@ def segment_divergent(model: PlateModel, motion, x, y, plate, seed: str, segment
         a, b = int(c // base.count), int(c % base.count)
         vx, vy = float(rx[m].mean()), float(ry[m].mean())
         speed = float(np.hypot(vx, vy))
-        if speed < 5.0:
+        if speed < RIDGE_MIN_SPEED_MM_YR:
             continue
         e = np.array([vx, vy]) / speed
         opening = rx[m] * nx[m] + ry[m] * ny[m]
-        if np.median(opening) < 0.35 * speed or np.median(e[0] * nx[m] + e[1] * ny[m]) < 0.5:
+        open_med = float(np.median(opening))
+        en = float(np.median(e[0] * nx[m] + e[1] * ny[m]))
+        if open_med < max(0.15 * speed, 1.5) or en < 0.15:
             continue
+        # an oblique opening (transtension, the Gulf of California) makes short spreading
+        # segments and long transforms: the segments shrink with the obliquity; a boundary
+        # within 60 deg of the normal (e.n >= 0.5) keeps the full length
+        seg_len = segment_km * min(1.0, en / 0.5) ** 1.5
         t = np.array([-e[1], e[0]])
         sp = bx[m] * t[0] + by[m] * t[1]
         qp = bx[m] * e[0] + by[m] * e[1]
         s0, s1 = float(sp.min()), float(sp.max())
-        if s1 - s0 < 1.5 * segment_km:
+        if s1 - s0 < 1.5 * seg_len:
             continue
         st = Stream(seed, f"plates/ridges/{a}-{b}")
-        edges = [s0 - cell_km - st.uniform(0.0, 0.5) * segment_km]
+        edges = [s0 - cell_km - st.uniform(0.0, 0.5) * seg_len]
         while edges[-1] < s1 + cell_km:
-            edges.append(edges[-1] + segment_km * st.uniform(0.5, 1.5))
+            edges.append(edges[-1] + seg_len * st.uniform(0.5, 1.5))
         s_nodes, u_nodes, band_nodes = [], [], []
         for k in range(len(edges) - 1):
-            jitter = float(np.clip(st.normal() * 0.12, -0.25, 0.25)) * segment_km
+            jitter = float(np.clip(st.normal() * 0.12, -0.25, 0.25)) * seg_len
             sel = (sp >= edges[k]) & (sp < edges[k + 1])
             if sel.sum() >= 1:
                 q = qp[sel]

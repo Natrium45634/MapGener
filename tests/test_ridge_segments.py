@@ -97,3 +97,24 @@ def test_settings_saved_before_ridges_keep_smooth_borders():
     assert Config.from_dict(d).plates.ridge_segment_km == 300.0
     d["plates"].pop("ridge_segment_km")
     assert Config.from_dict(d).plates.ridge_segment_km == 0.0
+
+
+def test_slow_and_transtensional_openings_are_segmented_too():
+    """1.25: slow rifts (2-5 mm/yr) and oblique (transtensional) openings get ridges."""
+    model = PlateModel.synthetic([(1000.0, 1200.0), (2000.0, 1800.0)])
+    x, y = _grid()
+    plate = model.plate_at(x, y)
+    # slow spreading, ~3.9 mm/yr (world #20, strait 403,259)
+    slow = PlateMotion.uniform([(-1.95, 0.0), (1.95, 0.0)])
+    s = segment_divergent(model, slow, x, y, plate, "Ab12", 300.0, 10.0)
+    assert len(s.ridges) == 1
+    # transtension: mostly sliding along the boundary, a small opening component
+    n = np.array([1000.0, 600.0]) / np.hypot(1000.0, 600.0)
+    t = np.array([-n[1], n[0]])
+    v = 10.0 * (0.3 * n + 0.95 * t)
+    tt = PlateMotion.uniform([tuple(-v), tuple(v)])
+    seg = segment_divergent(model, tt, x, y, plate, "Ab12", 300.0, 10.0)
+    assert len(seg.ridges) == 1
+    # below 2 mm/yr nothing is cut
+    crawl = PlateMotion.uniform([(-0.5, 0.0), (0.5, 0.0)])
+    assert segment_divergent(model, crawl, x, y, plate, "Ab12", 300.0, 10.0).ridges == []
