@@ -57,12 +57,12 @@ def test_layout_in_the_world_code_and_old_codes_unchanged():
     # a default of a new setting costs nothing; the 5.5.1 and 5.5 stages are on for new
     # worlds, so their switches are the only other change (old codes keep them off); the
     # same for the 6.1.1 relief model and the 1.23 terrain engine (old codes read as "legacy")
-    # and the 1.25 ridge segments and forearc slope (old codes read as 0)
+    # and the 1.25 ridge segments, forearc slope and intraplate groups (old codes read as 0)
     assert wt._canonical(cfg, "v50") == (
         b'{"d":{"biosphere":{"enabled":true},"erosion":{"engine":"tg2"},'
         b'"history":{"relief_model":"inherited_v1"},'
         b'"minerals":{"enabled":true},"plates":{"ridge_segment_km":300.0},"seed":"Belt1",'
-        b'"terrain":{"forearc_width_km":100.0}}}'
+        b'"terrain":{"forearc_width_km":100.0,"intraplate_groups":1.0}}}'
     )
     d = Config().to_dict()
     d["climate"].pop("latitude_layout")

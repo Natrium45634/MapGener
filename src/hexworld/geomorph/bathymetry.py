@@ -504,10 +504,10 @@ def compose_sea_floor(
     fa_w = float(getattr(params, "forearc_width_km", 0.0))
     if fa_w > 0.0 and params.subduction_trenches and sub.any():
         width = np.maximum(fa_w, 0.6 * source_cell_km) * np.exp(0.2 * along(hx, hy))
-        # the trench distance is sampled from the history raster (~80 km cells): along a
-        # trench parallel to the hex rows it alternates between neighbours (27/40/27/40
-        # km, world #20 row 449) and printed the forearc as a checkerboard of 1.5 km
-        # steps. A few passes of neighbour averaging on the hex graph remove the raster
+        # the trench distance is sampled from the history raster (~80 km cells): the
+        # steep inner wall printed every raster cell as a deep bead along the axis (world
+        # #20, hex 976,449). A few passes of neighbour averaging on the hex graph remove
+        # the raster steps; the slope itself is unchanged away from the axis
         t_fa = np.maximum(_hex_smooth(tdist, nbr, 3) - 0.25 * source_cell_km, 0.0)
         forearc, z_fa = forearc_slope(
             z_new, side, t_fa, marine, sub, nbr, d_axis, width, spacing, sea_level_m

@@ -2,9 +2,9 @@
  "world": "s1wuGpb4 1000x800 (world #20)",
  "version": "HexWorld 1.25.0 / generator 5.26.0",
  "mountain_backend": "pmge",
- "total_s": 1238,
+ "total_s": 1291,
  "peak_rss_gb": 7.74,
- "end_rss_gb": 7.268616,
+ "end_rss_gb": 7.203776,
  "stages": [
   [
    "plates",
@@ -13,42 +13,42 @@
   ],
   [
    "crust",
-   0.4,
+   0.5,
    0.08
   ],
   [
    "motion",
-   1.0,
+   1.3,
    0.11
   ],
   [
    "raster",
-   3.1,
+   3.0,
    0.08
   ],
   [
    "boundary_edges",
-   7.7,
+   7.9,
    0.13
   ],
   [
    "tectonic_fields",
-   7.8,
+   8.1,
    0.16
   ],
   [
    "assemble",
-   11.1,
+   11.9,
    0.13
   ],
   [
    "world_tectonics",
-   11.2,
+   12.0,
    0.2
   ],
   [
    "continental_blocks",
-   12.3,
+   12.9,
    0.19
   ],
   [
@@ -58,138 +58,170 @@
   ],
   [
    "v2_raster",
-   17.2,
+   16.8,
    0.23
   ],
   [
    "sea_level_landmasses",
-   24.4,
+   22.7,
    0.31
   ],
   [
    "validate",
-   25.1,
+   23.2,
    0.31
   ],
   [
    "geo_history",
-   25.7,
+   23.6,
    0.3
   ],
   [
    "mountain_plan",
-   65.1,
-   0.46
+   58.3,
+   0.47
   ],
   [
    "v3_raster",
-   73.3,
+   65.5,
    0.53
   ],
   [
    "v3_sea",
-   88.3,
+   79.2,
    0.9
   ],
   [
    "validate",
-   89.3,
+   79.9,
    0.91
   ],
   [
    "v46_terrain",
-   89.4,
+   80.1,
    0.91
   ],
   [
    "v4_climate",
-   117.0,
+   104.1,
    1.23
   ],
   [
    "v4_evolution",
-   197.0,
+   179.1,
    2.01
   ],
   [
    "v4_network",
-   355.9,
+   344.1,
    2.06
   ],
   [
    "v45_months",
-   376.4,
-   3.74
+   365.9,
+   3.73
   ],
   [
    "v45_soils",
-   380.3,
-   3.74
+   369.9,
+   3.73
   ],
   [
    "v45_water",
-   381.5,
-   3.74
+   371.0,
+   3.73
   ],
   [
    "v45_wetness",
-   395.6,
-   3.78
+   386.5,
+   3.77
   ],
   [
    "v53_earth",
-   397.1,
+   388.1,
    3.85
   ],
   [
    "v54_atmosphere",
-   528.4,
+   535.9,
    3.85
   ],
   [
    "v47_topoclimate",
-   533.7,
+   541.7,
    3.85
   ],
   [
    "v51_volcanism",
-   665.2,
-   5.08
+   676.9,
+   4.93
   ],
   [
    "v50_biomes",
-   793.8,
-   5.82
+   814.6,
+   5.8
   ],
   [
    "v52_resources",
-   863.1,
+   890.2,
    5.97
   ],
   [
    "v551_minerals",
-   920.5,
+   957.6,
    6.37
   ],
   [
    "v55_biosphere",
-   939.4,
+   979.7,
    6.37
   ],
   [
    "done",
-   1238.5,
-   7.27
+   1290.6,
+   7.2
+  ]
+ ],
+ "top_memory_stacks": [
+  [
+   "biosphere/stage.py:run_biosphere > biosphere/model.py:run > biosphere/model.py:solve > biosphere/production.py:land_production",
+   152,
+   6.91
+  ],
+  [
+   "pipeline_v53.py:run_earth > pipeline_v53.py:_ice_sheets > earth/icesheet.py:spinup > earth/icesheet.py:implicit_step",
+   94,
+   3.85
+  ],
+  [
+   "pipeline_v51.py:run_v51 > pipeline_v51.py:run_volcanism > volcanism/lava.py:run_flow > volcanism/lava.py:simulate",
+   65,
+   5.15
+  ],
+  [
+   "pipeline_v52.py:run_v52 > pipeline_v52.py:run_resources > resources/soil.py:compute_fertility_static > resources/soil.py:integrate_linear",
+   54,
+   6.84
+  ],
+  [
+   "tg2/engine.py:run > tg2/engine.py:_eustatic_history > tg2/erosion.py:evolve > tg2/erosion.py:step",
+   32,
+   2.05
+  ],
+  [
+   "biosphere/model.py:solve > biosphere/production.py:land_production > biosphere/production.py:ft_of > biosphere/niche.py:trapezoid",
+   31,
+   6.91
   ]
  ],
  "land_share": 0.4918,
  "land_share_124": 0.4862,
  "sea_floor": {
-  "floor_slope_capped_hexes": 127,
-  "forearc_hexes": 3863,
-  "forearc_max_lowering_m": 10037.7,
+  "floor_slope_capped_hexes": 128,
+  "forearc_hexes": 3824,
+  "forearc_max_lowering_m": 8859.5,
   "volcanic_island_hexes": 1242,
-  "shelf_island_hexes": 32,
+  "shelf_island_hexes": 37,
   "arc_island_hexes": 1580,
   "field_islands": 46,
   "cluster_groups": 16,
@@ -425,50 +457,50 @@
  ],
  "points": {
   "strait": {
-   "z_125": 267.6,
+   "z_125": 264.2,
    "z_124": -216.1
   },
   "naming": {
-   "z_125": -188.0,
+   "z_125": -189.6,
    "z_124": -297.6
   },
   "trench": {
-   "z_125": -6898.3,
+   "z_125": -6899.9,
    "z_124": -3741.8,
-   "min_depth_window_125": -7864.2,
+   "min_depth_window_125": -7389.3,
    "min_depth_window_124": -6535.2,
    "row_125": [
-    -4429,
-    -4362,
-    -4240,
-    -4200,
-    -4295,
-    -4234,
-    -4459,
+    -4431,
+    -4364,
+    -4242,
+    -4202,
+    -4297,
     -4236,
-    -4619,
-    -4408,
-    -4806,
-    -4796,
-    -5577,
-    -5840,
-    -6850,
-    -6898,
-    -7132,
-    -5875,
-    -7064,
-    -5774,
-    -6036,
-    -5598,
-    -4630,
-    -5465,
-    -4309,
-    -5414,
-    -4261,
-    -4221,
-    -2250,
-    -1775,
-    -546
+    -4461,
+    -4238,
+    -4621,
+    -4410,
+    -4808,
+    -4797,
+    -5579,
+    -5841,
+    -6852,
+    -6899,
+    -6424,
+    -5692,
+    -6421,
+    -5627,
+    -5721,
+    -5487,
+    -4846,
+    -5363,
+    -4366,
+    -5096,
+    -3725,
+    -3833,
+    -2155,
+    -1765,
+    -474
    ],
    "row_124": [
     -4909,
@@ -503,84 +535,84 @@
     363,
     415
    ],
-   "forearc_near": 238
+   "forearc_near": 239
   }
  },
  "audit": {
   "neighbor_steps": {
-   "edges": 1167454,
+   "edges": 1167535,
    "spacing_km": 25.0,
    "dz_m": {
     "p50": 16.7,
-    "p90": 93.6,
-    "p95": 189.4,
-    "p99": 524.7,
-    "p999": 1131.0
+    "p90": 93.5,
+    "p95": 189.8,
+    "p99": 525.2,
+    "p999": 1127.7
    },
-   "dz_max_m": 2091.1,
+   "dz_max_m": 2090.9,
    "gradient_m_per_km": {
     "p50": 0.67,
     "p90": 3.74,
-    "p95": 7.58,
-    "p99": 20.99,
-    "p999": 45.24
+    "p95": 7.59,
+    "p99": 21.01,
+    "p999": 45.11
    },
    "share_above_m": {
-    "250": 0.03544,
-    "500": 0.01113,
-    "1000": 0.00161,
+    "250": 0.03557,
+    "500": 0.01112,
+    "1000": 0.00158,
     "2000": 0.0
    },
    "fronts_over_m": 1000.0,
-   "fronts": 252,
+   "fronts": 257,
    "front_length_km": {
-    "max": 3750.0,
-    "p90": 422.5,
-    "over_250km": 40
+    "max": 3625.0,
+    "p90": 425.0,
+    "over_250km": 43
    }
   },
   "edge_rim": {
    "edge": {
     "hexes": 1123,
-    "mean_height_m": 681.5,
-    "mean_erosion_change_m": -82.3
+    "mean_height_m": 679.2,
+    "mean_erosion_change_m": -84.7
    },
    "inside": {
-    "hexes": 1099,
-    "mean_height_m": 692.9,
-    "mean_erosion_change_m": -88.5
+    "hexes": 1100,
+    "mean_height_m": 690.6,
+    "mean_erosion_change_m": -90.5
    },
    "rim_m": -11.4
   },
   "lakes": {
-   "lakes": 1298,
-   "lake_share_of_land": 0.01895,
-   "single_hex": 562,
-   "two_three_hex": 421,
+   "lakes": 1293,
+   "lake_share_of_land": 0.02032,
+   "single_hex": 582,
+   "two_three_hex": 411,
    "largest_hexes": [
-    1200,
-    262,
-    250,
-    216,
-    193
+    1627,
+    289,
+    242,
+    215,
+    196
    ],
    "hex_area_km2": 541.3,
    "lake_hexes_by_row_third": [
-    774,
-    1829,
-    4852
+    696,
+    1781,
+    5517
    ]
   },
   "islands": {
-   "landmasses": 166,
-   "islands": 162,
+   "landmasses": 167,
+   "islands": 163,
    "islands_by_area_km2": {
     "<1000": 51,
-    "<10000": 82,
+    "<10000": 83,
     "<100000": 26,
     "<1000000": 0
    },
-   "one_two_hex_share": 0.395,
+   "one_two_hex_share": 0.405,
    "genesis": {
     "hotspot": {
      "islands": 2,
@@ -591,8 +623,8 @@
      "hexes": 25
     },
     "arc_trench": {
-     "islands": 106,
-     "hexes": 1899
+     "islands": 107,
+     "hexes": 1896
     },
     "seamount": {
      "islands": 31,
@@ -608,7 +640,7 @@
     },
     "other": {
      "islands": 12,
-     "hexes": 116
+     "hexes": 115
     }
    },
    "elongation_of_6plus_hex": {

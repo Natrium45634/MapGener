@@ -189,7 +189,7 @@ def test_forearc_slope_takes_the_coast_off_the_trench():
 
 
 def test_forearc_distance_is_smoothed_over_the_hex_graph():
-    """1.25: the raster trench distance alternating 27/40 km between hexes is evened out."""
+    """1.25: raster steps of the trench distance (27/40 km between hexes) are evened out."""
     from hexworld.geomorph.bathymetry import _hex_smooth
 
     n = 40

@@ -97,11 +97,14 @@ def _build(project) -> dict:
     land_u = k["realm"] == REALM_CODE["ice_free_land"]
     land_area = _hex_sum(h, np.where(land_u, area_u, 0.0), n)
     records: dict[int, list] = {}
+    # unit areas are float32: a unit covering the whole hex sums to 1 + 3e-8 of it
+    hex_area = float(project.layout.hex_area_km2) * 1e6
 
     def add(hx, tid, area, status, method, quality="derived", geometry="aggregate", extra=None):
+        ok = area is not None and np.isfinite(area)
         rec = {
             "type": tid,
-            "area_m2": None if area is None or not np.isfinite(area) else float(area),
+            "area_m2": min(float(area), hex_area) if ok else None,
             "status": status,
             "area_method": method,
             "quality": quality,
