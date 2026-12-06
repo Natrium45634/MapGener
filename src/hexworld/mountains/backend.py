@@ -158,6 +158,10 @@ def ridge_groups(ridges, sharp_of) -> list[_Group]:
     return out
 
 
+#: (point, vertex) pairs per block of the exact ridge search (memory bound, not a result)
+_PAIR_BUDGET = 4_000_000
+
+
 class ReferenceSampler:
     """Analytic sampler: relief at any world point, so windows and chunks never seam.
 
@@ -252,34 +256,57 @@ class ReferenceSampler:
         best_val = np.zeros(n)
         best_sid = np.full(n, -1, dtype=np.int32)
         dist = np.full(n, np.inf)
+        if n == 0:
+            return best_val, best_sid, dist
+        # running best of the vertices tried so far; each pass tries only the next ranks
+        # (k_prev, k] - the same maximum as re-trying all k nearest, without the work and
+        # the (points x k) arrays of the ranks already tried (HexWorld 1.25: those reached
+        # several GB on wide mountain flanks of a 1000 x 800 world)
+        cur_top = np.full(n, -np.inf)
+        cur_sid = np.zeros(n, dtype=np.int32)
         todo = np.arange(n)
-        k = min(8, g.px.size)
+        k_prev, k = 0, min(8, g.px.size)
         while todo.size:
-            sub = pts[todo]
-            d, idx = g.tree.query(sub, k=k, distance_upper_bound=g.reach)
-            if k == 1:
-                d, idx = d[:, None], idx[:, None]
-            ok = np.isfinite(d)
-            idx = np.where(ok, idx, 0)
-            v_next = ReferenceSampler._segment_values(g, sub, idx, ok, idx, g.nxt[idx])
-            v_prev = ReferenceSampler._segment_values(g, sub, idx, ok, g.prv[idx], idx)
-            val = np.maximum(v_next, v_prev)
-            pick = np.argmax(val, axis=1)
-            rows = np.arange(len(todo))
-            top = val[rows, pick]
+            width = k - k_prev
+            ranks = list(range(k_prev + 1, k + 1))
+            # rows per block: at most ~4 M (point, vertex) pairs in the temporaries
+            step = max(1, _PAIR_BUDGET // width)
+            last_ok = np.zeros(todo.size, dtype=bool)
+            dk = np.full(todo.size, np.inf)
+            for r0 in range(0, todo.size, step):
+                rows_ = todo[r0 : r0 + step]
+                sub = pts[rows_]
+                d, idx = g.tree.query(sub, k=ranks, distance_upper_bound=g.reach)
+                ok = np.isfinite(d)
+                idx = np.where(ok, idx, 0)
+                v_next = ReferenceSampler._segment_values(g, sub, idx, ok, idx, g.nxt[idx])
+                v_prev = ReferenceSampler._segment_values(g, sub, idx, ok, g.prv[idx], idx)
+                val = np.maximum(v_next, v_prev)
+                pick = np.argmax(val, axis=1)
+                rr = np.arange(len(rows_))
+                top = val[rr, pick]
+                sid = g.sysid[idx[rr, pick]]
+                if k_prev == 0:
+                    dist[rows_] = np.where(ok[:, 0], d[:, 0], np.inf)
+                    better = np.ones(len(rows_), dtype=bool)
+                else:
+                    better = top > cur_top[rows_]  # ties keep the nearer vertex (argmax)
+                cur_top[rows_] = np.where(better, top, cur_top[rows_])
+                cur_sid[rows_] = np.where(better, sid, cur_sid[rows_])
+                last_ok[r0 : r0 + step] = ok[:, -1]
+                dk[r0 : r0 + step] = np.where(ok[:, -1], d[:, -1], np.inf)
+            top = cur_top[todo]
             # what any vertex beyond the k-th could still give
-            dk = np.where(ok[:, -1], d[:, -1], np.inf)
             reach_d = np.maximum(dk - 0.5 * g.seg_max, 0.0)
             u = reach_d / max(g.reach, 1e-9)
             u2 = np.clip((u - g.plat_max) / max(1.0 - g.plat_max, 1e-9), 0.0, None)
             bound = g.crest_max * np.clip(1.0 - u2, 0.0, 1.0) ** g.sharp_min
-            done = (top >= bound) | ~ok[:, -1] | (k >= g.px.size) | (not exact)
+            done = (top >= bound) | ~last_ok | (k >= g.px.size) | (not exact)
             keep = todo[done]
             best_val[keep] = top[done]
-            best_sid[keep] = g.sysid[idx[rows, pick]][done]
-            dist[keep] = np.where(ok[done, 0], d[done, 0], np.inf)
+            best_sid[keep] = cur_sid[keep]
             todo = todo[~done]
-            k = min(4 * k, g.px.size)
+            k_prev, k = k, min(4 * k, g.px.size)
         return best_val, best_sid, dist
 
     def sample_points(self, x, y) -> HeightPatch:
