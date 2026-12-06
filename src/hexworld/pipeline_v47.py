@@ -613,7 +613,12 @@ def run_topoclimate(config, geometry, project, report=None):  # noqa: C901 - one
         # PET and soil of the unit, then the v4.5 water kernel
         pe_hex = potential_et(t_hex)
         pe_loc = potential_et(t_loc)
-        ratio_t = np.where(pe_hex > 1e-6, pe_loc / np.maximum(pe_hex, 1e-6), 1.0)
+        # the temperature-index ratio of the unit to the hex; the index is 0 below -10 degC, so
+        # near that point a plain ratio exploded (a unit 1.5 K warmer than a -9.99 degC hex got
+        # 1800x the hex PET: 28 000 mm in one month, glacier audit 1.27). A 50 mm/yr offset
+        # (the index at about -5 degC) keeps the ratio a temperature effect of tens of percent
+        pe_eps = 50.0
+        ratio_t = np.clip((pe_loc + pe_eps) / (pe_hex + pe_eps), 0.2, 3.0)
         ratio_r = np.clip(r_slope / np.maximum(r_ref, 1e-6), 0.5, 1.6) ** 0.5
         ratio_r = np.where(r_ref > 1e-6, ratio_r, 1.0)
         pet = pet_hex * ratio_t * ratio_r

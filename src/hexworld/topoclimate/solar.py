@@ -64,6 +64,28 @@ def ra_analytic(lat_rad, doy):
     )
 
 
+def ra_ns_slope(lat_rad, lat_eq_rad, doy):
+    """Extraterrestrial radiation on a north- or south-facing slope, MJ/m^2/day.
+
+    The slope is parallel to a horizontal surface at the equivalent latitude ``lat_eq``
+    (latitude +/- slope towards the pole), but the sun still rises and sets at the real
+    latitude: the hour-angle limit is the smaller of the two sunset angles [Л: Lee 1962;
+    Swift 1976, Water Resour. Res. 12]. A plain equivalent latitude would give a steep
+    poleward slope at 55 deg the polar day of 85 deg in June.
+    """
+    phi = np.asarray(lat_rad, dtype=np.float64)
+    phe = np.asarray(lat_eq_rad, dtype=np.float64)
+    d = declination(doy)
+    h = np.minimum(sunset_hour_angle(phi, d), sunset_hour_angle(phe, d))
+    val = (
+        (24.0 * 60.0 / np.pi)
+        * GSC_MJ_MIN
+        * inverse_distance(doy)
+        * (h * np.sin(phe) * np.sin(d) + np.cos(phe) * np.cos(d) * np.sin(h))
+    )
+    return np.maximum(val, 0.0)
+
+
 def surface_normal(p_east, q_north):
     """Unit normal (ENU) of a surface with gradient (dz/dE, dz/dN)."""
     p = np.asarray(p_east, dtype=np.float64)

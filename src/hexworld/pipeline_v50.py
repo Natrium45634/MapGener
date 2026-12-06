@@ -25,7 +25,13 @@ import numpy as np
 
 from .biomes import classify as bclass
 from .biomes import pft
-from .biomes.cryosphere import CryoParams, paleo_seed, run_cryosphere
+from .biomes.cryosphere import (
+    CryoParams,
+    facet_cover,
+    paleo_seed,
+    run_cryosphere,
+    sublimation_potential,
+)
 from .biomes.registry import (
     BIOMES,
     COVER_CLASSES,
@@ -103,6 +109,8 @@ def _units_from_project(project):
             "fog": U["fog_potential_mean"].astype(np.float64),
             "cap": U["cap_static"].astype(np.float64),
             "permafrost": U["permafrost_potential"].astype(np.float64),
+            "rh": U["rh_frac"].astype(np.float64),
+            "wind": U["wind_local_ms"].astype(np.float64),
             "quality": "terrain_units_v4_7",
         }
         # sea hexes without units: one whole-hex sea unit each (open ocean, never a forest)
@@ -307,13 +315,20 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     cryo_summary["seed_source"] = seed_source
     ice_hex = np.zeros(n_hex)
     bal_hex = np.zeros(n_hex)
+    sea_lvl = float(getattr(project.hydro, "sea_level_m", 0.0) or 0.0)
+    z_rel = d["z"] - sea_lvl
+    sub_m = None
+    if cidx.size and "rh" in d:
+        # bulk-aerodynamic sublimation of snow and ice (humidity, wind, height), glacier audit
+        sub_m = sublimation_potential(d["t_m"][:, cidx], d["rh"][:, cidx], d["wind"][cidx],
+                                      z_rel[cidx])  # fmt: skip
     if cidx.size:
         res = run_cryosphere(
             uh[cidx], d["w"][cidx], np.ones(cidx.size, dtype=bool), d["t_m"][:, cidx],
             d["p_m"][:, cidx], d["pet_m"][:, cidx], flat(L["elevation_m"]).astype(np.float64),
             nbr, layout.spacing_km, n_hex, cp,
             seed_ice_hex=seed if (cp.paleo_ice or sheet is not None) else None,
-            progress=lambda f: rep(0.02 + 0.85 * f),
+            progress=lambda f: rep(0.02 + 0.85 * f), sub_m=sub_m,
         )  # fmt: skip
         for k, v in res.unit.items():
             if k in cryo_unit:
@@ -370,11 +385,40 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     # unit rock: the hex rock share sharpened by the unit slope; no soil = rock
     rock_u = np.clip(rocky + np.clip((d["slope"] - 25.0) / 25.0, 0, 1), 0, 1)
     rock_u = np.where(d["soil_depth"] <= 0.02, np.maximum(rock_u, 0.85), rock_u)
-    ice_c = _smooth(cryo_unit["ice_swe_mm"], 150.0, 1500.0)
+    # glacier and perennial-snowfield cover of each unit from its 3 x 3 elevation / aspect
+    # facets (accumulation area / AAR) and the area its ice and firn cover by volume-area
+    # scaling; the glacier includes its firn accumulation area (as in RGI). Before 1.27 only
+    # ice > 1.5 m counted: accumulation areas whose ice had flowed away were "firn", thin
+    # flow ice spread over whole units made full cover - the hex cover was near-binary
+    ice_c = np.zeros(U)
+    perennial_c = np.zeros(U)
+    acc_c = np.zeros(U)
+    if cidx.size:
+        topo_l = topo.layers if (topo := getattr(project, "topo", None)) is not None else {}
+        if "hyps_z_std_m" in topo_l:
+            sig_hex = np.nan_to_num(flat(topo_l["hyps_z_std_m"]).astype(np.float64))
+        else:
+            sig_hex = np.nan_to_num(flat(H["local_relief_m"]).astype(np.float64)) / 3.29
+        wd = d["w"] * dry
+        hw = np.maximum(np.bincount(uh, weights=wd, minlength=n_hex), 1e-12)
+        zmu = np.bincount(uh, weights=wd * d["z"], minlength=n_hex) / hw
+        zvar = np.bincount(uh, weights=wd * (d["z"] - zmu[uh]) ** 2, minlength=n_hex) / hw
+        # the height spread inside a unit: what the units of the hex do not already resolve
+        sig_u = np.sqrt(np.maximum(sig_hex[uh] ** 2 - zvar[uh], (0.3 * sig_hex[uh]) ** 2))
+        hex_area = layout.spacing_km**2 * np.sqrt(3.0) / 2.0
+        fc = facet_cover(
+            d["t_m"][:, cidx], d["p_m"][:, cidx], d["pet_m"][:, cidx], lat[uh[cidx]],
+            sig_u[cidx], d["w"][cidx] * hex_area,
+            cryo_unit["ice_swe_mm"][cidx] + cryo_unit["firn_swe_mm"][cidx], cp,
+            rh_m=d["rh"][:, cidx] if "rh" in d else None,
+            wind_ms=d["wind"][cidx] if "wind" in d else None, z_m=z_rel[cidx],
+        )  # fmt: skip
+        ice_c[cidx] = fc["glacier"]
+        perennial_c[cidx] = fc["snowfield"]
+        acc_c[cidx] = np.minimum(fc["accumulation"], fc["glacier"])
     firn_dense = np.nan_to_num(cryo_unit["firn_density_kg_m3"]) >= 550.0
-    firn_c = (1 - ice_c) * _smooth(cryo_unit["firn_swe_mm"], 30.0, 400.0)
-    snow_c = np.where(firn_dense, 0.0, firn_c)
-    firn_c = np.where(firn_dense, firn_c, 0.0)
+    firn_c = np.where(firn_dense, perennial_c, 0.0)
+    snow_c = np.where(firn_dense, 0.0, perennial_c)
     hyper = np.nan_to_num(ai, nan=9.0) < 0.05
     salt_crust = np.where((salinity > 0.6) & hyper, 0.6, 0.0)
     sand = np.where((parent == PM["aeolian_sand"]) & (np.nan_to_num(ai, nan=9) < 0.2), 0.5, 0.0)
@@ -643,6 +687,7 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         "firn_swe_mm": grid(hmean(cryo_unit["firn_swe_mm"], dry)),
         "perennial_snow_fraction": grid(hmean(snow_c + firn_c, dry)),
         "glacier_fraction": grid(hmean(ice_c, dry)),
+        "glacier_accumulation_fraction": grid(hmean(acc_c, dry)),
         "snow_months": grid(hmean(cryo_unit["snow_months"].astype(float), dry)),
         "ice_initial_condition": grid(seed > 0, np.bool_),
         "sea_ice_potential_months": grid(np.where(ocean_hex, sea_ice_months, 0), np.uint8),

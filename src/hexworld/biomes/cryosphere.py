@@ -79,13 +79,45 @@ def firn_density(age_yr, t_mean_c, tau0=15.0):
     return RHO_ICE - (RHO_ICE - RHO_SNOW) * np.exp(-np.asarray(age_yr, dtype=np.float64) / tau)
 
 
-def month_step(state, p, t, pet, days, cp: CryoParams):
-    """One month for every unit; returns the fluxes (mm w.e.). Mass is conserved exactly."""
+def sublimation_potential(t_m, rh_m, wind_ms, z_m, days=None, c_e: float = 1.5e-3):
+    """Monthly potential sublimation of a snow / ice surface (mm w.e.), bulk-aerodynamic.
+
+    ``E = rho_a C_E U (q_sat,ice(T_s) - q_a)`` with the surface at ``T_s = min(T, 0)``, the air
+    humidity ``rh`` (over water) at the air temperature and the pressure of the height
+    (scale height 8.4 km). ``C_E`` 1.5e-3 is the neutral-to-stable 2 m transfer coefficient
+    over snow [Л: Andreas 1987; Box & Steffen 2001]. Dry, windy, moderately cold air
+    sublimates 100-300 mm/yr (Tien Shan, Pamir, the dry Andes), humid maritime air a few tens,
+    very cold air little (the saturation deficit vanishes) [Л: Wagnon et al. 2003; MacDonell
+    et al. 2013]. Replaces the earlier 12 % of a crop PET in freezing months, which gave a cold
+    dry plateau almost no sublimation and inherited PET outliers.
+    """
+    t = np.asarray(t_m, dtype=np.float64)
+    rh = np.clip(np.asarray(rh_m, dtype=np.float64), 0.0, 1.0)
+    u = np.maximum(np.asarray(wind_ms, dtype=np.float64), 0.5)
+    p_hpa = 1013.25 * np.exp(-np.maximum(np.asarray(z_m, dtype=np.float64), 0.0) / 8400.0)
+    ts = np.minimum(t, 0.0)
+    e_ice = 6.112 * np.exp(22.46 * ts / (272.62 + ts))  # Magnus over ice, hPa
+    e_air = rh * 6.112 * np.exp(17.62 * t / (243.12 + t))  # over water, hPa
+    dq = np.maximum(0.622 * (e_ice - e_air) / p_hpa, 0.0)  # kg/kg
+    rho_a = 1.225 * p_hpa / 1013.25
+    if days is None:
+        days = np.asarray(MONTH_DAYS, dtype=np.float64)
+    days = np.asarray(days, dtype=np.float64).reshape((-1,) + (1,) * (t.ndim - 1))
+    return rho_a * c_e * u * dq * 86400.0 * days  # kg/m2 = mm w.e.
+
+
+def month_step(state, p, t, pet, days, cp: CryoParams, sub_pot=None):
+    """One month for every unit; returns the fluxes (mm w.e.). Mass is conserved exactly.
+
+    ``sub_pot`` (mm, this month) is the bulk-aerodynamic sublimation potential when the
+    humidity and wind are known; otherwise ``sublimation_share`` of PET in freezing months.
+    """
     snow, firn, ice = state["snow"], state["firn"], state["ice"]
     snowfall = p * _phase(t)
     rain = p - snowfall
     snow = snow + snowfall
-    sub_pot = np.where(t < 0.0, cp.sublimation_share * pet, 0.0)
+    if sub_pot is None:
+        sub_pot = np.where(t < 0.0, cp.sublimation_share * pet, 0.0)
     sub = np.minimum(sub_pot, snow)
     snow = snow - sub
     # bare firn and ice sublimate too once the snow is gone (the dry Andes, blue-ice areas):
@@ -185,7 +217,8 @@ class CryoResult:
 
 
 def run_cryosphere(units_hex, weights, dry, t_m, p_m, pet_m, z_hex, nbr, spacing_km,
-                   n_hex, cp: CryoParams, seed_ice_hex=None, progress=None):  # fmt: skip
+                   n_hex, cp: CryoParams, seed_ice_hex=None, progress=None,
+                   sub_m=None):  # fmt: skip
     """Spin the snow / firn / ice reservoirs up on the dry units of every hex.
 
     ``t_m, p_m, pet_m``: (12, U). ``seed_ice_hex`` (n_hex,) optional initial ice thickness (m)
@@ -219,7 +252,8 @@ def run_cryosphere(units_hex, weights, dry, t_m, p_m, pet_m, z_hex, nbr, spacing
         for step in range(12):
             mi = order[step]
             fl = month_step(state, p_m[mi, cols], t_m[mi, cols], pet_m[mi, cols],
-                            MONTH_DAYS[mi], cp)  # fmt: skip
+                            MONTH_DAYS[mi], cp,
+                            None if sub_m is None else sub_m[mi, cols])  # fmt: skip
             for k in year_acc:
                 year_acc[k] += fl[k]
             if year == cp.spinup_years - 1:
@@ -326,3 +360,170 @@ def paleo_seed(t_annual_hex, snowfall_hex_mm, land, cp: CryoParams):
     cold = np.clip((cp.paleo_t_c - t_annual_hex) / 10.0, 0.0, 1.0)
     wet = np.clip((snowfall_hex_mm - 50.0) / 250.0, 0.0, 1.0)
     return np.where(land, cp.paleo_h_m * np.sqrt(cold) * wet, 0.0)
+
+
+# -- sub-unit glacier cover (TG2 log 1.27, glacier audit) -----------------------------------------
+@dataclass(frozen=True)
+class FacetParams:
+    """Sub-unit glacier cover: hypsometric and aspect facets of one terrain unit.
+
+    A terrain unit is 1-4 per hex in mountains, so a unit-level "ice / no ice" made the hex
+    glacier cover near-binary, and the aspect never mattered (the unit radiation spread inside
+    a hex is ~0.1 MJ/m2/day). Each unit is split into 3 x 3 facets: elevation offsets by the
+    3-point Gauss-Hermite rule on the sub-unit height spread, and poleward / level /
+    equatorward slopes.
+    """
+
+    lapse_k_per_m: float = -0.0065  # [Л] standard environmental lapse rate
+    # facet slope from the sub-hex height spread: tan(s) = sigma / L, L ~ 800 m makes an
+    # alpine 23 km cell (ETOPO sigma 400-600 m) 27-37 deg facets [П]
+    slope_length_m: float = 800.0
+    slope_max_deg: float = 40.0
+    # radiative share of the melt energy of mid-latitude glaciers [Л: Ohmura 2001, J. Appl.
+    # Meteor. 40] - the degree-day factor of a facet scales with its clear-sky radiation
+    radiative_share: float = 0.6
+    # accumulation-area ratio of glaciers in balance [Л: Dyurgerov, Meier & Bahr 2009, AAR0 0.58]
+    aar: float = 0.58
+    # a facet whose snow survives the summer but gains less than this a year is a perennial
+    # snowfield (snow patch), not the accumulation area of a glacier [П]
+    glacier_min_balance_mm: float = 30.0
+    # glacier volume-area scaling V = c A^gamma (km^3, km^2) [Л: Bahr, Meier & Peckham 1997;
+    # Bahr, Pfeffer & Kaser 2015]: the area that the unit's perennial ice and firn can cover
+    va_c_km: float = 0.034
+    va_gamma: float = 1.375
+
+
+_GH_DZ = np.array([-np.sqrt(3.0), 0.0, np.sqrt(3.0)])  # 3-point Gauss-Hermite nodes (in sigma)
+_GH_W = np.array([1.0 / 6.0, 2.0 / 3.0, 1.0 / 6.0])
+_ASPECT_W = np.array([0.25, 0.5, 0.25])  # poleward, level / east-west, equatorward
+
+
+def _crossing_u(bal, level):
+    """Standardised height (in sigma) where the node balances ``bal`` (3, N) cross ``level``.
+
+    Piecewise-linear between the Gauss-Hermite nodes, linear extrapolation beyond them; the
+    highest crossing is taken. +inf: nowhere above the level, -inf: everywhere.
+    """
+    u = _GH_DZ
+    b0, b1, b2 = bal
+    with np.errstate(divide="ignore", invalid="ignore"):
+        s_lo = (b1 - b0) / (u[1] - u[0])
+        s_hi = (b2 - b1) / (u[2] - u[1])
+        seg_hi = u[1] + (level - b1) / np.where(b2 != b1, b2 - b1, 1.0) * (u[2] - u[1])
+        seg_lo = u[0] + (level - b0) / np.where(b1 != b0, b1 - b0, 1.0) * (u[1] - u[0])
+        ext_hi = np.where(s_hi > 0, u[2] + (level - b2) / np.where(s_hi > 0, s_hi, 1.0), np.inf)
+        ext_lo = np.where(s_lo > 0, u[0] - (b0 - level) / np.where(s_lo > 0, s_lo, 1.0), -np.inf)
+    return np.select([b2 < level, b1 < level, b0 < level], [ext_hi, seg_hi, seg_lo], default=ext_lo)
+
+
+def _share_above(u, ndtr, cut: float = 3.0):
+    """Share of a normal height distribution truncated at +/-``cut`` sigma above ``u``."""
+    lo = ndtr(-cut)
+    return np.clip((ndtr(-u) - lo) / (1.0 - 2.0 * lo), 0.0, 1.0)
+
+
+def facet_balance(t_m, p_m, pet_m, start, k_factor, cp: CryoParams, sub_m=None):
+    """Climatological one-year surface balance of a glacier surface (mm w.e.), per element.
+
+    Starts with no snow after the warmest month; ice under the snow is unlimited, so a negative
+    result is the ice melt of an ablation surface and a positive one the snow that survived
+    the summer. ``k_factor`` (12, N) scales the degree-day factors (radiation).
+    """
+    n = t_m.shape[1]
+    cols = np.arange(n)
+    snow = np.zeros(n)
+    bal = np.zeros(n)
+    for step in range(12):
+        mi = (start + step) % 12
+        t = t_m[mi, cols]
+        p = p_m[mi, cols]
+        sf = p * _phase(t)
+        snow = snow + sf
+        if sub_m is None:
+            sub_pot = np.where(t < 0.0, cp.sublimation_share * pet_m[mi, cols], 0.0)
+        else:
+            sub_pot = sub_m[mi, cols]
+        sub = np.minimum(sub_pot, snow)
+        snow = snow - sub
+        # a bare ice surface sublimates too (blue ice of a dry ablation area)
+        sub_ice = np.where(snow <= 0.0, sub_pot - sub, 0.0)
+        pdd = positive_degree_days(t, cp.daily_sd_c, np.asarray(MONTH_DAYS, dtype=float)[mi])
+        kf = k_factor[mi, cols]
+        pot = cp.k_snow_mm * kf * pdd
+        m_snow = np.minimum(snow, pot)
+        snow = snow - m_snow
+        left = np.where(pot > 0, 1.0 - m_snow / np.maximum(pot, 1e-12), 0.0)
+        m_ice = left * cp.k_ice_mm * kf * pdd
+        bal += sf - sub - sub_ice - m_snow - m_ice
+    return bal
+
+
+def facet_cover(t_m, p_m, pet_m, lat_deg, sigma_m, unit_area_km2, perennial_mm,
+                cp: CryoParams, fp: FacetParams | None = None, rh_m=None, wind_ms=None,
+                z_m=None):  # fmt: skip
+    """Glacier and perennial-snowfield cover fractions of terrain units (0..1).
+
+    ``t_m, p_m, pet_m`` (12, N) unit monthly climate; ``sigma_m`` sub-unit height spread;
+    ``perennial_mm`` the unit's perennial ice + firn (mm w.e.) from the reservoir spin-up.
+
+    * climate cover: the facets with a glacier balance >= ``glacier_min_balance_mm`` are the
+      accumulation area; a glacier in balance covers ``accumulation / AAR`` (its tongue
+      reaches into the lower facets);
+    * mass cover: the area the unit's ice and firn would cover by volume-area scaling (a
+      valley tongue fed by ice flow, an ice cap, an ice sheet);
+    * glacier = max of the two; perennial snowfield = facets with a small positive balance
+      outside the glacier.
+    """
+    from scipy.special import ndtr
+
+    from ..topoclimate.solar import REPRESENTATIVE_DOY, ra_analytic, ra_ns_slope
+
+    fp = fp or FacetParams()
+    t_m = np.asarray(t_m, dtype=np.float64)
+    n = t_m.shape[1]
+    out_g = np.zeros(n)
+    out_s = np.zeros(n)
+    acc_share = np.zeros(n)
+    if n == 0:
+        return {"glacier": out_g, "snowfield": out_s, "accumulation": acc_share,
+                "climate": out_g.copy(), "mass": out_g.copy()}  # fmt: skip
+    lat = np.asarray(lat_deg, dtype=np.float64)
+    sig = np.maximum(np.asarray(sigma_m, dtype=np.float64), 0.0)
+    hemi = np.where(lat >= 0.0, 1.0, -1.0)
+    s_deg = np.minimum(np.degrees(np.arctan(sig / fp.slope_length_m)), fp.slope_max_deg)
+    start = (np.argmax(t_m, axis=0) + 1) % 12
+    ra0 = np.stack([ra_analytic(np.radians(lat), REPRESENTATIVE_DOY[m, 1]) for m in range(12)])
+    for a_k, a_w in zip((1.0, 0.0, -1.0), _ASPECT_W, strict=True):
+        if a_k == 0.0:
+            kf = np.ones((12, n))
+        else:
+            lat_eq = np.clip(lat + a_k * hemi * s_deg, -90.0, 90.0)
+            ra = np.stack([ra_ns_slope(np.radians(lat), np.radians(lat_eq),
+                                       REPRESENTATIVE_DOY[m, 1]) for m in range(12)])  # fmt: skip
+            ratio = np.where(ra0 > 0.5, ra / np.maximum(ra0, 1e-9), 1.0)
+            kf = 1.0 - fp.radiative_share + fp.radiative_share * np.clip(ratio, 0.0, 3.0)
+        bal = []
+        for dz_k in _GH_DZ:
+            t_f = t_m + fp.lapse_k_per_m * dz_k * sig[None, :]
+            sub_f = None
+            if rh_m is not None and wind_ms is not None and z_m is not None:
+                sub_f = sublimation_potential(t_f, rh_m, wind_ms, z_m + dz_k * sig)
+            bal.append(facet_balance(t_f, p_m, pet_m, start, kf, cp, sub_f))
+        bal = np.stack(bal)
+        # continuous hypsometry: the share of a normal height distribution above the height
+        # where the balance crosses the threshold (piecewise-linear between the nodes)
+        above_g = _share_above(_crossing_u(bal, fp.glacier_min_balance_mm), ndtr)
+        above_0 = _share_above(_crossing_u(bal, 0.0), ndtr)
+        acc_share += a_w * above_g
+        out_s += a_w * np.maximum(above_0 - above_g, 0.0)
+    climate = np.clip(acc_share / fp.aar, 0.0, 1.0)
+    vol_km3 = (
+        np.maximum(np.asarray(perennial_mm, dtype=np.float64), 0.0) / 1.0e6 / (RHO_ICE / RHO_W)
+    )
+    vol_km3 = vol_km3 * np.asarray(unit_area_km2, dtype=np.float64)
+    area = np.where(vol_km3 > 0, (vol_km3 / fp.va_c_km) ** (1.0 / fp.va_gamma), 0.0)
+    mass = np.clip(area / np.maximum(np.asarray(unit_area_km2, dtype=np.float64), 1e-9), 0.0, 1.0)
+    out_g = np.maximum(climate, mass)
+    out_s = np.clip(np.minimum(out_s, 1.0 - out_g), 0.0, 1.0)
+    return {"glacier": out_g, "snowfield": out_s, "accumulation": acc_share,
+            "climate": climate, "mass": mass}  # fmt: skip
