@@ -24,6 +24,7 @@ FEATURES_RU = {
     "ocean": "океан (связный с мировым)",
     "ancient_crust": "древняя (унаследованная) кора, > 900 млн лет",
     "ancient_shield": "щит / кратон (граниты-гнейсы, зеленокаменные пояса)",
+    "submarine_volcanic_seq": "подводные вулканогенные толщи (зеленокаменные, офиолиты, дуги)",
     "greenstone": "зеленокаменный пояс",
     "preserved_strata": "сохранившаяся стратиграфия (эрозия < 3 км)",
     "sedimentary_basin": "осадочный бассейн (мощность > 300 м)",
@@ -143,6 +144,13 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
     F["ancient_crust"] = _f(ancient & ~ocean)
     F["ancient_shield"] = _f(lith("granite_gneiss", "greenstone_belt"), unknown_lith)
     F["greenstone"] = _f(lith("greenstone_belt"), unknown_lith)
+    # submarine volcanic sequences now on land or under the shelf: greenstone belts,
+    # ophiolites and accreted arc volcanics, the hosts of ancient VMS (1.27: the old gate
+    # "mafic AND marine facies" needed two lithologies in one hex and never held)
+    F["submarine_volcanic_seq"] = _f(
+        lith("greenstone_belt", "ophiolite_ultramafic") | (lith("arc_volcanic") & ~ocean),
+        unknown_lith,
+    )
     F["preserved_strata"] = _f(ctx.erosion_total_m < 3000.0)
     basins_missing = "basins (v4.6)" in ctx.unknown_fields
     # offshore sedimentary wedges of continental margins (shelf and slope above 3.5 km

@@ -21,7 +21,7 @@ from scipy import ndimage
 from . import ALGORITHM_VERSION
 from .bodies import PRIMITIVE, make_body, solve_grade_field
 from .catalog import load
-from .gates import RULES, evaluate
+from .gates import PALEO_TRACT_RULES, RULES, evaluate
 from .ledger import ResourceLedger
 from .morphology import geometry_for_mass
 from .priors import FLUID_MODELS, PRIORS
@@ -387,7 +387,7 @@ def _counts(plan) -> dict:
 
 
 def _plan_model(plan, pc, cat, mid, lambda_scale):
-    ctx, F = pc.ctx, pc.F
+    F = pc.F
     rule = RULES[mid]
     eligible, unresolved, S = evaluate(rule, F)
     plan.unresolved[mid] = int(unresolved.sum())
@@ -399,7 +399,23 @@ def _plan_model(plan, pc, cat, mid, lambda_scale):
         return
     if rule.anchor == "object":
         _plan_objects(plan, pc, cat, mid, S)
+        paleo = PALEO_TRACT_RULES.get(mid)
+        if paleo is not None:
+            # 1.27: the same type in exhumed older arcs (no volcano left nearby): most known
+            # porphyries and epithermal deposits lie in Mesozoic-Cenozoic arcs whose
+            # volcanoes are extinct [Л: Sillitoe 2010; Kesler & Wilkinson 2008]
+            e2, _u2, s2 = evaluate(paleo, F)
+            active = np.nan_to_num(np.asarray(F["magmatic_activity"], float)) > 0
+            e2 = e2 & ~active
+            if e2.any():
+                _plan_tract(plan, pc, cat, mid, paleo, e2, np.where(e2, s2, 0.0), lambda_scale,
+                            tag="paleo")  # fmt: skip
         return
+    _plan_tract(plan, pc, cat, mid, rule, eligible, S, lambda_scale)
+
+
+def _plan_tract(plan, pc, cat, mid, rule, eligible, S, lambda_scale, tag=None):
+    ctx = pc.ctx
     lab, k = _components(eligible, ctx.shape)
     if k == 0:
         return
@@ -428,6 +444,8 @@ def _plan_model(plan, pc, cat, mid, lambda_scale):
             continue
         pcx, pcy = cx[p] / ws[p], cy[p] / ws[p]
         key = (round(pcx / 100.0), round(pcy / 100.0))
+        if tag is not None:
+            key = (tag, *key)
         pid = stable_id("P", ctx.seed, mid, *key)
         k_dup = 2
         while pid in used:  # two provinces of one type in one 100 km cell: -2, -3 ...
@@ -453,7 +471,7 @@ def _plan_model(plan, pc, cat, mid, lambda_scale):
             if regional:
                 _make_regional(plan, pc, cat, mid, pid, i, idx)
             else:
-                _make_system(plan, pc, cat, mid, pid, i, slot)
+                _make_system(plan, pc, cat, mid, pid, i, slot, age_mode=rule.age)
 
 
 def _plan_objects(plan, pc, cat, mid, S):
@@ -493,20 +511,20 @@ def _open_source(plan, mid, pid, lam):
 BIOGENIC_MAX_AGE_MA = {"COAL": 380.0, "PEAT": 380.0}
 
 
-def _depth_and_age(pc, mid, i, slot, pid, age_ma=None):
+def _depth_and_age(pc, mid, i, slot, pid, age_ma=None, age_mode=None):
     ctx = pc.ctx
     pr = PRIORS[mid]
-    rule = RULES[mid]
+    mode = age_mode or RULES[mid].age
     u = stable_u(ctx.seed, mid, pid, slot, "depth")
     form_depth = pr.depth[0] + u * (pr.depth[1] - pr.depth[0])
     if age_ma is None:
         ua = stable_u(ctx.seed, mid, pid, slot, "age")
-        if rule.age == "inherited":
+        if mode == "inherited":
             age_ma = float(max(np.nan_to_num(ctx.crust_age_ma[i]), pc.history_ma)) * (
                 0.5 + 0.5 * ua
             )
             provenance = "inherited_province"
-        elif rule.age == "any" and ctx.crust_age_ma[i] > pc.history_ma:
+        elif mode == "any" and ctx.crust_age_ma[i] > pc.history_ma:
             age_ma = float(ctx.crust_age_ma[i]) * (0.3 + 0.7 * ua)
             provenance = "inherited_province"
         else:
@@ -560,7 +578,7 @@ def ua_safe(ctx, mid, pid, slot) -> float:
     return stable_u(ctx.seed, mid, pid, slot, "exhum")
 
 
-def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None):
+def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None, age_mode=None):
     ctx = pc.ctx
     pr = PRIORS[mid]
     tmpl = cat.models[mid]
@@ -570,7 +588,7 @@ def _make_system(plan, pc, cat, mid, pid, i, slot, event_id=None, age_ma=None):
     zt = max(-3.0, min(3.0, z_raw))  # truncation is logged in the system record
     rock_t = pr.t * math.exp(pr.sd * zt)
     trunc = abs(z_raw) > 3.0
-    form_depth, depth_top, age_ma, prov = _depth_and_age(pc, mid, i, slot, pid, age_ma)
+    form_depth, depth_top, age_ma, prov = _depth_and_age(pc, mid, i, slot, pid, age_ma, age_mode)
     # position inside the hex (metres), orientation from the structural grain
     r = 0.4 * ctx.spacing_km * 1000.0 * math.sqrt(stable_u(ctx.seed, sid, "r"))
     th = 2 * math.pi * stable_u(ctx.seed, sid, "th")

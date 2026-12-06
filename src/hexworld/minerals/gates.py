@@ -61,7 +61,7 @@ RULES = {
     "CARLIN": R(("carbonate", "hydrothermal"), (("shear_zone", 0.5),), RARE),
     "IOCG": R(("hydrothermal", "land"), (("ancient_crust", 1.0),), VERY_RARE, age="any"),
     "SKARN": R(("carbonate_near_intrusion",), (), MODERATE, age="any"),
-    "VMS": R(("mafic", "marine_facies"), (("greenstone", 0.7),), MODERATE, age="any"),
+    "VMS": R(("submarine_volcanic_seq",), (("greenstone", 0.7),), MODERATE, age="any"),
     "SEDEX": R(("sedimentary_basin", "reduced_facies"), (("evaporitic", 0.5),), RARE),
     "MVT": R(("carbonate", "sedimentary_basin"), (), RARE),
     "SED_CU": R(("sedimentary_basin", "clastic_permeable"), (("reduced_facies", 0.7),), RARE),
@@ -147,12 +147,21 @@ RULES = {
 }  # fmt: skip
 
 
+#: 1.27: tract channel of the object-anchored arc types in exhumed older arcs (granitoids of
+#: an arc setting without an active volcano nearby); the intensity is calibrated on the
+#: known Earth deposits (see ``calibration.EARTH_DEPOSITS``)
+PALEO_TRACT_RULES = {
+    "PORPHYRY": R(("arc", "felsic_intrusion"), (), MODERATE, age="any"),
+    "EPITHERMAL": R(("arc", "volcanic_rock"), (("hydrothermal", 0.5),), MODERATE),
+}
+
+
 def check_rules() -> list[str]:
     """Every catalogue template has a rule, every rule names known features."""
     cat = load()
     errs = [f"no rule for {m}" for m in cat.models if m not in RULES]
     errs += [f"rule for unknown template {m}" for m in RULES if m not in cat.models]
-    for mid, r in RULES.items():
+    for mid, r in (*RULES.items(), *PALEO_TRACT_RULES.items()):
         for f in (*r.gates, *(k for k, _w in r.soft)):
             if f not in FEATURES_RU:
                 errs.append(f"{mid}: unknown feature {f}")
