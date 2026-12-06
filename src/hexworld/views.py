@@ -2229,6 +2229,163 @@ register_view(
         vectors=_vectors_hydrology,
     )
 )
+
+
+def _render_lake_diag(project: Project, mode: str, overlays: frozenset) -> np.ndarray:
+    """Lake generation diagnostics (TZ Mountain Lakes, sec. 10): origin, balance, the
+    reasons a depression holds no lake, and the share of the hex under water."""
+    from .lakes.inventory import ORIGINS, REJECTIONS
+
+    L = project.hydro.layers
+    layout = project.layout
+    land = ~L["ocean_mask"] if "ocean_mask" in L else L["land_mask"]
+    base = (190, 186, 176)
+    rgb = np.empty(land.shape + (3,), np.uint8)
+    rgb[:] = base
+    rgb[~land] = (40, 60, 95)
+    body = L.get("lake_body_id")
+    if mode == "origin":
+        code = L.get("lake_origin")
+        if code is None:
+            code = np.zeros(land.shape, np.uint8)
+        dom = L.get("dominant_lake_type")
+        cols = _LAKE_ORIGIN_RGB
+        if dom is not None:
+            small = (dom > 0) & (code == 0) & land
+            rgb[small] = (cols[dom[small]] * 0.55 + np.array(base) * 0.45).astype(np.uint8)
+        on = (code > 0) & land
+        rgb[on] = cols[code[on]]
+    elif mode == "balance":
+        if body is not None:
+            bal = _body_attr(project, body, "balance")
+            for k, c in _LAKE_BALANCE_RGB.items():
+                rgb[(bal == k) & land] = c
+        if "has_seasonal_lake" in L:
+            pan = L["has_seasonal_lake"] & land
+            if body is not None:
+                pan &= body < 0
+            rgb[pan] = (rgb[pan] * 0.4 + np.array(_LAKE_BALANCE_RGB["seasonal"]) * 0.6).astype(
+                np.uint8
+            )
+    elif mode == "artifacts":
+        r = L.get("lake_rejection_reason")
+        if r is not None:
+            for i, c in enumerate(_LAKE_REJECT_RGB):
+                if i:
+                    rgb[(r == i) & land] = c
+        if body is not None:
+            rgb[(body >= 0) & land] = _LAKE_RGB
+        assert len(_LAKE_REJECT_RGB) == len(REJECTIONS)
+    elif mode == "fraction":
+        f = L.get("lake_fraction_total")
+        if f is not None:
+            v = np.log10(np.maximum(f, 1e-4))
+            on = (f > 0) & land
+            rgb[on] = _ramp_rgb(v, -4.0, 0.0)[on]
+    else:
+        raise KeyError(f"Unknown mode {mode!r} of view 'lake_diag'")
+    assert len(_LAKE_ORIGIN_RGB) == len(ORIGINS)
+    if "coast" in overlays:
+        _shade(rgb, mask_rim(land, layout), 0.35)
+    return rgb
+
+
+def _body_attr(project: Project, body: np.ndarray, key: str) -> np.ndarray:
+    """Per-hex value of a lake-body attribute (empty string off the lakes)."""
+    bodies = getattr(project.hydro, "lake_bodies", None) or []
+    out = np.full(body.shape, "", dtype=object)
+    if not bodies:
+        return out
+    ids = np.array([int(b["id"]) for b in bodies])
+    vals = np.array([str(b.get(key, "")) for b in bodies] + [""], dtype=object)
+    order = np.argsort(ids)
+    pos = np.searchsorted(ids[order], body)
+    pos = np.clip(pos, 0, len(ids) - 1)
+    hit = (body >= 0) & (ids[order][pos] == body)
+    out[hit] = vals[order[pos[hit]]]
+    return out
+
+
+_LAKE_ORIGIN_RGB = np.array(
+    [
+        (190, 186, 176),  # none
+        (60, 110, 200),  # glacial_scour
+        (30, 70, 160),  # glacial_trough
+        (120, 170, 230),  # cirque
+        (90, 150, 190),  # moraine
+        (170, 80, 60),  # tectonic
+        (200, 40, 40),  # volcanic
+        (210, 160, 60),  # endorheic
+        (60, 160, 120),  # fluvial
+        (150, 120, 190),  # thermokarst
+        (230, 210, 140),  # seasonal_pan
+        (120, 120, 120),  # other
+    ],
+    np.uint8,
+)
+_LAKE_BALANCE_RGB = {
+    "open": (60, 120, 210),
+    "closed": (210, 150, 60),
+    "seasonal": (230, 215, 150),
+}
+_LAKE_REJECT_RGB = (
+    (190, 186, 176),  # none
+    (200, 90, 160),  # drained valley floor
+    (160, 120, 80),  # sediment filled
+    (150, 200, 150),  # shallow
+    (220, 190, 110),  # evaporated
+    (230, 240, 250),  # subglacial
+)
+
+
+def _legend_lake_diag(project: Project, mode: str) -> list[LegendItem]:
+    from .lakes.describe import BALANCE_RU, ORIGIN_RU, REJECTION_RU
+    from .lakes.inventory import ORIGINS, REJECTIONS
+
+    inv = getattr(project.hydro, "lake_inventory", None) or {}
+    head = []
+    if inv:
+        head.append(
+            LegendItem(
+                f"озёр-тел: {inv.get('resolved_bodies', 0)}; площадь "
+                f"{inv.get('resolved_area_km2', 0):.0f} км², малых (подгексовых) "
+                f"{inv.get('small_lake_area_km2', 0):.0f} км²"
+            )
+        )
+    if mode == "origin":
+        items = [LegendItem(ORIGIN_RU[o], tuple(int(c) for c in _LAKE_ORIGIN_RGB[i]))
+                 for i, o in enumerate(ORIGINS) if i]  # fmt: skip
+        items.append(LegendItem("бледный цвет: только малые озёра в гексе"))
+    elif mode == "balance":
+        items = [LegendItem(BALANCE_RU[k], c) for k, c in _LAKE_BALANCE_RGB.items()]
+    elif mode == "artifacts":
+        items = [LegendItem("озеро сохранено", tuple(int(c) for c in _LAKE_RGB))]
+        items += [LegendItem("котловина без озера: " + REJECTION_RU[r], _LAKE_REJECT_RGB[i])
+                  for i, r in enumerate(REJECTIONS) if i]  # fmt: skip
+    else:
+        lo, hi = (tuple(int(c) for c in _ramp_rgb(np.array([v]), -4.0, 0.0)[0]) for v in (-4, 0))
+        items = [LegendItem("доля воды в гексе: 0.01 %", lo), LegendItem("100 %", hi)]
+    return head + items
+
+
+register_view(
+    ViewSpec(
+        id="lake_diag",
+        title="Диагностика озёр",
+        stage="v4",
+        layers=("lake_body_id", "lake_origin", "lake_rejection_reason", "lake_fraction_total"),
+        modes=(
+            Option("origin", "Происхождение"),
+            Option("balance", "Водный баланс"),
+            Option("artifacts", "Отбракованные котловины"),
+            Option("fraction", "Доля воды в гексе"),
+        ),
+        overlays=(Option("coast", "Берег", True),),
+        note="Почему озеро есть или почему котловина пуста; подробности — в панели гекса",
+        render=_render_lake_diag,
+        legend=_legend_lake_diag,
+    )
+)
 register_view(
     ViewSpec(
         id="erosion",

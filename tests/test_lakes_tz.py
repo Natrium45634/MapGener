@@ -291,3 +291,55 @@ def test_subglacial_reconciliation_is_idempotent():
     assert again == info and h.layers["lake_id"].tolist() == [[-1, -1, 1, -1]]
     LI.reconcile_subglacial(h, np.zeros((1, 4)))  # the ice melted: the lake is back
     assert h.layers["lake_id"].tolist() == [[0, 0, 1, -1]]
+
+
+def test_diagnostics_view_and_hex_text():
+    """Sec. 10: the "Диагностика озёр" view draws every mode, and the hex panel names the
+    origin, size, balance, catchment and spill of a lake, and the reason a basin is empty."""
+    from types import SimpleNamespace
+
+    from hexworld import views
+    from hexworld.geometry import HexLayout
+    from hexworld.lakes.describe import lake_lines
+
+    ny, nx = 6, 8
+    body = np.full((ny, nx), -1, np.int32)
+    body[2:4, 2:4] = 0
+    rej = np.zeros((ny, nx), np.uint8)
+    rej[5, 6] = LI.REJECT["sediment_filled"]
+    layers = {
+        "ocean_mask": np.zeros((ny, nx), bool),
+        "land_mask": np.ones((ny, nx), bool),
+        "lake_body_id": body,
+        "lake_origin": np.where(body >= 0, LI.CODE["moraine"], 0).astype(np.uint8),
+        "dominant_lake_type": np.where(body >= 0, LI.CODE["moraine"], 0).astype(np.uint8),
+        "lake_rejection_reason": rej,
+        "lake_fraction_total": np.where(body >= 0, 0.8, 0.0).astype(np.float32),
+        "has_seasonal_lake": np.zeros((ny, nx), bool),
+        "lake_count": np.where(body >= 0, 1, 0).astype(np.uint16),
+    }
+    b = {"id": 0, "origin": "moraine", "area_km2": 1800.0, "max_depth_m": 40.0,
+         "volume_km3": 30.0, "balance": "open", "catchment_area_km2": 9000.0,
+         "spill_level_m": 310.0, "depression_depth_m": 45.0}  # fmt: skip
+    hydro = SimpleNamespace(layers=layers, lake_bodies=[b], lake_inventory={})
+    project = SimpleNamespace(
+        hydro=hydro, layout=HexLayout(width=nx, height=ny, spacing_km=25.0, x0=0.0, y0=0.0)
+    )
+    v = views.VIEWS["lake_diag"]
+    for m in v.modes:
+        rgb = v.render(project, m.id, v.default_overlays())
+        assert rgb.shape == (ny, nx, 3)
+        assert v.legend(project, m.id)
+    bal = v.render(project, "balance", frozenset())
+    assert tuple(bal[2, 2]) == views._LAKE_BALANCE_RGB["open"]
+    info = {
+        k: (int(a[2, 2]) if a.dtype != np.float32 else float(a[2, 2])) for k, a in layers.items()
+    }
+    text = " ".join(lake_lines(project, info))
+    for word in ("моренная", "1800 км²", "проточное", "9000 км²", "310 м"):
+        assert word in text
+    info = {
+        k: (int(a[5, 6]) if a.dtype != np.float32 else float(a[5, 6])) for k, a in layers.items()
+    }
+    info["lake_body_id"] = -1
+    assert "засыпана наносами" in " ".join(lake_lines(project, info))

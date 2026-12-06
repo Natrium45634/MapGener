@@ -295,7 +295,12 @@ def describe(project, col: int, row: int, info: dict | None = None) -> dict:
     if info.get("river_mask"):
         q = info.get("discharge_m3_s")
         cond.append("Через гекс течёт река" + (f" (расход около {_k(q)} м³/с)" if q else "") + ".")
-    if (info.get("lake_id") or -1) >= 0:
+    from .lakes.describe import lake_lines
+
+    lines = lake_lines(project, info)
+    if lines:
+        cond.extend(lines)
+    elif (info.get("lake_id") or -1) >= 0:
         cond.append("Здесь есть озеро.")
     res = getattr(project, "resources", None)
     if res is not None and not ocean:
