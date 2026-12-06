@@ -95,10 +95,18 @@ def test_t48_barren_kimberlites_and_t51_gem_bins(mplan):
 def test_t41_t42_placers_have_parents_and_conserve_mass(mplan):
     p = mplan.plan
     assert placers.placer_sanity(p)["ok"]
+    bg = p.report.get("placers_background", {})
     for com, r in p.report.get("placers", {}).items():
+        # lots of the routed sources only; the heavy-mineral sands of the eroded crust
+        # (source_mix crust_background) have their own budget in placers_background
         booked = sum(lot["contained"].get(com, 0.0) for lot in p.lots
-                     if lot["model_id"] in ("PLACER_RIVER", "PLACER_COAST"))  # fmt: skip
+                     if lot["model_id"] in ("PLACER_RIVER", "PLACER_COAST")
+                     and "crust_background" not in lot.get("source_mix", ()))  # fmt: skip
         assert booked <= r["deposited_t"] + r["coastal_t"] + 1e-9
+    for com, r in bg.items():
+        bg_booked = sum(lot["contained"].get(com, 0.0) for lot in p.lots
+                        if "crust_background" in lot.get("source_mix", ()))  # fmt: skip
+        assert bg_booked <= r["coastal_t"] + 1e-6 * max(r["coastal_t"], 1.0)
 
 
 def _toy(n_side=8, spacing=10.0):
