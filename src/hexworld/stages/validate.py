@@ -353,6 +353,8 @@ def validate_hydro(project) -> dict:
     checks["longest_flow_path_hexes"] = depth
     q = L["discharge_m3_s"].ravel()
     lake = L["lake_id"].ravel() >= 0
+    if "lake_body_id" in L:  # 1.28: a hex partly under a lake body loses its surface water
+        lake = lake | (L["lake_body_id"].ravel() >= 0)
     land = L["land_mask"].ravel()
     nz = (rc != np.arange(n)) & land & ~lake
     losing = L["channel_loss_m3_s"].ravel() > 0  # dry-climate channels lose water
