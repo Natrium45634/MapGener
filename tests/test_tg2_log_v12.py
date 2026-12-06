@@ -82,3 +82,33 @@ def test_lake_that_its_sediment_fills_within_a_step_becomes_a_graded_plain():
             # than the plain's rise, below the hydrology's minimum lake depth (2 m)
             assert (a.routing_m - zn).max() < 2.0
             assert np.unique(np.round(zn[fill > 0], 6)).size > 1  # graded, not one flat
+
+
+def test_filled_basin_that_dams_a_gentle_tributary_has_no_equal_height_patch():
+    """TG2-02/12 on world #21: a large filled basin rose ~100 m above its spill and
+    dammed the gentle valleys around it, which were then levelled to one height (764
+    hexes). The fill is now a graded surface with no pits and no equal-height patches."""
+    from hexworld.tg2.adapter import sediment_filled_depressions
+    from hexworld.tg2.routing import fast_route
+
+    lay = HexLayout(width=40, height=24, spacing_km=25.0, x0=0.0, y0=0.0)
+    g = hex_graph(lay)
+    n = lay.width * lay.height
+    r, c = np.divmod(np.arange(n), lay.width)
+    d = np.hypot((r - 12) * 1.6, c - 20)
+    z = 200.0 + 8.0 * np.maximum(d - 9.0, 0.0)  # a wide basin ~ 18 hexes across
+    floor = d < 9.0
+    z[floor] = 120.0 + 4.0 * d[floor] + 3.0 * np.sin(1.3 * c[floor]) * np.cos(0.9 * r[floor])
+    z[(r == 12) & (c >= 29)] = 199.0 - 0.5 * (c[(r == 12) & (c >= 29)] - 29)  # outlet
+    trib = (r == 12) & (c <= 11)  # a gentle tributary valley just above the spill
+    z[trib] = 199.3 + 3.0 * (11 - c[trib])
+    sea = np.zeros(n, bool)
+    area = lay.hex_area_km2 * 1e6
+    flux = np.where(trib, 1.0e8, 1.0e3)  # a large river enters through the tributary
+    zn, fill = sediment_filled_depressions(z, sea, g, flux, 2.5e5, area, 3e-5)
+    assert fill[floor].min() > 0.0  # the basin is filled
+    changed = fill > 0
+    _, cnt = np.unique(np.round(zn[changed], 4), return_counts=True)
+    assert cnt.max() <= 3  # graded: no patch of one height
+    a = fast_route(zn, g.border, g)
+    assert (a.routing_m - zn).max() < 2.0  # no lake left that the fill made

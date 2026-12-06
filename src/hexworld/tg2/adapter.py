@@ -215,7 +215,7 @@ def drained_depressions_filled(z_mean, z_valley, z_ridge, sea, graph, edge_outle
 
 
 def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, grade,
-                                edge_outlet=None):  # fmt: skip
+                                edge_outlet=None, max_rounds=12):  # fmt: skip
     """Depressions of the final surface that their own sediment inflow fills within
     ``years`` (the last TG2 step), graded as a plain (TG2-02, log v1.2).
 
@@ -223,52 +223,76 @@ def sediment_filled_depressions(z_mean, sea, graph, flux_m3_yr, years, area_m2, 
     hydrology. Half the open lakes of world #21 were 5-10 m deep while the sediment that
     TG2 delivers into them (its flux of the last step) fills them in < 10 kyr: a lake that
     cannot outlast one step of the erosion model is a lacustrine / alluvial plain, not a
-    lake of the map (shallow deltas and floodplain lakes are sub-hex features). Such a
-    body is filled to its spill level plus ``grade`` per metre of flow path from the
-    spill (no new flat: TG2-12). Deep basins and starved ones (mountain tarns without
-    inflow, closed basins in deserts) keep their lake. Returns (surface, fill in m)."""
+    lake of the map (shallow deltas and floodplain lakes are sub-hex features). Deep
+    basins and starved ones (mountain tarns without inflow, closed basins in deserts)
+    keep their lake.
+
+    The fill is the lowest surface over the body on which every hex has a neighbour
+    lower by the plain's gradient over that edge (no pit, no flat: TG2-12). The local
+    gradient is ``grade`` scaled by (q / median q)^-0.25 within 0.5-2x (alluvial slope
+    falls with discharge: gentler along the large rivers) and by (1 + fill / 50 m)^-0.3
+    (thick fill compacts more), so the plain is not a stack of equal-height rings.
+
+    A rising plain can dam the valleys that drain into it. The dammed valley is judged
+    the same way in the next round: filled and graded if its own sediment fills it, or
+    if it is shallower than the plain's rise over two hexes; otherwise it stays a lake
+    dammed by aggradation (the ria lakes of Amazon tributaries). Returns (surface, fill
+    in m)."""
     from .routing import fast_route
 
-    z = np.asarray(z_mean, np.float64).ravel()
+    z0 = np.asarray(z_mean, np.float64).ravel()
+    z = z0.copy()
     sea = np.asarray(sea, bool).ravel()
     border = graph.border if edge_outlet is None else graph.border & np.asarray(edge_outlet, bool)
-    a = fast_route(z, sea | border, graph)
-    lvl = a.routing_m
-    pit = (lvl > z + 1e-6) & ~sea
-    if not pit.any():
-        return z.copy(), np.zeros_like(z)
-    lid, _spill = E._lake_bodies(pit, a.receiver, lvl, graph)
-    nb = int(lid.max()) + 1
-    vol = np.bincount(lid[pit], (lvl - z)[pit] * area_m2, nb)
-    rc = a.receiver
     q = np.maximum(np.nan_to_num(np.asarray(flux_m3_yr, np.float64).ravel()), 0.0)
-    into = ~pit & (lid[rc] >= 0)  # hexes that drain into a body from outside it
-    sed_in = np.bincount(lid[rc[into]], q[into], nb)
-    full = sed_in * float(years) >= vol
-    fill_it = pit & full[np.maximum(lid, 0)]
-    if not fill_it.any():
-        return z.copy(), np.zeros_like(z)
-    # flow-path length to the spill inside the body, along the receivers
-    step = float(graph.dist[graph.nbr >= 0].mean())  # hex centre spacing, m
-    idx = np.flatnonzero(fill_it)
-    r = rc[idx]
-    inner = (r != idx) & fill_it[r] & (lid[r] == lid[idx])
-    dist = np.zeros(z.size)
-    dist[idx] = step
-    for _ in range(idx.size):  # pointer passes: as many as the longest path
-        new = np.where(inner, dist[r] + step, step)
-        if np.array_equal(new, dist[idx]):
+    n = z.size
+    nbr = graph.nbr
+    valid = nbr >= 0
+    j = np.maximum(nbr, 0)
+    step = float(graph.dist[valid].mean())  # hex centre spacing, m
+    qpos = q[(q > 0) & ~sea]
+    qref = float(np.median(qpos)) if qpos.size else 1.0
+    gq = grade * np.clip((np.maximum(q, 1e-12) / qref) ** -0.25, 0.5, 2.0)
+    kept = np.zeros(n, bool)  # lakes judged to stay: not reconsidered
+    plain = np.zeros(n, bool)  # hexes the fill has graded
+    for rnd in range(max_rounds):
+        a = fast_route(z, sea | border, graph)
+        lvl = a.routing_m
+        pit = (lvl > z + 1e-6) & ~sea & ~kept
+        if not pit.any():
             break
-        dist[idx] = new
-    z_new = np.where(fill_it, np.maximum(lvl + grade * dist, z), z)
-    # a rim hex at about the spill level, with nothing lower behind it, is ponded by the
-    # rising plain: the plain onlaps it (fill of at most the plain's rise)
-    b = fast_route(z_new, sea | border, graph)
-    pond = (b.routing_m > z_new + 1e-6) & ~sea
-    pond &= b.routing_m - z_new <= float((grade * dist).max()) + 1e-6
-    pond &= fill_it | ~pit  # only ponds the plain made, not the lakes that stay
-    z_new = np.where(pond, b.routing_m, z_new)
-    return z_new, z_new - z
+        lid, _spill = E._lake_bodies(pit, a.receiver, lvl, graph)
+        nb = int(lid.max()) + 1
+        vol = np.bincount(lid[pit], (lvl - z)[pit] * area_m2, nb)
+        rc = a.receiver
+        into = ~pit & (lid[rc] >= 0)  # hexes that drain into a body from outside it
+        sed_in = np.bincount(lid[rc[into]], q[into], nb)
+        full = sed_in * float(years) >= vol
+        if rnd > 0:  # ponds the plain made: a sub-hex step of it is always graded over
+            depth = np.zeros(nb)
+            np.maximum.at(depth, lid[pit], (lvl - z)[pit])
+            full |= depth <= 2.0 * grade * step + 1e-6
+        fill_it = pit & full[np.maximum(lid, 0)]
+        kept |= pit & ~fill_it
+        if not fill_it.any():
+            break
+        plain |= fill_it
+        # gradient per edge: thick fill (to the flat level) compacts and grades gentler
+        g_loc = gq * (1.0 + np.maximum(lvl - z0, 0.0) / 50.0) ** -0.3
+        idx = np.flatnonzero(plain)
+        nb_i = j[idx]
+        ok_i = valid[idx]
+        rise = graph.dist[idx] * 0.5 * (g_loc[idx, None] + g_loc[nb_i])
+        f = z.copy()
+        f[idx] = np.inf
+        for _ in range(idx.size + 1):  # Bellman-Ford from the hexes around the plain
+            cand = np.where(ok_i, f[nb_i] + rise, np.inf).min(axis=1)
+            new = np.maximum(z0[idx], cand)
+            if np.array_equal(new, f[idx]):
+                break
+            f[idx] = new
+        z[idx] = np.where(np.isfinite(f[idx]), np.maximum(f[idx], z[idx]), z[idx])
+    return z, z - z0
 
 
 def _budget(l1: E.Ledger, l2: E.Ledger, solid: float, res) -> dict:
