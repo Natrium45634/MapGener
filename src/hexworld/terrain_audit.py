@@ -151,12 +151,71 @@ def island_stats(project) -> dict:
                                    zip(list(ISLAND_BINS_KM2[1:]) + [MAJOR_LANDMASS_KM2], bins,
                                        strict=True)},
            "one_two_hex_share": round(float((sizes[isl - 1] <= 2).mean()), 3)}  # fmt: skip
+    genesis = island_genesis(project, lab, isl)
+    if genesis:
+        out["genesis"] = genesis
     if elong:
         e = np.asarray(elong)
         out["elongation_of_6plus_hex"] = {"p50": round(float(np.median(e)), 2),
                                           "p90": round(float(np.percentile(e, 90)), 2),
                                           "over_6": int((e > 6.0).sum()),
                                           "n": int(e.size)}  # fmt: skip
+    return out
+
+
+#: Island genesis classes of :func:`island_genesis`, in the order they are tested.
+GENESIS = ("hotspot", "arc_trench", "seamount", "shelf", "continental", "other")
+
+
+def _opt(store, name):
+    layers = getattr(store, "layers", None) if store is not None else None
+    if not layers or name not in layers:
+        return None
+    return np.asarray(layers[name])
+
+
+def island_genesis(project, lab, islands) -> dict:
+    """Islands by what made them (ARC-01 / ARC-04: genesis shares), from the stored layers:
+
+    * ``hotspot`` - a hotspot volcano of the history stands on the island;
+    * ``arc_trench`` - half of it within 450 km of a trench on the overriding plate, or on
+      an island-arc platform;
+    * ``seamount`` - an intraplate seamount-field edifice; ``shelf`` - a shelf high;
+    * ``continental`` - continental crust (fraction > 0.5) away from a trench;
+    * ``other``.
+
+    Returns ``{class: {"islands": n, "hexes": n}}``; empty when the layers are missing.
+    """
+    hist = getattr(project, "hist", None)
+    if hist is None or not len(islands):
+        return {}
+    side = _opt(hist, "trench_side")
+    td = _opt(hist, "trench_distance_km")
+    cf = _opt(hist, "continental_fraction")
+    vid = _opt(hist, "volcano_id")
+    terrain = getattr(project, "terrain", None)
+    arcp = _opt(terrain, "arc_platform_m")
+    smf = _opt(terrain, "seamount_field_m")
+    shelf = _opt(terrain, "shelf_highs_m")
+    hot_ids = {int(v["id"]) for v in (hist.volcanoes or []) if v.get("kind") == "hotspot"}
+    out = {g: {"islands": 0, "hexes": 0} for g in GENESIS}
+    for comp in islands:
+        m = lab == comp
+        if vid is not None and hot_ids and any(int(i) in hot_ids for i in np.unique(vid[m])):
+            g = "hotspot"
+        elif (side is not None and td is not None and ((side[m] == -1) & (td[m] < 450.0)).mean()
+              >= 0.5) or (arcp is not None and (arcp[m] > 50.0).mean() >= 0.3):  # fmt: skip
+            g = "arc_trench"
+        elif smf is not None and (smf[m] > 100.0).mean() >= 0.3:
+            g = "seamount"
+        elif shelf is not None and (shelf[m] > 1.0).mean() >= 0.3:
+            g = "shelf"
+        elif cf is not None and float(cf[m].mean()) > 0.5:
+            g = "continental"
+        else:
+            g = "other"
+        out[g]["islands"] += 1
+        out[g]["hexes"] += int(m.sum())
     return out
 
 

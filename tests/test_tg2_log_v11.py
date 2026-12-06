@@ -159,6 +159,9 @@ def test_terrain_audit_runs_on_a_world(hist_project):
     assert q["p50"] <= q["p90"] <= q["p99"] <= st["dz_max_m"]
     assert set(a) == {"neighbor_steps", "edge_rim", "lakes", "islands"}
     assert 0.0 <= a["lakes"]["lake_share_of_land"] <= 1.0
+    g = a["islands"].get("genesis")
+    if g:
+        assert sum(v["islands"] for v in g.values()) == a["islands"]["islands"]
 
 
 def test_forearc_slope_takes_the_coast_off_the_trench():
