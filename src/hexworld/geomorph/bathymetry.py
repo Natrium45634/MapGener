@@ -98,6 +98,31 @@ def continental_floor_cap(z, anchor, marine, nbr, spacing_km, sea_level_m):
     return np.where(marine, cap, -np.inf)
 
 
+#: Depth of the trench axis below the sea level before the trench relief, m (abyssal
+#: floor next to an active margin); the forearc descends from the coast to it.
+FOREARC_AXIS_BASE_M = 4000.0
+
+
+def forearc_slope(z, side, t_km, marine, sub, nbr, d_axis, width_km, spacing_km, sea_level_m):
+    """``(mask, z_forearc)``: hexes of an overriding continent (``side == -1``, not sea
+    floor) within ``width_km`` of the trench axis and within reach of a subducting sea
+    floor, and the surface of the forearc slope there. The slope runs from the axis depth
+    (``sea - FOREARC_AXIS_BASE_M - d_axis``) at the axis to the sea level at the width,
+    concave like a real forearc (steepest at the trench). Only lowers: the mask holds the
+    hexes where the slope is below the present surface."""
+    width = np.broadcast_to(np.asarray(width_km, dtype=np.float64), z.shape)
+    ok_n = nbr >= 0
+    nbc = np.where(ok_n, nbr, 0)
+    near_sub = sub.copy()
+    for _ in range(int(math.ceil((float(width.max()) + spacing_km) / spacing_km))):
+        near_sub = near_sub | np.where(ok_n, near_sub[nbc], False).any(axis=1)
+    frac = np.clip(1.0 - t_km / width, 0.0, 1.0)
+    z_axis = sea_level_m - (FOREARC_AXIS_BASE_M + d_axis)
+    z_fa = sea_level_m + (z_axis - sea_level_m) * frac**1.4
+    mask = (side == -1) & ~marine & near_sub & (t_km < width) & (z_fa < z)
+    return mask, z_fa
+
+
 def seamount_types(on_floor, crust_age_ma, volcano_age_ma, summit_now_m, ridge_depth_m, blend):
     """0 none, 1 seamount, 2 guyot, 3 volcanic island (datum = the planation level).
 
@@ -429,6 +454,24 @@ def compose_sea_floor(
     uplift3 = np.clip(flat("uplift_total_m"), 0.0, None)
     residual = residual - arc_w * np.minimum(uplift3, np.clip(residual, 0.0, None))
     z_new = np.where(marine, floor + residual, z3)
+    # -- 10a. forearc: an overriding continent descends to the trench axis -----------------
+    # The plate boundary of the history is the trench axis; with a continent on the
+    # overriding plate the land used to reach the axis (a coast on the trench, the deep
+    # floor one hex off it). On Earth the continental edge above the slab is a submerged
+    # forearc slope, 100-150 km wide (Peru-Chile, Sumatra): the axis lies offshore and the
+    # coast inland of it. The overriding continent within the forearc width of a
+    # subducting oceanic floor descends from the sea level to the axis depth.
+    forearc = np.zeros(n, dtype=bool)
+    fa_lower = np.zeros(n)
+    fa_w = float(getattr(params, "forearc_width_km", 0.0))
+    if fa_w > 0.0 and params.subduction_trenches and sub.any():
+        width = np.maximum(fa_w, 0.6 * source_cell_km) * np.exp(0.2 * along(hx, hy))
+        t_fa = np.maximum(tdist - 0.25 * source_cell_km, 0.0)
+        forearc, z_fa = forearc_slope(
+            z_new, side, t_fa, marine, sub, nbr, d_axis, width, spacing, sea_level_m
+        )
+        fa_lower = np.where(forearc, z_new - z_fa, 0.0)
+        z_new = np.where(forearc, z_fa, z_new)
     # no cliff from a continent straight down to the abyss (a trench or a plate seam against
     # continental crust): the floor keeps at most FLOOR_MAX_SLOPE_M_PER_KM from the crust
     floor_cap = continental_floor_cap(z_new, ~marine, marine, nbr, spacing, sea_level_m)
@@ -467,6 +510,7 @@ def compose_sea_floor(
         "fracture_zone_mask": grid(fz, np.bool_),
         "fracture_zone_offset_ma": grid(fz_jump),
         "trench_m": grid(trench),
+        "forearc_lowering_m": grid(fa_lower),
         "trench_axis_mask": grid(trench_axis, np.bool_),
         "outer_rise_mask": grid(outer_rise, np.bool_),
         "margin_type": grid(margin, np.uint8),
@@ -489,6 +533,8 @@ def compose_sea_floor(
         "fracture_zone_hexes": int(fz.sum()),
         "trench_axis_hexes": int(trench_axis.sum()),
         "floor_slope_capped_hexes": int(capped.sum()),
+        "forearc_hexes": int(forearc.sum()),
+        "forearc_max_lowering_m": round(float(fa_lower.max()), 1),
         "floor_slope_cap_max_lift_m": round(float(cap_lift.max()), 1) if cap_lift.size else 0.0,
         "outer_rise_hexes": int(outer_rise.sum()),
         "plateaus": plateau_rows,

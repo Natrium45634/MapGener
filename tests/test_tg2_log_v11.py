@@ -159,3 +159,27 @@ def test_terrain_audit_runs_on_a_world(hist_project):
     assert q["p50"] <= q["p90"] <= q["p99"] <= st["dz_max_m"]
     assert set(a) == {"neighbor_steps", "edge_rim", "lakes", "islands"}
     assert 0.0 <= a["lakes"]["lake_share_of_land"] <= 1.0
+
+
+def test_forearc_slope_takes_the_coast_off_the_trench():
+    """An overriding continent against the trench axis descends to the axis depth over the
+    forearc width; the coast moves inland by that width (TG2-05, HexWorld 1.25)."""
+    lay = HexLayout(30, 6, 25.0, 0.0, 0.0)
+    nbr = B._neighbours(lay)
+    col = np.tile(np.arange(lay.width), lay.height)
+    marine = col < 10  # subducting ocean floor on the left
+    side = np.where(marine, 1, -1)
+    t = np.abs(col - 9.5) * 25.0  # distance to the axis between columns 9 and 10
+    z = np.where(marine, -5000.0, 800.0)
+    mask, z_fa = B.forearc_slope(z, side, t, marine, marine & (t < 600), nbr, 2500.0, 100.0,
+                                 25.0, 0.0)  # fmt: skip
+    zz = np.where(mask, z_fa, z)
+    row = zz.reshape(6, 30)[3]
+    assert row[10] < -4000.0  # first continental hex: near the axis depth
+    assert np.all(np.diff(row[10:14]) > 0)  # rising to the coast
+    assert row[13] < 0.0 <= row[14]  # coast 100 km from the axis
+    assert np.all(row[14:] == 800.0)
+    # no subducting floor in reach: the continent stays
+    m2, _ = B.forearc_slope(z, side, t, marine, np.zeros_like(marine), nbr, 2500.0, 100.0,
+                            25.0, 0.0)  # fmt: skip
+    assert not m2.any()

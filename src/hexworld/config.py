@@ -52,6 +52,10 @@ class PlateParams:
     #: Longest warp wavelength as a fraction of the mean primary plate spacing.
     warp_wavelength_factor: float = 0.9
     warp_octaves: int = 6
+    #: Mean length of a spreading-ridge segment, km: divergent boundaries become ridge
+    #: segments normal to the spreading direction, offset by transform faults (HexWorld
+    #: 1.25). 0 = the smooth borders of earlier versions (settings saved without it).
+    ridge_segment_km: float = 300.0
 
 
 @dataclass(frozen=True)
@@ -355,6 +359,10 @@ class TerrainParams:
     min_ocean_area_km2: float = 1.5e6
     #: Trench depth below the local basement for 100 Ma crust at 50 mm/yr, m.
     trench_depth_m: float = 3000.0
+    #: Width of the forearc slope on an overriding continent, km: the continent edge
+    #: descends to the trench axis and the coast lies this far inland of it (HexWorld
+    #: 1.25; Andes 100-150 km). 0 = the trench against the coast of earlier versions.
+    forearc_width_km: float = 100.0
     pelagic_rate_m_per_ma: float = 4.0
     #: Amplitude of the abyssal fabric on medium-rate crust without sediment, m.
     abyssal_relief_m: float = 220.0
@@ -698,6 +706,8 @@ class Config:
             raise ConfigError('plates.count must be "auto" or an integer in [1, 400]')
         if not 0.0 <= self.plates.warp_strength <= 1.2:
             raise ConfigError("plates.warp_strength must be within [0, 1.2]")
+        if not 0.0 <= self.plates.ridge_segment_km <= 5000.0:
+            raise ConfigError("plates.ridge_segment_km must be within [0, 5000]")
         if not 0.02 <= self.crust.continental_fraction <= 0.98:
             raise ConfigError("crust.continental_fraction must be within [0.02, 0.98]")
         if self.crust.layout not in CRUST_LAYOUTS:
@@ -853,6 +863,8 @@ class Config:
             raise ConfigError("terrain.min_ocean_area_km2 must be within [1e4, 1e8]")
         if not 0.0 <= te.trench_depth_m <= 8000.0:
             raise ConfigError("terrain.trench_depth_m must be within [0, 8000]")
+        if not 0.0 <= te.forearc_width_km <= 400.0:
+            raise ConfigError("terrain.forearc_width_km must be within [0, 400]")
         if not 0.0 <= te.pelagic_rate_m_per_ma <= 50.0:
             raise ConfigError("terrain.pelagic_rate_m_per_ma must be within [0, 50]")
         if (
@@ -1051,6 +1063,12 @@ class Config:
             # saved before the TG2 engine (or a world code without an engine change): the
             # engine of that time; new settings get the TG2 default (HexWorld 1.23)
             data["erosion"] = {**data["erosion"], "engine": "legacy"}
+        if "terrain" in data and "forearc_width_km" not in data["terrain"]:
+            # saved before the forearc slope (HexWorld 1.25): the trench of that time
+            data["terrain"] = {**data["terrain"], "forearc_width_km": 0.0}
+        if "plates" in data and "ridge_segment_km" not in data["plates"]:
+            # saved before the ridge segments (HexWorld 1.25): the smooth borders of that time
+            data["plates"] = {**data["plates"], "ridge_segment_km": 0.0}
         if "erosion" in data and "uplift_decay_ma" not in data["erosion"]:
             # saved before the uplift decay: keep the constant rate of that time
             data["erosion"] = {**data["erosion"], "uplift_decay_ma": 0.0}

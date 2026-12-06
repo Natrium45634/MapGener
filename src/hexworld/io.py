@@ -24,7 +24,7 @@ import scipy
 
 from .config import Config
 from .geometry import resolve_geometry
-from .pipeline import _pad_hexes, _reference_stats, stage_keys, world_id_from_keys
+from .pipeline import _pad_hexes, _reference_stats, ridge_segmented, stage_keys, world_id_from_keys
 from .pipeline_v2 import v2_stage_keys
 from .pipeline_v3 import _state_from_arrays, v3_stage_keys
 from .project import (
@@ -1205,7 +1205,7 @@ def load_project(path: str | Path, verify: bool = True) -> Project:
         and manifest.get("prng_version") == PRNG_VERSION
     )
     if compatible:
-        plate_model = build_plate_model(config, geometry)
+        plate_model = ridge_segmented(config, geometry, build_plate_model(config, geometry), motion)
         ref = build_reference_grid(geometry, config.reference_cells)
         crust_model = build_crust_model(config, geometry, ref.x[ref.in_sim], ref.y[ref.in_sim])
         saved_p = (plates_doc.get("plate_model") or {}).get("model_hash")
@@ -1235,8 +1235,13 @@ def load_project(path: str | Path, verify: bool = True) -> Project:
             ref.crust = crust_model.crust_at(ref.x, ref.y)
             project.plate_model = plate_model
             project.crust_model = crust_model
+            base_model = plate_model.base()
             project.cache = {
-                "plates": (plate_model, ref.plate),
+                # the pipeline caches the smooth model; ridge segments are rebuilt from it
+                "plates": (
+                    base_model,
+                    base_model.plate_at(ref.x, ref.y) if plate_model.ridges else ref.plate,
+                ),
                 "crust": (crust_model, ref.crust),
                 "motion": motion,
                 "reference": ref,

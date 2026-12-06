@@ -19,7 +19,7 @@ and nothing special happens at the edge of the visible map.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -39,6 +39,9 @@ class PlateModel:
     size_class: np.ndarray  # (M,) int8 index into SIZE_CLASSES
     halo: np.ndarray  # (M,) bool: site outside the simulation area
     warp: DomainWarp | None = None
+    #: Spreading boundaries cut into ridge segments and transform faults
+    #: (:func:`segment_divergent`); empty = the smooth Voronoi borders.
+    ridges: list[RidgeStair] = field(default_factory=list)
 
     @property
     def count(self) -> int:
@@ -70,14 +73,32 @@ class PlateModel:
             sl = slice(start, start + _CHUNK)
             wx, wy = self._warp(xf[sl], yf[sl])
             d = np.hypot(wx[:, None] - sx[None, :], wy[:, None] - sy[None, :]) - w[None, :]
-            out[sl] = np.argmin(d, axis=1)
+            best = np.argmin(d, axis=1)
+            if self.ridges:
+                rows = np.arange(best.size)
+                d[rows, best] = np.inf
+                second = np.argmin(d, axis=1)
+                for r in self.ridges:
+                    r.apply(xf[sl], yf[sl], best, second)
+            out[sl] = best
         return out.reshape(shape)
+
+    def base(self) -> PlateModel:
+        """The same plates without ridge segmentation."""
+        return replace(self, ridges=[])
 
     def _pair_difference(self, x, y, a, b):
         wx, wy = self._warp(x, y)
         fa = np.hypot(wx - self.sites[a, 0], wy - self.sites[a, 1]) - self.weights[a]
         fb = np.hypot(wx - self.sites[b, 0], wy - self.sites[b, 1]) - self.weights[b]
-        return fa - fb
+        out = fa - fb
+        if self.ridges:
+            x, y, a, b = np.broadcast_arrays(np.asarray(x, np.float64), np.asarray(y, np.float64),
+                                             np.asarray(a), np.asarray(b))  # fmt: skip
+            out = np.array(out, dtype=np.float64, copy=True)
+            for r in self.ridges:
+                r.difference(x, y, a, b, out)
+        return out
 
     def boundary_normal(self, x, y, a, b, step_km: float = 1.0):
         """Unit normal of the A|B boundary near ``(x, y)``, pointing from A into B.
@@ -104,6 +125,8 @@ class PlateModel:
         for arr in (self.sites, self.weights, self.size_class, self.halo):
             h.update(np.ascontiguousarray(arr).tobytes())
         h.update(repr(self.warp.to_dict() if self.warp else None).encode())
+        for r in self.ridges:
+            h.update(r.digest())
         return h.hexdigest()
 
     def to_dict(self) -> dict:
@@ -112,8 +135,173 @@ class PlateModel:
             "formula": "plate(p) = argmin_i |W(p) - site_i| - weight_i",
             "warp": self.warp.to_dict() if self.warp else None,
             "warp_stream": "plates/warp",
+            "ridge_stairs": [r.to_dict() for r in self.ridges],
             "model_hash": self.model_hash(),
         }
+
+
+@dataclass
+class RidgeStair:
+    """A spreading boundary A|B cut into ridge segments and transform faults.
+
+    Real spreading ridges are not the smooth line along which a continent broke: they
+    are segments normal to the spreading direction, offset by transform faults that run
+    parallel to it (Atlantic, Gulf of Aden, Gulf of California). Here the boundary near
+    a divergent pair follows a staircase ``p . e = u(s)``: ``e`` is the unit direction
+    of the relative motion of ``b`` away from ``a``, ``s = p . t`` runs along the
+    boundary (``t`` normal to ``e``), and ``u(s)`` is constant on each segment and
+    steps over a short ramp at each transform. Cells between the smooth boundary and the
+    staircase change sides; nothing else changes. Transforms are parallel to the motion,
+    so they open no gap: the new crust of the history forms only along the segments.
+    """
+
+    a: int
+    b: int
+    e: np.ndarray  # (2,) unit spreading direction, from a towards b
+    s_nodes: np.ndarray  # (K,) along-boundary positions of the u(s) polyline, km
+    u_nodes: np.ndarray  # (K,) position of the axis along e, km (NaN = keep the smooth border)
+    band_nodes: np.ndarray  # (K,) half-width of the band that may change sides, km
+
+    @property
+    def t(self) -> np.ndarray:
+        return np.array([-self.e[1], self.e[0]])
+
+    def _axis(self, x, y):
+        s = x * self.t[0] + y * self.t[1]
+        q = x * self.e[0] + y * self.e[1]
+        inside = (s >= self.s_nodes[0]) & (s <= self.s_nodes[-1])
+        u = np.interp(s, self.s_nodes, self.u_nodes)
+        band = np.interp(s, self.s_nodes, self.band_nodes)
+        ok = inside & np.isfinite(u) & (np.abs(q - u) <= band)
+        return q - u, ok
+
+    def apply(self, x, y, best, second) -> None:
+        """Re-assign points whose two nearest plates are this pair (in place)."""
+        pair = ((best == self.a) & (second == self.b)) | ((best == self.b) & (second == self.a))
+        if not pair.any():
+            return
+        idx = np.flatnonzero(pair)
+        g, ok = self._axis(x[idx], y[idx])
+        idx, g = idx[ok], g[ok]
+        best[idx] = np.where(g < 0.0, self.a, self.b)
+
+    def difference(self, x, y, a, b, out) -> None:
+        """Signed staircase function in place of ``f_a - f_b`` (negative inside ``a``)."""
+        fwd = (a == self.a) & (b == self.b)
+        rev = (a == self.b) & (b == self.a)
+        m = fwd | rev
+        if not m.any():
+            return
+        idx = np.flatnonzero(m.ravel())
+        xf, yf = x.ravel()[idx], y.ravel()[idx]
+        g, ok = self._axis(xf, yf)
+        sign = np.where(fwd.ravel()[idx], 1.0, -1.0)
+        flat = out.reshape(-1)
+        flat[idx[ok]] = 2.0 * sign[ok] * g[ok]
+
+    def digest(self) -> bytes:
+        h = hashlib.sha256()
+        h.update(np.array([self.a, self.b], np.int64).tobytes())
+        for arr in (self.e, self.s_nodes, self.u_nodes, self.band_nodes):
+            h.update(np.ascontiguousarray(arr, dtype=np.float64).tobytes())
+        return h.digest()
+
+    def to_dict(self) -> dict:
+        seg = int(np.isfinite(self.u_nodes).sum() // 2)
+        return {"plates": [self.a, self.b], "spreading_dir": [float(v) for v in self.e],
+                "segments": seg}  # fmt: skip
+
+
+#: Ramp of ``u(s)`` across a transform, km: short against a segment, long enough for
+#: the finite-difference normals of the skeleton (1 km steps).
+TRANSFORM_RAMP_KM = 8.0
+
+
+def segment_divergent(model: PlateModel, motion, x, y, plate, seed: str, segment_km: float,
+                      cell_km: float) -> PlateModel:  # fmt: skip
+    """Cut the divergent boundaries of ``model`` into ridge segments and transforms.
+
+    ``x, y, plate`` is a raster of the unsegmented model (cell ``cell_km``) that gives
+    the boundary samples; ``motion`` the plate velocities. A pair is segmented when the
+    relative motion opens the boundary (normal component > 35 % of the speed, at least
+    5 mm/yr) and the boundary is long enough for two segments. Segment lengths are
+    drawn around ``segment_km`` (0.5-1.5 x); each segment's axis sits at the median of
+    the smooth boundary in it plus a small offset, so a boundary oblique to the motion
+    becomes a staircase with transform offsets. Segments whose boundary piece is too
+    curved (spread > the segment length) keep the smooth border.
+    """
+    from ..rng import Stream
+
+    if segment_km <= 0.0:
+        return model.base()
+    base = model.base()
+    xs, ys, pa, pb = [], [], [], []
+    for a, b, xa, ya, xb, yb in (
+        (plate[:, :-1], plate[:, 1:], x[:, :-1], y[:, :-1], x[:, 1:], y[:, 1:]),
+        (plate[:-1, :], plate[1:, :], x[:-1, :], y[:-1, :], x[1:, :], y[1:, :]),
+    ):
+        m = a != b
+        xs.append(0.5 * (xa[m] + xb[m]))
+        ys.append(0.5 * (ya[m] + yb[m]))
+        pa.append(np.minimum(a[m], b[m]))
+        pb.append(np.maximum(a[m], b[m]))
+    bx, by = np.concatenate(xs), np.concatenate(ys)
+    lo, hi = np.concatenate(pa).astype(np.int64), np.concatenate(pb).astype(np.int64)
+    if not bx.size:
+        return base
+    nx, ny = base.boundary_normal(bx, by, lo, hi)
+    vax, vay = motion.velocity_at(lo, bx, by)
+    vbx, vby = motion.velocity_at(hi, bx, by)
+    rx, ry = vbx - vax, vby - vay
+    code = lo * base.count + hi
+    stairs: list[RidgeStair] = []
+    ramp = TRANSFORM_RAMP_KM
+    for c in np.unique(code):
+        m = (code == c) & np.isfinite(nx)
+        if m.sum() < 4:
+            continue
+        a, b = int(c // base.count), int(c % base.count)
+        vx, vy = float(rx[m].mean()), float(ry[m].mean())
+        speed = float(np.hypot(vx, vy))
+        if speed < 5.0:
+            continue
+        e = np.array([vx, vy]) / speed
+        opening = rx[m] * nx[m] + ry[m] * ny[m]
+        if np.median(opening) < 0.35 * speed or np.median(e[0] * nx[m] + e[1] * ny[m]) < 0.5:
+            continue
+        t = np.array([-e[1], e[0]])
+        sp = bx[m] * t[0] + by[m] * t[1]
+        qp = bx[m] * e[0] + by[m] * e[1]
+        s0, s1 = float(sp.min()), float(sp.max())
+        if s1 - s0 < 1.5 * segment_km:
+            continue
+        st = Stream(seed, f"plates/ridges/{a}-{b}")
+        edges = [s0 - cell_km - st.uniform(0.0, 0.5) * segment_km]
+        while edges[-1] < s1 + cell_km:
+            edges.append(edges[-1] + segment_km * st.uniform(0.5, 1.5))
+        s_nodes, u_nodes, band_nodes = [], [], []
+        for k in range(len(edges) - 1):
+            jitter = float(np.clip(st.normal() * 0.12, -0.25, 0.25)) * segment_km
+            sel = (sp >= edges[k]) & (sp < edges[k + 1])
+            if sel.sum() >= 1:
+                q = qp[sel]
+                u = float(np.median(q)) + jitter
+                spread = float(np.abs(q - u).max())
+                if spread > max(segment_km, 3.0 * cell_km):
+                    u = np.nan
+                band = spread + 2.0 * cell_km
+            else:
+                u, band = np.nan, 0.0
+            lo_s = edges[k] + (0.0 if k == 0 else 0.5 * ramp)
+            hi_s = edges[k + 1] - (0.0 if k == len(edges) - 2 else 0.5 * ramp)
+            s_nodes += [lo_s, hi_s]
+            u_nodes += [u, u]
+            band_nodes += [band, band]
+        u_arr = np.asarray(u_nodes)
+        if np.isfinite(u_arr).sum() < 4:  # fewer than two segments: nothing to stair
+            continue
+        stairs.append(RidgeStair(a, b, e, np.asarray(s_nodes), u_arr, np.asarray(band_nodes)))
+    return replace(base, ridges=stairs)
 
 
 def _min_distance(points: list[tuple[float, float]], x: float, y: float) -> float:

@@ -101,6 +101,20 @@ _CODAS = [
 ]
 
 
+def ridge_segmented(config, geometry, plate_model, motion):
+    """``plate_model`` with its spreading boundaries cut into ridge segments and transforms
+    (``config.plates.ridge_segment_km``; 0 returns the smooth model)."""
+    from .stages.plates import segment_divergent
+
+    base = plate_model.base()
+    seg = float(config.plates.ridge_segment_km)
+    if seg <= 0.0:
+        return base
+    fine = build_reference_grid(geometry, min(2048, 2 * config.reference_cells))
+    plate = base.plate_at(fine.x, fine.y)
+    return segment_divergent(base, motion, fine.x, fine.y, plate, config.seed, seg, fine.cell_km)
+
+
 def _key(*parts) -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -118,6 +132,8 @@ def stage_keys(config: Config, geometry: WorldGeometry, pad: int) -> dict[str, s
     # `count` / `profile` enter through the *resolved* geometry above, so an "auto"
     # count and the same explicit number describe the same world.
     plate_params = {k: v for k, v in asdict(config.plates).items() if k not in ("count", "profile")}
+    if not plate_params.get("ridge_segment_km"):
+        plate_params.pop("ridge_segment_km", None)  # smooth borders: the key of <= 1.24
     plates = _key("plates", world, plate_params)
     crust_params = asdict(config.crust)
     if config.crust.layout == "uniform":
@@ -128,9 +144,10 @@ def stage_keys(config: Config, geometry: WorldGeometry, pad: int) -> dict[str, s
     crust = _key("crust", world, crust_params)
     motion = _key("motion", plates, crust, asdict(config.motion))
     lay = geometry.layout
-    raster = _key(
-        "raster", plates, crust, lay.width, lay.height, lay.spacing_km, lay.x0, lay.y0, pad
-    )
+    raster_in = (plates, crust, lay.width, lay.height, lay.spacing_km, lay.x0, lay.y0, pad)
+    if config.plates.ridge_segment_km > 0:
+        raster_in += (motion,)  # ridge segments follow the spreading direction
+    raster = _key("raster", *raster_in)
     boundaries = _key("boundaries", raster, motion, asdict(config.boundaries))
     fields = _key("fields", boundaries, asdict(config.fields))
     return {
@@ -579,6 +596,11 @@ def generate(
     else:
         motion = old["motion"]
     cache["motion"] = motion
+    if config.plates.ridge_segment_km > 0:
+        # cached plates stay the smooth model; the segmented one is a function of it and
+        # of the motion, rebuilt here so that a partial re-run gives the same world
+        plate_model = ridge_segmented(config, geometry, plate_model, motion)
+        ref.plate = plate_model.plate_at(ref.x, ref.y)
     timed("motion", t0)
 
     # -- raster: sample the world models on the (padded) hex grid ------------

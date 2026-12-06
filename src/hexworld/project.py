@@ -311,6 +311,7 @@ TERRAIN_LAYER_SPECS: dict[str, tuple[str, str]] = {
     "fracture_zone_mask": ("bool", "older side of a ridge-piece age jump"),
     "fracture_zone_offset_ma": ("Ma", "age jump across that fracture zone"),
     "trench_m": ("m", "v4.6 trench / outer-rise relief"),
+    "forearc_lowering_m": ("m", "lowering of an overriding continent into the forearc slope"),
     "trench_axis_mask": ("bool", "axis of a deep-sea trench"),
     "outer_rise_mask": ("bool", "flexural bulge before a trench"),
     "margin_type": ("enum", "0 none, 1 passive, 2 active, 3 transform"),
