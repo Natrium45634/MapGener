@@ -1,0 +1,127 @@
+{
+ "seed": "E100x10",
+ "w": 100,
+ "h": 100,
+ "gen_s": 186.8,
+ "peak_rss_gb": 2.37,
+ "land_share": 0.605,
+ "new_model": true,
+ "all": {
+  "land_km2": 8388668,
+  "F_resolved_pct": 0.183,
+  "F_small_pct": 0.169,
+  "F_ge270_pct": 0.179,
+  "D_ge270_per1e6": 2.5,
+  "n_bodies": 23,
+  "classes": [
+   0,
+   0,
+   0,
+   2,
+   18,
+   3,
+   0
+  ]
+ },
+ "mountain": {
+  "land_km2": 1770849,
+  "F_resolved_pct": 0.394,
+  "F_small_pct": 0.405,
+  "F_ge270_pct": 0.417,
+  "D_ge270_per1e6": 5.08,
+  "n_bodies": 11,
+  "classes": [
+   0,
+   0,
+   0,
+   2,
+   7,
+   2,
+   0
+  ]
+ },
+ "lowland": {
+  "land_km2": 6617820,
+  "F_resolved_pct": 0.127,
+  "F_small_pct": 0.106,
+  "F_ge270_pct": 0.116,
+  "D_ge270_per1e6": 1.81,
+  "n_bodies": 12,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   11,
+   1,
+   0
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 3332466,
+   "F_resolved_pct": 0.404,
+   "F_small_pct": 0.336,
+   "F_ge270_pct": 0.394,
+   "D_ge270_per1e6": 5.1,
+   "n_bodies": 19,
+   "classes": [
+    0,
+    0,
+    0,
+    2,
+    14,
+    3,
+    0
+   ]
+  },
+  "27-50": {
+   "land_km2": 5056203,
+   "F_resolved_pct": 0.038,
+   "F_small_pct": 0.058,
+   "F_ge270_pct": 0.038,
+   "D_ge270_per1e6": 0.79,
+   "n_bodies": 4,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0
+   ]
+  },
+  "50-66": null,
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "same_level_neighbours_with_two_ids": 0
+ },
+ "inventory": {
+  "resolved_bodies": 23,
+  "lake_hex_bodies": 8,
+  "resolved_area_km2": 15375.9,
+  "small_lake_area_km2": 14153.0,
+  "seasonal_pan_area_km2": 5370.1,
+  "lake_share_of_land_total": 0.00416,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 4,
+  "glacial_trough": 12,
+  "cirque": 0,
+  "moraine": 1,
+  "tectonic": 0,
+  "volcanic": 2,
+  "endorheic": 3,
+  "fluvial": 0,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 1
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "seed": "E100x01",
+ "w": 100,
+ "h": 100,
+ "gen_s": 256.3,
+ "peak_rss_gb": 2.39,
+ "land_share": 0.904,
+ "new_model": true,
+ "all": {
+  "land_km2": 12527577,
+  "F_resolved_pct": 0.024,
+  "F_small_pct": 0.072,
+  "F_ge270_pct": 0.022,
+  "D_ge270_per1e6": 0.32,
+  "n_bodies": 5,
+  "classes": [
+   0,
+   0,
+   0,
+   1,
+   3,
+   1,
+   0
+  ]
+ },
+ "mountain": {
+  "land_km2": 1439681,
+  "F_resolved_pct": 0.11,
+  "F_small_pct": 0.456,
+  "F_ge270_pct": 0.096,
+  "D_ge270_per1e6": 2.08,
+  "n_bodies": 4,
+  "classes": [
+   0,
+   0,
+   0,
+   1,
+   3,
+   0,
+   0
+  ]
+ },
+ "lowland": {
+  "land_km2": 11087896,
+  "F_resolved_pct": 0.012,
+  "F_small_pct": 0.023,
+  "F_ge270_pct": 0.012,
+  "D_ge270_per1e6": 0.09,
+  "n_bodies": 1,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 4881612,
+   "F_resolved_pct": 0.023,
+   "F_small_pct": 0.167,
+   "F_ge270_pct": 0.019,
+   "D_ge270_per1e6": 0.41,
+   "n_bodies": 3,
+   "classes": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    0,
+    0
+   ]
+  },
+  "27-50": {
+   "land_km2": 7645965,
+   "F_resolved_pct": 0.024,
+   "F_small_pct": 0.012,
+   "F_ge270_pct": 0.024,
+   "D_ge270_per1e6": 0.26,
+   "n_bodies": 2,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  "50-66": null,
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "components_with_several_ids": 0
+ },
+ "inventory": {
+  "resolved_bodies": 5,
+  "lake_hex_bodies": 1,
+  "resolved_area_km2": 2976.1,
+  "small_lake_area_km2": 9077.6,
+  "seasonal_pan_area_km2": 7004.2,
+  "lake_share_of_land_total": 0.00152,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 0,
+  "glacial_trough": 3,
+  "cirque": 0,
+  "moraine": 0,
+  "tectonic": 0,
+  "volcanic": 0,
+  "endorheic": 2,
+  "fluvial": 0,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 0
+ }
+}

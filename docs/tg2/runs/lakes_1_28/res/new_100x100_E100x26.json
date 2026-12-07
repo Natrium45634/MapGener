@@ -1,0 +1,127 @@
+{
+ "seed": "E100x26",
+ "w": 100,
+ "h": 100,
+ "gen_s": 235.3,
+ "peak_rss_gb": 2.87,
+ "land_share": 0.341,
+ "new_model": true,
+ "all": {
+  "land_km2": 4719492,
+  "F_resolved_pct": 0.151,
+  "F_small_pct": 0.144,
+  "F_ge270_pct": 0.149,
+  "D_ge270_per1e6": 0.85,
+  "n_bodies": 5,
+  "classes": [
+   0,
+   0,
+   0,
+   1,
+   2,
+   2,
+   0
+  ]
+ },
+ "mountain": {
+  "land_km2": 1302502,
+  "F_resolved_pct": 0.357,
+  "F_small_pct": 0.248,
+  "F_ge270_pct": 0.427,
+  "D_ge270_per1e6": 2.3,
+  "n_bodies": 3,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   1,
+   0
+  ]
+ },
+ "lowland": {
+  "land_km2": 3416990,
+  "F_resolved_pct": 0.073,
+  "F_small_pct": 0.105,
+  "F_ge270_pct": 0.042,
+  "D_ge270_per1e6": 0.29,
+  "n_bodies": 2,
+  "classes": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 2751882,
+   "F_resolved_pct": 0.207,
+   "F_small_pct": 0.134,
+   "F_ge270_pct": 0.202,
+   "D_ge270_per1e6": 1.09,
+   "n_bodies": 4,
+   "classes": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    1,
+    0
+   ]
+  },
+  "27-50": {
+   "land_km2": 1967610,
+   "F_resolved_pct": 0.074,
+   "F_small_pct": 0.158,
+   "F_ge270_pct": 0.074,
+   "D_ge270_per1e6": 0.51,
+   "n_bodies": 1,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  "50-66": null,
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "components_with_several_ids": 0
+ },
+ "inventory": {
+  "resolved_bodies": 5,
+  "lake_hex_bodies": 4,
+  "resolved_area_km2": 7148.2,
+  "small_lake_area_km2": 6809.1,
+  "seasonal_pan_area_km2": 554.3,
+  "lake_share_of_land_total": 0.00307,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 0,
+  "glacial_trough": 4,
+  "cirque": 0,
+  "moraine": 1,
+  "tectonic": 0,
+  "volcanic": 0,
+  "endorheic": 0,
+  "fluvial": 0,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 0
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "seed": "E100x11",
+ "w": 100,
+ "h": 100,
+ "gen_s": 184.2,
+ "peak_rss_gb": 2.54,
+ "land_share": 0.317,
+ "new_model": true,
+ "all": {
+  "land_km2": 4396638,
+  "F_resolved_pct": 0.173,
+  "F_small_pct": 0.095,
+  "F_ge270_pct": 0.173,
+  "D_ge270_per1e6": 1.36,
+  "n_bodies": 6,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   4,
+   2,
+   0
+  ]
+ },
+ "mountain": {
+  "land_km2": 113623,
+  "F_resolved_pct": 0.0,
+  "F_small_pct": 0.578,
+  "F_ge270_pct": 0.0,
+  "D_ge270_per1e6": 0.0,
+  "n_bodies": 0,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lowland": {
+  "land_km2": 4283015,
+  "F_resolved_pct": 0.178,
+  "F_small_pct": 0.083,
+  "F_ge270_pct": 0.178,
+  "D_ge270_per1e6": 1.4,
+  "n_bodies": 6,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   4,
+   2,
+   0
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 1565774,
+   "F_resolved_pct": 0.047,
+   "F_small_pct": 0.022,
+   "F_ge270_pct": 0.047,
+   "D_ge270_per1e6": 1.28,
+   "n_bodies": 2,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0
+   ]
+  },
+  "27-50": {
+   "land_km2": 2830864,
+   "F_resolved_pct": 0.243,
+   "F_small_pct": 0.136,
+   "F_ge270_pct": 0.243,
+   "D_ge270_per1e6": 1.41,
+   "n_bodies": 4,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    0
+   ]
+  },
+  "50-66": null,
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "same_level_neighbours_with_two_ids": 0,
+  "edge_lake_bodies": 0,
+  "edge_lake_area_share": 0.0
+ },
+ "inventory": {
+  "resolved_bodies": 6,
+  "lake_hex_bodies": 4,
+  "resolved_area_km2": 7625.3,
+  "small_lake_area_km2": 4196.4,
+  "seasonal_pan_area_km2": 1717.8,
+  "lake_share_of_land_total": 0.00308,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 0,
+  "glacial_trough": 2,
+  "cirque": 0,
+  "moraine": 0,
+  "tectonic": 2,
+  "volcanic": 0,
+  "endorheic": 0,
+  "fluvial": 2,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 0
+ }
+}

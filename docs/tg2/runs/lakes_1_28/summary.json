@@ -1,0 +1,1355 @@
+{
+ "earth": {
+  "0-27": {
+   "F_all": 0.61,
+   "F_ge270": 0.43,
+   "D_ge270": 1.44,
+   "F_small": 0.129
+  },
+  "27-50": {
+   "F_all": 2.5,
+   "F_ge270": 1.96,
+   "D_ge270": 3.88,
+   "F_small": 0.379
+  },
+  "50-66": {
+   "F_all": 4.02,
+   "F_ge270": 1.36,
+   "D_ge270": 9.11,
+   "F_small": 2.13
+  },
+  "66-90": {
+   "F_all": 3.96,
+   "F_ge270": 0.38,
+   "D_ge270": 5.84,
+   "F_small": 3.12
+  }
+ },
+ "groups": {
+  "new 100x100": {
+   "n": 30,
+   "gen_s_mean": 209.4,
+   "peak_rss_gb_max": 2.91,
+   "bands": {
+    "all": {
+     "worlds": 29,
+     "land_Mkm2": 134.45,
+     "F_resolved": 1.236,
+     "F_small": 0.135,
+     "F_all": 1.371,
+     "F_all_ci90": [
+      0.567,
+      2.449
+     ],
+     "F_ge270": 1.232,
+     "D_ge270": 1.55,
+     "med_F_resolved": 0.196,
+     "med_F_ge270": 0.192,
+     "med_D_ge270": 1.02,
+     "share_worlds_without_lakes": 0.07
+    },
+    "0-27": {
+     "worlds": 28,
+     "land_Mkm2": 53.98,
+     "F_resolved": 0.608,
+     "F_small": 0.101,
+     "F_all": 0.708,
+     "F_all_ci90": [
+      0.213,
+      1.406
+     ],
+     "F_ge270": 0.604,
+     "D_ge270": 1.06,
+     "med_F_resolved": 0.083,
+     "med_F_ge270": 0.062,
+     "med_D_ge270": 0.76,
+     "share_worlds_without_lakes": 0.18
+    },
+    "27-50": {
+     "worlds": 27,
+     "land_Mkm2": 80.47,
+     "F_resolved": 1.658,
+     "F_small": 0.158,
+     "F_all": 1.816,
+     "F_all_ci90": [
+      0.536,
+      3.437
+     ],
+     "F_ge270": 1.654,
+     "D_ge270": 1.88,
+     "med_F_resolved": 0.243,
+     "med_F_ge270": 0.243,
+     "med_D_ge270": 1.37,
+     "share_worlds_without_lakes": 0.16
+    },
+    "50-66": null,
+    "66-90": null,
+    "mountain": {
+     "worlds": 23,
+     "land_Mkm2": 16.02,
+     "F_resolved": 0.3,
+     "F_small": 0.587,
+     "F_all": 0.887,
+     "F_all_ci90": [
+      0.568,
+      1.274
+     ],
+     "F_ge270": 0.284,
+     "D_ge270": 2.56,
+     "med_F_resolved": 0.175,
+     "med_F_ge270": 0.177,
+     "med_D_ge270": 2.24,
+     "share_worlds_without_lakes": 0.21
+    },
+    "lowland": {
+     "worlds": 29,
+     "land_Mkm2": 118.43,
+     "F_resolved": 1.363,
+     "F_small": 0.074,
+     "F_all": 1.437,
+     "F_all_ci90": [
+      0.513,
+      2.669
+     ],
+     "F_ge270": 1.361,
+     "D_ge270": 1.41,
+     "med_F_resolved": 0.202,
+     "med_F_ge270": 0.215,
+     "med_D_ge270": 1.45,
+     "share_worlds_without_lakes": 0.04
+    }
+   },
+   "cal": {
+    "all": {
+     "worlds": 15,
+     "land_Mkm2": 90.32,
+     "F_resolved": 1.531,
+     "F_small": 0.15,
+     "F_all": 1.681,
+     "F_all_ci90": [
+      0.568,
+      3.14
+     ],
+     "F_ge270": 1.527,
+     "D_ge270": 1.83,
+     "med_F_resolved": 0.314,
+     "med_F_ge270": 0.313,
+     "med_D_ge270": 1.8,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 15,
+     "land_Mkm2": 38.23,
+     "F_resolved": 0.31,
+     "F_small": 0.1,
+     "F_all": 0.41,
+     "F_all_ci90": [
+      0.177,
+      0.699
+     ],
+     "F_ge270": 0.306,
+     "D_ge270": 1.13,
+     "med_F_resolved": 0.144,
+     "med_F_ge270": 0.142,
+     "med_D_ge270": 0.805,
+     "share_worlds_without_lakes": 0.14
+    },
+    "27-50": {
+     "worlds": 15,
+     "land_Mkm2": 52.09,
+     "F_resolved": 2.426,
+     "F_small": 0.187,
+     "F_all": 2.614,
+     "F_all_ci90": [
+      0.673,
+      5.093
+     ],
+     "F_ge270": 2.423,
+     "D_ge270": 2.34,
+     "med_F_resolved": 0.448,
+     "med_F_ge270": 0.448,
+     "med_D_ge270": 1.75,
+     "share_worlds_without_lakes": 0.13
+    },
+    "50-66": null,
+    "66-90": null,
+    "mountain": {
+     "worlds": 13,
+     "land_Mkm2": 10.03,
+     "F_resolved": 0.361,
+     "F_small": 0.697,
+     "F_all": 1.057,
+     "F_all_ci90": [
+      0.566,
+      1.599
+     ],
+     "F_ge270": 0.375,
+     "D_ge270": 3.09,
+     "med_F_resolved": 0.262,
+     "med_F_ge270": 0.215,
+     "med_D_ge270": 2.91,
+     "share_worlds_without_lakes": 0.12
+    },
+    "lowland": {
+     "worlds": 15,
+     "land_Mkm2": 80.3,
+     "F_resolved": 1.677,
+     "F_small": 0.082,
+     "F_all": 1.759,
+     "F_all_ci90": [
+      0.486,
+      3.403
+     ],
+     "F_ge270": 1.671,
+     "D_ge270": 1.67,
+     "med_F_resolved": 0.308,
+     "med_F_ge270": 0.306,
+     "med_D_ge270": 1.7,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "hold": {
+    "all": {
+     "worlds": 14,
+     "land_Mkm2": 44.13,
+     "F_resolved": 0.633,
+     "F_small": 0.103,
+     "F_all": 0.737,
+     "F_all_ci90": [
+      0.18,
+      1.749
+     ],
+     "F_ge270": 0.629,
+     "D_ge270": 0.98,
+     "med_F_resolved": 0.077,
+     "med_F_ge270": 0.05,
+     "med_D_ge270": 0.685,
+     "share_worlds_without_lakes": 0.17
+    },
+    "0-27": {
+     "worlds": 13,
+     "land_Mkm2": 15.75,
+     "F_resolved": 1.33,
+     "F_small": 0.103,
+     "F_all": 1.432,
+     "F_all_ci90": [
+      0.1,
+      3.951
+     ],
+     "F_ge270": 1.326,
+     "D_ge270": 0.89,
+     "med_F_resolved": 0.033,
+     "med_F_ge270": 0.03,
+     "med_D_ge270": 0.565,
+     "share_worlds_without_lakes": 0.25
+    },
+    "27-50": {
+     "worlds": 12,
+     "land_Mkm2": 28.38,
+     "F_resolved": 0.247,
+     "F_small": 0.104,
+     "F_all": 0.351,
+     "F_all_ci90": [
+      0.151,
+      0.583
+     ],
+     "F_ge270": 0.242,
+     "D_ge270": 1.02,
+     "med_F_resolved": 0.171,
+     "med_F_ge270": 0.149,
+     "med_D_ge270": 0.745,
+     "share_worlds_without_lakes": 0.2
+    },
+    "50-66": null,
+    "66-90": null,
+    "mountain": {
+     "worlds": 10,
+     "land_Mkm2": 6.0,
+     "F_resolved": 0.198,
+     "F_small": 0.403,
+     "F_all": 0.602,
+     "F_all_ci90": [
+      0.46,
+      0.754
+     ],
+     "F_ge270": 0.132,
+     "D_ge270": 1.67,
+     "med_F_resolved": 0.12,
+     "med_F_ge270": 0.071,
+     "med_D_ge270": 1.46,
+     "share_worlds_without_lakes": 0.33
+    },
+    "lowland": {
+     "worlds": 14,
+     "land_Mkm2": 38.14,
+     "F_resolved": 0.701,
+     "F_small": 0.057,
+     "F_all": 0.758,
+     "F_all_ci90": [
+      0.109,
+      2.002
+     ],
+     "F_ge270": 0.707,
+     "D_ge270": 0.86,
+     "med_F_resolved": 0.099,
+     "med_F_ge270": 0.088,
+     "med_D_ge270": 0.69,
+     "share_worlds_without_lakes": 0.09
+    }
+   },
+   "artifacts": {
+    "zero_depth_lake_hexes": 0,
+    "lake_on_ocean": 0,
+    "duplicate_body_ids": 0,
+    "routing_or_volume_violations": 0,
+    "components_with_several_ids": 3
+   },
+   "body_classes_<1,1-10,10-100,100-270,270-1e3,1e3-1e4,>1e4": [
+    0,
+    0,
+    0,
+    28,
+    109,
+    89,
+    10
+   ],
+   "origins": {
+    "glacial_scour": 8,
+    "glacial_trough": 113,
+    "cirque": 0,
+    "moraine": 2,
+    "tectonic": 64,
+    "volcanic": 13,
+    "endorheic": 19,
+    "fluvial": 24,
+    "thermokarst": 0,
+    "seasonal_pan": 0,
+    "other": 5
+   }
+  },
+  "new 360x240": {
+   "n": 12,
+   "gen_s_mean": 340.3,
+   "peak_rss_gb_max": 2.61,
+   "bands": {
+    "all": {
+     "worlds": 12,
+     "land_Mkm2": 444.48,
+     "F_resolved": 0.596,
+     "F_small": 0.221,
+     "F_all": 0.816,
+     "F_all_ci90": [
+      0.67,
+      1.0
+     ],
+     "F_ge270": 0.594,
+     "D_ge270": 1.24,
+     "med_F_resolved": 0.69,
+     "med_F_ge270": 0.689,
+     "med_D_ge270": 1.035,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 12,
+     "land_Mkm2": 181.98,
+     "F_resolved": 0.523,
+     "F_small": 0.08,
+     "F_all": 0.603,
+     "F_all_ci90": [
+      0.405,
+      0.857
+     ],
+     "F_ge270": 0.522,
+     "D_ge270": 0.87,
+     "med_F_resolved": 0.33,
+     "med_F_ge270": 0.329,
+     "med_D_ge270": 0.68,
+     "share_worlds_without_lakes": 0.17
+    },
+    "27-50": {
+     "worlds": 12,
+     "land_Mkm2": 217.61,
+     "F_resolved": 0.552,
+     "F_small": 0.16,
+     "F_all": 0.713,
+     "F_all_ci90": [
+      0.475,
+      1.066
+     ],
+     "F_ge270": 0.446,
+     "D_ge270": 1.08,
+     "med_F_resolved": 0.492,
+     "med_F_ge270": 0.491,
+     "med_D_ge270": 0.905,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 12,
+     "land_Mkm2": 44.89,
+     "F_resolved": 1.1,
+     "F_small": 1.085,
+     "F_all": 2.184,
+     "F_all_ci90": [
+      1.714,
+      2.963
+     ],
+     "F_ge270": 1.602,
+     "D_ge270": 3.52,
+     "med_F_resolved": 0.99,
+     "med_F_ge270": 1.36,
+     "med_D_ge270": 3.3,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 12,
+     "land_Mkm2": 25.64,
+     "F_resolved": 0.152,
+     "F_small": 0.614,
+     "F_all": 0.766,
+     "F_all_ci90": [
+      0.591,
+      0.972
+     ],
+     "F_ge270": 0.146,
+     "D_ge270": 1.79,
+     "med_F_resolved": 0.14,
+     "med_F_ge270": 0.115,
+     "med_D_ge270": 1.37,
+     "share_worlds_without_lakes": 0.0
+    },
+    "lowland": {
+     "worlds": 12,
+     "land_Mkm2": 418.83,
+     "F_resolved": 0.623,
+     "F_small": 0.197,
+     "F_all": 0.819,
+     "F_all_ci90": [
+      0.667,
+      1.012
+     ],
+     "F_ge270": 0.622,
+     "D_ge270": 1.21,
+     "med_F_resolved": 0.746,
+     "med_F_ge270": 0.745,
+     "med_D_ge270": 1.005,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "cal": {
+    "all": {
+     "worlds": 6,
+     "land_Mkm2": 216.26,
+     "F_resolved": 0.674,
+     "F_small": 0.211,
+     "F_all": 0.885,
+     "F_all_ci90": [
+      0.729,
+      1.089
+     ],
+     "F_ge270": 0.673,
+     "D_ge270": 1.2,
+     "med_F_resolved": 0.833,
+     "med_F_ge270": 0.832,
+     "med_D_ge270": 1.095,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 6,
+     "land_Mkm2": 91.39,
+     "F_resolved": 0.752,
+     "F_small": 0.086,
+     "F_all": 0.838,
+     "F_all_ci90": [
+      0.491,
+      1.314
+     ],
+     "F_ge270": 0.751,
+     "D_ge270": 0.91,
+     "med_F_resolved": 0.461,
+     "med_F_ge270": 0.46,
+     "med_D_ge270": 0.89,
+     "share_worlds_without_lakes": 0.17
+    },
+    "27-50": {
+     "worlds": 6,
+     "land_Mkm2": 104.11,
+     "F_resolved": 0.605,
+     "F_small": 0.173,
+     "F_all": 0.777,
+     "F_all_ci90": [
+      0.558,
+      1.16
+     ],
+     "F_ge270": 0.601,
+     "D_ge270": 1.05,
+     "med_F_resolved": 0.492,
+     "med_F_ge270": 0.491,
+     "med_D_ge270": 0.905,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 6,
+     "land_Mkm2": 20.76,
+     "F_resolved": 0.675,
+     "F_small": 0.957,
+     "F_all": 1.632,
+     "F_all_ci90": [
+      1.107,
+      2.616
+     ],
+     "F_ge270": 0.685,
+     "D_ge270": 3.28,
+     "med_F_resolved": 0.755,
+     "med_F_ge270": 0.755,
+     "med_D_ge270": 3.3,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 6,
+     "land_Mkm2": 11.72,
+     "F_resolved": 0.125,
+     "F_small": 0.831,
+     "F_all": 0.956,
+     "F_all_ci90": [
+      0.7,
+      1.141
+     ],
+     "F_ge270": 0.105,
+     "D_ge270": 1.45,
+     "med_F_resolved": 0.13,
+     "med_F_ge270": 0.106,
+     "med_D_ge270": 1.41,
+     "share_worlds_without_lakes": 0.0
+    },
+    "lowland": {
+     "worlds": 6,
+     "land_Mkm2": 204.54,
+     "F_resolved": 0.705,
+     "F_small": 0.176,
+     "F_all": 0.881,
+     "F_all_ci90": [
+      0.715,
+      1.102
+     ],
+     "F_ge270": 0.705,
+     "D_ge270": 1.19,
+     "med_F_resolved": 0.867,
+     "med_F_ge270": 0.867,
+     "med_D_ge270": 1.06,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "hold": {
+    "all": {
+     "worlds": 6,
+     "land_Mkm2": 228.22,
+     "F_resolved": 0.522,
+     "F_small": 0.229,
+     "F_all": 0.751,
+     "F_all_ci90": [
+      0.535,
+      1.058
+     ],
+     "F_ge270": 0.519,
+     "D_ge270": 1.28,
+     "med_F_resolved": 0.49,
+     "med_F_ge270": 0.489,
+     "med_D_ge270": 1.0,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 6,
+     "land_Mkm2": 90.6,
+     "F_resolved": 0.293,
+     "F_small": 0.073,
+     "F_all": 0.366,
+     "F_all_ci90": [
+      0.284,
+      0.434
+     ],
+     "F_ge270": 0.291,
+     "D_ge270": 0.84,
+     "med_F_resolved": 0.302,
+     "med_F_ge270": 0.299,
+     "med_D_ge270": 0.42,
+     "share_worlds_without_lakes": 0.17
+    },
+    "27-50": {
+     "worlds": 6,
+     "land_Mkm2": 113.5,
+     "F_resolved": 0.504,
+     "F_small": 0.149,
+     "F_all": 0.653,
+     "F_all_ci90": [
+      0.303,
+      1.355
+     ],
+     "F_ge270": 0.304,
+     "D_ge270": 1.1,
+     "med_F_resolved": 0.406,
+     "med_F_ge270": 0.4,
+     "med_D_ge270": 0.915,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 6,
+     "land_Mkm2": 24.12,
+     "F_resolved": 1.465,
+     "F_small": 1.194,
+     "F_all": 2.66,
+     "F_all_ci90": [
+      2.111,
+      3.968
+     ],
+     "F_ge270": 2.392,
+     "D_ge270": 3.73,
+     "med_F_resolved": 1.704,
+     "med_F_ge270": 2.029,
+     "med_D_ge270": 3.89,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 6,
+     "land_Mkm2": 13.93,
+     "F_resolved": 0.176,
+     "F_small": 0.431,
+     "F_all": 0.607,
+     "F_all_ci90": [
+      0.407,
+      0.878
+     ],
+     "F_ge270": 0.18,
+     "D_ge270": 2.08,
+     "med_F_resolved": 0.151,
+     "med_F_ge270": 0.132,
+     "med_D_ge270": 1.33,
+     "share_worlds_without_lakes": 0.0
+    },
+    "lowland": {
+     "worlds": 6,
+     "land_Mkm2": 214.29,
+     "F_resolved": 0.544,
+     "F_small": 0.216,
+     "F_all": 0.76,
+     "F_all_ci90": [
+      0.54,
+      1.095
+     ],
+     "F_ge270": 0.542,
+     "D_ge270": 1.22,
+     "med_F_resolved": 0.527,
+     "med_F_ge270": 0.524,
+     "med_D_ge270": 0.945,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "artifacts": {
+    "zero_depth_lake_hexes": 0,
+    "lake_on_ocean": 0,
+    "duplicate_body_ids": 0,
+    "routing_or_volume_violations": 0,
+    "components_with_several_ids": 0,
+    "same_level_neighbours_with_two_ids": 0
+   },
+   "body_classes_<1,1-10,10-100,100-270,270-1e3,1e3-1e4,>1e4": [
+    0,
+    0,
+    0,
+    35,
+    271,
+    245,
+    35
+   ],
+   "origins": {
+    "glacial_scour": 82,
+    "glacial_trough": 246,
+    "cirque": 0,
+    "moraine": 16,
+    "tectonic": 138,
+    "volcanic": 13,
+    "endorheic": 36,
+    "fluvial": 65,
+    "thermokarst": 0,
+    "seasonal_pan": 0,
+    "other": 12
+   }
+  },
+  "new 500x300": {
+   "n": 5,
+   "gen_s_mean": 421.3,
+   "peak_rss_gb_max": 2.42,
+   "bands": {
+    "all": {
+     "worlds": 5,
+     "land_Mkm2": 175.78,
+     "F_resolved": 0.529,
+     "F_small": 0.233,
+     "F_all": 0.762,
+     "F_all_ci90": [
+      0.56,
+      0.886
+     ],
+     "F_ge270": 0.524,
+     "D_ge270": 1.76,
+     "med_F_resolved": 0.579,
+     "med_F_ge270": 0.574,
+     "med_D_ge270": 1.57,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 5,
+     "land_Mkm2": 95.98,
+     "F_resolved": 0.354,
+     "F_small": 0.163,
+     "F_all": 0.517,
+     "F_all_ci90": [
+      0.418,
+      0.667
+     ],
+     "F_ge270": 0.348,
+     "D_ge270": 1.4,
+     "med_F_resolved": 0.295,
+     "med_F_ge270": 0.288,
+     "med_D_ge270": 1.46,
+     "share_worlds_without_lakes": 0.0
+    },
+    "27-50": {
+     "worlds": 5,
+     "land_Mkm2": 67.74,
+     "F_resolved": 0.328,
+     "F_small": 0.191,
+     "F_all": 0.519,
+     "F_all_ci90": [
+      0.4,
+      0.581
+     ],
+     "F_ge270": 0.304,
+     "D_ge270": 1.55,
+     "med_F_resolved": 0.206,
+     "med_F_ge270": 0.206,
+     "med_D_ge270": 1.58,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 5,
+     "land_Mkm2": 12.06,
+     "F_resolved": 3.046,
+     "F_small": 1.022,
+     "F_all": 4.069,
+     "F_all_ci90": [
+      0.888,
+      6.962
+     ],
+     "F_ge270": 3.165,
+     "D_ge270": 5.8,
+     "med_F_resolved": 3.926,
+     "med_F_ge270": 3.995,
+     "med_D_ge270": 6.41,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 5,
+     "land_Mkm2": 21.11,
+     "F_resolved": 0.218,
+     "F_small": 0.564,
+     "F_all": 0.782,
+     "F_all_ci90": [
+      0.687,
+      0.849
+     ],
+     "F_ge270": 0.188,
+     "D_ge270": 2.46,
+     "med_F_resolved": 0.198,
+     "med_F_ge270": 0.175,
+     "med_D_ge270": 1.82,
+     "share_worlds_without_lakes": 0.2
+    },
+    "lowland": {
+     "worlds": 5,
+     "land_Mkm2": 154.67,
+     "F_resolved": 0.572,
+     "F_small": 0.187,
+     "F_all": 0.759,
+     "F_all_ci90": [
+      0.507,
+      0.901
+     ],
+     "F_ge270": 0.57,
+     "D_ge270": 1.66,
+     "med_F_resolved": 0.61,
+     "med_F_ge270": 0.612,
+     "med_D_ge270": 1.49,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "cal": {
+    "all": {
+     "worlds": 3,
+     "land_Mkm2": 91.66,
+     "F_resolved": 0.497,
+     "F_small": 0.213,
+     "F_all": 0.711,
+     "F_all_ci90": [
+      0.51,
+      0.799
+     ],
+     "F_ge270": 0.491,
+     "D_ge270": 1.59,
+     "med_F_resolved": 0.579,
+     "med_F_ge270": 0.574,
+     "med_D_ge270": 1.57,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 3,
+     "land_Mkm2": 65.76,
+     "F_resolved": 0.34,
+     "F_small": 0.156,
+     "F_all": 0.496,
+     "F_all_ci90": [
+      0.421,
+      0.658
+     ],
+     "F_ge270": 0.332,
+     "D_ge270": 1.35,
+     "med_F_resolved": 0.295,
+     "med_F_ge270": 0.288,
+     "med_D_ge270": 1.0,
+     "share_worlds_without_lakes": 0.0
+    },
+    "27-50": {
+     "worlds": 3,
+     "land_Mkm2": 22.58,
+     "F_resolved": 0.189,
+     "F_small": 0.236,
+     "F_all": 0.425,
+     "F_all_ci90": [
+      0.326,
+      0.438
+     ],
+     "F_ge270": 0.193,
+     "D_ge270": 1.42,
+     "med_F_resolved": 0.126,
+     "med_F_ge270": 0.126,
+     "med_D_ge270": 0.98,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 3,
+     "land_Mkm2": 3.33,
+     "F_resolved": 5.706,
+     "F_small": 1.19,
+     "F_all": 6.896,
+     "F_all_ci90": [
+      0.779,
+      6.993
+     ],
+     "F_ge270": 5.663,
+     "D_ge270": 7.51,
+     "med_F_resolved": 5.817,
+     "med_F_ge270": 5.774,
+     "med_D_ge270": 7.66,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 3,
+     "land_Mkm2": 11.68,
+     "F_resolved": 0.266,
+     "F_small": 0.587,
+     "F_all": 0.853,
+     "F_all_ci90": [
+      0.801,
+      0.87
+     ],
+     "F_ge270": 0.203,
+     "D_ge270": 2.99,
+     "med_F_resolved": 0.249,
+     "med_F_ge270": 0.175,
+     "med_D_ge270": 2.4,
+     "share_worlds_without_lakes": 0.33
+    },
+    "lowland": {
+     "worlds": 3,
+     "land_Mkm2": 79.98,
+     "F_resolved": 0.531,
+     "F_small": 0.159,
+     "F_all": 0.69,
+     "F_all_ci90": [
+      0.405,
+      0.796
+     ],
+     "F_ge270": 0.533,
+     "D_ge270": 1.39,
+     "med_F_resolved": 0.61,
+     "med_F_ge270": 0.612,
+     "med_D_ge270": 1.49,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "hold": {
+    "all": {
+     "worlds": 2,
+     "land_Mkm2": 84.12,
+     "F_resolved": 0.564,
+     "F_small": 0.254,
+     "F_all": 0.817,
+     "F_all_ci90": [
+      0.559,
+      0.992
+     ],
+     "F_ge270": 0.561,
+     "D_ge270": 1.94,
+     "med_F_resolved": 0.534,
+     "med_F_ge270": 0.531,
+     "med_D_ge270": 1.865,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 2,
+     "land_Mkm2": 30.22,
+     "F_resolved": 0.386,
+     "F_small": 0.177,
+     "F_all": 0.563,
+     "F_all_ci90": [
+      0.343,
+      0.606
+     ],
+     "F_ge270": 0.384,
+     "D_ge270": 1.48,
+     "med_F_resolved": 0.273,
+     "med_F_ge270": 0.271,
+     "med_D_ge270": 1.535,
+     "share_worlds_without_lakes": 0.0
+    },
+    "27-50": {
+     "worlds": 2,
+     "land_Mkm2": 45.16,
+     "F_resolved": 0.398,
+     "F_small": 0.169,
+     "F_all": 0.566,
+     "F_all_ci90": [
+      0.422,
+      0.601
+     ],
+     "F_ge270": 0.359,
+     "D_ge270": 1.62,
+     "med_F_resolved": 0.324,
+     "med_F_ge270": 0.298,
+     "med_D_ge270": 1.615,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 2,
+     "land_Mkm2": 8.73,
+     "F_resolved": 2.033,
+     "F_small": 0.958,
+     "F_all": 2.991,
+     "F_all_ci90": [
+      1.118,
+      2.994
+     ],
+     "F_ge270": 2.213,
+     "D_ge270": 5.15,
+     "med_F_resolved": 2.036,
+     "med_F_ge270": 2.216,
+     "med_D_ge270": 5.16,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 2,
+     "land_Mkm2": 9.43,
+     "F_resolved": 0.157,
+     "F_small": 0.536,
+     "F_all": 0.694,
+     "F_all_ci90": [
+      0.688,
+      0.702
+     ],
+     "F_ge270": 0.168,
+     "D_ge270": 1.8,
+     "med_F_resolved": 0.148,
+     "med_F_ge270": 0.154,
+     "med_D_ge270": 1.805,
+     "share_worlds_without_lakes": 0.0
+    },
+    "lowland": {
+     "worlds": 2,
+     "land_Mkm2": 74.69,
+     "F_resolved": 0.615,
+     "F_small": 0.218,
+     "F_all": 0.833,
+     "F_all_ci90": [
+      0.534,
+      1.016
+     ],
+     "F_ge270": 0.61,
+     "D_ge270": 1.95,
+     "med_F_resolved": 0.577,
+     "med_F_ge270": 0.571,
+     "med_D_ge270": 1.855,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "artifacts": {
+    "zero_depth_lake_hexes": 0,
+    "lake_on_ocean": 0,
+    "duplicate_body_ids": 0,
+    "routing_or_volume_violations": 0,
+    "same_level_neighbours_with_two_ids": 0
+   },
+   "body_classes_<1,1-10,10-100,100-270,270-1e3,1e3-1e4,>1e4": [
+    0,
+    0,
+    0,
+    43,
+    162,
+    133,
+    14
+   ],
+   "origins": {
+    "glacial_scour": 32,
+    "glacial_trough": 202,
+    "cirque": 0,
+    "moraine": 12,
+    "tectonic": 45,
+    "volcanic": 13,
+    "endorheic": 16,
+    "fluvial": 30,
+    "thermokarst": 0,
+    "seasonal_pan": 0,
+    "other": 5
+   }
+  },
+  "old 100x100": {
+   "n": 30,
+   "gen_s_mean": 210.2,
+   "peak_rss_gb_max": 2.92,
+   "bands": {
+    "all": {
+     "worlds": 29,
+     "land_Mkm2": 134.45,
+     "F_resolved": 1.326,
+     "F_small": 0.0,
+     "F_all": 1.326,
+     "F_all_ci90": [
+      0.838,
+      1.974
+     ],
+     "F_ge270": 1.326,
+     "D_ge270": 1.47,
+     "med_F_resolved": 0.369,
+     "med_F_ge270": 0.369,
+     "med_D_ge270": 0.96,
+     "share_worlds_without_lakes": 0.22
+    },
+    "0-27": {
+     "worlds": 28,
+     "land_Mkm2": 53.98,
+     "F_resolved": 1.365,
+     "F_small": 0.0,
+     "F_all": 1.365,
+     "F_all_ci90": [
+      0.581,
+      2.416
+     ],
+     "F_ge270": 1.365,
+     "D_ge270": 1.11,
+     "med_F_resolved": 0.35,
+     "med_F_ge270": 0.35,
+     "med_D_ge270": 0.765,
+     "share_worlds_without_lakes": 0.23
+    },
+    "27-50": {
+     "worlds": 27,
+     "land_Mkm2": 80.47,
+     "F_resolved": 1.3,
+     "F_small": 0.0,
+     "F_all": 1.3,
+     "F_all_ci90": [
+      0.729,
+      2.084
+     ],
+     "F_ge270": 1.3,
+     "D_ge270": 1.72,
+     "med_F_resolved": 0.43,
+     "med_F_ge270": 0.43,
+     "med_D_ge270": 0.91,
+     "share_worlds_without_lakes": 0.28
+    },
+    "50-66": null,
+    "66-90": null,
+    "mountain": {
+     "worlds": 23,
+     "land_Mkm2": 16.0,
+     "F_resolved": 1.428,
+     "F_small": 0.0,
+     "F_all": 1.428,
+     "F_all_ci90": [
+      0.371,
+      2.893
+     ],
+     "F_ge270": 1.368,
+     "D_ge270": 1.81,
+     "med_F_resolved": 0.435,
+     "med_F_ge270": 0.187,
+     "med_D_ge270": 1.1,
+     "share_worlds_without_lakes": 0.29
+    },
+    "lowland": {
+     "worlds": 29,
+     "land_Mkm2": 118.45,
+     "F_resolved": 1.313,
+     "F_small": 0.0,
+     "F_all": 1.313,
+     "F_all_ci90": [
+      0.789,
+      2.006
+     ],
+     "F_ge270": 1.321,
+     "D_ge270": 1.43,
+     "med_F_resolved": 0.397,
+     "med_F_ge270": 0.411,
+     "med_D_ge270": 0.805,
+     "share_worlds_without_lakes": 0.23
+    }
+   },
+   "cal": {},
+   "hold": {}
+  },
+  "old 360x240": {
+   "n": 6,
+   "gen_s_mean": 314.9,
+   "peak_rss_gb_max": 2.47,
+   "bands": {
+    "all": {
+     "worlds": 6,
+     "land_Mkm2": 203.78,
+     "F_resolved": 2.1,
+     "F_small": 0.0,
+     "F_all": 2.1,
+     "F_all_ci90": [
+      0.831,
+      3.143
+     ],
+     "F_ge270": 2.1,
+     "D_ge270": 1.14,
+     "med_F_resolved": 0.94,
+     "med_F_ge270": 0.94,
+     "med_D_ge270": 0.96,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 6,
+     "land_Mkm2": 62.39,
+     "F_resolved": 0.591,
+     "F_small": 0.0,
+     "F_all": 0.591,
+     "F_all_ci90": [
+      0.151,
+      0.915
+     ],
+     "F_ge270": 0.591,
+     "D_ge270": 0.79,
+     "med_F_resolved": 0.303,
+     "med_F_ge270": 0.303,
+     "med_D_ge270": 0.55,
+     "share_worlds_without_lakes": 0.17
+    },
+    "27-50": {
+     "worlds": 6,
+     "land_Mkm2": 113.04,
+     "F_resolved": 1.933,
+     "F_small": 0.0,
+     "F_all": 1.933,
+     "F_all_ci90": [
+      1.058,
+      3.177
+     ],
+     "F_ge270": 1.808,
+     "D_ge270": 1.24,
+     "med_F_resolved": 1.121,
+     "med_F_ge270": 1.101,
+     "med_D_ge270": 1.065,
+     "share_worlds_without_lakes": 0.17
+    },
+    "50-66": {
+     "worlds": 6,
+     "land_Mkm2": 28.35,
+     "F_resolved": 6.086,
+     "F_small": 0.0,
+     "F_all": 6.086,
+     "F_all_ci90": [
+      0.876,
+      10.457
+     ],
+     "F_ge270": 6.585,
+     "D_ge270": 1.52,
+     "med_F_resolved": 1.664,
+     "med_F_ge270": 1.664,
+     "med_D_ge270": 0.92,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 6,
+     "land_Mkm2": 20.51,
+     "F_resolved": 0.534,
+     "F_small": 0.0,
+     "F_all": 0.534,
+     "F_all_ci90": [
+      0.227,
+      0.828
+     ],
+     "F_ge270": 0.642,
+     "D_ge270": 1.56,
+     "med_F_resolved": 0.293,
+     "med_F_ge270": 0.311,
+     "med_D_ge270": 1.07,
+     "share_worlds_without_lakes": 0.2
+    },
+    "lowland": {
+     "worlds": 6,
+     "land_Mkm2": 183.27,
+     "F_resolved": 2.275,
+     "F_small": 0.0,
+     "F_all": 2.275,
+     "F_all_ci90": [
+      0.884,
+      3.363
+     ],
+     "F_ge270": 2.263,
+     "D_ge270": 1.09,
+     "med_F_resolved": 1.042,
+     "med_F_ge270": 1.03,
+     "med_D_ge270": 0.885,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "cal": {},
+   "hold": {}
+  },
+  "old 500x300": {
+   "n": 3,
+   "gen_s_mean": 387.5,
+   "peak_rss_gb_max": 2.42,
+   "bands": {
+    "all": {
+     "worlds": 3,
+     "land_Mkm2": 129.18,
+     "F_resolved": 1.063,
+     "F_small": 0.0,
+     "F_all": 1.063,
+     "F_all_ci90": [
+      0.577,
+      1.515
+     ],
+     "F_ge270": 1.063,
+     "D_ge270": 1.31,
+     "med_F_resolved": 0.708,
+     "med_F_ge270": 0.708,
+     "med_D_ge270": 0.98,
+     "share_worlds_without_lakes": 0.0
+    },
+    "0-27": {
+     "worlds": 3,
+     "land_Mkm2": 60.59,
+     "F_resolved": 0.38,
+     "F_small": 0.0,
+     "F_all": 0.38,
+     "F_all_ci90": [
+      0.304,
+      0.406
+     ],
+     "F_ge270": 0.38,
+     "D_ge270": 0.84,
+     "med_F_resolved": 0.406,
+     "med_F_ge270": 0.406,
+     "med_D_ge270": 0.82,
+     "share_worlds_without_lakes": 0.0
+    },
+    "27-50": {
+     "worlds": 3,
+     "land_Mkm2": 56.58,
+     "F_resolved": 0.779,
+     "F_small": 0.0,
+     "F_all": 0.779,
+     "F_all_ci90": [
+      0.287,
+      1.047
+     ],
+     "F_ge270": 0.671,
+     "D_ge270": 1.08,
+     "med_F_resolved": 0.67,
+     "med_F_ge270": 0.587,
+     "med_D_ge270": 1.005,
+     "share_worlds_without_lakes": 0.0
+    },
+    "50-66": {
+     "worlds": 3,
+     "land_Mkm2": 12.02,
+     "F_resolved": 5.844,
+     "F_small": 0.0,
+     "F_all": 5.844,
+     "F_all_ci90": [
+      5.606,
+      6.373
+     ],
+     "F_ge270": 6.351,
+     "D_ge270": 4.74,
+     "med_F_resolved": 6.035,
+     "med_F_ge270": 6.385,
+     "med_D_ge270": 4.515,
+     "share_worlds_without_lakes": 0.0
+    },
+    "66-90": null,
+    "mountain": {
+     "worlds": 3,
+     "land_Mkm2": 15.13,
+     "F_resolved": 0.605,
+     "F_small": 0.0,
+     "F_all": 0.605,
+     "F_all_ci90": [
+      0.52,
+      0.723
+     ],
+     "F_ge270": 0.623,
+     "D_ge270": 1.72,
+     "med_F_resolved": 0.611,
+     "med_F_ge270": 0.695,
+     "med_D_ge270": 1.59,
+     "share_worlds_without_lakes": 0.0
+    },
+    "lowland": {
+     "worlds": 3,
+     "land_Mkm2": 114.06,
+     "F_resolved": 1.124,
+     "F_small": 0.0,
+     "F_all": 1.124,
+     "F_all_ci90": [
+      0.589,
+      1.626
+     ],
+     "F_ge270": 1.121,
+     "D_ge270": 1.25,
+     "med_F_resolved": 0.717,
+     "med_F_ge270": 0.709,
+     "med_D_ge270": 0.95,
+     "share_worlds_without_lakes": 0.0
+    }
+   },
+   "cal": {},
+   "hold": {}
+  }
+ },
+ "time_ratio_new_over_old": {
+  "pairs": 33,
+  "median": 0.998,
+  "max": 1.281
+ }
+}

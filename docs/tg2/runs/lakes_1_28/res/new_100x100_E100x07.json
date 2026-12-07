@@ -1,0 +1,127 @@
+{
+ "seed": "E100x07",
+ "w": 100,
+ "h": 100,
+ "gen_s": 168.6,
+ "peak_rss_gb": 1.94,
+ "land_share": 0.016,
+ "new_model": true,
+ "all": {
+  "land_km2": 225859,
+  "F_resolved_pct": 0.0,
+  "F_small_pct": 0.119,
+  "F_ge270_pct": 0.0,
+  "D_ge270_per1e6": 0.0,
+  "n_bodies": 0,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "mountain": {
+  "land_km2": 66511,
+  "F_resolved_pct": 0.0,
+  "F_small_pct": 0.126,
+  "F_ge270_pct": 0.0,
+  "D_ge270_per1e6": 0.0,
+  "n_bodies": 0,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lowland": {
+  "land_km2": 159349,
+  "F_resolved_pct": 0.0,
+  "F_small_pct": 0.116,
+  "F_ge270_pct": 0.0,
+  "D_ge270_per1e6": 0.0,
+  "n_bodies": 0,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 51269,
+   "F_resolved_pct": 0.0,
+   "F_small_pct": 0.05,
+   "F_ge270_pct": 0.0,
+   "D_ge270_per1e6": 0.0,
+   "n_bodies": 0,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "27-50": {
+   "land_km2": 174591,
+   "F_resolved_pct": 0.0,
+   "F_small_pct": 0.139,
+   "F_ge270_pct": 0.0,
+   "D_ge270_per1e6": 0.0,
+   "n_bodies": 0,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "50-66": null,
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "components_with_several_ids": 0
+ },
+ "inventory": {
+  "resolved_bodies": 0,
+  "lake_hex_bodies": 0,
+  "resolved_area_km2": 0.0,
+  "small_lake_area_km2": 268.6,
+  "seasonal_pan_area_km2": 0.0,
+  "lake_share_of_land_total": 0.00119,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 0,
+  "glacial_trough": 0,
+  "cirque": 0,
+  "moraine": 0,
+  "tectonic": 0,
+  "volcanic": 0,
+  "endorheic": 0,
+  "fluvial": 0,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 0
+ }
+}

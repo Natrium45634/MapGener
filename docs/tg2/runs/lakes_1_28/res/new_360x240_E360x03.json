@@ -1,0 +1,143 @@
+{
+ "seed": "E360x03",
+ "w": 360,
+ "h": 240,
+ "gen_s": 363.3,
+ "peak_rss_gb": 1.95,
+ "land_share": 0.202,
+ "new_model": true,
+ "all": {
+  "land_km2": 24200214,
+  "F_resolved_pct": 0.304,
+  "F_small_pct": 0.158,
+  "F_ge270_pct": 0.304,
+  "D_ge270_per1e6": 0.74,
+  "n_bodies": 18,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   7,
+   7,
+   4
+  ]
+ },
+ "mountain": {
+  "land_km2": 77596,
+  "F_resolved_pct": 0.0,
+  "F_small_pct": 0.215,
+  "F_ge270_pct": 0.0,
+  "D_ge270_per1e6": 0.0,
+  "n_bodies": 0,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lowland": {
+  "land_km2": 24122618,
+  "F_resolved_pct": 0.305,
+  "F_small_pct": 0.158,
+  "F_ge270_pct": 0.305,
+  "D_ge270_per1e6": 0.75,
+  "n_bodies": 18,
+  "classes": [
+   0,
+   0,
+   0,
+   0,
+   7,
+   7,
+   4
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 15627255,
+   "F_resolved_pct": 0.338,
+   "F_small_pct": 0.07,
+   "F_ge270_pct": 0.338,
+   "D_ge270_per1e6": 0.64,
+   "n_bodies": 10,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    3,
+    4,
+    3
+   ]
+  },
+  "27-50": {
+   "land_km2": 7691691,
+   "F_resolved_pct": 0.034,
+   "F_small_pct": 0.039,
+   "F_ge270_pct": 0.034,
+   "D_ge270_per1e6": 0.39,
+   "n_bodies": 3,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0
+   ]
+  },
+  "50-66": {
+   "land_km2": 881267,
+   "F_resolved_pct": 2.054,
+   "F_small_pct": 2.746,
+   "F_ge270_pct": 2.054,
+   "D_ge270_per1e6": 5.67,
+   "n_bodies": 5,
+   "classes": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    1
+   ]
+  },
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "components_with_several_ids": 0
+ },
+ "inventory": {
+  "resolved_bodies": 18,
+  "lake_hex_bodies": 15,
+  "resolved_area_km2": 73560.4,
+  "small_lake_area_km2": 38191.0,
+  "seasonal_pan_area_km2": 10440.7,
+  "lake_share_of_land_total": 0.00505,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 5,
+  "glacial_trough": 0,
+  "cirque": 0,
+  "moraine": 0,
+  "tectonic": 7,
+  "volcanic": 1,
+  "endorheic": 1,
+  "fluvial": 4,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 0
+ }
+}

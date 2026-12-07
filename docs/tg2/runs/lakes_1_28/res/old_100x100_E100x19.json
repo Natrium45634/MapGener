@@ -1,0 +1,22 @@
+{
+ "seed": "E100x19",
+ "w": 100,
+ "h": 100,
+ "gen_s": 203.9,
+ "peak_rss_gb": 2.36,
+ "land_share": 0.0,
+ "new_model": false,
+ "all": null,
+ "mountain": null,
+ "lowland": null,
+ "bands": {
+  "0-27": null,
+  "27-50": null,
+  "50-66": null,
+  "66-90": null
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0
+ }
+}
