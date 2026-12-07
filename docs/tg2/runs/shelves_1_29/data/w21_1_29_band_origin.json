@@ -1,0 +1,100 @@
+{
+ "50-66": {
+  "land_Mkm2": 46.61,
+  "share_below_200m": 0.608,
+  "share_below_50m": 0.146,
+  "median_slope": 1.19,
+  "scoured_share": 0.296,
+  "by_origin_pct_land": {
+   "glacial_scour": [
+    2.258,
+    290,
+    7
+   ],
+   "fluvial": [
+    0.31,
+    18,
+    8
+   ],
+   "glacial_trough": [
+    0.188,
+    129,
+    10
+   ],
+   "tectonic": [
+    0.107,
+    11,
+    5
+   ],
+   "moraine": [
+    0.064,
+    22,
+    3
+   ],
+   "other": [
+    0.027,
+    10,
+    6
+   ],
+   "endorheic": [
+    0.013,
+    6,
+    2
+   ],
+   "volcanic": [
+    0.001,
+    1,
+    3
+   ]
+  }
+ },
+ "66-90": {
+  "land_Mkm2": 54.74,
+  "share_below_200m": 0.43,
+  "share_below_50m": 0.117,
+  "median_slope": 1.9,
+  "scoured_share": 0.107,
+  "by_origin_pct_land": {
+   "glacial_scour": [
+    0.458,
+    76,
+    8
+   ],
+   "moraine": [
+    0.148,
+    18,
+    4
+   ],
+   "tectonic": [
+    0.144,
+    13,
+    3
+   ],
+   "endorheic": [
+    0.035,
+    14,
+    2
+   ],
+   "fluvial": [
+    0.026,
+    2,
+    9
+   ],
+   "other": [
+    0.022,
+    9,
+    10
+   ],
+   "glacial_trough": [
+    0.011,
+    13,
+    5
+   ],
+   "volcanic": [
+    0.001,
+    1,
+    4
+   ]
+  }
+ }
+}

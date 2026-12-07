@@ -1,0 +1,27 @@
+sea 40.409 n 1202 keys ['area_km2', 'balance', 'catchment_area_km2', 'closed', 'deepest_cell', 'depression_depth_m', 'hexes', 'id', 'inflow_m3_s', 'lake_hexes', 'lake_id', 'level_m', 'max_depth_m', 'origin', 'outflow_m3_s', 'potential_volume_km3', 'seasonal', 'spill_level_m', 'subglacial', 'volume_km3']
+id    12 A  1931480 lat    2.5 n  3588 lvl     0.1 dep    133 in   176456 out   252552 sup   2883 ocean_adj    0 zmin    -133 tectonic False
+id    23 A   305825 lat   14.6 n   579 lvl     1.3 dep     87 in   138174 out   166375 sup  14259 ocean_adj    0 zmin     -86 tectonic False
+id   516 A   141600 lat   48.3 n   317 lvl    85.0 dep     22 in     3385 out      666 sup    755 ocean_adj    0 zmin      59 fluvial False
+id   233 A   122562 lat  -66.1 n   304 lvl    29.0 dep     21 in     1400 out     1577 sup    360 ocean_adj    0 zmin     -13 glacial_scour False
+id   285 A    93459 lat  -17.1 n   236 lvl    37.0 dep      7 in    14035 out    16560 sup   4739 ocean_adj    0 zmin      29 tectonic False
+id    35 A    87119 lat   27.1 n   172 lvl     2.3 dep     13 in     3753 out     1073 sup   1359 ocean_adj    0 zmin     -10 fluvial False
+id   659 A    85209 lat   63.1 n   237 lvl   138.1 dep     38 in     4674 out     4973 sup   1731 ocean_adj    0 zmin      89 glacial_scour False
+id   529 A    74034 lat   47.6 n   184 lvl    91.0 dep     29 in     5843 out     4416 sup   2491 ocean_adj    0 zmin      83 fluvial False
+id   719 A    66727 lat   53.6 n   180 lvl   160.3 dep      6 in     6251 out     5748 sup   2957 ocean_adj    0 zmin     135 fluvial False
+id   520 A    64561 lat   50.3 n   166 lvl    86.5 dep     29 in     5251 out     4208 sup   2567 ocean_adj    0 zmin      50 fluvial False
+id    15 A    63667 lat   73.7 n   123 lvl     0.4 dep     13 in      397 out      399 sup    197 ocean_adj    0 zmin     -13 fluvial False
+id    76 A    50057 lat   71.4 n    96 lvl     7.1 dep     17 in      259 out      312 sup    163 ocean_adj    0 zmin      -6 moraine False
+id    30 A    49434 lat  -18.4 n    99 lvl     2.1 dep      7 in     4973 out     5965 sup   3175 ocean_adj    0 zmin      -5 fluvial False
+id   754 A    43593 lat   59.8 n   216 lvl   179.7 dep     36 in     3523 out     3648 sup   2550 ocean_adj    0 zmin     134 glacial_scour False
+id   417 A    38250 lat  -46.6 n    83 lvl    57.5 dep     10 in     4196 out     4339 sup   3462 ocean_adj    0 zmin      46 tectonic False
+id   519 A    37455 lat   45.8 n    98 lvl    86.5 dep      8 in     4205 out     3392 sup   3543 ocean_adj    0 zmin      70 fluvial False
+id   303 A    36459 lat  -64.3 n   157 lvl    40.0 dep     28 in     9140 out     9236 sup   7912 ocean_adj    0 zmin    -202 glacial_scour False
+id    79 A    35213 lat  -61.7 n   168 lvl     7.5 dep     29 in    14626 out    15316 sup  13109 ocean_adj    0 zmin      10 glacial_scour False
+id   627 A    32968 lat   61.0 n   155 lvl   125.6 dep     27 in     6319 out     6370 sup   6049 ocean_adj    0 zmin      81 glacial_scour False
+id    14 A    29528 lat  -10.9 n    56 lvl   -43.6 dep     57 in     1251 out        0 sup   1337 ocean_adj    0 zmin    -101 tectonic True
+id   471 A    29514 lat   48.4 n    74 lvl    68.6 dep      8 in      595 out        0 sup    636 ocean_adj    0 zmin      26 endorheic True
+id   939 A    27809 lat  -51.0 n    96 lvl   416.0 dep    112 in     8276 out     9506 sup   9393 ocean_adj    0 zmin     620 glacial_scour False
+id   765 A    26876 lat   60.3 n   132 lvl   184.8 dep     30 in     1907 out     1962 sup   2239 ocean_adj    0 zmin     147 glacial_scour False
+id   975 A    26522 lat   71.8 n    49 lvl   515.0 dep    160 in      236 out      164 sup    281 ocean_adj    0 zmin     355 tectonic False
+id   145 A    24897 lat  -54.2 n   122 lvl    15.7 dep     32 in    27144 out    27874 sup  34408 ocean_adj    0 zmin      18 glacial_scour False
+top25 area Mkm2 3.5248195799999995

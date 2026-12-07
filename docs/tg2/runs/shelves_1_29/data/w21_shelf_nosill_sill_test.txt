@@ -1,0 +1,6 @@
+land Mkm2 211.46283550082006 big-lake area Mkm2 5.221091587012498
+tol   0 new sea Mkm2  0.000 (land share 0.000%) big-lake area removed  0.000 bodies touched 0 new sea on non-lake land 0.000
+tol   2 new sea Mkm2  2.457 (land share 1.162%) big-lake area removed  2.347 bodies touched 11 new sea on non-lake land 0.095
+tol   5 new sea Mkm2  2.659 (land share 1.257%) big-lake area removed  2.511 bodies touched 25 new sea on non-lake land 0.130
+tol  10 new sea Mkm2  3.297 (land share 1.559%) big-lake area removed  2.612 bodies touched 37 new sea on non-lake land 0.599
+tol  20 new sea Mkm2  3.312 (land share 1.566%) big-lake area removed  2.625 bodies touched 38 new sea on non-lake land 0.601
