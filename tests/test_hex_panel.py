@@ -156,5 +156,8 @@ def test_unreachable_land_share_is_reported():
         "crust.continental_fraction": 0.40,
     }
     assert any("суш" in m.lower() for m in wt.conflicts(values))
+    # as much crust as land leaves no shelf: reported too (the crust is raised)
     values["sea.target_land_fraction"] = 0.40
+    assert any("шельф" in m for m in wt.conflicts(values))
+    values["crust.continental_fraction"] = 0.48
     assert not any("суш" in m.lower() for m in wt.conflicts(values))

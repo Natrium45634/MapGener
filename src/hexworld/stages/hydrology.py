@@ -34,6 +34,11 @@ from .raster import neighbor_index
 
 OUTLET_SEA, OUTLET_EDGE, OUTLET_ENDORHEIC = 1, 2, 3
 MOUTH_TYPES = ("none", "sea", "window_edge", "lake", "endorheic")
+#: least water a lake surface loses, mm/yr. The temperature-based PET is 0 below 0 C, but a
+#: lake still loses water: Arctic lakes evaporate 100-300 mm in the open-water season, and
+#: the ice of perennially frozen lakes of polar deserts sublimates 300-500 mm/yr (McMurdo
+#: Dry Valleys). Without this floor a basin with P = E = 0 "fills" with no water at all.
+LAKE_SURFACE_LOSS_MIN_MM_YR = 100.0
 
 
 @dataclass
@@ -315,7 +320,8 @@ def hydrology(
         if is_lake_comp[i]:
             lake_cells[c] = True
 
-    net = (np.asarray(precip_mm_yr) - np.asarray(open_water_evap_mm_yr)) / 1000.0 * cell_area_m2
+    lake_loss = np.maximum(np.asarray(open_water_evap_mm_yr), LAKE_SURFACE_LOSS_MIN_MM_YR)
+    net = (np.asarray(precip_mm_yr) - lake_loss) / 1000.0 * cell_area_m2
     source = np.where(sea, 0.0, np.asarray(runoff_mm_yr) / 1000.0 * cell_area_m2)  # m^3/yr
     # share of each hex under the spill level of its depression (1 without sub-hex relief)
     phi_spill = np.where(lake_cells, lake_fraction(routing.routing_m, zw, z_top, f_v), 0.0)

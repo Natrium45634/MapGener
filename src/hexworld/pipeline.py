@@ -30,7 +30,7 @@ from .project import Project
 from .rng import Stream
 from .stages import raster as raster_stage
 from .stages.boundaries import extract_boundaries, summarize_pairs
-from .stages.crust import build_crust_model
+from .stages.crust import build_crust_model, effective_continental_fraction
 from .stages.fields import compute_fields, hex_boundary_type
 from .stages.motion import build_motion
 from .stages.plates import SIZE_CLASSES, build_plate_model
@@ -136,6 +136,7 @@ def stage_keys(config: Config, geometry: WorldGeometry, pad: int) -> dict[str, s
         plate_params.pop("ridge_segment_km", None)  # smooth borders: the key of <= 1.24
     plates = _key("plates", world, plate_params)
     crust_params = asdict(config.crust)
+    crust_params["continental_fraction"] = effective_continental_fraction(config)
     if config.crust.layout == "uniform":
         # the layout of generators <= 3.0: same key as those versions wrote, so their
         # projects are extended in place instead of being regenerated

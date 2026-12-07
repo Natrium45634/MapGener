@@ -222,12 +222,14 @@ def conflicts(values: dict) -> list[str]:
         out.append(f"Суши всего {land:.0%}, а материков {majors}: они будут совсем маленькими.")
     cc = v("crust.continental_fraction")
     if land is not None and cc is not None and v("sea.sea_mode") == "target_land_fraction":
-        if land > cc + 0.03:
+        from .stages.crust import SHELF_CRUST_RATIO_MIN
+
+        need = min(0.95, SHELF_CRUST_RATIO_MIN * land)
+        if cc < need:
             out.append(
-                f"Доля суши {land:.0%} больше доли континентальной коры {cc:.0%}: столько "
-                "суши не будет — море не опускается ниже края шельфов (иначе материки "
-                f"встали бы плоскими плато, а сушей стало бы океанское дно). Суши будет "
-                f"около {cc:.0%}; поднимите долю континентальной коры."
+                f"Континентальной коры {cc:.0%} при суше {land:.0%}: под водой не осталось бы "
+                "шельфов, и берега стали бы обрывами. Кора — это суша вместе с шельфами "
+                f"(на Земле 40 % против 29 % суши), поэтому её доля будет поднята до {need:.0%}."
             )
     t = v("climate.temperature_offset_c")
     p = v("climate.precipitation_scale")

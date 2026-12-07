@@ -327,3 +327,22 @@ def test_main_window_menu_globe_and_names(qapp, hist_project):
     g.redraw()
     assert not g.image.pixmap().isNull()
     w.close()
+
+
+def test_crust_keeps_room_for_shelves():
+    """Continental crust is land plus shelf: with a land target the crust share is raised to
+    at least 1.2 x the land share; the default (0.36 / 0.29) is left as it is."""
+    import dataclasses as dc
+
+    from hexworld.stages.crust import effective_continental_fraction
+
+    c = Config()
+    assert effective_continental_fraction(c) == c.crust.continental_fraction
+    w21 = dc.replace(
+        c,
+        sea=dc.replace(c.sea, target_land_fraction=0.5),
+        crust=dc.replace(c.crust, continental_fraction=0.5),
+    )
+    assert effective_continental_fraction(w21) == pytest.approx(0.6)
+    fixed = dc.replace(w21, sea=dc.replace(w21.sea, sea_mode="fixed_sea_level_m"))
+    assert effective_continental_fraction(fixed) == 0.5

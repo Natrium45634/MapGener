@@ -94,6 +94,22 @@ def test_l04_dry_basin_is_dry_or_seasonal():
     assert h["playa_mask"].any() or h["dry_basins"]
 
 
+def test_polar_desert_basin_without_water_stays_dry():
+    """P = E = 0 (the temperature PET of a polar desert) and no inflow: no water, no lake.
+    The lake surface still loses water (sublimation of the lake ice), so the basin is a
+    dry pan, not a lake filled to its spill level."""
+    zm, sea, zv, zr = _bowl(depth=400.0, radius=4)
+    h = _run(zm, sea, zv, zr, p=0.0, e=0.0, runoff=0.0)
+    assert (h["lake_id"] < 0).all()
+    assert all(b["closed"] and b["lake_hexes"] == 0 for b in h["lake_bodies"])
+    # a small inflow keeps a lake whose evaporating area matches it, far below the spill
+    h = _run(zm, sea, zv, zr, p=0.0, e=0.0, runoff=5.0)
+    big = _run(zm, sea, zv, zr, p=1200.0, e=500.0)
+    if h["lake_bodies"]:
+        b = h["lake_bodies"][0]
+        assert b["closed"] and b["area_km2"] < big["lake_bodies"][0]["area_km2"]
+
+
 def test_l05_tectonic_basin_can_hold_a_large_lake():
     zm, sea, zv, zr = _bowl(depth=400.0, radius=4)
     h = _run(zm, sea, zv, zr, p=1200.0, e=500.0)
