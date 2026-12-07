@@ -17,8 +17,8 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from ..config import Config
-from ..geometry import WorldGeometry
+from ..config import Config, with_planet_size
+from ..geometry import Bounds, WorldGeometry
 from ..noise import DomainWarp, FractalNoise
 from ..rng import Stream
 from .plates import _throw_darts
@@ -33,6 +33,9 @@ _CHUNK = 32768
 #: is a cliff from tens of metres to -500 m within one hex (a straight, smooth shore).
 #: 1.2 keeps the default worlds (0.36 / 0.29 = 1.24) as they are.
 SHELF_CRUST_RATIO_MIN = 1.2
+#: a whole planet: share of the map width on each side of the seam where the crust turns
+#: oceanic (the seam meridian lies in an ocean, so the map closes into a globe)
+PLANET_SEAM_SHARE = 0.06
 
 
 def effective_continental_fraction(config: Config) -> float:
@@ -49,7 +52,11 @@ def with_shelf_room(config: Config) -> Config:
 
     Applied where a world is *set up* - the settings, a world code, the command line - and
     not inside ``hexworld.generate``: there the land share stays a v2 parameter that never
-    changes the v1 crust, so a world regenerated with another sea keeps its plates."""
+    changes the v1 crust, so a world regenerated with another sea keeps its plates.
+
+    A whole planet ("planet" mode) also gets its map size from the radius here
+    (:func:`hexworld.config.with_planet_size`)."""
+    config = with_planet_size(config)
     cf = effective_continental_fraction(config)
     if cf == config.crust.continental_fraction:
         return config
@@ -68,6 +75,15 @@ class CrustModel:
     offset_km: float = 0.0
     #: How the masses were laid out (layout, degree of assembly, size law ...).
     layout_info: dict = field(default_factory=dict)
+    #: A whole planet: ``(xmin, xmax, band_km, depth_km)`` - the east and west edges are one
+    #: meridian, so the crust turns oceanic towards them and the seam runs through an ocean.
+    seam: tuple | None = None
+    #: A whole planet: ``(x_start, period_km, ymin, height_km, radius_km, x_mid, y_mid)``.
+    #: The field is then read on the sphere: two azimuthal equidistant charts centred on the
+    #: equator at 0 and 180 degrees, blended across the great circle between them, so the
+    #: continents keep their shape at every latitude (a polar continent is a cap, not a fan
+    #: of stretched rows) and the field is continuous across the seam and over the poles.
+    sphere: tuple | None = None
 
     def _base(self, x, y) -> np.ndarray:
         x = np.asarray(x, dtype=np.float64)
@@ -78,15 +94,31 @@ class CrustModel:
         out = np.empty(xf.size)
         ca, sa = np.cos(self.angle), np.sin(self.angle)
         a = np.sqrt(self.stretch)
+        sphere = getattr(self, "sphere", None)
         for start in range(0, xf.size, _CHUNK):
             sl = slice(start, start + _CHUNK)
             px, py = xf[sl], yf[sl]
-            wx, wy = (px, py) if self.warp is None else self.warp(px, py)
-            val = self._nearest_nucleus(wx, wy, ca, sa, a)
-            if self.rough is not None:
-                val = val + self.rough(px, py)
+            if sphere is None:
+                val = self._field(px, py, ca, sa, a)
+            else:
+                (ax, ay), (bx, by), w = _sphere_charts(px, py, sphere)
+                val = w * self._field(ax, ay, ca, sa, a) + (1.0 - w) * self._field(
+                    bx, by, ca, sa, a
+                )
+            seam = getattr(self, "seam", None)
+            if seam is not None:
+                x0, x1, band, depth = seam
+                d = np.minimum(px - x0, x1 - px)
+                val = val - depth * np.clip(1.0 - d / band, 0.0, 1.0) ** 2
             out[sl] = val
         return out.reshape(shape)
+
+    def _field(self, px, py, ca, sa, a) -> np.ndarray:
+        wx, wy = (px, py) if self.warp is None else self.warp(px, py)
+        val = self._nearest_nucleus(wx, wy, ca, sa, a)
+        if self.rough is not None:
+            val = val + self.rough(px, py)
+        return val
 
     def _nearest_nucleus(self, wx, wy, ca, sa, a) -> np.ndarray:
         """``max_i(r_i - |E_i(p - c_i)|)`` evaluated in compact blocks of points.
@@ -141,6 +173,9 @@ class CrustModel:
         for arr in (self.centers, self.radii, self.stretch, self.angle):
             h.update(np.ascontiguousarray(arr).tobytes())
         h.update(repr(float(self.offset_km)).encode())
+        for extra in (getattr(self, "seam", None), getattr(self, "sphere", None)):
+            if extra is not None:
+                h.update(repr(tuple(float(v) for v in extra)).encode())
         return h.hexdigest()
 
     def to_dict(self) -> dict:
@@ -153,6 +188,29 @@ class CrustModel:
             "warp": self.warp.to_dict() if self.warp else None,
             "model_hash": self.model_hash(),
         }
+
+
+#: half-width of the blend between the two planet charts, degrees of arc
+_CHART_BLEND_DEG = 20.0
+
+
+def _sphere_charts(px, py, sphere):
+    """Points of the planet map -> their places on the two azimuthal equidistant charts and
+    the weight of the first chart (1 within 70 degrees of its centre, 0 beyond 110)."""
+    x_start, period, ymin, height, radius, x_mid, y_mid = sphere
+    lon = np.radians(((px - x_start) / period) * 360.0 - 180.0)
+    lat = np.radians(np.clip(90.0 - (py - ymin) / height * 180.0, -90.0, 90.0))
+    cx, cy, cz = np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)
+    out = []
+    for sign, x_c in ((1.0, x_mid - 2.0 * radius), (-1.0, x_mid + 2.0 * radius)):
+        d = np.arccos(np.clip(sign * cx, -1.0, 1.0))  # arc from the chart centre
+        east, north = sign * cy, cz
+        norm = np.hypot(east, north)
+        k = radius * d / np.where(norm > 1e-12, norm, 1.0)
+        out.append((x_c + k * east, y_mid - k * north))
+    d_a = np.arccos(np.clip(cx, -1.0, 1.0))
+    w = np.clip(0.5 + (0.5 * np.pi - d_a) / (2.0 * np.radians(_CHART_BLEND_DEG)), 0.0, 1.0)
+    return out[0], out[1], w
 
 
 def _uniform_nuclei(config: Config, geometry: WorldGeometry):
@@ -293,10 +351,23 @@ def _clustered_nuclei(config: Config, geometry: WorldGeometry):
 def build_crust_model(config: Config, geometry: WorldGeometry, ref_x, ref_y) -> CrustModel:
     """Build the crust model; ``ref_x/ref_y`` are reference points inside the simulation area."""
     params = config.crust
+    sphere = None
+    nuclei_geometry = geometry
+    if geometry.mode == "planet":
+        b = geometry.simulation_bounds
+        lay = geometry.layout
+        radius = float(config.planet_radius_km)
+        x_mid, y_mid = 0.5 * (b.xmin + b.xmax), 0.5 * (b.ymin + b.ymax)
+        sphere = (lay.x0 + 0.25 * lay.radius, 1.5 * lay.radius * lay.width, b.ymin, b.height,
+                  radius, x_mid, y_mid)  # fmt: skip
+        # the two charts (radius up to 110 degrees of arc) side by side
+        charts = Bounds(x_mid - 4.0 * radius, y_mid - 2.0 * radius,
+                        x_mid + 4.0 * radius, y_mid + 2.0 * radius)  # fmt: skip
+        nuclei_geometry = replace(geometry, simulation_bounds=charts, halo_km=0.0)
     if params.layout == "uniform":
-        centers, radii, stretch, angle, info = _uniform_nuclei(config, geometry)
+        centers, radii, stretch, angle, info = _uniform_nuclei(config, nuclei_geometry)
     else:
-        centers, radii, stretch, angle, info = _clustered_nuclei(config, geometry)
+        centers, radii, stretch, angle, info = _clustered_nuclei(config, nuclei_geometry)
 
     warp = DomainWarp(
         Stream(config.seed, "crust/warp"),
@@ -319,6 +390,10 @@ def build_crust_model(config: Config, geometry: WorldGeometry, ref_x, ref_y) -> 
         rough=rough,
     )
     model.layout_info = info
+    if sphere is not None:
+        b = geometry.simulation_bounds
+        model.sphere = sphere
+        model.seam = (b.xmin, b.xmax, PLANET_SEAM_SHARE * b.width, 2.5 * mean_radius)
     base = model._base(ref_x, ref_y)
     model.offset_km = -float(np.quantile(base, 1.0 - params.continental_fraction))
     return model

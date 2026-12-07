@@ -148,6 +148,8 @@ def resolve_latitude(params, sim_bounds, view_bounds=None) -> Latitude:
         # (pole to pole) or off the pole and on the equator (a hemisphere)
         if layout == "pole_to_pole":
             return Latitude(0.0, yc, height / (2.0 * POLE_EDGE_DEG), False)
+        if layout == "planet":  # the whole planet: the map edges are the poles
+            return Latitude(0.0, yc, height / 180.0, False)
         half = 0.5 * POLE_EDGE_DEG
         center = half if layout == "north_hemisphere" else -half
         return Latitude(center, yc, height / POLE_EDGE_DEG, False)

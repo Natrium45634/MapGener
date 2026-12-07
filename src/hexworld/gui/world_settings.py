@@ -424,6 +424,7 @@ class WorldSettingsDialog(QDialog):
         self.set_values(ss.values_from_config(base))
         self._set_locks(ss.default_locked())
         self._restore_locks()
+        self._fit_planet()
         self._sync_size_preset()
         self._update_footer()
         if self._preview_on:
@@ -487,7 +488,37 @@ class WorldSettingsDialog(QDialog):
         for path, row in self.rows.items():
             row.lock.setChecked(on or (keep_technical and path in tech))
 
+    def _fit_planet(self):
+        """«Целая планета»: ширина, высота и (если нужно) гекс следуют за радиусом."""
+        rows = self.rows
+        need = ("mode", "planet_radius_km", "width", "height", "hex_spacing_km")
+        if getattr(self, "_fitting", False) or any(k not in rows for k in need):
+            return
+        planet = rows["mode"].get() == "planet"
+        for k in ("width", "height"):
+            rows[k].edit.setEnabled(not planet)
+            if rows[k].slider is not None:
+                rows[k].slider.setEnabled(not planet)
+        rows["planet_radius_km"].edit.setEnabled(planet)
+        if rows["planet_radius_km"].slider is not None:
+            rows["planet_radius_km"].slider.setEnabled(planet)
+        if not planet:
+            return
+        from ..config import planet_size
+
+        w, h, km = planet_size(rows["planet_radius_km"].get(), rows["hex_spacing_km"].get())
+        self._fitting = True
+        try:
+            for k, v in (("width", w), ("height", h), ("hex_spacing_km", km)):
+                if rows[k].get() != v:
+                    rows[k].set(v)
+            if "climate.latitude_layout" in rows:
+                rows["climate.latitude_layout"].set("planet")
+        finally:
+            self._fitting = False
+
     def _on_change(self):
+        self._fit_planet()
         if hasattr(self, "size_preset"):
             self._sync_size_preset()
         self._update_footer()

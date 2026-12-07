@@ -68,6 +68,31 @@ def _filled(field_, valid):
 
 
 STEP_YEARS = {"fast": 500.0, "balanced": 250.0, "high": 100.0}
+#: least ice thickness, m, that counts as ice in a month (as the ocean model's own types)
+SEA_ICE_TYPE_MIN_M = 0.02
+
+
+def _hex_sea_ice_type(multiyear_share, ice_share, ocean_hex, layout):
+    """0 open, 1 seasonal, 2 multiyear, 3 fast ice, per hex. ``multiyear_share`` and
+    ``ice_share`` are the ocean model's own masks (ice all year; ice in some month, by
+    ``earth.ocean``'s rule) sampled bilinearly onto the hexes, so the edge of each class runs
+    halfway between the coarse cells. Taking the type of the nearest coarse cell drew the
+    multiyear ice and its margin as steps of whole cells."""
+    from .pipeline_v50 import _hex_neighbours
+
+    multi = np.asarray(multiyear_share, dtype=np.float32) >= 0.5
+    ice = np.asarray(ice_share, dtype=np.float32) >= 0.5
+    t = np.where(multi, 2, np.where(ice, 1, 0)).astype(np.uint8)
+    ocean = np.asarray(ocean_hex, dtype=bool)
+    nbr = _hex_neighbours(layout)
+    flat_ocean = ocean.ravel()
+    coast = np.zeros(flat_ocean.size, dtype=bool)
+    for k in range(nbr.shape[1]):
+        j = nbr[:, k]
+        coast |= (j >= 0) & ~flat_ocean[np.maximum(j, 0)]
+    coast = coast.reshape(ocean.shape) & ocean
+    t = np.where(coast & (t > 0), 3, t)  # land-fast ice along the coast
+    return np.where(ocean, t, 0).astype(np.uint8)
 
 
 def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
@@ -269,9 +294,14 @@ def run_earth(config, project, progress=None) -> dict:
         # categorical fields: nearest world cell
         col = np.clip(((hx - g["x0_km"]) / g["cell_km"]).astype(int), 0, g["nx"] - 1)
         row = np.clip(((hy - g["y0_km"]) / g["cell_km"]).astype(int), 0, g["ny"] - 1)
-        itype = _filled(oc.ice_type.astype(np.int64), sea_r)[row, col]
         basin = _filled(oc.basin_id.astype(np.int64), sea_r)[row, col]
-        out["sea_ice_type"] = np.where(ocean_hex, itype, 0).astype(np.uint8)
+        th = np.nan_to_num(np.asarray(oc.ice_thickness_monthly, dtype=np.float64))
+        out["sea_ice_type"] = _hex_sea_ice_type(
+            sample((th.min(axis=0) > SEA_ICE_TYPE_MIN_M).astype(np.float64), 0.0),
+            sample((th.max(axis=0) > SEA_ICE_TYPE_MIN_M).astype(np.float64), 0.0),
+            ocean_hex,
+            project.layout,
+        )
         out["ocean_basin_id"] = np.where(ocean_hex, basin, -1).astype(np.int32)
         cu = _filled(oc.coastal_upwelling.astype(np.int64), sea_r)[row, col] > 0
         out["coastal_upwelling"] = (cu & ocean_hex).astype(np.bool_)

@@ -515,11 +515,20 @@ class GlobeDialog(QDialog):
         from ..globe import window_extent
 
         ext = window_extent(project)
-        self.note = QLabel(
-            f"Карта занимает широты от {ext['lat_south']:+.0f}° до {ext['lat_north']:+.0f}° и "
-            f"{ext['lon_span']:.0f}° долготы — {100 * ext['surface_share']:.0f} % поверхности "
-            "планеты; тёмное — за пределами карты. Перетаскивайте мышью, колесо — масштаб."
-        )
+        if ext.get("closed"):
+            text = (
+                "Карта — вся планета: 360° долготы и 180° широты, края карты сходятся. "
+                "Перетаскивайте мышью, колесо — масштаб."
+            )
+        else:
+            text = (
+                f"Карта занимает широты от {ext['lat_south']:+.0f}° до "
+                f"{ext['lat_north']:+.0f}° и {ext['lon_span']:.0f}° долготы на экваторе — "
+                f"{100 * ext['surface_share']:.0f} % поверхности планеты. Масштаб везде "
+                "настоящий, поэтому у полюсов видна только часть плоской карты; тёмное — за "
+                "пределами карты. Перетаскивайте мышью, колесо — масштаб."
+            )
+        self.note = QLabel(text)
         self.note.setWordWrap(True)
         lay.addWidget(self.note)
         self.redraw()

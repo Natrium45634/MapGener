@@ -28,7 +28,8 @@ SEASON_MONTHS = ((11, 0, 1), (2, 3, 4), (5, 6, 7), (8, 9, 10))
 def resolve_domain(atm, world_mode: str | None) -> str:
     mode = getattr(atm, "domain_mode", "auto")
     if mode == "auto":
-        return "planetary_background" if world_mode == "world" else "isolated_approximation"
+        whole = world_mode in ("world", "planet")
+        return "planetary_background" if whole else "isolated_approximation"
     return mode
 
 

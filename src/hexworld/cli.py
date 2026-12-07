@@ -86,8 +86,8 @@ def _config_from_args(args) -> Config:
         data = json.loads(Path(args.config).read_text(encoding="utf-8"))
     if args.preset:
         data.update(PRESETS[args.preset])
-    for key in ("seed", "width", "height", "hex_spacing_km", "mode"):
-        value = getattr(args, key)
+    for key in ("seed", "width", "height", "hex_spacing_km", "mode", "planet_radius_km"):
+        value = getattr(args, key, None)
         if value is not None:
             data[key] = value
     plates = dict(data.get("plates", {}))
@@ -1324,7 +1324,13 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         help="distance between adjacent hex centres, km",
     )
-    g.add_argument("--mode", choices=("regional", "world"))
+    g.add_argument("--mode", choices=("regional", "world", "planet"))
+    g.add_argument(
+        "--planet-radius",
+        dest="planet_radius_km",
+        type=float,
+        help="planet radius, km, for --mode planet (the map size follows it)",
+    )
     g.add_argument("--plates", help='"auto" or an integer')
     g.add_argument("--profile", choices=("few", "earthlike", "fragmented"))
     g.add_argument(

@@ -79,6 +79,7 @@ def test_layout_in_the_settings_schema():
         "pole_to_pole",
         "north_hemisphere",
         "south_hemisphere",
+        "planet",  # set by the «целая планета» scope
     ]
 
 

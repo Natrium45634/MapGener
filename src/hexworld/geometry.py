@@ -214,7 +214,7 @@ def resolve_geometry(config: Config) -> WorldGeometry:
                 "viewport_bounds_km must lie inside simulation_bounds_km "
                 f"(viewport {viewport.as_list()}, simulation {sim.as_list()})"
             )
-    elif config.mode == "world":
+    elif config.mode in ("world", "planet"):
         sim = viewport
     else:
         # Regional: geology is generated well beyond the window. Bounds are snapped

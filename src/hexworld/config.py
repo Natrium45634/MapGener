@@ -7,6 +7,7 @@ stage (e.g. ``fields``) never alters the hash key of an earlier one.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from typing import Any
 
@@ -34,8 +35,15 @@ MOUNTAIN_STYLES = (
 ROUTING_MODES = ("stochastic", "steepest")
 EDGE_OUTLET_MODES = ("world", "all")
 CLIMATE_PROFILES = ("earthlike", "dry", "wet")
-LATITUDE_LAYOUTS = ("custom", "pole_to_pole", "north_hemisphere", "south_hemisphere")
-MODES = ("regional", "world")
+LATITUDE_LAYOUTS = (
+    "custom", "pole_to_pole", "north_hemisphere", "south_hemisphere", "planet",
+)  # fmt: skip
+MODES = ("regional", "world", "planet")
+#: a whole planet: the map is its full surface, 360 degrees of longitude by pole to pole
+EARTH_RADIUS_KM = 6371.0
+PLANET_RADIUS_RANGE_KM = (2500.0, 15000.0)
+#: most hexes of a planet map (the largest test world, 2000 x 1600)
+PLANET_MAX_HEXES = 2000 * 1600
 
 
 class ConfigError(ValueError):
@@ -663,6 +671,9 @@ class Config:
     #: Distance between centres of adjacent hexes, km (physical scale of one hex).
     hex_spacing_km: float = 40.0
     mode: str = "regional"
+    #: Planet radius, km, in the "planet" mode (the map size follows it; see
+    #: :func:`with_planet_size`). Unused by the other modes.
+    planet_radius_km: float = EARTH_RADIUS_KM
     #: World coordinates (km) of the top-left corner of the viewport rectangle.
     viewport_origin_km: tuple[float, float] = (0.0, 0.0)
     #: Explicit ``[xmin, ymin, xmax, ymax]``; ``None`` derives it from mode + viewport.
@@ -703,6 +714,9 @@ class Config:
             raise ConfigError("hex_spacing_km must be within [0.01, 2000] km")
         if self.mode not in MODES:
             raise ConfigError(f"mode must be one of {MODES}")
+        lo, hi = PLANET_RADIUS_RANGE_KM
+        if not lo <= float(self.planet_radius_km) <= hi:
+            raise ConfigError(f"planet_radius_km must be within [{lo:g}, {hi:g}] km")
         if self.plates.profile not in PROFILES:
             raise ConfigError(f"plates.profile must be one of {PROFILES}")
         c = self.plates.count
@@ -1124,3 +1138,39 @@ PRESETS: dict[str, dict[str, Any]] = {
     "large": {"width": 1000, "height": 800, "hex_spacing_km": 25.0, "mode": "regional"},
     "world": {"width": 1000, "height": 800, "hex_spacing_km": 40.0, "mode": "world"},
 }
+
+
+def planet_size(radius_km: float, hex_spacing_km: float) -> tuple[int, int, float]:
+    """``(width, height, hex_spacing_km)`` of the map of a whole planet.
+
+    The map is the planet in an equirectangular layout: the rows run from the north pole to
+    the south pole (half a circumference) and the columns go once round the equator, so its
+    east and west edges are the same meridian. The hex size is raised when the map would hold
+    more than :data:`PLANET_MAX_HEXES` hexes."""
+    r = float(radius_km)
+    s = float(hex_spacing_km)
+    col_km = 0.5 * math.sqrt(3.0) * s  # flat-top columns step 1.5 hex radii
+    n = (math.pi * r / s) * (2.0 * math.pi * r / col_km)
+    if n > PLANET_MAX_HEXES:
+        s = math.ceil(s * math.sqrt(n / PLANET_MAX_HEXES) * 10.0) / 10.0
+        col_km = 0.5 * math.sqrt(3.0) * s
+    height = max(8, int(round(math.pi * r / s)))
+    width = max(16, 2 * int(round(math.pi * r / col_km)))  # even: the odd-q rows close
+    while width * height > PLANET_MAX_HEXES:
+        s = round(s + 0.1, 1)
+        col_km = 0.5 * math.sqrt(3.0) * s
+        height = max(8, int(round(math.pi * r / s)))
+        width = max(16, 2 * int(round(math.pi * r / col_km)))
+    return width, height, s
+
+
+def with_planet_size(config: Config) -> Config:
+    """In the "planet" mode the map size, the window and the latitude follow the planet
+    radius; any other config is returned as is."""
+    if config.mode != "planet":
+        return config
+    w, h, s = planet_size(config.planet_radius_km, config.hex_spacing_km)
+    climate = replace(config.climate, latitude_layout="planet")
+    new = replace(config, width=w, height=h, hex_spacing_km=s, viewport_origin_km=(0.0, 0.0),
+                  simulation_bounds_km=None, climate=climate)  # fmt: skip
+    return config if new == config else new

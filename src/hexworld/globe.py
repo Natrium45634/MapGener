@@ -1,9 +1,14 @@
 """The world on a sphere (orthographic view), for the «Глобус» window. Qt-free.
 
-The model world is flat with a conditional latitude (``climate.latitude_center_deg`` and
-km per degree). On the globe, y maps to that latitude and x to longitude at the same
-km per degree of the equator; whatever the window does not cover is drawn as «unknown»
-(dark), so the globe shows truthfully how much of a planet the map is.
+A whole planet (``mode == "planet"``) is an equirectangular map: x is longitude over the full
+360 degrees and y latitude from pole to pole, so the map closes into the globe exactly.
+
+Any other map is flat with a conditional latitude (``climate.latitude_center_deg`` and km per
+degree). It goes on the globe with its true local scale (a sinusoidal layout): a km east-west
+is a km on the sphere at every latitude, so shapes near the poles are not squeezed into
+wedges. A flat map cannot cover the high latitudes of a sphere without stretching: what lies
+beyond the parallel's circumference is not drawn, and whatever the map does not cover is
+drawn as «unknown» (dark), so the globe shows truthfully how much of a planet the map is.
 """
 
 from __future__ import annotations
@@ -24,15 +29,30 @@ def lonlat_of_world(project):
     b = project.geometry.viewport_bounds
     x_mid = 0.5 * (b.xmin + b.xmax)
     kpd = lat_model.km_per_deg
+    if is_planet(project):
+        lay = project.layout
+        period = 1.5 * lay.radius * lay.width  # the columns go once round the equator
+        x_start = lay.x0 + lay.radius - 0.75 * lay.radius
+        kpd_lon = period / 360.0
+
+        def to_world(lon, lat):
+            y = lat_model.y_center_km - (lat - lat_model.center_deg) * kpd
+            x = x_start + ((np.asarray(lon) + 180.0) % 360.0) * kpd_lon
+            return x, y
+
+        return to_world, lat_model
 
     def to_world(lon, lat):
-        # the flat map keeps km per degree of longitude constant (like the model's
-        # conditional latitude), so the window is a lon/lat rectangle on the globe
+        # true local scale: a degree of longitude is kpd * cos(lat) km
         y = lat_model.y_center_km - (lat - lat_model.center_deg) * kpd
-        x = x_mid + lon * kpd
+        x = x_mid + lon * kpd * np.cos(np.radians(lat))
         return x, y
 
     return to_world, lat_model
+
+
+def is_planet(project) -> bool:
+    return getattr(project.config, "mode", "") == "planet"
 
 
 def render_globe(project, hex_rgb: np.ndarray, size: int = 560, lon0: float = 0.0,
@@ -63,6 +83,10 @@ def render_globe(project, hex_rgb: np.ndarray, size: int = 560, lon0: float = 0.
     lon = (lon + 180.0) % 360.0 - 180.0
     wx, wy = to_world(lon, lat)
     col, row = lay.world_to_offset(wx, wy)
+    if is_planet(project):
+        # the map is the whole sphere: the zigzag hex edges at the poles and the seam close
+        col = np.mod(col, lay.width)
+        row = np.clip(row, 0, lay.height - 1)
     ok = lay.inside(col, row)
     colors = np.empty((uu.size, 3), dtype=np.float64)
     colors[:] = UNKNOWN
@@ -86,9 +110,23 @@ def window_extent(project) -> dict:
     """How much of the planet the map covers (degrees and share of the surface)."""
     b = project.geometry.viewport_bounds
     _to, lat = lonlat_of_world(project)
-    lat_top = lat.at(b.ymin)
-    lat_bottom = lat.at(b.ymax)
+    lat_top = float(lat.at(b.ymin))
+    lat_bottom = float(lat.at(b.ymax))
+    if is_planet(project):
+        return {"lat_north": lat_top, "lat_south": lat_bottom, "lon_span": 360.0,
+                "surface_share": 1.0, "closed": True}  # fmt: skip
     lon_span = min(360.0, b.width / lat.km_per_deg)
-    share = (np.sin(np.radians(lat_top)) - np.sin(np.radians(lat_bottom))) / 2.0 * lon_span / 360.0
-    return {"lat_north": float(lat_top), "lat_south": float(lat_bottom),
-            "lon_span": float(lon_span), "surface_share": float(abs(share))}  # fmt: skip
+    # true local scale: at latitude phi the map's width covers W / (2 pi R cos phi) of the
+    # parallel (all of it once that exceeds 1)
+    phi = np.radians(np.linspace(lat_bottom, lat_top, 2001))
+    circ = 360.0 * lat.km_per_deg * np.cos(phi)
+    cover = np.minimum(1.0, b.width / np.maximum(circ, 1e-9))
+    f = cover * np.cos(phi)
+    share = 0.5 * float(np.sum(0.5 * (f[1:] + f[:-1]) * np.diff(phi)))
+    return {
+        "lat_north": lat_top,
+        "lat_south": lat_bottom,
+        "lon_span": float(lon_span),
+        "surface_share": abs(share),
+        "closed": False,
+    }
