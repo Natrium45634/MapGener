@@ -528,6 +528,9 @@ def hex_report(project: Project, col: int, row: int) -> HexReport:
     if volc is not None:
         _volcanism_section(project, volc, col, row, sections)
 
+    # -- natural hazards (read from the atlas parts already computed; never computed here) ----
+    _hazards_section(project, col, row, sections)
+
     # -- soil fertility and resources (v5.2) ---------------------------------------------------
     res = getattr(project, "resources", None)
     if res is not None:
@@ -747,6 +750,23 @@ def _earth_section(project, earth, col, row, sections) -> None:
         s.add("Испаряемость ET0", _n(float(E["et0_annual_mm"][row, col]), 0, "мм/год"))
     if s.rows:
         sections.append(s)
+
+
+def _hazards_section(project, col, row, sections) -> None:
+    from .hazards.atlas import hex_card
+
+    card = hex_card(project, col, row)
+    s = Section("hazards", "Природные опасности")
+    if not card["items"]:
+        s.add("Атлас", "не вычислен: откройте вкладку опасностей")
+    for label, value, unit in card["items"]:
+        if isinstance(value, float) and unit == "":
+            s.add(label, f"{value:.3g}")
+        else:
+            s.add(label, f"{value:.3g} {unit}".strip())
+    for line in card.get("notes", []):
+        s.add("  ", line)
+    sections.append(s)
 
 
 def _volcanism_section(project, volc, col, row, sections) -> None:

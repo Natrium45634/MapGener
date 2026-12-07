@@ -473,6 +473,8 @@ class MainWindow(QMainWindow):
             tip="Контуры тел, лоты с единицами и ключами, план и журнал масс")  # fmt: skip
         act(world, "🌿 Экспорт природы 5.5 (JSON, CSV)…", self.export_biosphere,
             tip="Сводка, гексы, аналоги и ареалы, ресурсы, выбранный гекс")  # fmt: skip
+        act(world, "⚠ Экспорт природных опасностей (NPZ, CSV, GeoJSON)…", self.export_hazards,
+            tip="Поля опасностей, гексы, источники и следы, события, балансы масс")  # fmt: skip
         act(world, "🌱 Экспорт плодородия (CSV, JSON)…", self.export_fertility,
             tip="Плодородие почв по гексам: классы, лимитирующие факторы, сводка")  # fmt: skip
         act(world, "⛰ Экспорт высот (CSV, JSON)…", self.export_elevation,
@@ -1087,6 +1089,72 @@ class MainWindow(QMainWindow):
         dlg.show()
         self._civ_dialog = dlg
 
+    def _hazards_missing(self, spec) -> list:
+        """Hazard-atlas parts a hazard tab needs that are not computed yet."""
+        from ..hazards.views_hazards import VIEW_PARTS
+
+        if spec.id not in VIEW_PARTS or self.project is None:
+            return []
+        if not spec.availability(self.project)[0]:
+            return []
+        from ..hazards.atlas import cached
+
+        return [p for p in VIEW_PARTS[spec.id] if cached(self.project, p) is None]
+
+    def _build_hazards_then_apply(self, parts, then=None):
+        """Compute the hazard atlas parts in the background (progress, cancel); the world
+        itself is never changed, only the atlas cache of the project is filled."""
+        if getattr(self, "_hazard_worker", None) is not None:
+            return
+        from ..hazards.atlas import atlas
+
+        project = self.project
+        names = {"volcano": "вулканы и пеплопады", "climate": "сезонный паспорт",
+                 "cyclones": "тропические циклоны", "convection": "грозы",
+                 "seismic": "землетрясения и цунами", "dust": "пыль",
+                 "extra": "паводки, оползни, пожары"}  # fmt: skip
+
+        def job(report):
+            for i, part in enumerate(parts):
+                atlas(project, part, report=lambda f, i=i, part=part: report(
+                    part, (i + f) / len(parts)))  # fmt: skip
+            return True
+
+        dlg = QProgressDialog("Расчёт атласа природных опасностей…", "Отмена", 0, 1000, self)
+        dlg.setWindowTitle("Природные опасности")
+        dlg.setMinimumDuration(0)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        worker = Worker(job, self)
+        self._hazard_worker = worker
+
+        def on_progress(stage, frac):
+            dlg.setLabelText(f"Природные опасности: {names.get(stage, stage)}…")
+            dlg.setValue(int(1000 * frac))
+
+        def done():
+            self._hazard_worker = None
+            dlg.close()
+
+        def ok(_result):
+            done()
+            if self.project is project:
+                (then or self._apply_view)()
+
+        def cancelled():
+            done()
+            self.statusBar().showMessage("Расчёт опасностей отменён: карта не изменилась", 6000)
+
+        def failed(msg):
+            done()
+            QMessageBox.warning(self, "Природные опасности", msg)
+
+        worker.progress.connect(on_progress)
+        worker.succeeded.connect(ok)
+        worker.cancelled.connect(cancelled)
+        worker.failed.connect(failed)
+        dlg.canceled.connect(worker.cancel)
+        worker.start()
+
     def _build_atlas_then_apply(self, views_needed):
         """Build the atlas in the background (progress, cancel); the map keeps showing the
         last valid state until the new atlas is swapped in whole (TZ 6.1 §§14-16)."""
@@ -1157,8 +1225,15 @@ class MainWindow(QMainWindow):
         if self._civ_missing(spec):
             self._build_civ_then_apply()
             return
+        haz = self._hazards_missing(spec)
+        if haz:
+            self._build_hazards_then_apply(haz)
+            return
         if getattr(spec, "months", False):
             overlays = set(overlays) | {f"month:{int(self.month_box.currentData() or 0)}"}
+        sel = getattr(self, "_hazard_sel", None)
+        if spec.id == "hazards_volcanic" and sel is not None:
+            overlays = set(overlays) | {f"sel:{sel[0]},{sel[1]}"}
         self.view.set_view(spec.id, mode, overlays)
         ok, reason = spec.availability(self.project)
         needs_v2 = self.project is not None and spec.stage == "v2" and self.project.geo is None
@@ -1975,6 +2050,27 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Высоты экспортированы: {len(files)} файла → {folder}")
         return files
 
+    def export_hazards(self, folder: str | None = None) -> list[str]:
+        """Hazard atlas files (manifest, fields NPZ, hexes CSV, GeoJSON, events, budget).
+        Parts not computed yet are computed first in the background."""
+        from ..hazards.atlas import PARTS, cached
+        from ..hazards.export import export_hazards
+
+        if self.project is None or getattr(self.project, "env", None) is None:
+            msg = "В этом мире ещё нет климата и почв 4.5: опасности не из чего считать."
+            QMessageBox.information(self, "Экспорт опасностей", msg)
+            return []
+        folder = folder or QFileDialog.getExistingDirectory(self, "Папка для экспорта опасностей")
+        if not folder:
+            return []
+        missing = [p for p in PARTS if cached(self.project, p) is None]
+        if missing:
+            self._build_hazards_then_apply(missing, then=lambda: self.export_hazards(folder))
+            return []
+        files = list(export_hazards(self.project, folder).values())
+        self.statusBar().showMessage(f"Опасности экспортированы: {len(files)} файлов → {folder}")
+        return files
+
     def export_biosphere(self, folder: str | None = None) -> list[str]:
         from ..biosphere.export import export_biosphere
 
@@ -2573,6 +2669,12 @@ class MainWindow(QMainWindow):
 
     def _on_hex_clicked(self, col: int, row: int):
         self._show_info()
+        self._hazard_sel = (int(col), int(row))
+        if self.project is not None and self._view_ids and self.current_view().id == \
+                "hazards_volcanic":  # fmt: skip
+            mode = self._view_state["hazards_volcanic"][0]
+            if mode.startswith("scen_") or mode == "dominant":
+                self._apply_view()  # the scenario follows the volcano nearest to the click
         self.show_hex_panel(col, row)
 
     def show_hex_panel(self, col: int, row: int):
