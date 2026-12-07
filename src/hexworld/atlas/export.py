@@ -146,17 +146,41 @@ def _sha(path: Path) -> str:
     return h.hexdigest()
 
 
+DOMAIN_RU = {
+    "window_total_km2": "Вся площадь окна",
+    "dry_land_km2": "Суша (доли гексов)",
+    "inland_water_km2": "Внутренние воды",
+    "ocean_km2": "Океан и моря",
+    "closure_km2": "Невязка баланса площадей",
+    "land_mask_km2": "Гексы маски суши целиком",
+    "grounded_ice_km2": "Суша подо льдом",
+    "continental_incl_inland_water_km2": "Материки и острова вместе с их внутренними водами",
+    "dry_land_outside_landmasses_km2": "Суша вне материков и островов",
+}
+SCOPE_RU = {
+    "whole planet (periodic east-west)": "вся планета (замкнута с востока на запад)",
+    "regional window: edges are not closed, edge-touching objects are truncated": (
+        "региональное окно: края не замкнуты, объекты у края карты обрезаны"
+    ),
+}
+CLIMATE_RU = {
+    "temperature_c": "Средняя годовая температура",
+    "precip_mm_yr": "Годовые осадки",
+}
+
+
 def summary_markdown(s: dict, title: str = "Природный атлас мира") -> str:
     from .passport import fmt_value
 
     L = [f"# {title}", ""]
     w = s["world"]
     L.append(f"Мир `{w.get('world_id')}` · сид `{w.get('seed')}` · снимок `{w.get('snapshot_id')}`"
-             f" · {s['scope']}")  # fmt: skip
-    L.append(f"_{s['scope_note']}_")
+             f" · {'вся планета' if s['scope'] == 'whole planet' else 'окно'}")  # fmt: skip
+    L.append(f"_{SCOPE_RU.get(s['scope_note'], s['scope_note'])}_")
     L += ["", "## Площади по доменам", ""]
     for k, v in s["area_km2"].items():
-        L.append(f"- {k}: {fmt_value(v.get('value'), 'km2')} — {v.get('method', '')}")
+        L.append(f"- {DOMAIN_RU.get(k, k)}: {fmt_value(v.get('value'), 'km2')} — "
+                 f"{v.get('method', '')} `{k}`")  # fmt: skip
     L += ["", "## Объекты", ""]
     for k, v in s["features"].items():
         L.append(f"- {KIND_RU.get(k, k)}: {v['total']} (с названием {v['named']})")
@@ -179,7 +203,7 @@ def summary_markdown(s: dict, title: str = "Природный атлас мир
         L += ["", f"## {title_}", ""] + table(s[key], unit)
     L += ["", "## Климат суши", ""]
     for k, v in s["climate_land"].items():
-        L.append(f"- {k}: {fmt_value(v.get('value'), v.get('unit'))}"
+        L.append(f"- {CLIMATE_RU.get(k, k)}: {fmt_value(v.get('value'), v.get('unit'))}"
                  f" (покрытие {100 * (v.get('coverage') or 0):.0f}%)")  # fmt: skip
     L += ["", "## Биомы суши (доля площади)", ""]
     for k, v in s["biomes_land_share"].items():

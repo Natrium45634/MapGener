@@ -5643,6 +5643,7 @@ register_view(
 
 
 # TZ 5.5.1 views (registered by their module)
+from .atlas import views_atlas as _views_atlas  # noqa: E402,F401
 from .biosphere import views55 as _views55  # noqa: E402,F401
 from .biosphere import views_resources as _views_res  # noqa: E402,F401
 from .civ import views60 as _views60  # noqa: E402,F401

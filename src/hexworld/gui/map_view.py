@@ -54,6 +54,8 @@ _MAX_POINTS = 8000
 
 #: Label drawing order (earlier wins a place) and style:
 #: (point size, bold, italic, RGB, minimum size of the feature on screen px, capitals).
+#: tabs whose regions are highlighted on hover and pinned by a click
+REGION_VIEWS = ("geomorphology", "natural_atlas")
 _LABEL_ORDER = ("ocean", "landmass", "sea", "mountains", "desert", "ice", "lake", "river")
 #: titles of the label kinds for the «Подписи на карте» menu
 LABEL_KIND_RU = {"ocean": "Океаны", "landmass": "Материки и острова", "sea": "Моря и заливы",
@@ -160,6 +162,10 @@ class MapView(QWidget):
         self.region_pin: tuple[int, int] | None = None
         self._region_paths: dict = {}
         self._pin_img = None
+        #: Natural atlas (ATL-08): feature chosen in the atlas window (index), drawn on every
+        #: tab - polygon outline + light fill, river line or point marker
+        self.feature_sel: int | None = None
+        self._feat_img = None
         self._pump = QTimer(self)
         self._pump.setInterval(0)
         self._pump.timeout.connect(self._render_some)
@@ -180,6 +186,8 @@ class MapView(QWidget):
         self.region_pin = None
         self._region_paths = {}
         self._pin_img = None
+        self.feature_sel = None
+        self._feat_img = None
         self._sel_img = None
         self._sel_paths = None
         self._reset_content()
@@ -189,8 +197,8 @@ class MapView(QWidget):
 
     def set_view(self, view_id: str, mode: str, overlays) -> None:
         """Switch the presentation only: no generation; zoom, pan and selection are kept."""
-        if view_id != "geomorphology":
-            # region contours belong to the geomorphology tab (never over river basins)
+        if view_id not in REGION_VIEWS or view_id != self.view_id:
+            # region contours belong to their own tab (never over river basins)
             self.region_hover = 0
             self.region_pin = None
         self._pin_img = None
@@ -465,8 +473,10 @@ class MapView(QWidget):
                 painter.drawLine(QPointF(ax, ay), QPointF(bx, by))
         if self.river_sel is not None:
             self._paint_river_selection(painter)
-        if self.view_id == "geomorphology" and (self.region_hover or self.region_pin):
+        if self.view_id in REGION_VIEWS and (self.region_hover or self.region_pin):
             self._paint_regions(painter)
+        if self.feature_sel is not None:
+            self._paint_feature(painter)
         if self.selected_hex is not None and self.river_sel is None:
             self._paint_selection(painter)
 
@@ -569,30 +579,65 @@ class MapView(QWidget):
 
         return get_analysis(self.project, surface_of(self.project))
 
-    def _region_id_at(self, hexagon) -> int:
-        res = self._geomorph()
-        if res is None or hexagon is None:
-            return 0
-        from ..geomorphology.views_geomorph import level_of_mode
+    def _regions(self):
+        """Region source of the current tab: ``(key, id_at(col, row) -> int > 0 or 0,
+        outline(rid) -> (starts, ends), mask(rid) -> bool (H, W))`` or ``None``. Geomorphology
+        regions (GM-09) and natural atlas features of the chosen scheme (ATL-08, id = feature
+        index + 1) share the same hover / pin drawing."""
+        if self.project is None:
+            return None
+        if self.view_id == "geomorphology":
+            res = self._geomorph()
+            if res is None:
+                return None
+            from ..geomorphology.views_geomorph import level_of_mode
 
-        col, row = hexagon
-        return int(res.region_id[level_of_mode(self.mode)][row, col])
+            lab = res.region_id[level_of_mode(self.mode)]
+            return (
+                (id(res), id(lab)),
+                lambda c, r: int(lab[r, c]),
+                res.outline,
+                res.region_mask,
+            )
+        if self.view_id == "natural_atlas":
+            from ..atlas import get_atlas
+            from ..atlas.views_atlas import scheme_of_mode
+
+            a = get_atlas(self.project)
+            lab = None if a is None else a.schemes.get(scheme_of_mode(self.mode))
+            if lab is None:
+                return None
+            w = a.shape[1]
+            return (
+                (id(a), id(lab)),
+                lambda c, r: int(lab[r * w + c]) + 1,
+                lambda rid: a.outline(rid - 1),
+                lambda rid: a.mask(rid - 1),
+            )
+        return None
+
+    def _region_id_at(self, hexagon) -> int:
+        src = self._regions()
+        if src is None or hexagon is None:
+            return 0
+        return src[1](*hexagon)
 
     def _update_region_hover(self, hexagon) -> None:
         """O(1) lookup of the region under the cursor; a repaint only when it changes."""
-        if self.view_id != "geomorphology":
+        if self.view_id not in REGION_VIEWS:
             return
         rid = self._region_id_at(hexagon)
         if rid != self.region_hover:
             self.region_hover = rid
             self.update()
 
-    def _region_path(self, rid: int) -> QPainterPath:
-        res = self._geomorph()
-        key = (id(res), rid)
+    def _region_path(self, rid: int, src=None) -> QPainterPath:
+        src = src or self._regions()
+        key = (src[0], rid)
         path = self._region_paths.get(key)
         if path is None:
-            st, en = res.outline(rid)
+            out = src[2](rid)
+            st, en = out if out is not None else (np.zeros((0, 2)), np.zeros((0, 2)))
             path = QPainterPath()
             for a, b in zip(st.tolist(), en.tolist(), strict=True):
                 path.moveTo(a[0], a[1])
@@ -606,19 +651,19 @@ class MapView(QWidget):
         """Full contour of the hovered region (dark + light dual stroke) and the pinned
         region (orange, with a light fill); the region is the whole object even when it
         extends beyond the screen."""
-        res = self._geomorph()
-        if res is None:
+        src = self._regions()
+        if src is None:
             return
         pin = self._region_id_at(self.region_pin) if self.region_pin else 0
         k = self._km_per_px
         x0, y0 = self._origin()
         w, h = self.width(), self.height()
         if pin:
-            key = (id(res), pin, x0, y0, k, w, h)
+            key = (src[0], pin, x0, y0, k, w, h)
             if self._pin_img is None or self._pin_img[0] != key:
                 lay = self.project.layout
                 rgb = np.zeros((lay.height, lay.width, 3), dtype=np.uint8)
-                rgb[res.region_mask(pin)] = (255, 255, 255)
+                rgb[src[3](pin)] = (255, 255, 255)
                 img = render.render_view(lay, rgb, x0, y0, k, w, h, outline=False)
                 rgba = np.zeros((h, w, 4), dtype=np.uint8)
                 rgba[img[..., 0] > 127] = (255, 150, 30, 50)
@@ -635,7 +680,7 @@ class MapView(QWidget):
         if self.region_hover and self.region_hover != pin:
             strokes.append((self.region_hover, QColor(15, 15, 15), QColor(255, 255, 140)))
         for rid, dark, light in strokes:
-            path = self._region_path(rid)
+            path = self._region_path(rid, src)
             for color, width in ((dark, 4.2), (light, 2.0)):
                 pen = QPen(color, width)
                 pen.setCosmetic(True)
@@ -643,6 +688,117 @@ class MapView(QWidget):
                 painter.setPen(pen)
                 painter.drawPath(path)
         painter.restore()
+
+    # -- natural atlas feature chosen in the atlas window (ATL-08) ------------------------
+    def set_feature_selection(self, idx: int | None, zoom: bool = False) -> None:
+        """Highlight one atlas feature (display only, any tab); ``None`` clears it."""
+        self.feature_sel = None if idx is None else int(idx)
+        self._feat_img = None
+        if zoom and idx is not None:
+            self.zoom_to_feature(int(idx))
+        self.update()
+
+    def _atlas(self):
+        if self.project is None:
+            return None
+        from ..atlas import get_atlas
+
+        return get_atlas(self.project)
+
+    def zoom_to_feature(self, idx: int) -> None:
+        a = self._atlas()
+        if a is None:
+            return
+        f = a.features[idx]
+        if f.geometry == "point" and f.xy_km and f.xy_km[0] is not None:
+            self.center_on(f.xy_km[0], f.xy_km[1], self.project.layout.spacing_km / 30.0)
+            return
+        m = a.mask(idx).ravel()
+        if not m.any():
+            return
+        xs, ys = a._cx[m], a._cy[m]
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        sp = self.project.layout.spacing_km
+        k = 1.25 * max((x1 - x0 + 2 * sp) / max(1, self.width()),
+                       (y1 - y0 + 2 * sp) / max(1, self.height()))  # fmt: skip
+        self.center_on(0.5 * (x0 + x1), 0.5 * (y0 + y1), max(k, sp / 60.0))
+
+    def _feature_fill(self, a, idx, x0, y0, k, w, h):
+        """Light fill of a polygon feature rendered only over its on-screen bounding box
+        (a small region never pays for a full-window render): ``(px, py, QImage)``."""
+        m = a.mask(idx)
+        flat = m.ravel()
+        if not flat.any():
+            return None
+        sp = self.project.layout.spacing_km
+        xs, ys = a._cx[flat], a._cy[flat]
+        bx0 = int(max(0, np.floor((xs.min() - sp - x0) / k)))
+        by0 = int(max(0, np.floor((ys.min() - sp - y0) / k)))
+        bx1 = int(min(w, np.ceil((xs.max() + sp - x0) / k)))
+        by1 = int(min(h, np.ceil((ys.max() + sp - y0) / k)))
+        if bx1 <= bx0 or by1 <= by0:
+            return None
+        bw, bh = bx1 - bx0, by1 - by0
+        lay = self.project.layout
+        rgb = np.zeros((lay.height, lay.width, 3), dtype=np.uint8)
+        rgb[m] = (255, 255, 255)
+        img = render.render_view(lay, rgb, x0 + bx0 * k, y0 + by0 * k, k, bw, bh, outline=False)
+        rgba = np.zeros((bh, bw, 4), dtype=np.uint8)
+        rgba[img[..., 0] > 127] = (40, 220, 255, 60)
+        buf = np.ascontiguousarray(rgba)
+        qimg = QImage(buf.data, bw, bh, 4 * bw, QImage.Format.Format_RGBA8888).copy()
+        return bx0, by0, qimg
+
+    def _paint_feature(self, painter: QPainter):
+        a = self._atlas()
+        if a is None or self.feature_sel is None or self.feature_sel >= len(a.features):
+            return
+        idx = self.feature_sel
+        f = a.features[idx]
+        k = self._km_per_px
+        x0, y0 = self._origin()
+        w, h = self.width(), self.height()
+        polygon = f.scheme is not None or f.geometry == "group"
+        if polygon:
+            key = (id(a), idx, x0, y0, k, w, h)
+            if self._feat_img is None or self._feat_img[0] != key:
+                self._feat_img = (key, self._feature_fill(a, idx, x0, y0, k, w, h))
+            if self._feat_img[1] is not None:
+                px, py, qimg = self._feat_img[1]
+                painter.drawImage(px, py, qimg)
+        painter.save()
+        painter.setTransform(self._world_transform())
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        path = QPainterPath()
+        if polygon:
+            out = a.outline(idx)
+            if out is not None:
+                for p, q in zip(out[0].tolist(), out[1].tolist(), strict=True):
+                    path.moveTo(p[0], p[1])
+                    path.lineTo(q[0], q[1])
+        for poly in a.line(idx):
+            if len(poly) > 1:
+                path.moveTo(float(poly[0][0]), float(poly[0][1]))
+                for x, y in poly[1:].tolist():
+                    path.lineTo(x, y)
+        for color, width in ((QColor(10, 10, 10), 4.6), (QColor(40, 220, 255), 2.2)):
+            pen = QPen(color, width)
+            pen.setCosmetic(True)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            painter.setPen(pen)
+            painter.drawPath(path)
+        painter.restore()
+        if not polygon and not a.line(idx):
+            pt = f.xy_km if f.xy_km and f.xy_km[0] is not None else None
+            if pt is None and f.anchor is not None:
+                pt = self.project.layout.center(*f.anchor)
+            if pt is not None:
+                sx, sy = self.to_screen(float(pt[0]), float(pt[1]))
+                for color, r, wd in ((QColor(10, 10, 10), 11.0, 4.0),
+                                     (QColor(40, 220, 255), 11.0, 2.0)):  # fmt: skip
+                    painter.setPen(QPen(color, wd))
+                    painter.drawEllipse(QPointF(sx, sy), r, r)
 
     def _paint_labels(self, painter: QPainter):
         """Names of the features large enough at this zoom; labels never overlap."""
@@ -981,6 +1137,8 @@ class MapView(QWidget):
         elif key == Qt.Key.Key_Escape and self.region_pin is not None:
             self.region_pin = None
             self._pin_img = None
+        elif key == Qt.Key.Key_Escape and self.feature_sel is not None:
+            self.set_feature_selection(None)
         else:
             super().keyPressEvent(event)
             return
@@ -1032,7 +1190,15 @@ class MapView(QWidget):
             wx, wy = self.to_world(pos.x(), pos.y())
             self.hexHovered.emit(f"x {wx:,.0f} км, y {wy:,.0f} км - вне карты\nданных нет")
             return
-        self.hexHovered.emit(hover_text(self.project, *hexagon))
+        text = hover_text(self.project, *hexagon)
+        if self.view_id == "natural_atlas" and self.region_hover > 0:
+            a = self._atlas()
+            if a is not None and self.region_hover - 1 < len(a.features):
+                f = a.features[self.region_hover - 1]
+                text = text.replace(
+                    "\nщелчок —", f"\nатлас: {f.name} ({f.kind_ru}, {f.fid})\nщелчок —", 1
+                )
+        self.hexHovered.emit(text)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.RightButton and self._section_live:
@@ -1056,7 +1222,7 @@ class MapView(QWidget):
             if self.river_sel is not None:
                 self.riverClicked.emit(-1, -1)  # background click clears it
             hexagon = self._hex_at(event.position())
-            if hexagon is not None and self.view_id == "geomorphology":
+            if hexagon is not None and self.view_id in REGION_VIEWS:
                 rid = self._region_id_at(hexagon)
                 self.region_pin = hexagon if rid > 0 else None  # a sea click clears it
                 self._pin_img = None

@@ -338,6 +338,8 @@ class HexInfoPanel(QWidget):
 
     zoom_requested = Signal(int, int)
     close_requested = Signal()
+    #: «Природный атлас» at this hex (ATL-08 §8.1: open the atlas from the base panel)
+    atlas_requested = Signal(int, int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -404,7 +406,12 @@ class HexInfoPanel(QWidget):
             buttons.addWidget(b)
         lay.addLayout(buttons)
         buttons2 = QHBoxLayout()
-        for b in (self.sections_btn, self.all_btn):
+        self.atlas_btn = QPushButton("🧭 В атласе")
+        self.atlas_btn.setToolTip(
+            "Природный атлас: материк, регион, бассейн, море этого гекса — паспорта объектов"
+        )
+        self.atlas_btn.clicked.connect(self._atlas)
+        for b in (self.sections_btn, self.all_btn, self.atlas_btn):
             buttons2.addWidget(b)
         lay.addLayout(buttons2)
         self.chart = ClimateChart()
@@ -546,6 +553,10 @@ class HexInfoPanel(QWidget):
     def _zoom(self):
         if self.report is not None:
             self.zoom_requested.emit(self.report.col, self.report.row)
+
+    def _atlas(self):
+        if self.report is not None:
+            self.atlas_requested.emit(self.report.col, self.report.row)
 
     def _remember(self, item: QTreeWidgetItem, expanded: bool):
         key = item.data(0, Qt.ItemDataRole.UserRole)

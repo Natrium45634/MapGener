@@ -90,6 +90,12 @@ def place_rows(project, col: int, row: int, info: dict) -> list[tuple[str, str]]
         rows += panel_rows(p, col, row, info)
     except Exception as exc:  # noqa: BLE001 - the passport is a convenience
         rows.append(("Геоморфология", f"ошибка: {type(exc).__name__}"))
+    try:  # ATL: the natural atlas context (only when the atlas is already built)
+        from .atlas import panel_rows as atlas_rows
+
+        rows += atlas_rows(p, col, row)
+    except Exception as exc:  # noqa: BLE001 - the passport is a convenience
+        rows.append(("Природный атлас", f"ошибка: {type(exc).__name__}"))
     if shares:
         rows.append(("Состав гекса", shares))
     fn = _feature_names(p)

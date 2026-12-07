@@ -1892,5 +1892,11 @@ def build_atlas(project, report=None, landscape="cached", wonders: bool = True) 
     atlas.ocean_mask = b.ocean
     atlas.wonder_status = getattr(b, "wonder_status", {})
     atlas.ranges = b.ranges
+    # the boundary-edge index of every scheme up front (~10 ms each): the first hover /
+    # passport of a scheme never pays for it (ATL-12)
+    t0 = time.perf_counter()
+    for sch in atlas.schemes:
+        atlas._boundary(sch)
+    atlas.timings["boundary_index"] = round(time.perf_counter() - t0, 3)
     b.step(1.0, "атлас готов")
     return atlas

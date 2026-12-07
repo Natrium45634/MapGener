@@ -375,6 +375,7 @@ class MainWindow(QMainWindow):
         self.hex_panel = HexInfoPanel()
         self.hex_panel.zoom_requested.connect(lambda c, r: self.view.zoom_to_hex(c, r))
         self.hex_panel.close_requested.connect(self._close_hex_panel)
+        self.hex_panel.atlas_requested.connect(lambda c, r: self.open_natural_atlas(("hex", c, r)))
         self.hex_panel.context = self._report_context
         self.hex_dock = QDockWidget("Информация о гексе", self)
         self.hex_dock.setObjectName("hex_info_dock")
@@ -509,6 +510,8 @@ class MainWindow(QMainWindow):
             "Граф рек, реки, системы в JSON и CSV (все реки, не только видимые)")  # fmt: skip
         act(view, "🗺 Атлас ландшафтов…", self.open_landscape_atlas, "Ctrl+Shift+L",
             "Природные районы L1–L5, паспорта, сравнение и экспорт (6.1)")  # fmt: skip
+        act(view, "🧭 Природный атлас…", self.open_natural_atlas, "Ctrl+Shift+N",
+            "Реестр природных объектов: паспорта, поиск, сравнение, рекорды, экспорт")  # fmt: skip
         act(view, "⛰ Чудеса природы и топонимика…", self.open_wonders, "Ctrl+Shift+W",
             "Рекорды и редкие ландшафты, поиск, имена, экспорт (6.1.3)")  # fmt: skip
         act(view, "🏛 Цивилизационный потенциал…", self.open_civ_dialog, "Ctrl+Alt+C",
@@ -1146,6 +1149,88 @@ class MainWindow(QMainWindow):
         dlg.canceled.connect(worker.cancel)
         worker.start()
 
+    def _natural_atlas_missing(self, spec) -> bool:
+        if spec.id != "natural_atlas" or self.project is None:
+            return False
+        if not spec.availability(self.project)[0]:
+            return False
+        from ..atlas import get_atlas
+
+        return get_atlas(self.project) is None
+
+    def _build_natural_atlas_then(self, then):
+        """Natural atlas (ATL) in the background with progress and cancel; read-only: the
+        world is never changed, a cancel leaves the map as it was."""
+        if getattr(self, "_natural_atlas_worker", None) is not None:
+            return
+        from ..atlas import ensure_atlas
+
+        project = self.project
+        dlg = QProgressDialog("Природный атлас…", "Отмена", 0, 1000, self)
+        dlg.setWindowTitle("Природный атлас")
+        dlg.setMinimumDuration(0)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        worker = Worker(
+            lambda report: ensure_atlas(project, report=lambda f, t: report(t, f)), self
+        )
+        self._natural_atlas_worker = worker
+
+        def on_progress(stage, frac):
+            dlg.setLabelText(f"Природный атлас: {stage}…")
+            dlg.setValue(int(1000 * frac))
+
+        def done():
+            self._natural_atlas_worker = None
+            dlg.close()
+
+        def ok(_res):
+            done()
+            if self.project is project:  # a new world meanwhile: never apply a stale result
+                then()
+
+        def cancelled():
+            done()
+            self.statusBar().showMessage("Природный атлас не построен: отменено", 6000)
+
+        def failed(msg):
+            done()
+            QMessageBox.warning(self, "Природный атлас", msg)
+
+        worker.progress.connect(on_progress)
+        worker.succeeded.connect(ok)
+        worker.cancelled.connect(cancelled)
+        worker.failed.connect(failed)
+        dlg.canceled.connect(worker.cancel)
+        worker.start()
+
+    def open_natural_atlas(self, feature=None):
+        """Window «Природный атлас» (ATL-08); ``feature``: id or index to open at once."""
+        if self.project is None or getattr(self.project, "hydro", None) is None:
+            QMessageBox.information(self, "Природный атлас", "Сначала создайте мир.")
+            return
+        from ..atlas import get_atlas
+
+        if get_atlas(self.project) is None:
+            self._build_natural_atlas_then(lambda: self.open_natural_atlas(feature))
+            return
+        from .natural_atlas_dialog import NaturalAtlasDialog
+
+        dlg = getattr(self, "_natural_atlas_dialog", None)
+        if dlg is None or dlg.project is not self.project:
+            if dlg is not None:
+                dlg.close()
+            dlg = NaturalAtlasDialog(self.project, self)
+            dlg.featureChosen.connect(self._show_atlas_feature)
+            dlg.hexChosen.connect(lambda c, r: self.view.zoom_to_hex(c, r))
+            self._natural_atlas_dialog = dlg
+        if feature is not None:
+            dlg.open_feature(feature)
+        dlg.show()
+        dlg.raise_()
+
+    def _show_atlas_feature(self, idx: int, zoom: bool):
+        self.view.set_feature_selection(None if idx < 0 else idx, zoom=zoom)
+
     def _hazards_missing(self, spec) -> list:
         """Hazard-atlas parts a hazard tab needs that are not computed yet."""
         from ..hazards.views_hazards import VIEW_PARTS
@@ -1284,6 +1369,9 @@ class MainWindow(QMainWindow):
             return
         if self._geomorph_missing(spec):
             self._build_geomorph_then_apply()
+            return
+        if self._natural_atlas_missing(spec):
+            self._build_natural_atlas_then(self._apply_view)
             return
         haz = self._hazards_missing(spec)
         if haz:

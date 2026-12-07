@@ -414,7 +414,12 @@ def water_section(atlas, f):
                        ("Режим", "regime"), ("Тип устья", "mouth_type"),
                        ("Притоков всех порядков", "n_tributaries_total")):  # fmt: skip
             if i.get(k) is not None:
-                known.append(row(lab, {"value": i[k], "unit": ""}))
+                v = i[k]
+                if k in ("regime", "mouth_type"):
+                    from ..hydrography.model import MOUTH_RU, REGIME_RU
+
+                    v = {**REGIME_RU, **MOUTH_RU}.get(v, v)
+                known.append(row(lab, {"value": v, "unit": ""}))
         mm = _m(f, "discharge_monthly_m3s")
         sec = _sec(
             "water",
@@ -442,7 +447,10 @@ def water_section(atlas, f):
         for lab, k in (("Бессточное", "closed"), ("Сезонное", "seasonal"), ("Баланс", "balance"),
                        ("Происхождение", "origin"), ("Подледное", "subglacial")):  # fmt: skip
             if f.info.get(k) is not None:
-                known.append(row(lab, {"value": f.info[k], "unit": ""}))
+                v = f.info[k]
+                v = {True: "да", False: "нет", "open": "проточное", "closed": "бессточное",
+                     "other": "прочее"}.get(v, v) if isinstance(v, (bool, str)) else v  # fmt: skip
+                known.append(row(lab, {"value": v, "unit": ""}))
         return _sec("water", "Озеро", known, est,
                     ["солёность не моделируется — замкнутое озеро не считается пресным "
                      "автоматически"])  # fmt: skip

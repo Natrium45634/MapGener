@@ -27,6 +27,7 @@ __all__ = [
     "build_atlas",
     "ensure_atlas",
     "get_atlas",
+    "panel_rows",
 ]
 
 
@@ -85,3 +86,27 @@ def ensure_atlas(project, report=None, landscape="cached", wonders: bool = True)
     atlas = build_atlas(project, report=report, landscape=landscape, wonders=wonders)
     _store(project, part_keys(project), atlas)
     return atlas
+
+
+def panel_rows(project, col: int, row: int) -> list:
+    """Base-panel rows of the natural atlas at a hex (ATL-08 §8.1): the archipelago of the
+    island, the landscape country and the feature ids of the hex context. Empty until the
+    atlas is built (never builds it: the hex panel stays fast)."""
+    atlas = get_atlas(project)
+    if atlas is None:
+        return []
+    rows = []
+    lm = atlas.at(col, row, "landmass")
+    if lm is not None:
+        for r in atlas.relations_of(lm.idx, "member_of", "out"):
+            g = atlas.features[r["b"]]
+            if g.kind == "archipelago":
+                rows.append(("Архипелаг", g.name))
+    ls = atlas.at(col, row, "landscape")
+    if ls is not None:
+        rows.append(("Ландшафтная страна", ls.name))
+    ids = [f.fid for s in ("landmass", "g2", "basin", "sea", "lake")
+           if (f := atlas.at(col, row, s)) is not None]  # fmt: skip
+    if ids:
+        rows.append(("Природный атлас", " · ".join(ids) + " (кнопка «🧭 В атласе»)"))
+    return rows
