@@ -178,6 +178,10 @@ class _WarmJob(QThread):
                 from ..hydrography import get_hydrography
 
                 get_hydrography(project)
+                # GM-09: the region path of the base panel is ready right after loading
+                from ..geomorphology import ensure_analysis
+
+                ensure_analysis(project)
         except Exception:  # noqa: BLE001 - a warm-up never fails the app; the click retries
             pass
 
@@ -1089,6 +1093,57 @@ class MainWindow(QMainWindow):
         dlg.show()
         self._civ_dialog = dlg
 
+    def _geomorph_missing(self, spec) -> bool:
+        if spec.id != "geomorphology" or self.project is None:
+            return False
+        if not spec.availability(self.project)[0]:
+            return False
+        from ..geomorphology import get_analysis
+
+        return get_analysis(self.project) is None
+
+    def _build_geomorph_then_apply(self):
+        """Analytical geomorphology in the background (progress, cancel); read-only."""
+        if getattr(self, "_geomorph_worker", None) is not None:
+            return
+        from ..geomorphology import ensure_analysis
+
+        project = self.project
+        dlg = QProgressDialog("Геоморфологический анализ…", "Отмена", 0, 1000, self)
+        dlg.setWindowTitle("Геоморфология")
+        dlg.setMinimumDuration(0)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        worker = Worker(lambda report: ensure_analysis(project, report=report), self)
+        self._geomorph_worker = worker
+
+        def on_progress(stage, frac):
+            dlg.setLabelText(f"Геоморфология: {stage}…")
+            dlg.setValue(int(1000 * frac))
+
+        def done():
+            self._geomorph_worker = None
+            dlg.close()
+
+        def ok(_res):
+            done()
+            if self.project is project:  # a new world meanwhile: never apply a stale result
+                self._apply_view()
+
+        def cancelled():
+            done()
+            self.statusBar().showMessage("Анализ рельефа отменён: карта не изменилась", 6000)
+
+        def failed(msg):
+            done()
+            QMessageBox.warning(self, "Геоморфология", msg)
+
+        worker.progress.connect(on_progress)
+        worker.succeeded.connect(ok)
+        worker.cancelled.connect(cancelled)
+        worker.failed.connect(failed)
+        dlg.canceled.connect(worker.cancel)
+        worker.start()
+
     def _hazards_missing(self, spec) -> list:
         """Hazard-atlas parts a hazard tab needs that are not computed yet."""
         from ..hazards.views_hazards import VIEW_PARTS
@@ -1224,6 +1279,9 @@ class MainWindow(QMainWindow):
             return
         if self._civ_missing(spec):
             self._build_civ_then_apply()
+            return
+        if self._geomorph_missing(spec):
+            self._build_geomorph_then_apply()
             return
         haz = self._hazards_missing(spec)
         if haz:
@@ -1904,9 +1962,17 @@ class MainWindow(QMainWindow):
         jobs = [j for j in getattr(self, "_warm_jobs", []) if j.isRunning()]
         job = _WarmJob(project, self)
         job.finished.connect(job.deleteLater)
+        job.finished.connect(lambda p=project: self._after_warmup(p))
         jobs.append(job)
         self._warm_jobs = jobs
         job.start(QThread.LowPriority)
+
+    def _after_warmup(self, project) -> None:
+        """Refresh the open hex panel once the derived caches (geomorphology) are ready."""
+        if project is not self.project:
+            return
+        if self.view.selected_hex is not None and self.hex_dock.isVisible():
+            self.show_hex_panel(*self.view.selected_hex)
 
     def _write_generation_log(self, project, recorder, through):
         from .. import saved_worlds as sw

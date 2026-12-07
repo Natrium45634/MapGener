@@ -84,6 +84,12 @@ def place_rows(project, col: int, row: int, info: dict) -> list[tuple[str, str]]
                 else "не применимо (открытая вода)",
             )
         )
+    try:  # GM-09: the geomorphological path right next to the continent / island
+        from .geomorphology import panel_rows
+
+        rows += panel_rows(p, col, row, info)
+    except Exception as exc:  # noqa: BLE001 - the passport is a convenience
+        rows.append(("Геоморфология", f"ошибка: {type(exc).__name__}"))
     if shares:
         rows.append(("Состав гекса", shares))
     fn = _feature_names(p)

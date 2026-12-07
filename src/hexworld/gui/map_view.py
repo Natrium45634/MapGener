@@ -154,6 +154,12 @@ class MapView(QWidget):
         self.river_sel: dict | None = None
         self._sel_img = None  # (key, QImage) of the basin fill for the current view
         self._sel_paths = None
+        #: Geomorphology (GM-09): hovered region id and pinned hex (the pinned region is
+        #: looked up at the level of the current mode, so G1/G2/G3 keep the same hex)
+        self.region_hover: int = 0
+        self.region_pin: tuple[int, int] | None = None
+        self._region_paths: dict = {}
+        self._pin_img = None
         self._pump = QTimer(self)
         self._pump.setInterval(0)
         self._pump.timeout.connect(self._render_some)
@@ -170,6 +176,10 @@ class MapView(QWidget):
             self.selected_hex = None
         # a river selection indexes the old world's reaches: never carry it over
         self.river_sel = None
+        self.region_hover = 0
+        self.region_pin = None
+        self._region_paths = {}
+        self._pin_img = None
         self._sel_img = None
         self._sel_paths = None
         self._reset_content()
@@ -179,6 +189,11 @@ class MapView(QWidget):
 
     def set_view(self, view_id: str, mode: str, overlays) -> None:
         """Switch the presentation only: no generation; zoom, pan and selection are kept."""
+        if view_id != "geomorphology":
+            # region contours belong to the geomorphology tab (never over river basins)
+            self.region_hover = 0
+            self.region_pin = None
+        self._pin_img = None
         self.view_id = view_id
         self.mode = mode
         self.overlays = frozenset(overlays)
@@ -450,6 +465,8 @@ class MapView(QWidget):
                 painter.drawLine(QPointF(ax, ay), QPointF(bx, by))
         if self.river_sel is not None:
             self._paint_river_selection(painter)
+        if self.view_id == "geomorphology" and (self.region_hover or self.region_pin):
+            self._paint_regions(painter)
         if self.selected_hex is not None and self.river_sel is None:
             self._paint_selection(painter)
 
@@ -540,6 +557,89 @@ class MapView(QWidget):
                 pen.setCosmetic(True)
                 pen.setCapStyle(Qt.PenCapStyle.RoundCap)
                 pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+                painter.setPen(pen)
+                painter.drawPath(path)
+        painter.restore()
+
+    # -- geomorphology regions (GM-09) -------------------------------------------------------
+    def _geomorph(self):
+        if self.project is None:
+            return None
+        from ..geomorphology import get_analysis
+
+        return get_analysis(self.project)
+
+    def _region_id_at(self, hexagon) -> int:
+        res = self._geomorph()
+        if res is None or hexagon is None:
+            return 0
+        from ..geomorphology.views_geomorph import level_of_mode
+
+        col, row = hexagon
+        return int(res.region_id[level_of_mode(self.mode)][row, col])
+
+    def _update_region_hover(self, hexagon) -> None:
+        """O(1) lookup of the region under the cursor; a repaint only when it changes."""
+        if self.view_id != "geomorphology":
+            return
+        rid = self._region_id_at(hexagon)
+        if rid != self.region_hover:
+            self.region_hover = rid
+            self.update()
+
+    def _region_path(self, rid: int) -> QPainterPath:
+        res = self._geomorph()
+        key = (id(res), rid)
+        path = self._region_paths.get(key)
+        if path is None:
+            st, en = res.outline(rid)
+            path = QPainterPath()
+            for a, b in zip(st.tolist(), en.tolist(), strict=True):
+                path.moveTo(a[0], a[1])
+                path.lineTo(b[0], b[1])
+            if len(self._region_paths) > 64:
+                self._region_paths.clear()
+            self._region_paths[key] = path
+        return path
+
+    def _paint_regions(self, painter: QPainter):
+        """Full contour of the hovered region (dark + light dual stroke) and the pinned
+        region (orange, with a light fill); the region is the whole object even when it
+        extends beyond the screen."""
+        res = self._geomorph()
+        if res is None:
+            return
+        pin = self._region_id_at(self.region_pin) if self.region_pin else 0
+        k = self._km_per_px
+        x0, y0 = self._origin()
+        w, h = self.width(), self.height()
+        if pin:
+            key = (id(res), pin, x0, y0, k, w, h)
+            if self._pin_img is None or self._pin_img[0] != key:
+                lay = self.project.layout
+                rgb = np.zeros((lay.height, lay.width, 3), dtype=np.uint8)
+                rgb[res.region_mask(pin)] = (255, 255, 255)
+                img = render.render_view(lay, rgb, x0, y0, k, w, h, outline=False)
+                rgba = np.zeros((h, w, 4), dtype=np.uint8)
+                rgba[img[..., 0] > 127] = (255, 150, 30, 50)
+                buf = np.ascontiguousarray(rgba)
+                qimg = QImage(buf.data, w, h, 4 * w, QImage.Format.Format_RGBA8888).copy()
+                self._pin_img = (key, qimg)
+            painter.drawImage(0, 0, self._pin_img[1])
+        painter.save()
+        painter.setTransform(self._world_transform())
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        strokes = []
+        if pin:
+            strokes.append((pin, QColor(20, 20, 20), QColor(255, 140, 0)))
+        if self.region_hover and self.region_hover != pin:
+            strokes.append((self.region_hover, QColor(15, 15, 15), QColor(255, 255, 140)))
+        for rid, dark, light in strokes:
+            path = self._region_path(rid)
+            for color, width in ((dark, 4.2), (light, 2.0)):
+                pen = QPen(color, width)
+                pen.setCosmetic(True)
+                pen.setCapStyle(Qt.PenCapStyle.RoundCap)
                 painter.setPen(pen)
                 painter.drawPath(path)
         painter.restore()
@@ -878,6 +978,9 @@ class MapView(QWidget):
             self.fit()
         elif key == Qt.Key.Key_Escape and self.river_sel is not None:
             self.riverClicked.emit(-1, -1)
+        elif key == Qt.Key.Key_Escape and self.region_pin is not None:
+            self.region_pin = None
+            self._pin_img = None
         else:
             super().keyPressEvent(event)
             return
@@ -924,6 +1027,7 @@ class MapView(QWidget):
         if hexagon == self._hover_hex and hexagon is not None:
             return
         self._hover_hex = hexagon
+        self._update_region_hover(hexagon)
         if hexagon is None:
             wx, wy = self.to_world(pos.x(), pos.y())
             self.hexHovered.emit(f"x {wx:,.0f} км, y {wy:,.0f} км - вне карты\nданных нет")
@@ -952,6 +1056,10 @@ class MapView(QWidget):
             if self.river_sel is not None:
                 self.riverClicked.emit(-1, -1)  # background click clears it
             hexagon = self._hex_at(event.position())
+            if hexagon is not None and self.view_id == "geomorphology":
+                rid = self._region_id_at(hexagon)
+                self.region_pin = hexagon if rid > 0 else None  # a sea click clears it
+                self._pin_img = None
             if hexagon is not None:
                 self.select_hex(hexagon)
                 self.hexClicked.emit(hexagon[0], hexagon[1])
@@ -987,6 +1095,14 @@ def hover_text(project: Project, col: int, row: int) -> str:
             text += f"  |  озеро {info['lake_id']}"
         elif info.get("river_mask"):
             text += f"  |  река, порядок {info['strahler_order']}"
+    try:
+        from ..geomorphology import hover_line
+
+        gm = hover_line(project, col, row)
+    except Exception:  # noqa: BLE001 - the hover line is a convenience
+        gm = None
+    if gm:
+        text += f"\n{gm}"
     text += "\nщелчок — вся информация о гексе справа"
     return text
 
