@@ -565,9 +565,9 @@ class MapView(QWidget):
     def _geomorph(self):
         if self.project is None:
             return None
-        from ..geomorphology import get_analysis
+        from ..geomorphology import get_analysis, surface_of
 
-        return get_analysis(self.project)
+        return get_analysis(self.project, surface_of(self.project))
 
     def _region_id_at(self, hexagon) -> int:
         res = self._geomorph()

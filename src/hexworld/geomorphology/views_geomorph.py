@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..views import LegendItem, Option, VectorLayer, ViewSpec, _relief_gray, register_view
-from . import ensure_analysis, get_analysis
+from . import ensure_analysis, get_analysis, surface_of
 from .classify import FAMILIES, FAMILY_COLORS, FAMILY_RU
 from .forms import FORM_COLORS, FORMS, FORMS_RU
 
@@ -79,7 +79,7 @@ def region_colors(res, level: int) -> np.ndarray:
 
 
 def _render(project, mode, overlays):
-    res = ensure_analysis(project)
+    res = ensure_analysis(project, surface=surface_of(project, overlays))
     lv = level_of_mode(mode)
     base = (
         _relief_gray(project)
@@ -133,7 +133,7 @@ def _render(project, mode, overlays):
 
 
 def _vectors(project, mode, overlays):
-    res = get_analysis(project)
+    res = get_analysis(project, surface_of(project, overlays))
     if res is None or "borders" not in overlays:
         return []
     from .geometry import boundary_lines
@@ -167,9 +167,12 @@ def _vectors(project, mode, overlays):
 
 
 def _legend(project, mode):
-    res = get_analysis(project)
+    surf = surface_of(project)
+    res = get_analysis(project, surf)
     lv = level_of_mode(mode)
     out = []
+    if surf == "ice":
+        out.append(LegendItem("Поверхность: лёд (ледниковый купол — не горы коренных пород)"))
     if mode.startswith("types"):
         out.append(LegendItem(f"Семейство рельефа, уровень G{lv}"))
         present = {r["kind"] for r in res.records[1:] if r["level"] == lv} if res else set()
@@ -236,6 +239,7 @@ register_view(
             Option("borders", "Границы регионов", True),
             Option("relief_bw", "Ч/б рельеф под цветом", True),
             Option("rivers", "Реки"),
+            Option("ice_surface", "Поверхность льда вместо ложа (где есть ледниковый щит)"),
         ),
         note="Сплошное районирование суши: области G1, регионы G2, подрегионы G3; "
         "наведите курсор на сушу — выделится весь регион",

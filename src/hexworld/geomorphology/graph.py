@@ -1,7 +1,9 @@
 """Canonical hex graph of the analysis (GM-02, GM-14): packed neighbour array, edges and
 physical direction vectors. Built from the authoritative ``HexLayout`` topology (flat-top,
-odd-q offset); the map window is **not periodic** (the project has no longitude wrap), so a
-neighbour outside the window is ``-1`` and a region touching it is ``boundary_truncated``.
+odd-q offset). A regional window is **not periodic**: a neighbour outside the window is
+``-1`` and a region touching it is ``boundary_truncated``. A whole planet (``mode ==
+"planet"``, equirectangular, even width) wraps east-west (``wrap_x``, T18): the first and the
+last column are neighbours, so a region crossing the seam is one connected object.
 
 Memory: ``nb`` is ``N x 6`` int32 (19.2 MB at 800k hexes), no Python object per edge.
 """
@@ -29,6 +31,8 @@ class HexGraph:
     #: (N,) x, y of the hex centres, km
     x: np.ndarray
     y: np.ndarray
+    #: east-west periodic (planet seam)
+    wrap_x: bool = False
 
     @property
     def n(self) -> int:
@@ -48,17 +52,23 @@ class HexGraph:
         q, r = qr
         dq, dr = hexgrid.AXIAL_DIRECTIONS[direction]
         c, rr = hexgrid.axial_to_offset(q + k * dq, r + k * dr)
+        if self.wrap_x:
+            c = np.mod(c, self.width)
         ok = (c >= 0) & (c < self.width) & (rr >= 0) & (rr < self.height)
         return np.where(ok, rr * self.width + c, -1).astype(np.int64)
 
 
-def build_graph(layout) -> HexGraph:
+def build_graph(layout, wrap_x: bool = False) -> HexGraph:
     w, h = int(layout.width), int(layout.height)
+    # odd-q parity survives the wrap only for an even number of columns
+    wrap_x = bool(wrap_x) and w % 2 == 0 and w >= 4
     cols = np.tile(np.arange(w, dtype=np.int64), h)
     rows = np.repeat(np.arange(h, dtype=np.int64), w)
     nb = np.empty((w * h, 6), dtype=np.int32)
     for d in range(6):
         c, r = hexgrid.offset_neighbor(cols, rows, d)
+        if wrap_x:
+            c = np.mod(c, w)
         ok = (c >= 0) & (c < w) & (r >= 0) & (r < h)
         nb[:, d] = np.where(ok, r * w + c, -1)
     dirs = np.zeros((6, 2))
@@ -76,6 +86,7 @@ def build_graph(layout) -> HexGraph:
         dirs,
         cx.ravel().astype(np.float64),
         np.asarray(cy, np.float64).ravel(),
+        wrap_x,
     )
 
 

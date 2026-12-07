@@ -92,6 +92,8 @@ class GeomorphAnalysis:
     _outline_cache: dict = field(default_factory=dict, repr=False)
     _graph: object = field(default=None, repr=False)
     _layout: object = field(default=None, repr=False)
+    #: family of the solid surface where ice covers the hex (ground mode), else = family
+    bed_family: object = field(default=None, repr=False)
 
     # -- API (GM-11) -------------------------------------------------------------------------
     def region_at(self, col: int, row: int, level: int = 2) -> dict | None:
@@ -166,13 +168,41 @@ class GeomorphAnalysis:
 
 
 # -- inputs ---------------------------------------------------------------------------------
-def snapshot_inputs(project) -> dict:
-    """The authoritative fields the analysis reads (references, never modified)."""
+SURFACES = ("ground", "ice")
+SURFACE_RU = {"ground": "твёрдая поверхность (ложе)", "ice": "поверхность льда"}
+
+
+def ice_surface_m(project):
+    """Land surface with the ice sheet on top (v5.3 ``land_surface_with_ice_m``) or ``None``."""
+    try:
+        s = np.asarray(project.layer("land_surface_with_ice_m"), np.float64)
+    except (KeyError, AttributeError, ValueError):
+        return None
+    return s if np.isfinite(s).any() else None
+
+
+def snapshot_inputs(project, surface: str = "ground") -> dict:
+    """The authoritative fields the analysis reads (references, never modified).
+
+    ``surface`` (T11): ``ground`` - the solid surface ``elevation_m`` (default); ``ice`` -
+    the ice surface where an ice sheet lies (``land_surface_with_ice_m``), the ground
+    elsewhere. The choice is explicit and recorded in the manifest, never automatic."""
+    if surface not in SURFACES:
+        raise ValueError(f"surface must be one of {SURFACES}")
     L = project.hydro.layers
     sea = float(project.current_sea_level_m)
-    z = np.asarray(L["elevation_m"], dtype=np.float64) - sea
+    ground = np.asarray(L["elevation_m"], dtype=np.float64)
     land = np.asarray(L["land_mask"], bool)
     lake = np.asarray(L.get("inland_water_mask", np.zeros_like(land)), bool)
+    surf_src = "elevation_m"
+    if surface == "ice":
+        ice_s = ice_surface_m(project)
+        if ice_s is None:
+            raise ValueError("no ice surface in this world (land_surface_with_ice_m)")
+        use = land & np.isfinite(ice_s) & (ice_s > ground + 1.0)
+        ground = np.where(use, ice_s, ground)
+        surf_src = f"land_surface_with_ice_m on {int(use.sum())} hexes, elevation_m elsewhere"
+    z = ground - sea
 
     def opt(name):
         try:
@@ -205,6 +235,10 @@ def snapshot_inputs(project) -> dict:
         "seed": str(project.config.seed),
         "sea_level_m": sea,
         "project": project,
+        "surface": surface,
+        "surface_source": surf_src,
+        # a whole planet closes east-west (T18); regional windows never wrap
+        "wrap_x": getattr(project.config, "mode", "regional") == "planet",
     }
 
 
@@ -229,11 +263,11 @@ def project_hash(project) -> str:
     return h.hexdigest()
 
 
-def analyse(project, report=None) -> GeomorphAnalysis:
+def analyse(project, report=None, surface: str = "ground") -> GeomorphAnalysis:
     if project is None or getattr(project, "hydro", None) is None:
         raise ValueError("geomorphology needs a generated world (hydrology stage)")
     before = project_hash(project)
-    res = analyse_arrays(snapshot_inputs(project), report=report)
+    res = analyse_arrays(snapshot_inputs(project, surface), report=report)
     after = project_hash(project)
     res.validation["read_only"] = {"before": before, "after": after, "ok": before == after}
     res.manifest["authoritative_hash"] = before
@@ -247,7 +281,7 @@ def analyse_arrays(inp: dict, report=None) -> GeomorphAnalysis:
     lay = inp["layout"]
     if lay is None or lay.width < 1 or lay.height < 1:
         raise ValueError("geomorphology: no topology (empty grid) - analysis refused (T15)")
-    g = build_graph(lay)
+    g = build_graph(lay, wrap_x=bool(inp.get("wrap_x")))
     shape = (lay.height, lay.width)
     z = np.asarray(inp["z"], np.float64)
     land = np.asarray(inp["land"], bool)
@@ -363,6 +397,8 @@ def analyse_arrays(inp: dict, report=None) -> GeomorphAnalysis:
     t1 = time.perf_counter()
     if domain.any():
         res = _build_registry(g, lay, inp, domain, valid, zf, m, gm, fam, q, g1, g2, g3, sec, mdist)
+        for rec in res.records[1:]:
+            rec["subtype"] = C.subtype(rec)
     else:  # all ocean: no land regions, coverage not applicable (T13)
         res = GeomorphAnalysis(
             shape=shape,
@@ -402,6 +438,7 @@ def analyse_arrays(inp: dict, report=None) -> GeomorphAnalysis:
     res._lake = lake
     res._features = None
     res.family = fam
+    res.bed_family = np.where(domain, fm["family_bed"], C.FAM["UNRESOLVED"]).astype(np.uint8)
     res.margin = fm["margin"]
     res.quality = q
     res._graph = g
@@ -469,15 +506,21 @@ def _manifest(inp, g, m, gm) -> dict:
         "analysis_version": ANALYSIS_VERSION,
         "seed": inp.get("seed"),
         "input_hash": input_hash(inp),
-        "topology": "hex flat-top odd-q offset, non-periodic window, 6 real neighbours",
+        "topology": "hex flat-top odd-q offset, 6 real neighbours, "
+        + ("east-west periodic (planet seam)" if g.wrap_x else "non-periodic window"),
         "grid": {"width": g.width, "height": g.height},
         "spacing_km": g.spacing_km,
         "hex_area_km2": g.hex_area_km2,
         "area_convention": "regular plane hex grid, A = sqrt(3)/2 d^2; binary land mask",
         "vertical_datum": "model sea level (heights relative to it, m, positive up)",
         "sea_level_m": inp.get("sea_level_m"),
-        "surface": "ground (elevation_m, solid surface after erosion); ice thickness is a "
-        "cover attribute (ICE_SURFACE_COMPLEX), the ice surface is not classified",
+        "surface": inp.get("surface", "ground"),
+        "surface_source": inp.get("surface_source", "elevation_m"),
+        "surface_note": "ground: solid surface after erosion, ice thickness is a cover "
+        "attribute (ICE_SURFACE_COMPLEX); ice: the ice-sheet surface is classified as relief "
+        "(an ice dome is not bedrock mountains - see ground mode)",
+        "wrap_note": "neighbour graph, rays and regions wrap; disc statistics (FFT) do not, "
+        "so morphometry within one macro radius of the seam is one-sided",
         "units": {"height": "m", "distance": "km", "area": "km2", "slope": "deg"},
         "scales_km": m["radii_km"],
         "support": m["support"],

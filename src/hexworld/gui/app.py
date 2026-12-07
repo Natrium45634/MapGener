@@ -1098,22 +1098,24 @@ class MainWindow(QMainWindow):
             return False
         if not spec.availability(self.project)[0]:
             return False
-        from ..geomorphology import get_analysis
+        from ..geomorphology import get_analysis, surface_of
 
-        return get_analysis(self.project) is None
+        _mode, overlays = self._view_state[spec.id]
+        return get_analysis(self.project, surface_of(self.project, overlays)) is None
 
     def _build_geomorph_then_apply(self):
         """Analytical geomorphology in the background (progress, cancel); read-only."""
         if getattr(self, "_geomorph_worker", None) is not None:
             return
-        from ..geomorphology import ensure_full
+        from ..geomorphology import ensure_full, surface_of
 
         project = self.project
+        surf = surface_of(project)
         dlg = QProgressDialog("Геоморфологический анализ…", "Отмена", 0, 1000, self)
         dlg.setWindowTitle("Геоморфология")
         dlg.setMinimumDuration(0)
         dlg.setWindowModality(Qt.WindowModality.WindowModal)
-        worker = Worker(lambda report: ensure_full(project, report=report), self)
+        worker = Worker(lambda report: ensure_full(project, report=report, surface=surf), self)
         self._geomorph_worker = worker
 
         def on_progress(stage, frac):

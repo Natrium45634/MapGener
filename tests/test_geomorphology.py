@@ -210,3 +210,94 @@ def test_peaks_saddle_plateau_and_scratch_depression():  # T43, T44, T45, T48
     assert len(flat) == 1 and flat[0]["plateau_cells"] > 10  # one representative
     dep = f["depressions"][0]
     assert dep["max_depth_m"] > 300 and dep["spill_level_m"] >= dep["floor_m"]
+
+
+def test_broad_valley_floor_inside_mountains():  # T04
+    from hexworld.geomorphology.classify import FAMILIES
+
+    def zf(x, y):
+        d = np.abs(x)
+        wall = 2600 * np.clip((d - 125) / 60, 0, 1) * np.exp(-(((d - 230) / 90) ** 2))
+        return np.where(d < 125, 900.0, 1200.0 + wall)
+
+    res, _lay, x, _y, _z, land = _run(zf, lambda x, y, z: np.hypot(x / 1.5, y) < 640, w=80, h=56)
+    floor = (np.abs(x) < 100) & land
+    fam = np.array(FAMILIES)[res.family]
+    assert (fam[floor] == "VALLEY").mean() > 0.6  # not mislabelled all mountains
+    g2 = res.region_at(40, 28, 2)
+    assert g2["kind"] == "VALLEY" and res.records[g2["parent"]]["kind"] == "MOUNTAIN"
+
+
+def test_empty_topology_rotation_and_datum():  # T15, T21, T22
+    with pytest.raises(ValueError, match="T15"):
+        analyse_arrays({"layout": HexLayout(0, 0, S, 0.0, 0.0), "z": np.zeros((0, 0)),
+                        "land": np.zeros((0, 0), bool)})  # fmt: skip
+    counts = []
+    for ang in (0.0, 45.0, 90.0):
+        a = math.radians(ang)
+
+        def ridge(x, y, a=a):
+            u, v = x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
+            return 300 + 2500 * np.exp(-((v / 70) ** 2)) * np.clip(1 - np.abs(u) / 420, 0, 1)
+
+        res, *_ = _run(ridge, lambda x, y, z: np.hypot(x, y) < 560, w=64, h=56)
+        counts.append(int((res.family == FAM["MOUNTAIN"]).sum()))
+    assert max(counts) - min(counts) <= 0.1 * np.mean(counts)  # orientation bias < 10 %
+    base = lambda x, y: 400 + 600 * np.sin(x / 90.0) * np.cos(y / 120.0) + 0.6 * x  # noqa: E731
+    r1, *_ = _run(base)
+    r2, *_ = _run(lambda x, y: base(x, y) + 500.0)
+    for k in ("relief_meso", "grad_deg", "tpi_macro", "edge_grade"):
+        assert np.allclose(r1.metrics[k], r2.metrics[k], equal_nan=True)  # relative: invariant
+    mean = lambda r: r.records[1]["elevation_m"]["mean"]  # noqa: E731
+    assert mean(r2) == pytest.approx(mean(r1) + 500.0)  # absolute: shifted with the datum
+
+
+def test_seam_wrap_and_ideal_geomorphons():  # T18, T25
+    from hexworld.geomorphology.forms import FORMS, geomorphons
+
+    def band(x, y, z):  # land across the east-west seam of a planet map
+        c = np.arange(z.shape[1])[None, :].repeat(z.shape[0], 0)
+        return (c < 6) | (c >= z.shape[1] - 6)
+
+    lay = HexLayout(40, 30, S, 0.0, 0.0)
+    for wrap, regions in ((False, 2), (True, 1)):
+        land = band(None, None, np.zeros((30, 40)))
+        z0 = np.full((30, 40), 200.0)
+        res = analyse_arrays({"layout": lay, "z": z0, "land": land, "wrap_x": wrap})
+        assert len([r for r in res.records[1:] if r["level"] == 2]) == regions
+        st, en = res.outline(res.records[1]["id"])
+        assert np.allclose(np.hypot(*(en - st).T), S / math.sqrt(3))  # no line across the world
+    lay = HexLayout(40, 40, S, 0.0, 0.0)
+    g = build_graph(lay)
+    x, y = lay.centers()
+    x, y = x - x.mean(), y - y.mean()
+    c = np.unravel_index(np.argmin(np.hypot(x, y)), x.shape)
+    ideal = {
+        "flat": np.full(x.shape, 300.0),
+        "peak": 20000 - 30 * np.hypot(x, y),
+        "pit": 300 + 30 * np.hypot(x, y),
+        "ridge": 20000 - 30 * np.abs(x),  # crest along a hex axis (north-south)
+        "valley": 300 + 30 * np.abs(x),
+        "slope": 300 + 30 * x,
+    }
+    for form, z in ideal.items():
+        assert FORMS[geomorphons(z, np.ones(x.shape, bool), g)["form"][c]] == form
+    # documented discrepancy: a crest east-west has no hex axis along it -> read as a peak
+    ew = geomorphons(20000 - 30 * np.abs(y), np.ones(x.shape, bool), g)["form"]
+    assert FORMS[ew[c]] == "peak"
+
+
+def test_surface_mode_is_explicit(small_project):  # T11
+    from hexworld.geomorphology import has_ice_surface
+    from hexworld.geomorphology.analysis import snapshot_inputs
+
+    inp = snapshot_inputs(small_project)
+    assert inp["surface"] == "ground" and inp["surface_source"] == "elevation_m"
+    if has_ice_surface(small_project):
+        ice = snapshot_inputs(small_project, "ice")
+        assert ice["surface"] == "ice" and (ice["z"] >= inp["z"] - 1e-6)[inp["land"]].all()
+    else:
+        with pytest.raises(ValueError):
+            snapshot_inputs(small_project, "ice")
+    with pytest.raises(ValueError):
+        snapshot_inputs(small_project, "bedrock")

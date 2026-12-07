@@ -93,6 +93,10 @@ P = {
     "foothill_dist_km": (60.0, 180.0),
     "valley_tpi": (100.0, 400.0),
     "valley_relief": (600.0, 1200.0),
+    "floor_loc_relief": (150.0, 400.0),  # a flat floor between high walls (T04)
+    "mtn_loc_relief": (100.0, 400.0),  # a locally flat hex is no mountain terrain
+    "floor_tpi_macro": (300.0, 800.0),
+    "floor_walls": (2.5, 3.5),
     "escarp_grade": (0.025, 0.05),
     "coast_dist_km": (40.0, 110.0),
     "coast_height": (100.0, 300.0),
@@ -111,7 +115,20 @@ def scores(m: dict, f: dict, z, shore_km, ice_frac, mountain_dist_km) -> dict:
     r = m["relief_meso"]
     rl = m["relief_loc"]
     s = {}
-    s["MOUNTAIN"] = ramp(r, *P["mtn_relief"]) * (0.6 + 0.4 * ramp(m["rugged_m"], 80.0, 300.0))
+    # a flat floor (low local relief) between high walls: the meso relief comes from the
+    # walls, not from the hex - an intermontane valley / trough floor (T04)
+    # walls on both sides: the rim rises in >= 3-4 of the 6 directions (a one-sided
+    # foreland plain has 1-2), the floor is low at the macro scale
+    floor = (
+        (1.0 - ramp(rl, *P["floor_loc_relief"]))
+        * ramp(-m["tpi_macro"], *P["floor_tpi_macro"])
+        * ramp(f["enclosure"], *P["floor_walls"])
+    )
+    s["MOUNTAIN"] = (
+        ramp(r, *P["mtn_relief"])
+        * (0.6 + 0.4 * ramp(m["rugged_m"], 80.0, 300.0))
+        * (0.35 + 0.65 * ramp(rl, *P["mtn_loc_relief"]))
+    )
     s["UPLAND_HILLS"] = ramp(r, *P["hill_relief"]) * (1.0 - ramp(r, *P["hill_top"]))
     s["PLAIN"] = 1.0 - ramp(r, *P["plain_relief"])
     s["TABLELAND"] = (
@@ -129,11 +146,15 @@ def scores(m: dict, f: dict, z, shore_km, ice_frac, mountain_dist_km) -> dict:
         ramp(r, *P["foothill_relief"])
         * (1.0 - s["MOUNTAIN"])
         * (1.0 - ramp(mountain_dist_km, *P["foothill_dist_km"]))
+        * (1.0 - floor)
     )
-    s["VALLEY"] = (
+    # a closed floor (rim in 5-6 directions) is a basin, an open one a valley
+    open_floor = floor * (1.0 - ramp(f["enclosure"], 4.5, 5.5))
+    s["VALLEY"] = np.maximum(
         f["corridor"].astype(np.float64)
         * ramp(-m["tpi_meso"], *P["valley_tpi"])
-        * ramp(r, *P["valley_relief"])
+        * ramp(r, *P["valley_relief"]),
+        0.9 * open_floor,
     )
     s["ESCARPMENT_BREAKS"] = ramp(m["edge_grade"], *P["escarp_grade"]) * (
         1.0 - ramp(m["rugged_m"], 300.0, 600.0)
@@ -163,12 +184,62 @@ def family_map(sc: dict, valid, smooth) -> dict:
     top = np.take_along_axis(st, order[:1], 0)[0]
     second = np.take_along_axis(st, order[1:2], 0)[0]
     fam = np.array([FAM[k] for k in names], dtype=np.uint8)[order[0]]
+    # the family of the solid surface under the ice: the best non-ice family (T10/T11)
+    no_ice = st.copy()
+    no_ice[names.index("ICE_SURFACE_COMPLEX")] = -1.0
+    bed = np.array([FAM[k] for k in names], dtype=np.uint8)[np.argmax(no_ice, axis=0)]
+    bed = np.where(valid, bed, FAM["UNRESOLVED"]).astype(np.uint8)
     ice = st[names.index("ICE_SURFACE_COMPLEX")] >= 0.5
     fam = np.where(ice, FAM["ICE_SURFACE_COMPLEX"], fam)
     fam = np.where(valid, fam, FAM["UNRESOLVED"]).astype(np.uint8)
     return {
         "family": fam,
+        "family_bed": bed,
         "top": top.astype(np.float32),
         "margin": (top - second).astype(np.float32),
         "smoothed": {k: st[i].astype(np.float32) for i, k in enumerate(names)},
     }
+
+
+def subtype(rec: dict) -> str | None:
+    """Morphological subtype of a region (GM-04 table, P1): absolute height and relief are
+    qualifiers inside the family, never a family of their own. Thresholds are the classic
+    hypsometric steps (low mountains < 1000 m, middle 1000-2000 m, high > 2000 m by P95;
+    lowland < 200 m by the median) and relief steps of the meso window; documented, not
+    Earth norms."""
+    kind = rec.get("kind")
+    el = rec.get("elevation_m") or {}
+    rel = (rec.get("relief_meso_m") or {}).get("median")
+    med, top = el.get("median"), el.get("p95")
+    if med is None:
+        return None
+    if kind == "MOUNTAIN":
+        t = top if top is not None else med
+        return "низкогорье" if t < 1000 else ("среднегорье" if t < 2000 else "высокогорье")
+    if kind == "PLAIN":
+        h = (
+            "низменность"
+            if med < 200
+            else "возвышенная равнина"
+            if med < 500
+            else "высокая равнина"
+        )
+        if rel is None:
+            return h
+        r = "плоская" if rel < 100 else ("волнистая" if rel < 250 else "холмистая")
+        return f"{h}, {r}"
+    if kind == "UPLAND_HILLS":
+        if rel is None:
+            return None
+        return "холмистая возвышенность" if rel < 350 else "расчленённая возвышенность"
+    if kind == "TABLELAND":
+        high = "высокое " if med >= 2500 else ""
+        cut = rel is not None and rel >= 400
+        return f"{high}{'расчленённое плато' if cut else 'плато'}"
+    if kind == "FOOTHILL":
+        return "холмистые предгорья" if (rel or 0) < 600 else "предгорный пояс"
+    if kind == "BASIN_DEPRESSION":
+        return "впадина ниже уровня моря" if med < 0 else "котловина"
+    if kind == "VALLEY":
+        return "широкая долина"
+    return None

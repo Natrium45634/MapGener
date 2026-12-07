@@ -11,6 +11,8 @@ Not to be confused with ``hexworld.geomorph`` (generator stages of relief and se
 
 from __future__ import annotations
 
+import numpy as np
+
 from .analysis import ANALYSIS_VERSION, LEVEL_RU, LEVELS, GeomorphAnalysis, analyse
 
 __all__ = [
@@ -31,32 +33,63 @@ def _key(project) -> tuple:
     return (id(z), float(z.ravel()[:: max(1, z.size // 4096)].astype("float64").sum()))
 
 
-def get_analysis(project):
-    """The analysis of the project's current snapshot, or ``None`` if not computed."""
+def _attr(surface: str) -> str:
+    return "_geomorphology" if surface == "ground" else "_geomorphology_" + surface
+
+
+def has_ice_surface(project) -> bool:
+    from .analysis import ice_surface_m
+
+    s = ice_surface_m(project)
+    if s is None:
+        return False
+    z = project.hydro.layers["elevation_m"]
+    return bool((np.nan_to_num(s) > np.asarray(z) + 1.0).any())
+
+
+def surface_of(project, overlays=None) -> str:
+    """The surface the geomorphology tab shows: ``ice`` when the overlay asks for it and the
+    world has an ice sheet, else ``ground``. Remembered on the project (display state, never
+    saved) so the hover lookup uses the same analysis as the picture."""
+    if overlays is not None:
+        surf = "ice" if "ice_surface" in overlays and has_ice_surface(project) else "ground"
+        try:
+            project._gm_surface = surf
+        except AttributeError:
+            pass
+        return surf
+    return getattr(project, "_gm_surface", "ground")
+
+
+def get_analysis(project, surface: str = "ground"):
+    """The analysis of the project's current snapshot, or ``None`` if not computed.
+
+    ``surface`` (T11): ``ground`` (default, solid surface) or ``ice`` (ice-sheet surface);
+    the two analyses are cached separately and never mixed."""
     if project is None or getattr(project, "hydro", None) is None:
         return None
-    hit = getattr(project, "_geomorphology", None)
+    hit = getattr(project, _attr(surface), None)
     if hit is None or hit[0] != _key(project):
         return None
     return hit[1]
 
 
-def ensure_analysis(project, report=None):
-    """Compute (once per snapshot) and cache the analysis on the project."""
-    res = get_analysis(project)
+def ensure_analysis(project, report=None, surface: str = "ground"):
+    """Compute (once per snapshot and surface) and cache the analysis on the project."""
+    res = get_analysis(project, surface)
     if res is not None:
         return res
-    res = analyse(project, report=report)
+    res = analyse(project, report=report, surface=surface)
     try:
-        project._geomorphology = (_key(project), res)
+        setattr(project, _attr(surface), (_key(project), res))
     except AttributeError:
         pass
     return res
 
 
-def ensure_full(project, report=None):
+def ensure_full(project, report=None, surface: str = "ground"):
     """Zoning plus the P1 features (peaks, saddles, depressions, genetic hints)."""
-    res = ensure_analysis(project, report)
+    res = ensure_analysis(project, report, surface)
     from .features import compute_features
 
     compute_features(project, res)
@@ -66,6 +99,7 @@ def ensure_full(project, report=None):
 def panel_rows(project, col: int, row: int, info: dict | None = None) -> list:
     """Rows of the base information panel (GM-09 §9.2): the region path of a land hex,
     an explicit note for the sea and lakes, «рассчитывается» before the analysis."""
+    from .classify import FAMILIES as C_FAMILIES
     from .classify import FAMILY_RU
     from .forms import FORMS, FORMS_RU
 
@@ -92,7 +126,8 @@ def panel_rows(project, col: int, row: int, info: dict | None = None) -> list:
     g1, g2, g3 = res.path(col, row)
     out.append(("Область (G1)", g1["name"]))
     out.append(("Регион (G2)", g2["name"]))
-    out.append(("Тип рельефа G2", FAMILY_RU[g2["kind"]]))
+    sub = g2.get("subtype")
+    out.append(("Тип рельефа G2", FAMILY_RU[g2["kind"]] + (f" · {sub}" if sub else "")))
     if g3 is g2 or g3["id"] == g2["id"]:
         out.append(("Подрегион (G3)", "не выделен на этом разрешении"))
     else:
@@ -104,6 +139,9 @@ def panel_rows(project, col: int, row: int, info: dict | None = None) -> list:
             f"{FORMS_RU[form]} · поиск {res.manifest['geomorphons']['search_km']:.0f} км",
         )
     )
+    bed = getattr(res, "bed_family", None)
+    if bed is not None and int(res.family[row, col]) != int(bed[row, col]):
+        out.append(("Ложе подо льдом", FAMILY_RU[C_FAMILIES[int(bed[row, col])]]))
     q = int(res.quality[row, col])
     flags = []
     if q & 1:

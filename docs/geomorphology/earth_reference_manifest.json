@@ -211,6 +211,16 @@
  },
  {
   "window": "altiplano",
-  "status": "not_run: no cached ETOPO tile, NOAA ERDDAP answered 503"
+  "source": "ETOPO1 (ERDDAP etopo180), stride 2, downloaded 2026-12-07 (raw csv sha256 53e42db3d49aac50...)",
+  "samples": 11011,
+  "z_sha256_16": "27707ceb983f347f",
+  "lat": [
+   -22.0,
+   -14.0
+  ],
+  "lon": [
+   -71.0,
+   -65.0
+  ]
  }
 ]
