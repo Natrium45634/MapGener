@@ -268,6 +268,23 @@ def test_lake_fraction_and_volume_are_consistent():
     assert (v2 - v1) / 0.01 == pytest.approx(lake_fraction(50.005, floor, top, f)[0], rel=1e-3)
 
 
+def test_small_lakes_need_flat_ground_and_thermokarst_a_lowland():
+    """Same climate and glacial history: steep terrain holds fewer small lakes than a flat
+    plain, and mountain permafrost (rock, coarse debris) makes no thermokarst lakes."""
+    one = np.ones(3)
+    slope = np.array([0.5, 3.0, 30.0])  # m/km: lowland plain, rolling, mountain
+    glacial = LI.small_lake_fraction(one, one, 0 * one, 0 * one, one > 0, slope)
+    assert glacial[0] > glacial[1] > glacial[2] > 0.0  # cirque lakes stay in the mountains
+    assert glacial[2] / glacial[0] == pytest.approx(LI.FLAT_FLOOR / (1 - 0.5 / 4.3), rel=1e-6)
+    perma = LI.small_lake_fraction(one, 0 * one, one, 0 * one, one > 0, slope)
+    base = LI.small_lake_fraction(one, 0 * one, 0 * one, 0 * one, one > 0, slope)
+    assert perma[0] > 10 * base[0]  # thermokarst plain
+    assert perma[2] == pytest.approx(base[2])  # no thermokarst on a steep slope
+    # without the slope (old projects) the old flatness is kept
+    old = LI.small_lake_fraction(one, one, 0 * one, 0 * one, one > 0)
+    assert old[0] == old[2] == pytest.approx(LI.F0 * (1 + LI.K_GLACIAL))
+
+
 def test_subglacial_reconciliation_is_idempotent():
     class H:
         pass

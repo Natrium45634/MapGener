@@ -64,17 +64,18 @@ EXTRAPOLATED_SHARE = 0.7 * 0.365
 CLASS_MEAN_KM2 = (0.028, 0.276, 2.51, 22.0)
 
 #: small-lake area fraction: F = F0 * wet * flat * (1 + K_GLACIAL g + K_PERMAFROST p),
-#: calibrated on the band totals of HydroLAKES (0.13 / 0.38 / 2.1 / 3.1 % at 0-27 /
-#: 27-50 / 50-66 / 66-90 deg for 0.1-40 km2)
-F0 = 0.0012
+#: against HydroLAKES (0.1-40 km2: 0.13 / 0.38 / 2.1 / 3.1 % of the land at 0-27 / 27-50 /
+#: 50-66 / 66-90 deg, 0.24 % of the mountains at 27-66 deg). F0 and SLOPE_FLAT_M_KM are
+#: fitted on the even seeds of the 1.28 ensemble (100x100, 360x240, 500x300) and checked
+#: on the odd seeds; K_GLACIAL and K_PERMAFROST are kept from the shield / tundra bands
+F0 = 0.0036
 K_GLACIAL = 44.0
 K_PERMAFROST = 50.0
 F_PAN = 0.004  # seasonal pans of the dry closed basins
 PERMANENT_ARIDITY = 0.5  # P / E_open below which a small or closed lake is seasonal
-#: steep terrain holds few small basins: the flatness falls with the drainage slope
-#: between hexes to FLAT_FLOOR at SLOPE_FLAT_M_KM (fitted on the even seeds of the
-#: 1.28 ensemble against HydroLAKES mountains, checked on the odd seeds)
-SLOPE_FLAT_M_KM = 22.0
+#: small lakes sit on flat ground (glacial plains, floodplains): the flatness falls with
+#: the drainage slope between hexes to FLAT_FLOOR at SLOPE_FLAT_M_KM
+SLOPE_FLAT_M_KM = 4.3
 FLAT_FLOOR = 0.1
 #: thermokarst lakes need a flat lowland of ice-rich sediment: none at a drainage slope
 #: of 5 m/km and more (mountain permafrost is in rock and coarse debris)
