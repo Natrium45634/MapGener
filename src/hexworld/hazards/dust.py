@@ -39,8 +39,10 @@ USTAR_T_DRY = 0.25  # m/s
 #: transport classes of emitted dust: (mean travel h, mass share); the rest stays airborne
 DUST_CLASSES = ((6.0, 0.45), (24.0, 0.30), (72.0, 0.17))
 DUST_AIRBORNE = 0.08
-#: mobile fine material available per m^2 of erodible surface over a year, kg/m^2
-SUPPLY_KG_M2_YR = 5.0
+#: mobile fine material available per m^2 of erodible surface over a year, kg/m^2: the
+#: persistent preferential sources of the Earth give ~0.2-1 kg/m^2/yr (Sahara-Sahel ~700
+#: Tg/yr from ~10 % of its area; Ginoux et al. 2012); hotspots such as the Bodele exceed it
+SUPPLY_KG_M2_YR = 1.0
 WEIBULL_K = 2.0
 
 

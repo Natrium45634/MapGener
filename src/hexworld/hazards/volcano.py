@@ -184,9 +184,12 @@ def volume_class_probs(system) -> list[tuple[float, float]]:
 def eruption_products(system, dre_m3: float, n_styles: int = 4) -> dict:
     """Mean tephra mass, column height and duration of an eruption of ``dre_m3``, over
     ``n_styles`` fixed style draws of the system (the v5.1 style model)."""
+    from ..volcanism.hazards import PDC_SHARE, RHO_PDC_DEPOSIT
     from ..volcanism.styles import choose_style, partition
 
-    teph = col = dur = 0.0
+    teph = col = dur = lava = magma = bulk = 0.0
+    lava_n = pdc_n = 0
+    pdc_vol = pdc_hc = 0.0
     phases_seen = []
     for k in range(n_styles):
         phases, _c = choose_style(system, dre_m3, f"hazard|{system.volcano_id}|{dre_m3:.3e}|{k}")
@@ -194,6 +197,19 @@ def eruption_products(system, dre_m3: float, n_styles: int = 4) -> dict:
         teph += pr["tephra_mass_kg"]
         col += pr["plume_height_m"]
         dur += pr["duration_s"]
+        magma += pr["magma_mass_kg"]
+        bulk += pr["tephra_bulk_volume_m3"]
+        if pr["lava_volume_m3"] > 1e4:
+            lava_n += 1
+            lava += pr["lava_volume_m3"]
+        if pr["pdc"]:
+            share = max((PDC_SHARE.get(ph, 0.0) for ph in phases), default=0.0)
+            v = pr["tephra_mass_kg"] * share / RHO_PDC_DEPOSIT
+            if v > 1e4:
+                pdc_n += 1
+                pdc_vol += v
+                dome = "dome_growth_collapse" in phases
+                pdc_hc += 600.0 if dome else min(3000.0, 0.15 * pr["plume_height_m"] + 300.0)
         phases_seen.append(phases[0])
     n = float(n_styles)
     return {
@@ -201,6 +217,14 @@ def eruption_products(system, dre_m3: float, n_styles: int = 4) -> dict:
         "plume_height_m": col / n,
         "duration_s": dur / n,
         "styles": phases_seen,
+        "magma_mass_kg": magma / n,
+        "tephra_bulk_volume_m3": bulk / n,
+        # lava and currents: share of the style draws that make them, mean size when made
+        "lava_share": lava_n / n,
+        "lava_volume_m3": lava / max(lava_n, 1),
+        "pdc_share": pdc_n / n,
+        "pdc_volume_m3": pdc_vol / max(pdc_n, 1),
+        "pdc_collapse_m": pdc_hc / max(pdc_n, 1),
     }
 
 
@@ -452,6 +476,179 @@ def ash_scenario(project, edifice: dict, dre_m3: float, month: int) -> dict:
         "edifice_id": edifice["edifice_id"],
         "probability_basis": "conditional_on_event",
     }
+
+
+# -- lava, pyroclastic currents, lahars (VOL-02 4.3) ------------------------------------------
+LAVA_THICKNESS_M = 5.0  # mean thickness of a flow field [A]
+LAVA_WIDTH_KM = 1.0  # width of a single flow lobe [A]
+LAHAR_MIN_M3 = 1.0e5
+
+
+def lava_path(layout, recv, ocean, start: int, length_km: float) -> list[int]:
+    """Hexes a lava flow of ``length_km`` covers going down the steepest-descent receivers
+    from the vent hex (the vent hex always; stops at the sea or a pit)."""
+    out = [int(start)]
+    q = int(start)
+    run = 0.5 * layout.spacing_km
+    while run < length_km:
+        nxt = int(recv[q])
+        if nxt < 0 or nxt == q or nxt in out or ocean[nxt]:
+            break
+        out.append(nxt)
+        q = nxt
+        run += layout.spacing_km
+    return out
+
+
+def lava_length_km(volume_m3: float, environment: str) -> float:
+    """Runout of a lava flow field: the shorter of the cooling-limited length of v5.1
+    (``1.6 sqrt(Q)``) and the length a ``5 m x 1 km`` lobe of that volume can have."""
+    from ..volcanism.lava import cooling_length_km
+
+    effusion = 30.0 * (max(volume_m3, 1.0) / 1e7) ** 0.5  # m^3/s, the v5.1 scaling
+    area_len = volume_m3 / (LAVA_THICKNESS_M * LAVA_WIDTH_KM * 1e3) / 1e3
+    return float(min(cooling_length_km(effusion, environment), area_len))
+
+
+def pdc_reach_km(volume_m3: float, collapse_m: float) -> float:
+    """Energy-line runout on flat ground (Malin & Sheridan; mobility of Hayashi & Self)."""
+    from ..volcanism.hazards import energy_cone_reach_km
+
+    return energy_cone_reach_km(volume_m3, collapse_m)
+
+
+def lahar_volume(system, products: dict, ice_share: float, precip_mm_yr: float) -> float:
+    """Lahar of one eruption: water (melt + one storm) AND loose tephra are both needed."""
+    from ..volcanism.lahars import lahar_volume_m3, melt_water_kg
+    from ..volcanism.units import RHO_WATER
+
+    rad_m = max(float(system.radius_km), 2.0) * 1000.0
+    area = math.pi * rad_m**2
+    sediment = (
+        0.25 * products["tephra_bulk_volume_m3"] + products["pdc_share"] * products["pdc_volume_m3"]
+    )
+    ice_kg = ice_share * area * 30.0 * RHO_WATER
+    melt = melt_water_kg(products["magma_mass_kg"], system.magma.temperature_c, ice_kg)
+    rain = 0.03 * min(1.0, max(precip_mm_yr, 0.0) / 800.0) * area
+    return lahar_volume_m3(melt / RHO_WATER + rain, sediment)
+
+
+def flow_atlas(project, report=None) -> dict:
+    """Annual rates of lava inundation, pyroclastic currents and lahars on each hex.
+
+    Every eruptible subaerial edifice, every volume class of its eruption law, the v5.1
+    style mix: lava follows the drainage receivers for its runout; a current reaches the
+    hexes under its energy line ``z_vent + H_c - mu d > z``; a lahar is routed by v5.1
+    ``lahars.route`` (water and loose tephra both required). A hex counts as hit if any
+    part of it is reached (``hex_statistic = any_part``); the expected share of the hex
+    covered is kept apart (``*_affected_fraction``)."""
+    from ..volcanism.lahars import route
+
+    rep = report or (lambda f: None)
+    vol = getattr(project, "volcanism", None)
+    if vol is None:
+        return {"available": False, "reason": "volcanism (v5.1) not computed"}
+    lay = project.layout
+    n = lay.width * lay.height
+    shape = (lay.height, lay.width)
+    H = project.hydro.layers
+    z = np.nan_to_num(H["elevation_m"].astype(np.float64)).ravel()
+    recv = np.asarray(H["flow_receiver"]).ravel()
+    ocean = H["ocean_mask"].astype(bool).ravel()
+    b = getattr(project, "biomes", None)
+    glac = (
+        np.nan_to_num(b.layers["glacier_fraction"].astype(np.float64)).ravel()
+        if b is not None and "glacier_fraction" in b.layers
+        else np.zeros(n)
+    )
+    pyr = np.nan_to_num(project.env.monthly["precip_monthly_mm"].astype(np.float64)).sum(axis=0)
+    pyr = pyr.ravel()
+    wrap = core.wraps_east_west(project)
+    params = project.config.volcanism
+    hex_area = lay.hex_area_km2
+    rates = {k: np.zeros(n) for k in ("lava", "pdc", "lahar")}
+    frac = {k: np.zeros(n) for k in ("lava", "pdc", "lahar")}
+    events = []
+    reg = registry(project)
+    by_sys = {s["volcano_id"]: s for s in vol.systems}
+    for i, ed in enumerate(reg):
+        rep(i / max(len(reg), 1))
+        sd = by_sys.get(ed["system_id"])
+        if (
+            sd is None
+            or ed["depth_m"] > 0
+            or ed["environment"] in ("deep_submarine", "shallow_submarine")
+        ):
+            continue
+        system = _system_object(sd)
+        if system.magma is None:
+            continue
+        lam = eruption_rate(system, params)
+        if lam <= 0:
+            continue
+        c0, r0 = lay.world_to_offset(ed["x_km"], ed["y_km"])
+        c0, r0 = int(c0) % lay.width if wrap else int(c0), int(r0)
+        if not lay.inside(c0, r0):
+            continue  # vent off the map: its flows are not on it either
+        vent = r0 * lay.width + c0
+        for dre, p in volume_class_probs(system):
+            w = lam * p
+            if w < MIN_CLASS_RATE:
+                continue
+            pr = eruption_products(system, dre)
+            if pr["lava_share"] > 0:
+                L = lava_length_km(pr["lava_volume_m3"], ed["environment"])
+                path = lava_path(lay, recv, ocean, vent, L)
+                rates["lava"][path] += w * pr["lava_share"]
+                cover = pr["lava_volume_m3"] / LAVA_THICKNESS_M / 1e6  # km^2
+                frac["lava"][path] += w * pr["lava_share"] * min(1.0, cover / len(path) / hex_area)
+            if pr["pdc_share"] > 0:
+                reach = pdc_reach_km(pr["pdc_volume_m3"], pr["pdc_collapse_m"])
+                idx, d = core.hexes_within(lay, ed["x_km"], ed["y_km"], reach, wrap=wrap)
+                mu = pr["pdc_collapse_m"] / max(reach * 1000.0, 1.0)
+                z_v = max(ed["summit_elevation_m"], z[vent])
+                hit = z_v + pr["pdc_collapse_m"] - mu * d * 1000.0 > np.maximum(z[idx], -50.0)
+                hit |= idx == vent
+                idx, d = idx[hit], d[hit]
+                rates["pdc"][idx] += w * pr["pdc_share"]
+                share = np.clip((reach - d) / lay.spacing_km + 0.5, 0.0, 1.0)
+                share = np.minimum(share, math.pi * reach**2 / hex_area)
+                frac["pdc"][idx] += w * pr["pdc_share"] * share
+            parent = f"ER-{ed['edifice_id'][3:]}-{dre:.0e}"
+            if w > 1e-4:
+                events.append({
+                    "event_id": parent,
+                    "parent_event_id": None,
+                    "type": "eruption_class",
+                    "edifice_id": ed["edifice_id"],
+                    "conditional_rate_per_yr": w,
+                    "dre_volume_m3": dre,
+                    "lava_volume_m3": pr["lava_volume_m3"],
+                    "pdc_volume_m3": pr["pdc_volume_m3"],
+                })  # fmt: skip
+            lv = lahar_volume(system, pr, float(glac[vent]), float(pyr[vent]))
+            if lv >= LAHAR_MIN_M3:
+                rt = route(project, vent, lv)
+                rates["lahar"][rt["hex_index"]] += w
+                frac["lahar"][rt["hex_index"]] += w * rt["hex_fraction"]
+                if w > 1e-4:
+                    events.append({
+                        "event_id": f"LH-{ed['edifice_id'][3:]}-{dre:.0e}",
+                        "parent_event_id": parent,
+                        "type": "lahar",
+                        "edifice_id": ed["edifice_id"],
+                        "conditional_rate_per_yr": w,
+                        "volume_m3": lv,
+                        "runout_hexes": rt["runout_hexes"],
+                        "to_sea_or_lake_m3": rt["to_sea_or_lake_m3"],
+                    })  # fmt: skip
+    rep(1.0)
+    out = {"available": True, "hex_statistic": "any_part", "cascade_events": events}
+    for k in rates:
+        out[f"{k}_rate_per_yr"] = rates[k].reshape(shape).astype(np.float32)
+        # expected covered share of the hex per year (a rate of area, not a probability)
+        out[f"{k}_affected_fraction_per_yr"] = frac[k].reshape(shape).astype(np.float32)
+    return out
 
 
 # -- soils (VOL-03) ----------------------------------------------------------------------------

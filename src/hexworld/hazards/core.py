@@ -218,6 +218,34 @@ def gaussian_kernel(layout, x0_km, y0_km, sigma_km, *, wrap=False, radius_km=Non
     return idx.astype(np.int64), inside_w, float(max(0.0, 1.0 - inside_w.sum()))
 
 
+def hexes_within(layout, x0_km, y0_km, radius_km, *, wrap=False):
+    """Flat indices and centre distances (km) of the map hexes within ``radius_km``;
+    the hex under the point is always included (distance 0 if inside the map)."""
+    s = float(layout.spacing_km)
+    r = layout.radius
+    rad = max(float(radius_km), 0.0)
+    c_lo = int(np.floor((x0_km - rad - layout.x0 - r) / (1.5 * r))) - 1
+    c_hi = int(np.ceil((x0_km + rad - layout.x0 - r) / (1.5 * r))) + 1
+    r_lo = max(int(np.floor((y0_km - rad - layout.y0) / s)) - 1, 0)
+    r_hi = min(int(np.ceil((y0_km + rad - layout.y0) / s)) + 1, layout.height - 1)
+    if not wrap:
+        c_lo, c_hi = max(c_lo, 0), min(c_hi, layout.width - 1)
+    if c_lo > c_hi or r_lo > r_hi:
+        return np.zeros(0, dtype=np.int64), np.zeros(0)
+    cols = np.arange(c_lo, c_hi + 1, dtype=np.int64)[None, :]
+    rows = np.arange(r_lo, r_hi + 1, dtype=np.int64)[:, None]
+    x, y = layout.center(cols, rows)
+    x = np.broadcast_to(x, (rows.size, cols.size))
+    d = np.hypot(x - x0_km, y - y0_km)
+    c0, r0 = layout.world_to_offset(x0_km, y0_km)
+    keep = d <= max(rad, 0.0)
+    cc = np.broadcast_to(cols, d.shape) % layout.width if wrap else np.broadcast_to(cols, d.shape)
+    rr = np.broadcast_to(rows, d.shape)
+    keep |= (cc == int(c0) % (layout.width if wrap else 10**9)) & (rr == int(r0))
+    idx = (rr[keep] * layout.width + cc[keep]).astype(np.int64)
+    return idx, d[keep]
+
+
 def stable_key(*parts) -> str:
     """Deterministic key of the parts (never Python's salted ``hash``)."""
     h = hashlib.sha256()

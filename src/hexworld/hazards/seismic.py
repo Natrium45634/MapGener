@@ -318,6 +318,60 @@ def psha(project, segments=None, report=None) -> dict:
     return out
 
 
+#: Wald & Allen (2007), active tectonic regions: topographic gradient (m/m) at the class
+#: bounds of Vs30 (m/s); interpolated in log gradient between the bounds
+WA07_GRADIENT = (1.0e-4, 2.2e-3, 6.3e-3, 0.018, 0.050, 0.10, 0.138, 0.30)
+WA07_VS30 = (180.0, 240.0, 300.0, 360.0, 490.0, 620.0, 760.0, 900.0)
+#: Borcherdt (1994) short-period site exponent ``Fa = (760 / Vs30) ** ma`` at rock PGA
+#: 0.1 / 0.2 / 0.3 / 0.4 g (the amplification falls as shaking becomes non-linear)
+BORCHERDT_PGA_G = (0.1, 0.2, 0.3, 0.4)
+BORCHERDT_MA = (0.35, 0.25, 0.10, -0.05)
+
+
+def vs30_from_gradient(gradient):
+    """Vs30 proxy (m/s) from the topographic gradient (Wald & Allen 2007, active)."""
+    g = np.log10(np.maximum(np.asarray(gradient, dtype=np.float64), 1e-6))
+    return np.interp(g, np.log10(WA07_GRADIENT), WA07_VS30, left=165.0, right=900.0)
+
+
+def site_factor(vs30, pga_rock_g):
+    """PGA amplification of a site against the 760 m/s reference (Borcherdt 1994)."""
+    ma = np.interp(np.asarray(pga_rock_g, dtype=np.float64), BORCHERDT_PGA_G, BORCHERDT_MA)
+    return (760.0 / np.asarray(vs30, dtype=np.float64)) ** ma
+
+
+def site_maps(project, pga10, pga2) -> dict:
+    """Vs30 from the hillslope gradient of each land hex and the site-adjusted PGA maps.
+
+    A hex of tens of km has a gentle mean slope, so the gradient is the larger of the hex
+    mean slope and the hillslope over the local relief (as for landslides, ``extra``); the
+    Wald & Allen relation is for ~1 km gradients [A]. Sea and lake floors keep rock."""
+    lay = project.layout
+    shape = (lay.height, lay.width)
+    H = project.hydro.layers
+    land = H["land_mask"].astype(bool)
+    env = getattr(project, "env", None)
+    slope = np.zeros(shape)
+    if env is not None and "slope_deg" in env.layers:
+        slope = np.nan_to_num(env.layers["slope_deg"].astype(np.float64))
+    relief = H.get("local_relief_m", np.zeros(shape))
+    hist = getattr(project, "hist", None)
+    if hist is not None and "local_relief_m" in hist.layers:
+        relief = hist.layers["local_relief_m"]
+    relief = np.maximum(np.nan_to_num(np.asarray(relief, dtype=np.float64)), 0.0)
+    hill = np.maximum(slope, 0.6 * np.degrees(np.arctan(relief / 3000.0)))
+    vs30 = np.where(land, vs30_from_gradient(np.tan(np.radians(hill))), 760.0)
+    f10 = site_factor(vs30, pga10)
+    f2 = site_factor(vs30, pga2)
+    return {
+        "vs30_proxy_m_s": np.where(land, vs30, np.nan).astype(np.float32),
+        "site_factor_10in50": f10.astype(np.float32),
+        "pga_10in50_site_g": (np.asarray(pga10) * f10).astype(np.float32),
+        "pga_2in50_site_g": (np.asarray(pga2) * f2).astype(np.float32),
+        "site_model": "Vs30 Wald_Allen_2007 (hillslope proxy) + Borcherdt_1994 Fa",
+    }
+
+
 def pga_at_poe(curve, p, horizon):
     """PGA with probability ``p`` of exceedance in ``horizon`` years (log-log interpolation
     of the hazard curve; below the lowest level -> 0, above the highest -> the highest)."""

@@ -139,6 +139,9 @@ _VOL_MODES = (
     Option("scen_m", "Сценарий: 0.1 км³ (выбранный вулкан, месяц)"),
     Option("scen_l", "Сценарий: 1 км³ (выбранный вулкан, месяц)"),
     Option("dominant", "Главный источник пеплопада"),
+    Option("flow_lava", "Лавовые потоки: P за 100 лет"),
+    Option("flow_pdc", "Пирокластические потоки: P за 100 лет"),
+    Option("flow_lahar", "Лахары: P за 100 лет"),
     Option("fertility", "Плодородие: вклад пепла за 100 лет (±)"),
     Option("hist_tephra", "История мира: выпавший пепел (v5.1)"),
     Option("hist_lava", "История мира: лава (v5.1)"),
@@ -210,6 +213,13 @@ def _render_volcano(project, mode, overlays):
         m = dom >= 0
         rgb[m] = rgb[m] * 0.35 + cols[dom[m]] * 0.65
         rgb = rgb.astype(np.uint8)
+    elif mode.startswith("flow_"):
+        fl = A.atlas(project, "vflows")
+        if not fl.get("available"):
+            return _unavailable(project, fl)
+        p = core.prob_from_rate(fl[f"{mode[5:]}_rate_per_yr"], 100.0)
+        ramp = PUBU if mode == "flow_lahar" else REDS
+        rgb = paint(project, p, 0.0, 1.0, ramp, zero=1e-4)
     elif mode == "fertility":
         rgb = paint_signed(project, res["fertility_delta_100yr"], 0.5)
     elif mode == "hist_tephra":
@@ -285,6 +295,39 @@ def _legend_volcano(project, mode):
         LegendItem("● вероятно потухшие; ○ подводные", _VOL_COLORS["extinct_probable"]),
     ]
     q = "пуассоновский атлас по сезонным ветрам; перенос — гауссов шлейф по классам частиц"
+    if mode.startswith("flow_"):
+        what = {
+            "flow_lava": (
+                "лавового потока",
+                "сток по уклону; длина — меньшая из длины "
+                "остывания (v5.1) и длины лопасти 5 м × 1 км этого объёма",
+            ),
+            "flow_pdc": (
+                "пирокластического потока",
+                "энергетический конус z_жерла + H_обрушения − μ·d > z гекса (Malin & Sheridan)",
+            ),
+            "flow_lahar": (
+                "лахара",
+                "нужны и вода (таяние льда, ливень), и рыхлая тефра; "
+                "маршрут по стоку v4, объём сохраняется",
+            ),
+        }[mode]
+        return (
+            scale_legend(
+                f"P, что {what[0]} коснётся гекса хотя бы раз за 100 лет",
+                "",
+                0.0,
+                1.0,
+                PUBU if mode == "flow_lahar" else REDS,
+                quality=what[1],
+                extra=[
+                    "Гекс считается задетым, если задета любая его часть; доля площади "
+                    "гекса обычно мала (см. экспорт *_affected_fraction)",
+                    "Только наземные жерла; вторичные дождевые лахары годы спустя не учтены",
+                ],
+            )
+            + marks
+        )
     if mode.startswith("ash_p"):
         horizon, thr = mode[5:].split("_")
         return (
@@ -390,7 +433,9 @@ _CLIM_MODES = (
     Option("surge", "Нагон: подверженность побережья (индекс)"),
     Option("conv", "Грозы: конвективный потенциал (месяц)"),
     Option("severe", "Сильные грозы: подверженность (месяц)"),
-    Option("tornado", "Смерчи / град: частота"),
+    Option("tornado", "Смерчи: благоприятные условия (месяц)"),
+    Option("hail", "Крупный град: благоприятные условия (месяц)"),
+    Option("cape", "Неустойчивость: CAPE-прокси, Дж/кг (месяц)"),
     Option("etc", "Внетропические штормы (5.4, индекс)"),
     Option("ar", "Атмосферные реки: доля дней (5.4)"),
     Option("heat", "Жара: дни с Tmax ≥35 °C (месяц)"),
@@ -418,15 +463,20 @@ def _render_climate(project, mode, overlays):
             p = core.prob_from_rate(c["exceedance_rate"][k], float(horizon))
             rgb = paint(project, p, 0.0, 1.0, BUPU, zero=1e-4)
         return _finish(project, rgb, overlays)
-    if mode in ("conv", "severe", "tornado"):
+    if mode in ("conv", "severe", "tornado", "hail", "cape"):
         cv = A.atlas(project, "convection")
-        if not cv.get("available") or mode == "tornado":
+        if not cv.get("available"):
             return _finish(project, _unavailable(project, cv), overlays)
-        key = (
-            "convective_potential_monthly"
-            if mode == "conv"
-            else "severe_convective_susceptibility_monthly"
-        )
+        if mode == "cape":
+            rgb = paint(project, cv["cape_proxy_monthly_j_kg"][m], 100.0, 3000.0, YLORRD,
+                        zero=100.0)  # fmt: skip
+            return _finish(project, rgb, overlays)
+        key = {
+            "conv": "convective_potential_monthly",
+            "severe": "severe_convective_susceptibility_monthly",
+            "tornado": "tornado_environment_monthly",
+            "hail": "hail_environment_monthly",
+        }[mode]
         return _finish(project, paint(project, cv[key][m], 0.0, 1.0, YLORRD, zero=0.02), overlays)
     if mode in ("etc", "ar", "monsoon"):
         L = getattr(getattr(project, "atmosphere", None), "layers", None)
@@ -544,24 +594,27 @@ def _legend_climate(project, mode):
             quality="индекс: частота ураганов × ширина шельфа × низкий берег; "
             "высота в метрах не считается",
         )
-    if mode == "tornado":
-        return [
-            LegendItem(
-                "Данные о частоте смерчей и града отсутствуют: нужен вертикальный "
-                "профиль (CAPE, сдвиг 0–1 км, LCL) — не подставляется",
-                HATCH[0],
-            )
-        ]
-    if mode in ("conv", "severe"):
-        t = "Конвективный потенциал" if mode == "conv" else "Подверженность сильным грозам"
-        return scale_legend(
-            t,
-            "индекс 0–1",
-            0.0,
-            1.0,
-            YLORRD,
-            quality="неустойчивость × влага × подъём (× сдвиг); не CAPE, не %",
-        )
+    conv_q = (
+        "средние условия месяца: индекс подъёма из толщины слоя до 500 гПа, CAPE ≈ "
+        "190·(−LI), WMAXSHEAR = √(2·CAPE)·сдвиг 0–500 гПа; индекс, не частота событий"
+    )
+    if mode == "cape":
+        return scale_legend("CAPE-прокси", "Дж/кг", 100.0, 3000.0, YLORRD, quality=conv_q,
+                            extra=["Ниже 100 Дж/кг — прозрачно"])  # fmt: skip
+    if mode in ("conv", "severe", "tornado", "hail"):
+        t = {
+            "conv": "Конвективный потенциал (CAPE × конвективные осадки)",
+            "severe": "Условия для сильных гроз (WMAXSHEAR > 400 м²/с²)",
+            "tornado": "Условия для смерчей: сильные грозы × сдвиг × низкое облако (LCL)",
+            "hail": "Условия для крупного града: сильные грозы × CAPE × низкий уровень 0 °C",
+        }[mode]
+        extra = []
+        if mode in ("tornado", "hail"):
+            extra = [
+                "Частота смерчей и града не считается: нужна климатология событий; "
+                "смерч — узкий след, не весь гекс"
+            ]
+        return scale_legend(t, "индекс 0–1", 0.0, 1.0, YLORRD, quality=conv_q, extra=extra)
     if mode in ("etc", "ar", "monsoon"):
         name = {
             "etc": "Активность внетропических штормов (Eady)",
@@ -596,6 +649,8 @@ def _legend_climate(project, mode):
 _SEIS_MODES = (
     Option("pga10", "PGA с вероятностью 10% за 50 лет (~475 лет), g"),
     Option("pga2", "PGA с вероятностью 2% за 50 лет (~2475 лет), g"),
+    Option("pga10_site", "PGA 10% за 50 лет с учётом грунта (Vs30), g"),
+    Option("vs30", "Vs30: скорость поперечных волн в верхних 30 м (прокси), м/с"),
     Option("p50_0.1", "P(PGA ≥0.1 g) за 50 лет"),
     Option("p50_0.2", "P(PGA ≥0.2 g) за 50 лет"),
     Option("p50_0.4", "P(PGA ≥0.4 g) за 50 лет"),
@@ -623,6 +678,11 @@ def _render_seismic(project, mode, overlays):
         rgb = paint(project, s["pga_10in50_g"], 0.0, 1.0, YLORRD, zero=0.01)
     elif mode == "pga2":
         rgb = paint(project, s["pga_2in50_g"], 0.0, 1.0, YLORRD, zero=0.01)
+    elif mode == "pga10_site":
+        rgb = paint(project, s["pga_10in50_site_g"], 0.0, 1.0, YLORRD, zero=0.01)
+    elif mode == "vs30":
+        rgb = paint(project, 900.0 - np.nan_to_num(s["vs30_proxy_m_s"], nan=900.0), 0.0, 735.0,
+                    YLORBR, zero=1.0)  # fmt: skip
     elif mode.startswith("p"):
         horizon, lvl = mode[1:].split("_")
         k = s["map_levels_g"].index(float(lvl))
@@ -697,13 +757,42 @@ def _legend_seismic(project, mode):
     ]
     q = (
         "PGA прокси: одна опубликованная модель затухания (Fukushima & Tanaka 1990) для всех "
-        "источников, опорный грунт без Vs30"
+        "источников; на картах PGA 10%/2% — опорная скала (Vs30 = 760 м/с)"
     )
     mb = s.get("moment_budget", {})
     budget = (
         f"Моментный бюджет: {mb.get('moment_rate_nm_yr', 0):.3g} Н·м/год, "
         f"в законе Г–Р {mb.get('gr_moment_nm_yr', 0):.3g}"
     )
+    if mode == "vs30":
+        return [
+            LegendItem("Vs30, м/с (темнее — мягче грунт, сильнее усиление):"),
+            LegendItem("< 240 — рыхлые осадки равнин", (140, 45, 4)),
+            LegendItem("240–360 — плотные осадки", (217, 95, 14)),
+            LegendItem("360–760 — холмы, плотные породы", (254, 196, 79)),
+            LegendItem("≥ 760 — скальный грунт (опорный)", (255, 247, 188)),
+            LegendItem(
+                "Метод: Vs30 по уклону (Wald & Allen 2007, активные области); уклон — склон "
+                "холмов по местному перепаду высот, гекс крупнее 1 км. Прокси, не изыскания"
+            ),
+        ]
+    if mode == "pga10_site":
+        return (
+            scale_legend(
+                "PGA 10% за 50 лет на грунте гекса",
+                "g",
+                0.0,
+                1.0,
+                YLORRD,
+                quality=q,
+                extra=[
+                    "Грунт: Fa = (760/Vs30)^ma (Borcherdt 1994), ma падает с силой "
+                    "сотрясения; на скале множитель 1",
+                    budget,
+                ],
+            )
+            + faults
+        )
     if mode in ("pga10", "pga2"):
         t = "10% за 50 лет (≈475 лет)" if mode == "pga10" else "2% за 50 лет (≈2475 лет)"
         return (
@@ -887,6 +976,27 @@ _SUMMARY = (
         0.10,
         (110, 1, 107),
     ),
+    (
+        "Лава / пирокл. потоки (P100 ≥10%)",
+        "vflows",
+        lambda r: core.prob_from_rate(np.maximum(r["lava_rate_per_yr"], r["pdc_rate_per_yr"]), 100),
+        0.10,
+        (165, 15, 21),
+    ),
+    (
+        "Лахары (P100 ≥10%)",
+        "vflows",
+        lambda r: core.prob_from_rate(r["lahar_rate_per_yr"], 100),
+        0.10,
+        (84, 39, 143),
+    ),
+    (
+        "Сильные грозы (индекс ≥0.1)",
+        "convection",
+        lambda r: r["severe_convective_susceptibility_monthly"].max(axis=0),
+        0.10,
+        (35, 139, 69),
+    ),
     ("Пыльные бури ≥30 дней/год", "dust", lambda r: r["event_days_yr"], 30.0, (236, 112, 20)),
     ("Паводки (индекс ≥0.2)", "extra", lambda r: r["flood_susceptibility"], 0.2, (4, 90, 141)),
     ("Оползни (доля ≥5%)", "extra", lambda r: r["landslide_affected_fraction"], 0.05, (102, 66, 0)),
@@ -999,11 +1109,11 @@ def _legend_summary(project, mode):
 
 #: The parts each hazard tab needs (computed in the background before the first draw).
 VIEW_PARTS = {
-    "hazards_volcanic": ("volcano",),
+    "hazards_volcanic": ("volcano", "vflows"),
     "hazards_climate": ("climate", "cyclones", "convection"),
     "seismicity": ("seismic", "extra"),
     "hazards_dust": ("dust",),
-    "hazards_summary": ("volcano", "seismic", "cyclones", "dust", "extra"),
+    "hazards_summary": ("volcano", "vflows", "seismic", "cyclones", "convection", "dust", "extra"),
 }
 
 register_view(

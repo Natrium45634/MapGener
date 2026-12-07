@@ -4,7 +4,8 @@ Files: ``hazard_manifest.json``, ``hazard_summary.json``, ``hazard_fields.npz`` 
 arrays: ``np.load(..., allow_pickle=False)`` reads it), ``hazard_hexes.csv`` (col, row,
 x_km, y_km and the main static fields; units in the manifest), ``hazard_sources.geojson``
 (volcanoes, fault segments), ``hazard_events.jsonl`` (synthetic earthquake catalogue,
-cyclone tracks; parent links), ``hazard_footprints.geojson`` (cyclone tracks as lines),
+cyclone tracks, eruption classes; children with ``parent_event_id``: lahars, tsunamis,
+earthquake landslides - see ``cascades``), ``hazard_footprints.geojson`` (cyclone tracks as lines),
 ``hazard_budget.json`` (tephra, dust, seismic moment) and
 ``hazard_calibration_report.json`` (what is calibrated, what is not). Coordinates are the
 world's metric frame (km, y down), not WGS84.
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -154,6 +156,50 @@ FIELDS = (
         {"months": 12},
     ),
     (
+        "cape_proxy_j_kg",
+        "convection",
+        lambda r: r["cape_proxy_monthly_j_kg"],
+        "J/kg",
+        "intensity",
+        "climatology",
+        core.Q_PROXY,
+        {"months": 12, "note": "mean afternoon CAPE from the lifted index"},
+    ),
+    (
+        "tornado_environment_index",
+        "convection",
+        lambda r: r["tornado_environment_monthly"],
+        "index",
+        "susceptibility",
+        "climatology",
+        core.Q_INDEX,
+        {"months": 12, "frequency": None},
+    ),
+    (
+        "hail_environment_index",
+        "convection",
+        lambda r: r["hail_environment_monthly"],
+        "index",
+        "susceptibility",
+        "climatology",
+        core.Q_INDEX,
+        {"months": 12, "frequency": None},
+    ),
+    *(
+        (
+            f"{k}_{what}",
+            "vflows",
+            (lambda key: lambda r: r[key])(f"{k}_{what}"),
+            "1/yr" if what == "rate_per_yr" else "fraction of hex/yr",
+            "rate",
+            "climatology",
+            core.Q_PROXY,
+            {"hex_statistic": "any_part" if what == "rate_per_yr" else "affected_fraction"},
+        )
+        for k in ("lava", "pdc", "lahar")
+        for what in ("rate_per_yr", "affected_fraction_per_yr")
+    ),
+    (
         "earthquake_pga_exceedance_rate_yr",
         "seismic",
         lambda r: r["exceedance_rate"],
@@ -182,6 +228,26 @@ FIELDS = (
         "climatology",
         core.Q_PROXY,
         {"probability": 0.02, "horizon_yr": 50},
+    ),
+    (
+        "earthquake_pga_10in50_site_g",
+        "seismic",
+        lambda r: r.get("pga_10in50_site_g"),
+        "g",
+        "intensity",
+        "climatology",
+        core.Q_PROXY,
+        {"probability": 0.1, "horizon_yr": 50, "site": "Vs30 proxy, Borcherdt 1994"},
+    ),
+    (
+        "vs30_proxy_m_s",
+        "seismic",
+        lambda r: r.get("vs30_proxy_m_s"),
+        "m/s",
+        "site",
+        "static",
+        core.Q_PROXY,
+        {"model": "Wald & Allen 2007 slope proxy"},
     ),
     (
         "tectonic_susceptibility",
@@ -383,6 +449,22 @@ def export_hazards(project, folder, parts=PARTS, report=None) -> dict:
                 )
                 + "\n"
             )
+        ex = res.get("extra") or {}
+        if s:
+            from .cascades import earthquake_children
+
+            for e in earthquake_children(
+                project,
+                s.get("catalog") or [],
+                s.get("tsunami"),
+                ex.get("landslide_affected_fraction") if ex.get("available") else None,
+            ):
+                fh.write(json.dumps({"time_basis": "synthetic", **e}, default=_jsonable) + "\n")
+        vf = res.get("vflows") or {}
+        for e in vf.get("cascade_events") or []:
+            fh.write(
+                json.dumps({"kind": e["type"], "time_basis": "rate", **e}, default=_jsonable) + "\n"
+            )
         for t in c.get("tracks") or []:
             fh.write(
                 json.dumps(
@@ -425,7 +507,7 @@ def export_hazards(project, folder, parts=PARTS, report=None) -> dict:
     }
     _write_json(out / "hazard_budget.json", budget)
     files["budget"] = str(out / "hazard_budget.json")
-    _write_json(out / "hazard_calibration_report.json", calibration_report())
+    _write_json(out / "hazard_calibration_report.json", calibration_report(project, res))
     files["calibration"] = str(out / "hazard_calibration_report.json")
     summary = summary_of(project, res)
     _write_json(out / "hazard_summary.json", summary)
@@ -493,6 +575,11 @@ def summary_of(project, res) -> dict:
         out["tc_land_area_km2_hurricane_p10_ge_10pct"] = float(
             ((core.prob_from_rate(c["exceedance_rate"][2], 10) >= 0.1) & land).sum() * area
         )
+    f = res.get("vflows") or {}
+    if f.get("available"):
+        for k in ("lava", "pdc", "lahar"):
+            p100 = core.prob_from_rate(f[f"{k}_rate_per_yr"], 100.0)
+            out[f"{k}_land_area_km2_p100_ge_10pct"] = float(((p100 >= 0.1) & land).sum() * area)
     d = res.get("dust") or {}
     if d.get("available"):
         out["dust_emitted_mt_yr"] = d["ledger"]["emitted_kg"] / 1e9
@@ -500,9 +587,79 @@ def summary_of(project, res) -> dict:
     return out
 
 
-def calibration_report() -> dict:
+#: Earth reference numbers (order of magnitude; sources in docs/hazards/acceptance.md):
+#: IBTrACS ~86 named tropical storms/yr; USGS ComCat ~150 Mw>=6 and ~15 Mw>=7 per yr; global
+#: seismic moment ~6-7e21 N m/yr; GVP ~60 volcanoes erupting per yr; AeroCom dust emission
+#: 1000-3000 Tg/yr (Huneeus et al. 2011)
+EARTH = {
+    "area_km2": 5.10e8,
+    "land_km2": 1.49e8,
+    "ocean_km2": 3.61e8,
+    "tc_per_yr": (80.0, 90.0),
+    "mw6_per_yr": (120.0, 160.0),
+    "mw7_per_yr": (12.0, 18.0),
+    "moment_nm_yr": (5.0e21, 8.0e21),
+    "eruptions_per_yr": (50.0, 70.0),
+    "dust_tg_yr": (1000.0, 3000.0),
+}
+
+
+def world_rates(project, res) -> dict:
+    """The world's totals that have an Earth counterpart (per year)."""
+    from .seismic import m0_from_mw
+
+    out = {}
+    s = res.get("seismic") or {}
+    if s.get("segments"):
+        segs = s["segments"]
+        out["mw6_per_yr"] = float(sum(seg["rates"][seg["mags"] >= 6.0].sum() for seg in segs))
+        out["mw7_per_yr"] = float(sum(seg["rates"][seg["mags"] >= 7.0].sum() for seg in segs))
+        out["moment_nm_yr"] = float(
+            sum((seg["rates"] * m0_from_mw(seg["mags"])).sum() for seg in segs)
+        )
+    c = res.get("cyclones") or {}
+    if c.get("available"):
+        out["tc_per_yr"] = float(c["genesis_per_yr"])
+    v = res.get("volcano") or {}
+    if v.get("available"):
+        out["eruptions_per_yr"] = float(sum(e["rate_per_yr"] for e in v.get("sources") or []))
+    d = res.get("dust") or {}
+    if d.get("available"):
+        out["dust_tg_yr"] = float(d["ledger"]["emitted_kg"]) / 1e9
+    return out
+
+
+def calibration_report(project=None, res=None) -> dict:
+    """What is calibrated and how the world's totals compare with the Earth, scaled by area:
+    ``expected = Earth x (world area / Earth area)`` (land area for dust, ocean area for
+    cyclones). The ratio world / expected is a sanity check, not a calibration: a world
+    with other plates, oceans and deserts should differ."""
+    comparison = {}
+    if project is not None and res is not None:
+        land = project.hydro.layers["land_mask"].astype(bool)
+        a = project.layout.hex_area_km2
+        area = {"total": land.size * a, "land": float(land.sum()) * a}
+        area["ocean"] = area["total"] - area["land"]
+        basis = {"tc_per_yr": "ocean", "dust_tg_yr": "land"}
+        ref = {"ocean": EARTH["ocean_km2"], "land": EARTH["land_km2"], "total": EARTH["area_km2"]}
+        for key, val in world_rates(project, res).items():
+            b = basis.get(key, "total")
+            scale = area[b] / ref[b]
+            lo, hi = EARTH[key]
+            exp_lo, exp_hi = lo * scale, hi * scale
+            mid = math.sqrt(exp_lo * exp_hi)
+            comparison[key] = {
+                "world": val,
+                "earth": [lo, hi],
+                "area_basis": b,
+                "area_scale": scale,
+                "expected_for_area": [exp_lo, exp_hi],
+                "ratio_to_expected": val / mid if mid > 0 else None,
+                "within_x3": bool(exp_lo / 3.0 <= val <= exp_hi * 3.0),
+            }
     return {
-        "reference": "none of the layers is calibrated against Earth catalogues in 1.0",
+        "reference": "no layer is fitted to Earth catalogues; totals are compared by area",
+        "comparison_by_area": comparison,
         "layers": {
             "ash": {
                 "status": "uncalibrated_physical_proxy",
@@ -511,14 +668,21 @@ def calibration_report() -> dict:
             "tropical_cyclones": {"status": "uncalibrated", "notes": "5.4 tracks; no IBTrACS"},
             "pga": {
                 "status": "single_published_gmpe",
-                "notes": "Fukushima & Tanaka 1990 for all sources; reference site",
+                "notes": "Fukushima & Tanaka 1990 for all sources; rock and a Vs30 slope proxy",
             },
             "seismic_rates": {
                 "status": "moment_balanced_proxy",
                 "notes": "coupling and widths per source type are assumptions",
             },
             "dust": {"status": "uncalibrated", "notes": "threshold law with Weibull winds"},
-            "convection": {"status": "index_only", "notes": "no CAPE, no tornado frequency"},
+            "convection": {
+                "status": "index_only",
+                "notes": "CAPE proxy from the lifted index, WMAXSHEAR; no tornado frequency",
+            },
+            "lava_pdc_lahar": {
+                "status": "uncalibrated_physical_proxy",
+                "notes": "v5.1 eruption law, cooling-limited lava, energy cone, lahar routing",
+            },
             "floods_landslides_fire": {"status": "index_only"},
         },
         "limitations": [

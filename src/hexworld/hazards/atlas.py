@@ -1,6 +1,7 @@
 """The read-only hazard atlas of a finished world, computed part by part on demand.
 
-``atlas(project, part)`` returns the cached result of one part (``volcano``, ``climate``,
+``atlas(project, part)`` returns the cached result of one part (``volcano``, ``vflows``
+(lava, pyroclastic currents, lahars), ``climate``,
 ``cyclones``, ``convection``, ``seismic``, ``dust``, ``extra``) and computes it the first
 time. The cache key holds every input the part reads (relief, shelf, drainage, soils,
 climate normals, volcanism, plates, the algorithm version), so a changed world never
@@ -17,7 +18,7 @@ import numpy as np
 
 from . import ALGORITHM_VERSION, core
 
-PARTS = ("volcano", "climate", "cyclones", "convection", "seismic", "dust", "extra")
+PARTS = ("volcano", "vflows", "climate", "cyclones", "convection", "seismic", "dust", "extra")
 
 #: Inputs read by each part: (project attribute, layer names or None for the whole object)
 _INPUTS = {
@@ -25,6 +26,12 @@ _INPUTS = {
         ("hydro", ("land_mask",)),
         ("volcanism", None),
         ("atmosphere", None),
+        ("env", ("precip_monthly_mm",)),
+    ),
+    "vflows": (
+        ("hydro", ("elevation_m", "flow_receiver", "ocean_mask")),
+        ("volcanism", None),
+        ("biomes", ("glacier_fraction",)),
         ("env", ("precip_monthly_mm",)),
     ),
     "climate": (
@@ -38,7 +45,8 @@ _INPUTS = {
     "convection": (("atmosphere", None), ("env", ("temperature_monthly_c",))),
     "seismic": (
         ("v1", ("plate_id", "boundary_type", "velocity_x", "velocity_y")),
-        ("hydro", ("ocean_mask", "elevation_m")),
+        ("hydro", ("ocean_mask", "elevation_m", "land_mask", "local_relief_m")),
+        ("env", ("slope_deg", "hand_m", "sand_frac")),
     ),
     "dust": (
         ("env", None),
@@ -145,6 +153,10 @@ def _compute(project, part, report):
         if res.get("available"):
             res.update(_fertility(project, res))
         return res
+    if part == "vflows":
+        if getattr(project, "env", None) is None:
+            return {"available": False, "reason": "monthly climate (4.5) not computed"}
+        return volcano.flow_atlas(project, report)
     if part == "climate":
         if getattr(project, "env", None) is None:
             return {"available": False, "reason": "monthly climate (4.5) not computed"}
@@ -167,7 +179,8 @@ def _compute(project, part, report):
             ),
         }
         res["available"] = True
-        res["liquefaction_susceptibility"] = _liquefaction(project, res["pga_10in50_g"])
+        res.update(seismic.site_maps(project, res["pga_10in50_g"], res["pga_2in50_g"]))
+        res["liquefaction_susceptibility"] = _liquefaction(project, res["pga_10in50_site_g"])
         return res
     if part == "dust":
         return dust.dust_atlas(project, report)
@@ -256,9 +269,36 @@ def hex_card(project, col: int, row: int) -> dict:
         fd = float(np.nan_to_num(v["fertility_delta_100yr"][row, col]))
         if fd:
             items.append(("Пепел: Δ плодородия за 100 лет (индекс ±)", fd, ""))
+    f = cached(project, "vflows")
+    if f and f.get("available"):
+        for k, label in (("lava", "Лава"), ("pdc", "Пирокластические потоки"), ("lahar", "Лахары")):
+            r = float(f[f"{k}_rate_per_yr"][row, col])
+            if r > 0:
+                items.append((f"{label}: P за 100 лет", float(core.prob_from_rate(r, 100)), ""))
+    cv = cached(project, "convection")
+    if cv and cv.get("available"):
+        items.append(
+            ("CAPE-прокси, макс. за месяц", float(cv["cape_proxy_monthly_j_kg"][:, row, col].max()),
+             "Дж/кг")
+        )  # fmt: skip
+        for key, label in (
+            ("severe_convective_susceptibility_monthly", "Сильные грозы (индекс, макс. месяц)"),
+            ("tornado_environment_monthly", "Условия для смерчей (индекс)"),
+            ("hail_environment_monthly", "Условия для града (индекс)"),
+        ):
+            val = float(cv[key][:, row, col].max())
+            if val > 0:
+                items.append((label, val, ""))
     s = cached(project, "seismic")
     if s and s.get("available"):
         items.append(("PGA 10% за 50 лет (прокси)", float(s["pga_10in50_g"][row, col]), "g"))
+        if "pga_10in50_site_g" in s:
+            items.append(
+                ("PGA 10%/50 с грунтом (Vs30)", float(s["pga_10in50_site_g"][row, col]), "g")
+            )
+            vs = float(s["vs30_proxy_m_s"][row, col])
+            if np.isfinite(vs):
+                items.append(("Vs30 (прокси по уклону)", vs, "м/с"))
         items.append(("Mw ≥6 в 50 км, в год", float(s["rate_m6_within_50km"][row, col]), ""))
         t = float(s["tsunami"]["coastal_arrival_min"][row, col])
         if np.isfinite(t):

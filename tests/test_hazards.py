@@ -116,3 +116,50 @@ def test_landslide_critical_angle_physical():
                                     np.array([0.5]))  # fmt: skip
     assert shaken[0] < calm[0]
     assert math.isclose(float(extra.steep_share(5.0, 0.0, 30.0, 90.0)), 0.0)
+
+
+def test_hexes_within_and_lava_length():
+    lay = HexLayout(30, 20, 10.0, 0.0, 0.0)
+    hx, hy = lay.centers()
+    x0, y0 = float(hx[10, 15]), float(hy[10, 15])
+    idx, d = core.hexes_within(lay, x0, y0, 0.0)
+    assert idx.tolist() == [10 * 30 + 15]  # the hex under the point, always
+    idx, d = core.hexes_within(lay, x0, y0, 25.0)
+    assert d.max() <= 25.0 and 10 * 30 + 15 in idx.tolist() and idx.size >= 7
+    # a small flow is short (its 5 m x 1 km lobe); a large one is cooling-limited
+    assert volcano.lava_length_km(1.0e6, "subaerial") == pytest.approx(0.2, rel=1e-6)
+    big = volcano.lava_length_km(1.0e10, "subaerial")
+    assert 1.0 < big < 2000.0
+    assert volcano.lava_length_km(1.0e10, "subglacial") <= big
+
+
+def test_convection_parcel_and_site_factor():
+    t, p = np.array([303.0, 283.0]), np.array([1.0e5, 1.0e5])
+    q = 0.8 * climate.sat_mixing_ratio(t, p)
+    warm, cold = climate.parcel_t500_k(t, p, q)
+    assert warm > cold  # a warm moist parcel stays warmer aloft
+    env = climate.env_t500_k(np.array([303.0]), np.array([5600.0]))[0]
+    assert warm - env > 0.0  # unstable tropical afternoon: negative lifted index
+    assert climate.cape_proxy(-5.0) == pytest.approx(950.0)
+    assert float(climate.daily_li_stats(np.array([10.0]))[0]) < 1.0  # stable: ~no CAPE
+    # Vs30 from slope: flat plains are soft, steep mountains are rock; soft soil amplifies
+    vs = seismic.vs30_from_gradient(np.array([1e-4, 0.02, 0.3]))
+    assert vs[0] == pytest.approx(180.0) and vs[2] == pytest.approx(900.0)
+    assert seismic.site_factor(vs[0], 0.1) > 1.5 > seismic.site_factor(760.0, 0.1) == 1.0
+    assert seismic.site_factor(vs[0], 0.4) < 1.0  # strong shaking: soft soil de-amplifies
+
+
+def test_lahar_needs_water_and_earthquake_landslide_area():
+    from hexworld.hazards import cascades
+
+    assert cascades.landslide_area_km2(7.0) == pytest.approx(10.0**3.54)
+    assert cascades.landslide_area_km2(6.0) < cascades.landslide_area_km2(7.0)
+    sys_dry = type("S", (), {"radius_km": 5.0, "magma": type("M", (), {"temperature_c": 1000.0})})
+    prod = {
+        "tephra_bulk_volume_m3": 1.0e8,
+        "pdc_share": 0.0,
+        "pdc_volume_m3": 0.0,
+        "magma_mass_kg": 1.0e11,
+    }
+    assert volcano.lahar_volume(sys_dry, prod, 0.0, 0.0) == 0.0  # no ice, no rain: no lahar
+    assert volcano.lahar_volume(sys_dry, prod, 0.5, 2000.0) > 0.0

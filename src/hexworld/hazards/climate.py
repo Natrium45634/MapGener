@@ -400,7 +400,89 @@ def surge_index(project, hurricane_rate) -> np.ndarray:
 
 
 # -- CLIM-03 convection, ETC, AR ---------------------------------------------------------------
+RD = 287.04
+CP_AIR = 1004.0
+LV = 2.5e6
+
+
+def sat_mixing_ratio(t_k, p_pa):
+    """Saturation mixing ratio over water (Bolton 1980 vapour pressure)."""
+    t_k = np.asarray(t_k, dtype=np.float64)
+    es = 611.2 * np.exp(17.67 * (t_k - 273.15) / np.maximum(t_k - 29.65, 1.0))
+    return 0.622 * es / np.maximum(np.asarray(p_pa, dtype=np.float64) - es, 1.0)
+
+
+def theta_e(t_k, p_pa, q):
+    """Equivalent potential temperature, simple form ``theta exp(L q / (c_p T))``."""
+    t_k = np.asarray(t_k, dtype=np.float64)
+    return t_k * (1.0e5 / np.asarray(p_pa)) ** (RD / CP_AIR) * np.exp(LV * q / (CP_AIR * t_k))
+
+
+def parcel_t500_k(t_sfc_k, p_sfc_pa, q_sfc):
+    """Temperature of a surface parcel lifted to 500 hPa along its moist adiabat (theta_e
+    conserved; bisection, theta_e of a saturated parcel grows with T)."""
+    target = theta_e(t_sfc_k, p_sfc_pa, q_sfc)
+    lo = np.full(np.shape(target), 150.0)
+    hi = np.full(np.shape(target), 330.0)
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        f = theta_e(mid, 5.0e4, sat_mixing_ratio(mid, 5.0e4)) - target
+        lo = np.where(f < 0, mid, lo)
+        hi = np.where(f < 0, hi, mid)
+    return 0.5 * (lo + hi)
+
+
+def env_t500_k(t_sea_level_k, z500_m):
+    """Environmental 500 hPa temperature consistent with the 5.4 column: its geopotential
+    heights come from the sea-level temperature and a constant lapse rate
+    (``earth.winds.level_height_m``), so ``T_500 = T_0 - Gamma z_500``."""
+    from ..earth.winds import LAPSE
+
+    return np.asarray(t_sea_level_k, dtype=np.float64) - LAPSE * np.asarray(z500_m)
+
+
+#: afternoon surface warming over the monthly mean (convection starts at the daily maximum)
+#: and the day-to-day spread of the lifted index (weather) [A]
+DIURNAL_WARMING_K = 4.0
+LI_DAILY_SIGMA_K = 3.0
+CAPE_PER_K = 190.0
+
+
+def cape_proxy(lifted_index_k):
+    """CAPE from the lifted index: buoyancy rising linearly from the LFC (~1.5 km) to its
+    500 hPa value and back to zero at ~11 km, ``CAPE ~ g (-LI) / T * 4.75 km`` ~ 190 (-LI)
+    J/kg [A]; a proxy for monthly-mean conditions, not a sounding."""
+    return CAPE_PER_K * np.maximum(-np.asarray(lifted_index_k, dtype=np.float64), 0.0)
+
+
+def daily_li_stats(li_afternoon_mean, sigma=LI_DAILY_SIGMA_K):
+    """Mean afternoon CAPE over days whose lifted index is normal ``N(LI, sigma)``:
+    ``190 E[max(-LI_d, 0)] = 190 (sigma phi(LI/sigma) - LI Phi(-LI/sigma))``."""
+    from scipy.special import ndtr
+
+    mu = np.asarray(li_afternoon_mean, dtype=np.float64)
+    z = mu / sigma
+    phi = np.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+    return CAPE_PER_K * (sigma * phi - mu * ndtr(-z))
+
+
+def share_of_days_li_below(li_afternoon_mean, li_needed, sigma=LI_DAILY_SIGMA_K):
+    from scipy.special import ndtr
+
+    return ndtr((np.asarray(li_needed) - np.asarray(li_afternoon_mean)) / sigma)
+
+
 def convection(project) -> dict:
+    """CLIM-03: convective environments of the 12 normal months.
+
+    From the 5.4 fields: surface temperature and pressure, column water vapour (surface
+    humidity with a 2.5 km vapour scale height, at most 80 % relative humidity), the
+    500 hPa temperature of the 5.4 column (sea-level temperature and its lapse rate) and
+    winds -> lifted index, a CAPE proxy and the
+    0-500 hPa shear; ``WMAXSHEAR = sqrt(2 CAPE) * S`` (Taszarek et al. 2020) separates
+    ordinary from severe environments. Tornado and hail *environments* add a low cloud
+    base (LCL = 125 (T - Td)) and a low freezing level; they are indices of favourable
+    monthly-mean conditions, not event frequencies (no damage climatology)."""
     atm = getattr(project, "atmosphere", None)
     lay = project.layout
     shape = (lay.height, lay.width)
@@ -410,28 +492,76 @@ def convection(project) -> dict:
 
     G = atm.grid_fields
     hx, hy = lay.centers()
-    t = project.env.monthly["temperature_monthly_c"].astype(np.float64)
     days = month_days(project).reshape(12, 1, 1)
+
+    def to_hex(a12):
+        return np.stack([sample(atm.grid, a12[m], hx, hy) for m in range(12)]).reshape(
+            (12,) + shape
+        )
+
     comps = G["precip_components_mm"].astype(np.float64)  # (5, 12, ny, nx)
-    conv = np.stack([sample(atm.grid, comps[0, m], hx, hy) for m in range(12)])
-    conv = conv.reshape((12,) + shape) / days * 30.0
-    rh = np.stack([sample(atm.grid, G["column_rh"][m], hx, hy) for m in range(12)])
-    rh = rh.reshape((12,) + shape)
+    conv = to_hex(comps[0]) / days * 30.0
+    t_sfc = G["t_air_c"].astype(np.float64) + 273.15
+    p_sfc = G["pressure_sfc_pa"].astype(np.float64)
+    z500 = G["level_height_m"][:, 1].astype(np.float64)
+    vap = np.nan_to_num(G["column_vapor_kg_m2"].astype(np.float64))
+    rho = p_sfc / (RD * t_sfc)
+    # surface humidity from the column (2.5 km vapour scale height); a monthly mean surface
+    # air is not saturated: relative humidity at most 80 % [A]
+    q = np.minimum(vap / (rho * 2500.0), 0.8 * sat_mixing_ratio(t_sfc, p_sfc))
+    t500 = env_t500_k(G["t_sea_level_c"].astype(np.float64) + 273.15, z500)
+    li = t500 - parcel_t500_k(t_sfc + DIURNAL_WARMING_K, p_sfc, q)  # afternoon parcel
+    cape = daily_li_stats(li)  # mean afternoon CAPE over the days of the month
     u = G["wind_u_ms"].astype(np.float64)
     v = G["wind_v_ms"].astype(np.float64)
-    sh = np.hypot(u[:, 3] - u[:, 0], v[:, 3] - v[:, 0])
-    shear = np.stack([sample(atm.grid, sh[m], hx, hy) for m in range(12)]).reshape((12,) + shape)
-    instab = np.clip((t - 8.0) / 20.0, 0.0, 1.0)
-    moist = np.clip((rh - 0.35) / 0.35, 0.0, 1.0)
-    lift = np.clip(conv / 120.0, 0.0, 1.0)
-    potential = instab * moist * lift
-    severe = potential * np.clip((shear - 8.0) / 17.0, 0.0, 1.0)
+    shear = np.hypot(u[:, 2] - u[:, 0], v[:, 2] - v[:, 0])
+    # a monthly mean wind hides the passing systems: their shear adds in quadrature, more
+    # along the storm tracks (5.4 extratropical activity 0..1) [A]
+    etc = np.nan_to_num(G["etc_activity"].astype(np.float64)) if "etc_activity" in G else 0.0
+    shear = np.hypot(shear, 5.0 + 15.0 * np.clip(etc, 0.0, 1.0))
+    wms = np.sqrt(2.0 * cape) * shear
+    # dew point from the mixing ratio (inverse Bolton), cloud base and freezing level
+    e = q * p_sfc / (0.622 + q)
+    lnr = np.log(np.maximum(e, 1e-3) / 611.2)
+    td = 273.15 + 243.5 * lnr / (17.67 - lnr)
+    lcl = 125.0 * np.maximum(t_sfc - td, 0.0)
+    fzl = np.maximum(t_sfc - 273.15, 0.0) / 6.5e-3
+    cape, li, shear, wms, lcl, fzl = (to_hex(a) for a in (cape, li, shear, wms, lcl, fzl))
+    lift = np.clip(conv / 60.0, 0.0, 1.0)  # convective rain: storms do start there
+
+    def share_of_days(wms_threshold):
+        # share of days whose sqrt(2 CAPE) * shear passes the threshold: the CAPE it
+        # needs at this shear, as a lifted index, under the daily spread of LI
+        need = 0.5 * (wms_threshold / np.maximum(shear, 0.5)) ** 2
+        return share_of_days_li_below(li, -need / CAPE_PER_K)
+
+    potential = np.clip(cape / 1500.0, 0.0, 1.0) * lift
+    severe = share_of_days(500.0) * lift
+    # tornado: severe days with a low cloud base and stronger deep shear; hail: severe days
+    # with a freezing level low enough for stones to reach the ground [A]
+    tornado = (
+        severe
+        * np.clip((1500.0 - lcl) / 1000.0, 0.0, 1.0)
+        * (np.clip((shear - 8.0) / 10.0, 0.0, 1.0))
+    )
+    hail = severe * np.clip((4800.0 - fzl) / 1500.0, 0.0, 1.0)
     land = project.hydro.layers["land_mask"].astype(bool)[None]
+
+    def onland(a):
+        return np.where(land, a, 0.0).astype(np.float32)
+
     return {
         "available": True,
-        "convective_potential_monthly": np.where(land, potential, 0.0).astype(np.float32),
-        "severe_convective_susceptibility_monthly": np.where(land, severe, 0.0).astype(np.float32),
+        "cape_proxy_monthly_j_kg": cape.astype(np.float32),
+        "lifted_index_monthly_k": li.astype(np.float32),
+        "shear_0_500hpa_monthly_ms": shear.astype(np.float32),
+        "wmaxshear_monthly_m2_s2": wms.astype(np.float32),
+        "convective_potential_monthly": onland(potential),
+        "severe_convective_susceptibility_monthly": onland(severe),
+        "tornado_environment_monthly": onland(tornado),
+        "hail_environment_monthly": onland(hail),
         "tornado_rate": None,
         "hail_rate": None,
-        "note": "susceptibility from monthly fields; no CAPE, no tornado or hail frequency",
+        "note": "environment indices of monthly-mean conditions (CAPE proxy from the lifted "
+        "index, WMAXSHEAR); no tornado or hail frequency",
     }
