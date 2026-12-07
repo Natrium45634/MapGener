@@ -1,0 +1,8 @@
+crust 0.5
+v2 {'richardson_D': 1.05, 'perim_ratio_1_to_5': 1.028, 'tips_per_1000km': 0.09, 'notches_per_1000km': 0.22, 'straight_share': 0.625, 'land_share': 0.777}
+v3 {'richardson_D': 1.12, 'perim_ratio_1_to_5': 1.046, 'tips_per_1000km': 0.34, 'notches_per_1000km': 0.38, 'straight_share': 0.511, 'land_share': 0.689}
+final {'richardson_D': 1.141, 'perim_ratio_1_to_5': 1.083, 'tips_per_1000km': 0.61, 'notches_per_1000km': 0.52, 'straight_share': 0.445, 'land_share': 0.678}
+crust 0.6
+v2 {'richardson_D': 1.113, 'perim_ratio_1_to_5': 1.057, 'tips_per_1000km': 0.1, 'notches_per_1000km': 0.33, 'straight_share': 0.46, 'land_share': 0.633}
+v3 {'richardson_D': 1.182, 'perim_ratio_1_to_5': 1.339, 'tips_per_1000km': 1.76, 'notches_per_1000km': 1.21, 'straight_share': 0.248, 'land_share': 0.604}
+final {'richardson_D': 1.274, 'perim_ratio_1_to_5': 1.648, 'tips_per_1000km': 2.84, 'notches_per_1000km': 1.56, 'straight_share': 0.117, 'land_share': 0.605}

@@ -1,0 +1,106 @@
+{
+ "Norway": {
+  "coast_land_z_med": 121.0,
+  "coast_sea_z_med": -75.0,
+  "sea_ring2_z_med": -236.34615384615387,
+  "coast_sea_shallower_100m": 0.55,
+  "coast_land_sea_share_med": 0.15,
+  "coast_land_with_sea_ge_0.25": 0.24
+ },
+ "Greece_Aegean": {
+  "coast_land_z_med": 194.84615384615384,
+  "coast_sea_z_med": -159.34615384615384,
+  "sea_ring2_z_med": -568.9230769230769,
+  "coast_sea_shallower_100m": 0.41,
+  "coast_land_sea_share_med": 0.0,
+  "coast_land_with_sea_ge_0.25": 0.22
+ },
+ "Italy_Adriatic": {
+  "coast_land_z_med": 151.69230769230768,
+  "coast_sea_z_med": -121.38461538461539,
+  "sea_ring2_z_med": -604.0,
+  "coast_sea_shallower_100m": 0.46,
+  "coast_land_sea_share_med": 0.08,
+  "coast_land_with_sea_ge_0.25": 0.23
+ },
+ "Iberia": {
+  "coast_land_z_med": 126.0,
+  "coast_sea_z_med": -78.15384615384616,
+  "sea_ring2_z_med": -520.9230769230769,
+  "coast_sea_shallower_100m": 0.59,
+  "coast_land_sea_share_med": 0.0,
+  "coast_land_with_sea_ge_0.25": 0.17
+ },
+ "Morocco_Atlantic": {
+  "coast_land_z_med": 147.5769230769231,
+  "coast_sea_z_med": -74.0,
+  "sea_ring2_z_med": -728.3461538461538,
+  "coast_sea_shallower_100m": 0.57,
+  "coast_land_sea_share_med": 0.0,
+  "coast_land_with_sea_ge_0.25": 0.25
+ },
+ "US_East": {
+  "coast_land_z_med": 18.307692307692307,
+  "coast_sea_z_med": -10.307692307692307,
+  "sea_ring2_z_med": -24.5,
+  "coast_sea_shallower_100m": 0.99,
+  "coast_land_sea_share_med": 0.08,
+  "coast_land_with_sea_ge_0.25": 0.22
+ },
+ "US_Gulf": {
+  "coast_land_z_med": 6.461538461538462,
+  "coast_sea_z_med": -3.3846153846153846,
+  "sea_ring2_z_med": -19.384615384615387,
+  "coast_sea_shallower_100m": 1.0,
+  "coast_land_sea_share_med": 0.04,
+  "coast_land_with_sea_ge_0.25": 0.2
+ },
+ "Chile_south": {
+  "coast_land_z_med": 136.53846153846155,
+  "coast_sea_z_med": -65.11538461538461,
+  "sea_ring2_z_med": -234.3846153846154,
+  "coast_sea_shallower_100m": 0.65,
+  "coast_land_sea_share_med": 0.15,
+  "coast_land_with_sea_ge_0.25": 0.28
+ },
+ "Argentina_Atl": {
+  "coast_land_z_med": 56.23076923076923,
+  "coast_sea_z_med": -26.115384615384613,
+  "sea_ring2_z_med": -66.23076923076923,
+  "coast_sea_shallower_100m": 0.93,
+  "coast_land_sea_share_med": 0.0,
+  "coast_land_with_sea_ge_0.25": 0.1
+ },
+ "Australia_S": {
+  "coast_land_z_med": 41.61538461538461,
+  "coast_sea_z_med": -11.923076923076923,
+  "sea_ring2_z_med": -32.61538461538461,
+  "coast_sea_shallower_100m": 1.0,
+  "coast_land_sea_share_med": 0.0,
+  "coast_land_with_sea_ge_0.25": 0.18
+ },
+ "Japan_Korea": {
+  "coast_land_z_med": 123.15384615384616,
+  "coast_sea_z_med": -48.0,
+  "sea_ring2_z_med": -188.92307692307693,
+  "coast_sea_shallower_100m": 0.67,
+  "coast_land_sea_share_med": 0.08,
+  "coast_land_with_sea_ge_0.25": 0.22
+ },
+ "Brit_Isles": {
+  "coast_land_z_med": 67.76923076923077,
+  "coast_sea_z_med": -27.807692307692307,
+  "sea_ring2_z_med": -68.23076923076923,
+  "coast_sea_shallower_100m": 0.99,
+  "coast_land_sea_share_med": 0.0,
+  "coast_land_with_sea_ge_0.25": 0.19
+ },
+ "Baltic_Finland": {
+  "coast_land_z_med": 23.346153846153847,
+  "coast_sea_z_med": -14.846153846153847,
+  "sea_ring2_z_med": -51.38461538461539,
+  "coast_sea_shallower_100m": 0.97,
+  "coast_land_sea_share_med": 0.08,
+  "coast_land_with_sea_ge_0.25": 0.22
+ }
+}
