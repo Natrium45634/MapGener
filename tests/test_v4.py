@@ -276,6 +276,9 @@ def test_v4_project_layers_are_consistent(hist_project):
     defined_where = {  # NaN means "not here", never "zero"
         "lake_level_m": L["lake_id"] >= 0,
         "lake_depth_m": L["lake_id"] >= 0,
+        # 1.28: the lakes before the subglacial reconciliation (earth stage)
+        "lake_level_m_hydrology": L.get("lake_id_hydrology", L["lake_id"]) >= 0,
+        "lake_depth_m_hydrology": L.get("lake_id_hydrology", L["lake_id"]) >= 0,
         "wave_exposure": L["coast_type"] > 0,
         "tidal_range_m": L["coast_type"] > 0,
         "shelf_width_km": L["coast_type"] > 0,
@@ -408,7 +411,7 @@ def test_save_load_roundtrip_and_cache(tmp_path, hist_config, hist_project):
     back = load_project(path)
     assert back.hydro.hydro_hash() == hist_project.hydro.hydro_hash()
     assert back.hydro.rivers == hist_project.hydro.rivers
-    assert back.hydro.validation["ok"]
+    assert back.hydro.validation["ok"], back.hydro.validation["errors"]
     again = generate(hist_config, reuse=back)
     assert "v4_evolution" in again.stats["reused_stages"]
     assert again.hydro.hydro_hash() == hist_project.hydro.hydro_hash()

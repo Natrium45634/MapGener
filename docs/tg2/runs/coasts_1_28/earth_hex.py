@@ -1,7 +1,13 @@
-import sys, json, numpy as np
+import json
+import sys
+
+import numpy as np
+
 sys.path.insert(0, sys.argv[1])
 from coastmetrics import metrics
+
 from hexworld.geometry import HexLayout
+
 D = sys.argv[2]
 REG = {  # name: (file, lat_top, lon_left, width_hex, height_hex)
     "Norway": ("etopo_N_0.csv", 65.5, 3.0, 26, 34),
@@ -23,20 +29,28 @@ cache = {}
 for name, (f, lat_top, lon_left, w, h) in REG.items():
     if f not in cache:
         a = np.loadtxt(f"{D}/{f}", delimiter=",", skiprows=2)
-        lats = np.unique(a[:, 0]); lons = np.unique(a[:, 1])
+        lats = np.unique(a[:, 0])
+        lons = np.unique(a[:, 1])
         grid = a[:, 2].reshape(lats.size, lons.size)
         cache[f] = (lats, lons, grid)
     lats, lons, grid = cache[f]
     lay = HexLayout(width=w, height=h, spacing_km=25.0, x0=0.0, y0=0.0)
-    x, y = lay.centers(); x = np.broadcast_to(x, (h, w)); y = np.broadcast_to(y, (h, w))
+    x, y = lay.centers()
+    x = np.broadcast_to(x, (h, w))
+    y = np.broadcast_to(y, (h, w))
     latc = lat_top - h * 25.0 * 0.5 / 111.32
     frac = np.zeros((h, w))
     r = 25.0 / np.sqrt(3.0)
-    pts = [(0, 0)] + [(0.6 * r * np.cos(a), 0.6 * r * np.sin(a)) for a in np.arange(6) * np.pi / 3] + [(0.3 * r * np.cos(a + 0.5), 0.3 * r * np.sin(a + 0.5)) for a in np.arange(6) * np.pi / 3]
+    pts = (
+        [(0, 0)]
+        + [(0.6 * r * np.cos(a), 0.6 * r * np.sin(a)) for a in np.arange(6) * np.pi / 3]
+        + [(0.3 * r * np.cos(a + 0.5), 0.3 * r * np.sin(a + 0.5)) for a in np.arange(6) * np.pi / 3]
+    )
     for dx, dy in pts:
         lat = lat_top - (y + dy) / 111.32
         lon = lon_left + (x + dx) / (111.32 * np.cos(np.radians(latc)))
-        i = np.clip(np.searchsorted(lats, lat), 0, lats.size - 1); j = np.clip(np.searchsorted(lons, lon), 0, lons.size - 1)
+        i = np.clip(np.searchsorted(lats, lat), 0, lats.size - 1)
+        j = np.clip(np.searchsorted(lons, lon), 0, lons.size - 1)
         frac += grid[i, j] > 0
     land = frac / len(pts) > 0.5
     out[name] = metrics(land, lay)

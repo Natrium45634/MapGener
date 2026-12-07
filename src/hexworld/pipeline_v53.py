@@ -363,6 +363,8 @@ def run_v53(config, geometry, project, old_keys: dict, old_cache: dict, report):
     keys = earth_stage_keys(config, project)
     if old_keys.get("v53_earth") == keys["v53_earth"] and "v53_earth" in old_cache:
         data = old_cache["v53_earth"]
+        if "land_ice_thickness_m" in data.layers:  # a fresh hydrology meets the reused ice
+            _reconcile_lakes(config, project, data.layers["land_ice_thickness_m"])
         return data, {"v53_earth": data}, ["v53_earth"]
     from .progress import sub_report
 

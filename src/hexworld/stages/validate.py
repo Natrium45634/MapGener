@@ -283,6 +283,8 @@ def validate_hydro(project) -> dict:
     nan_ok = {
         "lake_level_m",
         "lake_depth_m",
+        "lake_level_m_hydrology",  # 1.28: lakes before the subglacial reconciliation
+        "lake_depth_m_hydrology",
         # coast drivers exist only at the coast (NaN = not a coast hex, not zero)
         "wave_exposure",
         "tidal_range_m",
