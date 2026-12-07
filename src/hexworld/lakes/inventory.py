@@ -71,14 +71,27 @@ K_GLACIAL = 44.0
 K_PERMAFROST = 50.0
 F_PAN = 0.004  # seasonal pans of the dry closed basins
 PERMANENT_ARIDITY = 0.5  # P / E_open below which a small or closed lake is seasonal
+#: steep terrain holds few small basins: the flatness falls with the drainage slope
+#: between hexes to FLAT_FLOOR at SLOPE_FLAT_M_KM (fitted on the even seeds of the
+#: 1.28 ensemble against HydroLAKES mountains, checked on the odd seeds)
+SLOPE_FLAT_M_KM = 22.0
+FLAT_FLOOR = 0.1
+#: thermokarst lakes need a flat lowland of ice-rich sediment: none at a drainage slope
+#: of 5 m/km and more (mountain permafrost is in rock and coarse debris)
+SLOPE_THERMOKARST_M_KM = 5.0
 
 
-def small_lake_fraction(aridity, glacial, permafrost, relief_m, land):
+def small_lake_fraction(aridity, glacial, permafrost, relief_m, land, slope_m_km=None):
     """Expected area share of the lakes of 0.1-40 km2 per hex, and of the seasonal
-    pans; ``glacial`` and ``permafrost`` in [0, 1]."""
+    pans; ``glacial`` and ``permafrost`` in [0, 1]; ``slope_m_km`` the drainage slope."""
     ai = np.nan_to_num(np.asarray(aridity, np.float64))
     wet = np.clip((ai - 0.2) / 0.8, 0.0, 1.0)
     flat = np.clip(1.0 - np.asarray(relief_m, np.float64) / 800.0, 0.25, 1.0)
+    permafrost = np.asarray(permafrost, np.float64)
+    if slope_m_km is not None:
+        s = np.nan_to_num(np.asarray(slope_m_km, np.float64))
+        flat = np.minimum(flat, np.clip(1.0 - s / SLOPE_FLAT_M_KM, FLAT_FLOOR, 1.0))
+        permafrost = permafrost * np.clip(1.0 - s / SLOPE_THERMOKARST_M_KM, 0.0, 1.0)
     f = F0 * wet * flat * (1.0 + K_GLACIAL * glacial + K_PERMAFROST * permafrost)
     f = np.where(land, np.minimum(f, 0.3), 0.0)
     return f
@@ -134,7 +147,11 @@ def build_inventory(hyd_layers: dict, bodies: list, cell_area_km2: float, driver
     relief = np.asarray(drivers["relief_m"], np.float64).ravel()
     endo = np.asarray(drivers["endorheic"], bool).ravel()
     free = land & ~ice
-    f_small = small_lake_fraction(ai, g, p, relief, free)
+    slope = drivers.get("slope_m_km")
+    slope = None if slope is None else np.asarray(slope, np.float64).ravel()
+    f_small = small_lake_fraction(ai, g, p, relief, free, slope)
+    if slope is not None:  # the thermokarst class needs the flat lowland too
+        p = p * np.clip(1.0 - np.nan_to_num(slope) / SLOPE_THERMOKARST_M_KM, 0.0, 1.0)
     dry = ai < PERMANENT_ARIDITY
     f_pan = np.where(free & endo & dry, F_PAN * np.clip(1.0 - frac * 2.0, 0.0, 1.0), 0.0)
     # the small lakes share the hex with the resolved water: never above the dry rest
@@ -311,6 +328,9 @@ def drivers_from_layers(L: dict, ice=None) -> dict:
         "permafrost": permafrost_index(np.asarray(L["temperature_mean_c"]).ravel()),
         "relief_m": np.maximum(relief, 0.0),
         "endorheic": np.asarray(L["endorheic_mask"], bool).ravel(),
+        "slope_m_km": np.asarray(L["slope_m_per_km"], np.float64).ravel()
+        if "slope_m_per_km" in L
+        else None,
         "ice": np.zeros(n, bool)
         if ice is None
         else np.asarray(ice, np.float64).ravel() > SUBGLACIAL_ICE_M,
