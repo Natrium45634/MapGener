@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import time
 from pathlib import Path
 
@@ -85,6 +86,23 @@ def feature_record(atlas, f) -> dict:
     }
 
 
+def _round(x):
+    """6 significant digits (profile «analysis»; «full» keeps the full precision)."""
+    if isinstance(x, dict):
+        return {k: _round(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_round(v) for v in x]
+    if isinstance(x, float) and math.isfinite(x):
+        return float(f"{x:.6g}")
+    return x
+
+
+#: per-row fields of «analysis» that the manifest / metric catalogue already state once
+_ANALYSIS_DROP_F = ("schema_version", "world_id", "snapshot_id", "kind_ru", "geometry_ref",
+                    "crs_ref")  # fmt: skip
+_ANALYSIS_DROP_M = ("statistic", "support_area_km2", "method", "note")
+
+
 def _scalar_metrics(f, compact: bool = False) -> dict:
     """Metric records (monthly curves stay; composition trimmed). ``compact`` drops the
     method / note texts that the metric catalogue already defines (analysis profile)."""
@@ -92,13 +110,15 @@ def _scalar_metrics(f, compact: bool = False) -> dict:
     for k, m in f.metrics.items():
         mm = dict(m)
         if compact:
-            mm.pop("method", None)
-            mm.pop("note", None)
+            for k_ in _ANALYSIS_DROP_M:
+                mm.pop(k_, None)
+            if isinstance(mm.get("value"), list) and len(mm["value"]) >= 12:
+                continue  # monthly curves: profile «full» only (annual values stay)
         comp = mm.get("composition")
         if isinstance(comp, dict) and len(comp) > 12:
             mm["composition"] = dict(list(comp.items())[:12])
             mm["composition_omitted"] = len(comp) - 12
-        out[k] = mm
+        out[k] = _round(mm) if compact else mm
     return out
 
 
@@ -236,7 +256,7 @@ def summary_markdown(s: dict, title: str = "Природный атлас мир
     for k, v in (s["diagnostics"]["missing_sources"] or {}).items():
         L.append(f"- нет данных: {k} — {v}")
     L.append(f"- мир не изменён атласом: {s['diagnostics']['read_only_ok']}")
-    L += ["", "Подробности: atlas_features.jsonl, atlas_metrics.jsonl, atlas_relations.csv "
+    L += ["", "Подробности: atlas_features.jsonl, atlas_metrics_<домен>.jsonl, atlas_relations.csv "
                "(профили analysis/full)."]  # fmt: skip
     return "\n".join(L) + "\n"
 
@@ -287,20 +307,53 @@ def export(atlas, folder, profile: str = "brief", scope=None, project=None,
         from .validate import validate
 
         keep = [f for f in atlas.features if not _hidden(f, discovery_view)]
+        if profile == "analysis":
+            # empty mineral provinces (no system inside) are listed in «full» only
+            keep = [f for f in keep if not (f.kind == "mineral_province"
+                                            and "no_systems" in f.tags)]  # fmt: skip
+        if sel:
+            # a selection exports its own catalogue: the chosen features, their
+            # descendants and what is located in / member of them
+            want = {f.idx for f in sel}
+            grow = True
+            while grow:
+                grow = False
+                for f in keep:
+                    if f.idx not in want and f.parent in want:
+                        want.add(f.idx)
+                        grow = True
+            for r in atlas.relations:
+                if r["rel"] in ("located_in", "member_of") and r["b"] in want:
+                    want.add(r["a"])
+            keep = [f for f in keep if f.idx in want]
         keep_idx = {f.idx for f in keep}
         p = out / "atlas_features.jsonl"
         with p.open("w", encoding="utf-8") as fh:
             for f in keep:
-                fh.write(dumps(feature_record(atlas, f)) + "\n")
+                rec = feature_record(atlas, f)
+                if profile == "analysis":
+                    for k_ in _ANALYSIS_DROP_F:
+                        rec.pop(k_, None)
+                    rec = _round(rec)
+                fh.write(dumps(rec) + "\n")
                 counts["features"] += 1
         files.append(p)
-        p = out / "atlas_metrics.jsonl"
-        with p.open("w", encoding="utf-8") as fh:
+        # metrics chunked by domain (family): atlas_metrics_<family>.jsonl
+        handles: dict = {}
+        try:
             for f in keep:
+                fam = f.family
+                if fam not in handles:
+                    p = out / f"atlas_metrics_{fam}.jsonl"
+                    handles[fam] = p.open("w", encoding="utf-8")
+                    files.append(p)
+                fh = handles[fam]
                 for mid, m in _scalar_metrics(f, compact=profile != "full").items():
                     fh.write(dumps({"feature_id": f.fid, "metric_id": mid, **m}) + "\n")
                     counts["metrics"] += 1
-        files.append(p)
+        finally:
+            for fh in handles.values():
+                fh.close()
         put(
             "atlas_metric_catalog.json",
             dumps(

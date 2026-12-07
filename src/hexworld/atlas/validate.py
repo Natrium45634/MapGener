@@ -214,6 +214,11 @@ def _cycles(atlas) -> list:
     for r in atlas.relations:
         if r["rel"] == "parent_of":
             nxt.setdefault(r["a"], []).append(r["b"])
+    # the parent field of every feature too (the relation list and the field can diverge)
+    nf = len(atlas.features)
+    for f in atlas.features:
+        if f.parent is not None and 0 <= f.parent < nf:
+            nxt.setdefault(f.parent, []).append(f.idx)
     color: dict = {}
     bad = []
     for s in sorted(nxt):

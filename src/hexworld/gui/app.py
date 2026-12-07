@@ -3046,8 +3046,11 @@ class MainWindow(QMainWindow):
             self._worker.cancel()
             self._worker.wait()
         for job in getattr(self, "_warm_jobs", []):
-            if job.isRunning():
-                job.wait()  # a few seconds at most; a child QThread must not outlive us
+            try:
+                if job.isRunning():
+                    job.wait()  # a few seconds at most; a child QThread must not outlive us
+            except RuntimeError:  # the finished job was already deleted by Qt
+                pass
         super().closeEvent(event)
 
 

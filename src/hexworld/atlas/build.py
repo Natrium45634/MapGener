@@ -1779,6 +1779,7 @@ def refresh_minerals(atlas, project) -> None:
     atlas.manifest["minerals_refreshed"] = True
     atlas._search = None
     atlas.__dict__.pop("_summary", None)
+    atlas.__dict__.pop("_issues", None)
 
 
 def build_atlas(project, report=None, landscape="cached", wonders: bool = True) -> NaturalAtlas:
@@ -1898,5 +1899,11 @@ def build_atlas(project, report=None, landscape="cached", wonders: bool = True) 
     for sch in atlas.schemes:
         atlas._boundary(sch)
     atlas.timings["boundary_index"] = round(time.perf_counter() - t0, 3)
+    # the name index too: the first search is as fast as the next ones (ATL-12)
+    from .search import _index
+
+    t0 = time.perf_counter()
+    _index(atlas)
+    atlas.timings["search_index"] = round(time.perf_counter() - t0, 3)
     b.step(1.0, "атлас готов")
     return atlas

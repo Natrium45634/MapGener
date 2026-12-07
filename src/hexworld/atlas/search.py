@@ -75,6 +75,19 @@ class SearchIndex:
         self.tokens = [t for t, _ in tok]
         self.tok_idx = [i for _, i in tok]
         self.vocab = sorted(set(self.tokens))
+        # substrings: one text with every feature's strings, searched with str.find
+        # (C speed) and mapped back to the feature by its start offset
+        parts, self.starts, pos = [], [], 0
+        for strings in self.texts:
+            self.starts.append(pos)
+            chunk = "\x00".join(strings) + "\x01"
+            parts.append(chunk)
+            pos += len(chunk)
+        self.blob = "".join(parts)
+        # fuzzy candidates by first letter (a typo rarely hits the first letter)
+        self.by_first: dict = {}
+        for v in self.vocab:
+            self.by_first.setdefault(v[:1], []).append(v)
         self.rank = [(0 if f.named else 1, -(f.area() or 0.0), f.fid) for f in atlas.features]
 
     def prefix(self, t: str) -> set:
@@ -104,18 +117,21 @@ class SearchIndex:
             else:
                 sc = 70
             out[i] = max(out.get(i, 0), sc)
-        # ids and substrings
-        for i, strings in enumerate(self.texts):
-            if i in out:
-                continue
-            if q == strings[-1] or q == (strings[-2] if len(strings) > 1 else None):
-                out[i] = 100
-            elif any(q in s for s in strings):
-                out[i] = 50
+        # ids and substrings (one pass over the joined text, no Python loop per feature)
+        start = self.blob.find(q)
+        while start >= 0:
+            i = bisect.bisect_right(self.starts, start) - 1
+            if i not in out:
+                strings = self.texts[i]
+                exact = q == strings[-1] or q == (strings[-2] if len(strings) > 1 else None)
+                out[i] = 100 if exact else 50
+            nxt = self.starts[i + 1] if i + 1 < len(self.starts) else len(self.blob)
+            start = self.blob.find(q, nxt)
         # fuzzy: close vocabulary tokens (typos), only when nothing better was found
         if not out:
             for t in qt:
-                for v in difflib.get_close_matches(t, self.vocab, n=8, cutoff=0.78):
+                pool = [v for v in self.by_first.get(t[:1], ()) if abs(len(v) - len(t)) <= 2]
+                for v in difflib.get_close_matches(t, pool, n=8, cutoff=0.78):
                     for i in self.prefix(v):
                         out[i] = max(out.get(i, 0), 30)
         return out
@@ -182,6 +198,9 @@ def search(atlas, query: str = "", kinds=None, filters=(), include_unknown: bool
                 scores[i] = max(scores.get(i, 0), s)
     else:
         scores = {f.idx: 1 for f in atlas.features}
+    direct = atlas.by_fid.get(str(query).strip()) if query else None
+    if direct is not None:  # an exact feature id (``hydro:river-…``) always ranks first
+        scores[direct.idx] = 100
     par = atlas.get(parent) if parent is not None else None
     hits = []
     for i, sc in scores.items():
