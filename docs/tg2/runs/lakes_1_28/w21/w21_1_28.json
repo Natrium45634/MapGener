@@ -1,0 +1,214 @@
+{
+ "seed": "qyuZcrTz",
+ "w": 1000,
+ "h": 800,
+ "gen_s": 0.0,
+ "peak_rss_gb": 4.95,
+ "land_share": 0.459,
+ "new_model": true,
+ "all": {
+  "land_km2": 198893018,
+  "F_resolved_pct": 0.493,
+  "F_small_pct": 1.377,
+  "F_ge270_pct": 0.481,
+  "D_ge270_per1e6": 3.78,
+  "n_bodies": 895,
+  "classes": [
+   0,
+   0,
+   16,
+   128,
+   513,
+   231,
+   7
+  ]
+ },
+ "mountain": {
+  "land_km2": 18684498,
+  "F_resolved_pct": 0.436,
+  "F_small_pct": 0.305,
+  "F_ge270_pct": 0.445,
+  "D_ge270_per1e6": 3.96,
+  "n_bodies": 104,
+  "classes": [
+   0,
+   0,
+   6,
+   24,
+   51,
+   22,
+   1
+  ]
+ },
+ "lowland": {
+  "land_km2": 180208520,
+  "F_resolved_pct": 0.499,
+  "F_small_pct": 1.489,
+  "F_ge270_pct": 0.485,
+  "D_ge270_per1e6": 3.76,
+  "n_bodies": 791,
+  "classes": [
+   0,
+   0,
+   10,
+   104,
+   462,
+   209,
+   6
+  ]
+ },
+ "bands": {
+  "0-27": {
+   "land_km2": 69910983,
+   "F_resolved_pct": 0.218,
+   "F_small_pct": 0.192,
+   "F_ge270_pct": 0.203,
+   "D_ge270_per1e6": 1.75,
+   "n_bodies": 180,
+   "classes": [
+    0,
+    0,
+    7,
+    51,
+    86,
+    35,
+    1
+   ]
+  },
+  "27-50": {
+   "land_km2": 53137695,
+   "F_resolved_pct": 0.21,
+   "F_small_pct": 0.228,
+   "F_ge270_pct": 0.195,
+   "D_ge270_per1e6": 2.41,
+   "n_bodies": 180,
+   "classes": [
+    0,
+    0,
+    7,
+    45,
+    101,
+    26,
+    1
+   ]
+  },
+  "50-66": {
+   "land_km2": 38121897,
+   "F_resolved_pct": 1.119,
+   "F_small_pct": 3.227,
+   "F_ge270_pct": 1.103,
+   "D_ge270_per1e6": 9.47,
+   "n_bodies": 392,
+   "classes": [
+    0,
+    0,
+    2,
+    29,
+    244,
+    115,
+    2
+   ]
+  },
+  "66-90": {
+   "land_km2": 37722443,
+   "F_resolved_pct": 0.77,
+   "F_small_pct": 3.325,
+   "F_ge270_pct": 0.77,
+   "D_ge270_per1e6": 3.71,
+   "n_bodies": 143,
+   "classes": [
+    0,
+    0,
+    0,
+    3,
+    82,
+    55,
+    3
+   ]
+  }
+ },
+ "artifacts": {
+  "zero_depth_lake_hexes": 0,
+  "lake_on_ocean": 0,
+  "duplicate_body_ids": 0,
+  "routing_or_volume_violations": 0,
+  "same_level_neighbours_with_two_ids": 0,
+  "edge_lake_bodies": 0,
+  "edge_lake_area_share": 0.0
+ },
+ "inventory": {
+  "resolved_bodies": 1152,
+  "lake_hex_bodies": 862,
+  "resolved_area_km2": 981469.1,
+  "small_lake_area_km2": 2739658.4,
+  "seasonal_pan_area_km2": 138723.5,
+  "lake_share_of_land_total": 0.01941,
+  "small_lake_class_0.01-0.1_extrapolated": true
+ },
+ "origins": {
+  "glacial_scour": 228,
+  "glacial_trough": 604,
+  "cirque": 0,
+  "moraine": 50,
+  "tectonic": 104,
+  "volcanic": 37,
+  "endorheic": 17,
+  "fluvial": 22,
+  "thermokarst": 0,
+  "seasonal_pan": 0,
+  "other": 90
+ },
+ "mountain_27_66": {
+  "land_km2": 7938205,
+  "F_resolved_pct": 0.101,
+  "F_small_pct": 0.134,
+  "F_ge270_pct": 0.1,
+  "D_ge270_per1e6": 1.51,
+  "n_bodies": 17,
+  "classes": [
+   0,
+   0,
+   2,
+   3,
+   10,
+   2,
+   0
+  ]
+ },
+ "lowland_27_66": {
+  "land_km2": 83321387,
+  "F_resolved_pct": 0.637,
+  "F_small_pct": 1.609,
+  "F_ge270_pct": 0.62,
+  "D_ge270_per1e6": 5.72,
+  "n_bodies": 555,
+  "classes": [
+   0,
+   0,
+   7,
+   71,
+   335,
+   139,
+   3
+  ]
+ },
+ "rejections": [
+  766440,
+  6553,
+  15095,
+  7086,
+  4115,
+  711,
+  0,
+  0
+ ],
+ "impact": {
+  "river_hexes": 59502,
+  "river_hexes_q_ge_1000": 12095,
+  "glacier_area_Mkm2": 9.406,
+  "open_water_cover_Mkm2": 1.418,
+  "wetland_dominant_hexes": 3864,
+  "endorheic_hexes": 69085,
+  "playa_hexes": 4119
+ }
+}
