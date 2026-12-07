@@ -2498,7 +2498,9 @@ def config_from_values(values: dict, base: Config | None = None, seed: str | Non
         _set(data, path, [b for b in order if b in v])
     if seed is not None:
         data["seed"] = seed
-    return Config.from_dict(data)
+    from .stages.crust import with_shelf_room
+
+    return with_shelf_room(Config.from_dict(data))
 
 
 def random_seed(rng: random.Random | None = None, length: int = 8) -> str:

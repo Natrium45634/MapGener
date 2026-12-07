@@ -12,6 +12,7 @@ from dataclasses import replace
 import numpy as np
 
 from .config import Config
+from .stages.crust import with_shelf_room
 
 CODE_PREFIX = "HW2-"
 LEGACY_CODE_PREFIX = "HW1-"
@@ -151,7 +152,7 @@ def parse_world_code(code: str) -> tuple[Config, str]:
         raise ValueError("код мира повреждён: контрольная сумма не совпадает")
     data = json.loads(raw.decode("utf-8"))
     full = _merge(_frozen_defaults(blob[0]), data.get("d", {}))
-    return Config.from_dict(full), data.get("t", "v50")
+    return with_shelf_room(Config.from_dict(full)), data.get("t", "v50")
 
 
 def _parse_v1(body: str) -> tuple[Config, str]:
@@ -163,7 +164,7 @@ def _parse_v1(body: str) -> tuple[Config, str]:
 
     d = _merge(Config().to_dict(), data.get("d", {}))
     d["seed"] = data["s"]
-    return Config.from_dict(d), data.get("t", "v50")
+    return with_shelf_room(Config.from_dict(d)), data.get("t", "v50")
 
 
 # -- quick sketch ------------------------------------------------------------------------------

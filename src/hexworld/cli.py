@@ -103,7 +103,9 @@ def _config_from_args(args) -> Config:
         data["viewport_origin_km"] = args.origin
     if args.sim_bounds is not None:
         data["simulation_bounds_km"] = args.sim_bounds
-    return Config.from_dict(data)
+    from .stages.crust import with_shelf_room
+
+    return with_shelf_room(Config.from_dict(data))
 
 
 def _apply_v2_args(args, data: dict) -> None:

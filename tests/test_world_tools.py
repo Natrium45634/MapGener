@@ -346,3 +346,27 @@ def test_crust_keeps_room_for_shelves():
     assert effective_continental_fraction(w21) == pytest.approx(0.6)
     fixed = dc.replace(w21, sea=dc.replace(w21.sea, sea_mode="fixed_sea_level_m"))
     assert effective_continental_fraction(fixed) == 0.5
+
+
+def test_shelf_room_is_set_where_a_world_is_set_up():
+    """The rule acts on new worlds - settings, codes - and leaves ``generate`` alone: there
+    the land share is a v2 parameter that never changes the v1 crust."""
+    import dataclasses as dc
+
+    from hexworld.stages.crust import with_shelf_room
+
+    cfg = ss.config_from_values(
+        {"sea.target_land_fraction": 0.5, "crust.continental_fraction": 0.5}
+    )
+    assert cfg.crust.continental_fraction == pytest.approx(0.6)
+    c = Config()
+    w21 = dc.replace(
+        c,
+        sea=dc.replace(c.sea, target_land_fraction=0.5),
+        crust=dc.replace(c.crust, continental_fraction=0.5),
+    )
+    decoded, _ = wt.parse_world_code(wt.world_code(w21))
+    assert decoded.crust.continental_fraction == pytest.approx(0.6)
+    assert with_shelf_room(c) is c  # the default world is not touched
+    again, _ = wt.parse_world_code(wt.world_code(decoded))
+    assert again == decoded

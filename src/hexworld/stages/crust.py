@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -36,11 +36,24 @@ SHELF_CRUST_RATIO_MIN = 1.2
 
 
 def effective_continental_fraction(config: Config) -> float:
-    """Continental share used to build the crust: the setting, raised to leave shelves."""
+    """Continental share that leaves room for shelves: the setting, raised if needed."""
     cf = float(config.crust.continental_fraction)
     if config.sea.sea_mode == "target_land_fraction":
-        cf = max(cf, min(0.95, SHELF_CRUST_RATIO_MIN * float(config.sea.target_land_fraction)))
+        need = min(0.95, SHELF_CRUST_RATIO_MIN * float(config.sea.target_land_fraction))
+        cf = max(cf, round(need, 3))
     return cf
+
+
+def with_shelf_room(config: Config) -> Config:
+    """``config`` with the continental share raised to leave shelves (a new world).
+
+    Applied where a world is *set up* - the settings, a world code, the command line - and
+    not inside ``hexworld.generate``: there the land share stays a v2 parameter that never
+    changes the v1 crust, so a world regenerated with another sea keeps its plates."""
+    cf = effective_continental_fraction(config)
+    if cf == config.crust.continental_fraction:
+        return config
+    return replace(config, crust=replace(config.crust, continental_fraction=cf))
 
 
 @dataclass
@@ -148,14 +161,7 @@ def _uniform_nuclei(config: Config, geometry: WorldGeometry):
     stream = Stream(config.seed, "crust/nuclei")
     region = geometry.model_bounds
     n_masses = max(
-        1,
-        int(
-            round(
-                effective_continental_fraction(config)
-                * region.area
-                / params.mean_continent_area_km2
-            )
-        ),
+        1, int(round(params.continental_fraction * region.area / params.mean_continent_area_km2))
     )
     mass_spacing = math.sqrt(region.area / n_masses)
     mass_centers = _throw_darts(stream, n_masses, region, None, [], 0.55 * mass_spacing)
@@ -211,7 +217,7 @@ def _clustered_nuclei(config: Config, geometry: WorldGeometry):
     alpha = 0.8 + 0.7 * u[3]
     domain = _DOMAIN_KM[0] + (_DOMAIN_KM[1] - _DOMAIN_KM[0]) * u[4]
 
-    total_area = effective_continental_fraction(config) * region.area
+    total_area = params.continental_fraction * region.area
     n_masses = max(1, int(round(total_area / params.mean_continent_area_km2)))
     n_parents = max(1, int(round(region.area / domain**2)))
     parents = _throw_darts(stream, n_parents, region, None, [], 0.7 * domain)
@@ -314,5 +320,5 @@ def build_crust_model(config: Config, geometry: WorldGeometry, ref_x, ref_y) -> 
     )
     model.layout_info = info
     base = model._base(ref_x, ref_y)
-    model.offset_km = -float(np.quantile(base, 1.0 - effective_continental_fraction(config)))
+    model.offset_km = -float(np.quantile(base, 1.0 - params.continental_fraction))
     return model
