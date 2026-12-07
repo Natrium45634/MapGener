@@ -39,9 +39,13 @@ class HexGraph:
 
         A hex ray is exact on the grid: ``k`` steps along one axial direction is the hex at
         physical distance ``k * spacing`` (no interpolation)."""
-        cols = np.tile(np.arange(self.width, dtype=np.int64), self.height)
-        rows = np.repeat(np.arange(self.height, dtype=np.int64), self.width)
-        q, r = hexgrid.offset_to_axial(cols, rows)
+        qr = self.__dict__.get("_qr")
+        if qr is None:  # axial coordinates of every hex, computed once per graph
+            cols = np.tile(np.arange(self.width, dtype=np.int64), self.height)
+            rows = np.repeat(np.arange(self.height, dtype=np.int64), self.width)
+            qr = hexgrid.offset_to_axial(cols, rows)
+            object.__setattr__(self, "_qr", qr)
+        q, r = qr
         dq, dr = hexgrid.AXIAL_DIRECTIONS[direction]
         c, rr = hexgrid.axial_to_offset(q + k * dq, r + k * dr)
         ok = (c >= 0) & (c < self.width) & (rr >= 0) & (rr < self.height)

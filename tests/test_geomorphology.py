@@ -183,3 +183,30 @@ def test_small_world_read_only_panel_export(small_project, tmp_path):  # T38, GM
     lines = files["regions"].read_text(encoding="utf-8").splitlines()
     assert len(lines) == len(res.records) - 1
     assert "geomorph_regions.jsonl" in files["manifest"].read_text(encoding="utf-8")
+
+
+def test_peaks_saddle_plateau_and_scratch_depression():  # T43, T44, T45, T48
+    from hexworld.geomorphology.features import compute_features
+
+    def zf(x, y):
+        z = 200 + 2800 * np.exp(-((x + 250) ** 2 + y**2) / 120**2)
+        z = z + 2400 * np.exp(-((x - 60) ** 2 + y**2) / 120**2)
+        z = np.maximum(z, 1300 * np.exp(-((x + 135) ** 2 + 0.2 * y**2) / 150**2) + 200)
+        z[np.hypot(x - 300, y - 200) < 70] = 2000.0  # a flat top
+        pit = np.hypot(x - 300, y + 250)
+        return np.where(pit < 120, z - 400 * (1 - pit / 120), z)
+
+    res, _lay, _x, _y, z, _land = _run(zf, lambda x, y, z: np.hypot(x, 1.2 * y) < 640)
+    z0 = z.copy()
+    f = compute_features(None, res)
+    assert np.array_equal(z, z0)  # scratch fill only
+    top = f["peaks"][0]
+    assert top["reference"] == "sea_level" and top["censored_by_boundary"]  # open window
+    second = next(p for p in f["peaks"] if 2400 < p["elevation_m"] < 2800)
+    assert second["parent_peak_hex"] == top["hex"]
+    sad = next(s for s in f["saddles"] if s["peak_hex"] == second["hex"])
+    assert second["prominence_m"] == pytest.approx(second["elevation_m"] - sad["elevation_m"])
+    flat = [p for p in f["peaks"] if p["elevation_m"] == 2000.0]
+    assert len(flat) == 1 and flat[0]["plateau_cells"] > 10  # one representative
+    dep = f["depressions"][0]
+    assert dep["max_depth_m"] > 300 and dep["spill_level_m"] >= dep["floor_m"]

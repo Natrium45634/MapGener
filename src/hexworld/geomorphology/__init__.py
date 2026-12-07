@@ -54,6 +54,15 @@ def ensure_analysis(project, report=None):
     return res
 
 
+def ensure_full(project, report=None):
+    """Zoning plus the P1 features (peaks, saddles, depressions, genetic hints)."""
+    res = ensure_analysis(project, report)
+    from .features import compute_features
+
+    compute_features(project, res)
+    return res
+
+
 def panel_rows(project, col: int, row: int, info: dict | None = None) -> list:
     """Rows of the base information panel (GM-09 §9.2): the region path of a land hex,
     an explicit note for the sea and lakes, «рассчитывается» before the analysis."""
@@ -114,6 +123,13 @@ def panel_rows(project, col: int, row: int, info: dict | None = None) -> list:
             + (f" · средняя высота {mz:,.0f} м".replace(",", " ") if mz is not None else ""),
         )
     )
+    feats = getattr(res, "_features", None)  # P1, shown once computed (never on hover)
+    if feats:
+        gen = feats["genesis_g2"].get(g2["code"]) or []
+        if gen:
+            out.append(("Генезис (гипотеза)", ", ".join(
+                f"{t['ru']} ({'модель' if t['status'] == 'modeled' else 'вывод'})"
+                if t["status"] != "unknown" else t["ru"] for t in gen[:3])))  # fmt: skip
     return out
 
 

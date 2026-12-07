@@ -82,7 +82,8 @@ P = {
     "hill_relief": (200.0, 450.0),
     "hill_top": (700.0, 1200.0),
     "plain_relief": (150.0, 400.0),
-    "plateau_loc_relief": (150.0, 400.0),
+    "plateau_loc_relief": (300.0, 900.0),
+    "plateau_high_z": (2500.0, 3500.0),  # a high surface is raised even with TPI ~ 0
     "plateau_tpi": (200.0, 600.0),
     "plateau_upper_flat": (0.4, 0.7),
     "plateau_height": (400.0, 1000.0),
@@ -115,7 +116,7 @@ def scores(m: dict, f: dict, z, shore_km, ice_frac, mountain_dist_km) -> dict:
     s["PLAIN"] = 1.0 - ramp(r, *P["plain_relief"])
     s["TABLELAND"] = (
         (1.0 - ramp(rl, *P["plateau_loc_relief"]))
-        * ramp(m["tpi_macro"], *P["plateau_tpi"])
+        * np.maximum(ramp(m["tpi_macro"], *P["plateau_tpi"]), ramp(z, *P["plateau_high_z"]))
         * ramp(m["upper_flat_frac_meso"], *P["plateau_upper_flat"])
         * ramp(z, *P["plateau_height"])
     )
@@ -148,7 +149,7 @@ def scores(m: dict, f: dict, z, shore_km, ice_frac, mountain_dist_km) -> dict:
     # mountain front are foothills
     special = np.maximum.reduce([s["TABLELAND"], s["BASIN_DEPRESSION"], s["COASTAL_COMPLEX"]])
     s["PLAIN"] = s["PLAIN"] * (1.0 - special)
-    s["UPLAND_HILLS"] = s["UPLAND_HILLS"] * (1.0 - s["FOOTHILL"])
+    s["UPLAND_HILLS"] = s["UPLAND_HILLS"] * (1.0 - np.maximum(s["FOOTHILL"], s["TABLELAND"]))
     return {k: v.astype(np.float32) for k, v in s.items()}
 
 

@@ -179,9 +179,9 @@ class _WarmJob(QThread):
 
                 get_hydrography(project)
                 # GM-09: the region path of the base panel is ready right after loading
-                from ..geomorphology import ensure_analysis
+                from ..geomorphology import ensure_full
 
-                ensure_analysis(project)
+                ensure_full(project)
         except Exception:  # noqa: BLE001 - a warm-up never fails the app; the click retries
             pass
 
@@ -1106,14 +1106,14 @@ class MainWindow(QMainWindow):
         """Analytical geomorphology in the background (progress, cancel); read-only."""
         if getattr(self, "_geomorph_worker", None) is not None:
             return
-        from ..geomorphology import ensure_analysis
+        from ..geomorphology import ensure_full
 
         project = self.project
         dlg = QProgressDialog("Геоморфологический анализ…", "Отмена", 0, 1000, self)
         dlg.setWindowTitle("Геоморфология")
         dlg.setMinimumDuration(0)
         dlg.setWindowModality(Qt.WindowModality.WindowModal)
-        worker = Worker(lambda report: ensure_analysis(project, report=report), self)
+        worker = Worker(lambda report: ensure_full(project, report=report), self)
         self._geomorph_worker = worker
 
         def on_progress(stage, frac):

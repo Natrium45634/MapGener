@@ -398,6 +398,9 @@ def analyse_arrays(inp: dict, report=None) -> GeomorphAnalysis:
         "radii_km": m["radii_km"],
     }
     res.local_form = gm["form"]
+    res._z = z  # analysis-side reference (read only) for the P1 features
+    res._lake = lake
+    res._features = None
     res.family = fam
     res.margin = fm["margin"]
     res.quality = q
@@ -645,10 +648,11 @@ def _build_registry(g, lay, inp, domain, valid, zf, m, gm, fam, q, g1, g2, g3, s
         ok = (lab >= 0) & (v >= 0)
         if not ok.any():
             return {}
-        key, cnt = np.unique(lab[ok] * (int(v.max()) + 1) + v[ok], return_counts=True)
+        base_v = int(v[ok].max()) + 1
+        key, cnt = np.unique(lab[ok] * base_v + v[ok], return_counts=True)
         out: dict = {}
         for kk, c in zip(key.tolist(), cnt.tolist(), strict=True):
-            i, j = divmod(kk, int(v.max()) + 1)
+            i, j = divmod(kk, base_v)
             out.setdefault(i, []).append((j, c))
         return {i: sorted(lst, key=lambda t: (-t[1], t[0]))[:k] for i, lst in out.items()}
 

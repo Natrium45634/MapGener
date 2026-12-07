@@ -129,6 +129,10 @@ def export_geomorphology(project, folder, res=None, features=None) -> dict:
         ]
     p.write_text(json.dumps(geo), encoding="utf-8")
     files["boundaries"] = p
+    if features is None:
+        from .features import compute_features
+
+        features = compute_features(project, res)
     if features is not None:
         p = out / "geomorph_features.json"
         p.write_text(json.dumps(_clean(features), ensure_ascii=False, indent=1), "utf-8")

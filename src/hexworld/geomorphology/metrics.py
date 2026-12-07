@@ -21,7 +21,7 @@ Definitions (units in the names):
 * ``edge_grade``: max |h_j - h_i| / d over land neighbours (dimensionless; 1000 m over
   25 km = 0.04 = 40 m/km = 2.29 deg, T23) - a step between hex means, not a hillslope;
 * ``rugged_m``: RMS(h_j - h_i) over land neighbours (the "neighbour RMS" variant);
-* ``flat_frac_<role>``: area share of the disc land with grad_deg < FLAT_DEG;
+* ``flat_frac_<role>``: area share of the disc land with grad_deg < flat_deg(spacing);
 * ``upper_flat_frac_<role>``: share of flat hexes among the hexes of the disc lying above
   their own disc median (approximation of "flat area in the upper part of the range");
 * ``ridge_axis_deg``: axial bearing [0, 180) of the structure-tensor minor axis of the
@@ -42,7 +42,17 @@ from ..landscape.morphometry import _disc_kernel, window_stats
 RADII_KM = {"loc": 50.0, "meso": 150.0, "macro": 500.0}
 MIN_SPACINGS = {"loc": 2.0, "meso": 4.0, "macro": 10.0}
 LOW_SUPPORT_SPACINGS = 4.0
-FLAT_DEG = 0.25
+FLAT_DEG = 0.25  # at the 50 km reference spacing
+
+
+def flat_deg(spacing_km: float) -> float:
+    """Scale-aware "flat" slope: the slope between hex centres of a self-similar rough
+    surface falls as L^(H-1); with H ~ 0.5 the threshold is 0.25 deg x (50 km / s)^0.5
+    (0.35 deg at 25 km, 0.2 deg at 75 km), so a dissected plateau stays a plateau at every
+    resolution (T55)."""
+    return FLAT_DEG * math.sqrt(50.0 / max(spacing_km, 1e-6))
+
+
 EPS_H_M = 25.0
 
 
@@ -162,7 +172,7 @@ def morphometry(z, land, g, radii=None, report=None) -> dict:
     out["edge_grade"] = grade.astype(np.float32)
     out["rugged_m"] = rug.astype(np.float32)
     out["land_neighbours"] = ncnt.astype(np.uint8)
-    flat = valid & (np.nan_to_num(grad, nan=90.0) < FLAT_DEG)
+    flat = valid & (np.nan_to_num(grad, nan=90.0) < flat_deg(g.spacing_km))
     for i, (tag, r) in enumerate(radii.items()):
         mean, share = disc_mean(zf, valid, s, r)
         m2, _ = disc_mean(zf * zf, valid, s, r)
