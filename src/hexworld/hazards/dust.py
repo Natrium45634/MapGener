@@ -11,8 +11,9 @@ Emission (monthly climatology)
 * saltation ``q = C (rho/g) u*^3 (1 - (u*t/u*)^2)`` for ``u* > u*t``, else zero (D01);
   ``C = 2.6``; vertical fine dust ``F = alpha q`` with ``alpha`` from the clay share;
 * only the erodible part of the hex emits (bare soil, sand, salt and playa crust; not
-  rock, ice, snow, water; vegetation suppresses); a hex cannot give more than the loose
-  fine material it holds over the period (supply limit, D03).
+  rock, ice, snow, water, nor frozen soil in months below 0 C; vegetation suppresses);
+  a hex cannot give more than the loose fine material it holds over the period (supply
+  limit, D03).
 
 Transport: each source hex sends its monthly dust down the monthly low-level wind in a
 Gaussian puff (same conservative kernel as ash) with a fixed mean travel time per size
@@ -119,6 +120,9 @@ def dust_atlas(project, report=None) -> dict:
     soil_mm = np.nan_to_num(env.monthly["soil_storage_monthly_mm"].astype(np.float64))
     depth = np.maximum(np.nan_to_num(E["soil_depth_m"].astype(np.float64), nan=0.5), 0.1)
     snow = env.monthly.get("snowpack_monthly_swe_mm")
+    tmon = env.monthly.get("temperature_monthly_c")
+    if tmon is not None:
+        tmon = np.nan_to_num(tmon.astype(np.float64), nan=10.0)
     erod = erodible_fraction(project)
     cover = np.nan_to_num(project.biomes.layers["vegetation_fraction"].astype(np.float64))
     # fine material in the bare part: sand-silt soils and salt or playa crusts
@@ -136,6 +140,8 @@ def dust_atlas(project, report=None) -> dict:
         ut = threshold_ustar(theta, clay, cover)
         if snow is not None:
             ut = np.where(np.nan_to_num(snow[m]) > 5.0, np.inf, ut)  # snow shields
+        if tmon is not None:
+            ut = np.where(tmon[m] < 0.0, np.inf, ut)  # frozen soil holds its grains
         q, d_above = weibull_flux_and_days(ws[m], z0, ut, days[m])
         # vertical flux over the erodible fines of the hex, kg/m^2 per month
         f = alpha * q * texture * erod * days[m] * 86400.0
