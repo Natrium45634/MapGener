@@ -601,6 +601,8 @@ EARTH = {
     "moment_nm_yr": (5.0e21, 8.0e21),
     "eruptions_per_yr": (50.0, 70.0),
     "dust_tg_yr": (1000.0, 3000.0),
+    #: hyper-arid + arid land (P/PET < 0.2, UNEP): ~9.8 + 15.7 million km^2
+    "arid_km2": 2.55e7,
 }
 
 
@@ -631,23 +633,37 @@ def world_rates(project, res) -> dict:
 
 def calibration_report(project=None, res=None) -> dict:
     """What is calibrated and how the world's totals compare with the Earth, scaled by area:
-    ``expected = Earth x (world area / Earth area)`` (land area for dust, ocean area for
-    cyclones). The ratio world / expected is a sanity check, not a calibration: a world
-    with other plates, oceans and deserts should differ."""
+    ``expected = Earth x (world area / Earth area)`` (land area for dust, and again over
+    the hyper-arid and arid land, P/PET < 0.2; ocean area for cyclones). The ratio
+    world / expected is a sanity check, not a calibration: a world with other plates,
+    oceans and deserts should differ."""
     comparison = {}
     if project is not None and res is not None:
         land = project.hydro.layers["land_mask"].astype(bool)
         a = project.layout.hex_area_km2
         area = {"total": land.size * a, "land": float(land.sum()) * a}
         area["ocean"] = area["total"] - area["land"]
-        basis = {"tc_per_yr": "ocean", "dust_tg_yr": "land"}
-        ref = {"ocean": EARTH["ocean_km2"], "land": EARTH["land_km2"], "total": EARTH["area_km2"]}
-        for key, val in world_rates(project, res).items():
+        basis = {"tc_per_yr": "ocean", "dust_tg_yr": "land", "dust_tg_yr_arid": "arid"}
+        ref = {
+            "ocean": EARTH["ocean_km2"],
+            "land": EARTH["land_km2"],
+            "total": EARTH["area_km2"],
+            "arid": EARTH["arid_km2"],
+        }
+        rates = world_rates(project, res)
+        clim = res.get("climate") or {}
+        if "dust_tg_yr" in rates and clim.get("available"):
+            ai = np.asarray(clim["aridity_index"], dtype=np.float64)
+            area["arid"] = float((land & (np.nan_to_num(ai, nan=1.0) < 0.2)).sum()) * a
+            rates["dust_tg_yr_arid"] = rates["dust_tg_yr"]
+        for key, val in rates.items():
             b = basis.get(key, "total")
             scale = area[b] / ref[b]
-            lo, hi = EARTH[key]
+            lo, hi = EARTH[key.removesuffix("_arid")]
             exp_lo, exp_hi = lo * scale, hi * scale
             mid = math.sqrt(exp_lo * exp_hi)
+            if scale <= 0:
+                continue
             comparison[key] = {
                 "world": val,
                 "earth": [lo, hi],
