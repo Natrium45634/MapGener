@@ -17,7 +17,14 @@ from hexworld.geomorph.ocean_age import (
     parsons_sclater_depth,
 )
 from hexworld.geomorph.sections import cross_section
-from hexworld.geomorph.surface_water import flood, land_fractions, water_layers, world_ocean
+from hexworld.geomorph.surface_water import (
+    SEA_SILL_TOLERANCE_M,
+    flood,
+    land_fractions,
+    ocean_mask,
+    water_layers,
+    world_ocean,
+)
 from hexworld.stages.boundaries import TYPE_DIVERGENT, TYPE_TRANSFORM
 from hexworld.stages.hydrology import grid_graph, hex_graph, route
 
@@ -255,6 +262,24 @@ def test_two_basins_only_the_connected_one_gets_the_sea():
     sources[:, 0] = True
     ocean = flood(z.ravel() <= 0.0, sources.ravel(), graph.nbr).reshape(z.shape)
     assert ocean[15, 20] and not ocean[4, 20]
+
+
+def test_sea_crosses_a_sill_a_few_metres_high():
+    """A depression below the sea behind a 2 m sill is a lagoon; behind 20 m, a lake basin."""
+    graph = grid_graph(31, 31, 1000.0)
+    sources = np.zeros((31, 31), dtype=bool)
+    sources[:, 0] = True
+    low = _bowl(floor=-100.0, sill=2.0)
+    low[:, 5:12] = np.minimum(low[:, 5:12], 2.0)  # a low coastal plain up to the rim
+    lagoon = ocean_mask(low, 0.0, graph.nbr, sources)
+    assert lagoon[15, 20]  # the basin floor is sea
+    assert not lagoon[15, 12]  # the sill itself stays land
+    assert 2.0 < SEA_SILL_TOLERANCE_M < 20.0
+    high = _bowl(floor=-100.0, sill=20.0)
+    high[:, 5:12] = np.minimum(high[:, 5:12], 2.0)
+    assert not ocean_mask(high, 0.0, graph.nbr, sources)[15, 20]
+    # without the tolerance the old rule: below-sea cells only
+    assert not ocean_mask(low, 0.0, graph.nbr, sources, sill_m=0.0)[15, 20]
 
 
 def test_world_ocean_needs_size_and_a_cut_bay_stays_ocean():

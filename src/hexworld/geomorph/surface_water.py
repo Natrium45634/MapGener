@@ -12,8 +12,12 @@ ground that is connected to the world ocean; a closed depression at -500 m behin
 * **Sources on the hex grid.** A hex is an ocean source when it lies below the sea level
   and its world cell is world ocean. A bay cut by the window keeps its sources, so it is
   never turned into a lake by the cut.
-* **Flood.** Below-sea hexes connected to a source through below-sea hexes (six
-  neighbours) are the ocean. Everything else is land: dry ground, possibly below the sea
+* **Flood.** Below-sea hexes connected to a source (six neighbours) are the ocean. The
+  water passes through below-sea hexes and through sills no higher than
+  ``SEA_SILL_TOLERANCE_M`` above the sea: a 25 km hex whose mean ground is a few metres
+  above the sea is crossed by tidal channels, and a depression that overflows at such a
+  sill is a lagoon or an inland sea (the Baltic, Hudson Bay), not a lake at the sea level.
+  The sill hexes stay land. Everything else is land: dry ground, possibly below the sea
   level, or a lake decided later by the hydrology.
 
 Changing the sea level re-runs only this classification and what depends on it; plates,
@@ -28,6 +32,10 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 DEFAULT_MIN_OCEAN_AREA_KM2 = 1.5e6
+#: highest sill, m above the sea, that the sea still crosses into a depression behind it:
+#: spring tides and surges of 1-5 m and the channels inside a 25 km hex. The Caspian
+#: (Manych divide about 20 m above the Black Sea) stays a lake.
+SEA_SILL_TOLERANCE_M = 5.0
 
 
 def world_ocean(world_elevation, sea_level_m: float, cell_km: float, min_area_km2=None):
@@ -72,9 +80,13 @@ def sources_from_world(layout, world: dict, z, sea_level_m: float, min_area_km2=
     )
 
 
-def flood(below: np.ndarray, sources: np.ndarray, nbr: np.ndarray) -> np.ndarray:
-    """Cells of ``below`` connected to a source through ``below`` cells (flat arrays)."""
+def flood(below: np.ndarray, sources: np.ndarray, nbr: np.ndarray, passable=None) -> np.ndarray:
+    """Cells of ``below`` connected to a source (flat arrays).
+
+    The water moves through ``passable`` cells (by default ``below`` itself); only the cells
+    of ``below`` are returned."""
     below = np.asarray(below, dtype=bool).ravel()
+    way = below if passable is None else np.asarray(passable, dtype=bool).ravel() | below
     sources = np.asarray(sources, dtype=bool).ravel() & below
     n = below.size
     if not sources.any():
@@ -82,8 +94,8 @@ def flood(below: np.ndarray, sources: np.ndarray, nbr: np.ndarray) -> np.ndarray
     src_all, dst_all = [], []
     for k in range(nbr.shape[1]):
         nb = nbr[:, k]
-        ok = (nb >= 0) & below
-        ok[ok] &= below[nb[ok]]
+        ok = (nb >= 0) & way
+        ok[ok] &= way[nb[ok]]
         idx = np.nonzero(ok)[0]
         src_all.append(idx)
         dst_all.append(nb[idx])
@@ -96,10 +108,17 @@ def flood(below: np.ndarray, sources: np.ndarray, nbr: np.ndarray) -> np.ndarray
     return wet[labels] & below
 
 
-def ocean_mask(z, sea_level_m: float, nbr: np.ndarray, sources: np.ndarray) -> np.ndarray:
-    """World-ocean mask of surface ``z`` (any shape; ``nbr`` indexes its flat cells)."""
+def ocean_mask(
+    z, sea_level_m: float, nbr: np.ndarray, sources: np.ndarray, sill_m=SEA_SILL_TOLERANCE_M
+) -> np.ndarray:
+    """World-ocean mask of surface ``z`` (any shape; ``nbr`` indexes its flat cells).
+
+    The sea crosses sills up to ``sill_m`` above it (module docstring)."""
     z = np.asarray(z)
-    return flood(z.ravel() <= sea_level_m, sources, nbr).reshape(z.shape)
+    flat = z.ravel()
+    return flood(flat <= sea_level_m, sources, nbr, passable=flat <= sea_level_m + sill_m).reshape(
+        z.shape
+    )
 
 
 def water_layers(z, sea_level_m: float, ocean, lake_level=None) -> dict:
