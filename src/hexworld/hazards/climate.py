@@ -352,9 +352,8 @@ def cyclones(project, n_tracks: int | None = None, report=None) -> dict:
     if total <= 1e-6:
         sst = getattr(getattr(project, "earth", None), "layers", {}).get("sst_monthly_c")
         warm = float(np.nanmax(sst)) if sst is not None else float("nan")
-        note = (
-            "Тропических циклонов в этом климате нет: индекс зарождения 5.4 равен нулю"
-            + (f" (самая тёплая вода {warm:.1f} °C, нужно около 26 °C)" if warm == warm else "")
+        note = "Тропических циклонов в этом климате нет: индекс зарождения 5.4 равен нулю" + (
+            f" (самая тёплая вода {warm:.1f} °C, нужно около 26 °C)" if warm == warm else ""
         )
     return {
         "available": True,
