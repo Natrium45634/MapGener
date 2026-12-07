@@ -504,6 +504,9 @@ def _legend_climate(project, mode):
                 "не дают вероятности засухи"
             ),
         ]
+    tc_note = (A.cached(project, "cyclones") or {}).get("note", "")
+    if mode.startswith("tc") and tc_note:
+        return [LegendItem(tc_note)]
     if mode.startswith("tc_p"):
         horizon, thr = mode[4:].split("_")
         val = {"17": "17.5", "33": "32.9", "50": "50"}[thr]

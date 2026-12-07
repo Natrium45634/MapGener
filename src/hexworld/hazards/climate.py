@@ -348,8 +348,17 @@ def cyclones(project, n_tracks: int | None = None, report=None) -> dict:
     rep(1.0)
     # storm surge exposure on the coast: hurricane rate x shelf shallowness x low land
     surge = surge_index(project, rate[2].reshape(shape))
+    note = ""
+    if total <= 1e-6:
+        sst = getattr(getattr(project, "earth", None), "layers", {}).get("sst_monthly_c")
+        warm = float(np.nanmax(sst)) if sst is not None else float("nan")
+        note = (
+            "Тропических циклонов в этом климате нет: индекс зарождения 5.4 равен нулю"
+            + (f" (самая тёплая вода {warm:.1f} °C, нужно около 26 °C)" if warm == warm else "")
+        )
     return {
         "available": True,
+        "note": note,
         "thresholds_ms": TC_THRESHOLDS_MS,
         "averaging": TC_WIND_AVERAGING,
         "genesis_per_1e4km2_yr": genesis.astype(np.float32),
