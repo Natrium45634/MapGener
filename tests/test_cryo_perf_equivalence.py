@@ -98,7 +98,7 @@ def test_rejected_trial_is_rolled_back_exactly():
     cr.advance(trial, 64.0, M.new_ledger(trial), {}, split_transport=False)
     assert trial.firn_kg is st.firn_kg  # shared and overwritten in place
     trial.rollback()
-    for a, b in zip(before, (st.ice_kg, st.firn_kg, st.span_yr)):
+    for a, b in zip(before, (st.ice_kg, st.firn_kg, st.span_yr), strict=True):
         assert a.tobytes() == b.tobytes()
     assert not hasattr(trial, "_undo")
 
@@ -119,6 +119,6 @@ def test_spinup_progress_is_monotone_and_ends_at_one():
     seen = []
     res = cr.spinup(cr.initial_state("analytic_steady_seed"), progress=seen.append)
     assert seen and all(0.0 <= x <= 1.0 for x in seen)
-    assert all(b >= a for a, b in zip(seen, seen[1:]))
+    assert all(b >= a for a, b in zip(seen[:-1], seen[1:], strict=True))
     if res.status == "CONVERGED":
         assert seen[-1] >= 0.85
