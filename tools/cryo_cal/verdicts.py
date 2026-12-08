@@ -136,7 +136,12 @@ def main(work, pkg):
         "",
         "",
         "pytest.log",
-        "run on the production revision (the audit adds only tools/cryo_cal, no src change)",
+        "run on the production revision (the audit adds only tools/cryo_cal, no src change)"
+        + (
+            "; exit code 139 = SIGSEGV in interpreter teardown after the summary line"
+            if "exit 139" in pytest_exit
+            else ""
+        ),
     )
     t(
         "CAL04",
