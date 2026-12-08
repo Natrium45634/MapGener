@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .firn import density as firn_density
+from . import firn as F
 from .smb import FACET_W, RHO_ICE
 
 FORMS = ("none", "glacier_mountain", "glacier_ice_cap", "glacier_ice_sheet", "unknown")
@@ -34,6 +34,7 @@ STATE_CLASSES = (
     "relic_no_accumulation",
     "standalone_firn",
     "perennial_snow",
+    "relic_firn",
 )
 SHEET_MIN_KM2 = 50000.0
 DETECT_MIN_KM2 = 1.0  # a body smaller than this stays in the budget but is not an object
@@ -55,6 +56,8 @@ def derive(cr, st, diag=None):
     rho_f = np.full(n, np.nan)
     sa_firn = np.zeros(n)
     sa_snow = np.zeros(n)
+    sa_relic = np.zeros(n)
+    below_kg = np.zeros(n)
     acc_area_body = np.zeros(n)
     potential = np.zeros(n)
     if on.size:
@@ -62,16 +65,27 @@ def derive(cr, st, diag=None):
         firn_on[on] = (fk * cov).sum(axis=0)
         firn_off[on] = (fk * (1.0 - cov)).sum(axis=0)
         t_f = cr.bare["t_mean"]
-        rho = firn_density(st.span_yr[:, on], t_f)
+        A_f = FACET_W[:, None] * cr.A_land[on][None, :]
+        # Herron-Langway density with the accumulation of the last step (bare surface
+        # accumulation and the column's own rate without a step diagnostic)
+        b = (diag or {}).get("firn_b_mwe")
+        if b is None or np.shape(b) != fk.shape:
+            b = F.accumulation_mwe(A_f * cr.bare["surviving"], fk, st.span_yr[:, on], A_f)
+        rho = F.density_hl(st.span_yr[:, on], t_f, b)
         mass = fk.sum(axis=0)
         rho_f[on] = np.where(mass > 0, (fk * rho).sum(axis=0) / np.maximum(mass, 1e-30), np.nan)
-        A_f = FACET_W[:, None] * cr.A_land[on][None, :]
         swe_off = np.where(A_f > 0, fk * (1.0 - cov) / np.maximum(A_f * (1.0 - cov), 1e-30), 0.0)
-        perennial = (swe_off >= FIRN_MIN_MM) & (cr.bare["surviving"] > 0)
-        share = FACET_W[:, None] * (1.0 - cov) * perennial
+        # the firn keeps its footprint while its mass lasts (N07): a facet without current
+        # accumulation holds RELIC firn (ablating), not nothing; firn thinner than the
+        # detection limit stays in the budget with an unknown area (no phantom surface)
+        held = swe_off >= FIRN_MIN_MM
+        fed = cr.bare["surviving"] > 0
+        share = FACET_W[:, None] * (1.0 - cov) * held
         dense = rho >= 550.0
-        sa_firn[on] = (share * dense).sum(axis=0)
-        sa_snow[on] = (share * ~dense).sum(axis=0)
+        sa_firn[on] = (share * dense * fed).sum(axis=0)
+        sa_snow[on] = (share * ~dense * fed).sum(axis=0)
+        sa_relic[on] = (share * ~fed).sum(axis=0)
+        below_kg[on] = (fk * (1.0 - cov) * ~held).sum(axis=0)
         acc_area_body[on] = (FACET_W[:, None] * cov * (cr.bare["surviving"] > 0)).sum(axis=0)
         potential[on] = np.clip(
             (FACET_W[:, None] * (cr.bare_balance >= 30.0)).sum(axis=0) / 0.58, 0.0, 1.0
@@ -95,8 +109,12 @@ def derive(cr, st, diag=None):
             "firn_density_kg_m3": rho_f,
             "body_fraction_cell": f,
             "body_area_m2": A_body,
-            "standalone_firn_fraction_cell": np.minimum(sa_firn, 1.0 - f),
-            "perennial_snow_fraction_cell": np.minimum(sa_snow, np.maximum(1.0 - f - sa_firn, 0.0)),
+            "standalone_firn_fraction_cell": np.minimum(sa_firn + sa_relic, 1.0 - f),
+            "relic_firn_fraction_cell": np.minimum(sa_relic, 1.0 - f),
+            "firn_unknown_area_kg": below_kg,
+            "perennial_snow_fraction_cell": np.minimum(
+                sa_snow, np.maximum(1.0 - f - sa_firn - sa_relic, 0.0)
+            ),
             "firn_on_glacier_fraction_cell": acc_area_body,
             "bare_ice_fraction_cell": np.maximum(f - acc_area_body, 0.0),
             "dense_ice_thickness_on_body_m": H_dense,
@@ -149,8 +167,9 @@ def derive(cr, st, diag=None):
     sc[has & (acc_area_body <= 0) & (div > 0)] = 2
     sc[has & (acc_area_body <= 0) & (div <= 0)] = 3
     del smb
-    sc[~has & (out["standalone_firn_fraction_cell"] > 0)] = 4
+    sc[~has & (out["standalone_firn_fraction_cell"] > out["relic_firn_fraction_cell"])] = 4
     sc[~has & (sc == 0) & (out["perennial_snow_fraction_cell"] > 0)] = 5
+    sc[~has & (sc == 0) & (out["relic_firn_fraction_cell"] > 0)] = 6
     out["state_class"] = sc
     ice_id, form, bodies = bodies_of(cr, f, A, st.ice_kg + firn_on)
     out["ice_id"] = ice_id

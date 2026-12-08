@@ -33,6 +33,8 @@ CANON = (
     "firn_density_kg_m3",
     "body_fraction_cell",
     "standalone_firn_fraction_cell",
+    "relic_firn_fraction_cell",
+    "firn_unknown_area_kg",
     "perennial_snow_fraction_cell",
     "firn_on_glacier_fraction_cell",
     "bare_ice_fraction_cell",
@@ -183,6 +185,26 @@ def run(config, project, owner: str, progress=None):
     layers["ice_velocity_m_yr"] = g(velocity(cr, res.state, res.diag))
     ledger = {k: (float(x) if isinstance(x, (int, float, np.number)) else x)
               for k, x in res.ledger.items()}  # fmt: skip
+    solver = M.solver_record(res.ledger)
+    # the current-epoch source terms on a copy of the state (N02): never the spin-up history
+    from . import handoff as HO
+
+    ho, ho_cells = HO.handoff(cr, res.state, res.state.revision)
+    edge = edge_meta(cr, v["body_area_m2"])
+    # a boundary-sensitive window has no external reservoir: its fluxes are not handed on
+    ho["ready_for_water_coupling"] = (
+        bool(solver["transport_valid"]) and not edge["boundary_sensitive"]
+    )
+    ho["gate_reasons"] = [r for r, bad in (
+        ("transport_not_valid", not solver["transport_valid"]),
+        ("boundary_sensitive_window", edge["boundary_sensitive"])) if bad]  # fmt: skip
+    y = float(ho_cells["years"])
+    k = ho_cells["kg"]
+    layers["cryo_handoff_accumulation_kg_yr"] = g(k["accumulation"] / y)
+    layers["cryo_handoff_melt_kg_yr"] = g((k["firn_melt"] + k["ice_melt"]) / y)
+    layers["cryo_handoff_sublimation_kg_yr"] = g((k["firn_sublimation"] + k["ice_sublimation"]) / y)
+    layers["cryo_handoff_calving_receiver_kg_yr"] = g((k["calving_sea"] + k["calving_lake"]) / y)
+    layers["cryo_dt_level"] = g(np.full(cr.n, res.state.dt_level), np.int16)
     det = [b for b in v["bodies"] if b["detectable"]]
     body_area = float(v["body_area_m2"].sum()) / 1e6
     summary = {
@@ -190,6 +212,17 @@ def run(config, project, owner: str, progress=None):
         "owner": owner,
         "revision": res.state.revision,
         "status": res.status,
+        # four separate verdicts (N01): equilibrium does not imply the others
+        "statuses": {
+            "SPINUP_CONVERGED": res.status == "CONVERGED",
+            "TRANSPORT_VALID": bool(solver["transport_valid"]),
+            "TIME_STEP_VERIFIED": "offline (dt refinement study), not per world",
+            "PHYSICS_CALIBRATED": False,
+        },
+        "solver": solver,
+        "dt_level": int(res.state.dt_level),
+        "dt_streak": int(res.state.dt_streak),
+        "flux_handoff": ho,
         "init_mode": res.state.init_mode,
         "years": round(res.state.time_yr, 1),
         "runtime_s": round(res.runtime_s, 2),
@@ -211,17 +244,52 @@ def run(config, project, owner: str, progress=None):
         "floating_ice": "not modelled here (shelves: earth.shelves from the sea calving)",
         "lakes": "grounded ice allowed over lake cells (subglacial when covered)",
         "boundary": "planet seam wrapped" if geom.wrap_x else "closed window (no flux)",
+        "window_edge": edge,
         "geometry_issues": geom.validate(),
         "legacy_semantics": LEGACY_SEMANTICS,
         "quality": {
             "smb": "PDD_proxy_monthly",
-            "firn": "mean_age_span_approximation",
+            "firn": "mean_age_span_approximation; Herron-Langway dry-firn close-off age "
+            "and density (T, accumulation); refreezing not_implemented",
             "flow": "SIA_implicit_finite_volume",
             "footprint": "P0_volume_area_and_burial_approximation",
             "forcing": "fixed_forcing_with_surface_elevation_feedback",
         },
     }
     return layers, summary, cr, res
+
+
+#: a world is boundary sensitive when more than this share of the body area lies within
+#: ``EDGE_RING`` cells of the window edge (fixed before any run, CRYO-FIX-02 N08)
+EDGE_SHARE_LIMIT = 0.05
+EDGE_RING = 2
+
+
+def edge_meta(cr, body_area_m2):
+    """Window-edge contract of the published bodies (N08)."""
+    g = cr.g
+    dist = CG.edge_distance(g)
+    A = np.asarray(body_area_m2, dtype=np.float64)
+    tot = float(A.sum())
+    near = float(A[dist <= EDGE_RING].sum())
+    share = near / tot if tot > 0 else 0.0
+    wrapped = bool(getattr(g, "wrap_x", False))
+    edge_cells = int((dist == 0).sum())
+    return {
+        "domain_kind": "planet_wrapped_x" if wrapped else "regional_window",
+        "boundary_mode": "no_flow",
+        "geometry_support": "flat hex graph (no spherical correction beyond cell areas)",
+        "edge_cells": edge_cells,
+        "edge_ring_cells": EDGE_RING,
+        "body_area_near_edge_km2": round(near / 1e6, 1),
+        "body_share_near_edge": round(share, 4),
+        "min_body_edge_distance_cells": int(dist[A > 0].min()) if (A > 0).any() else None,
+        "boundary_flux_kg_yr": 0.0,
+        "boundary_sensitive": bool(edge_cells > 0 and share > EDGE_SHARE_LIMIT),
+        "rule": f"body area within {EDGE_RING} cells of the edge > {EDGE_SHARE_LIMIT:.0%}",
+        "note": "no-flow is an artificial wall for a cropped region; the open-outflow "
+        "sensitivity is measured offline (boundary_sensitivity.csv)",
+    }
 
 
 def velocity(cr, st, diag):
@@ -302,6 +370,10 @@ def restore(cr, layers, summary) -> M.CryoState:
     ice = np.asarray(layers["cryo_ice_mass_kg"], np.float64).reshape(n)
     firn = np.asarray(layers["cryo_firn_facet_kg"], np.float64).reshape(9, n)
     span = np.asarray(layers["cryo_firn_facet_span_yr"], np.float64).reshape(9, n)
-    return M.CryoState(ice.copy(), firn.copy(), span.copy(), float(summary.get("years", 0.0)),
-                       cr.revision, float(summary.get("seed_kg", 0.0)),
-                       summary.get("init_mode", "initial_state"))  # fmt: skip
+    st = M.CryoState(ice.copy(), firn.copy(), span.copy(), float(summary.get("years", 0.0)),
+                     cr.revision, float(summary.get("seed_kg", 0.0)),
+                     summary.get("init_mode", "initial_state"))  # fmt: skip
+    # the step controller continues where it stopped (C20 / R34 comparable restart)
+    st.dt_level = int(summary.get("dt_level", 0))
+    st.dt_streak = int(summary.get("dt_streak", 0))
+    return st

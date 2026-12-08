@@ -483,8 +483,12 @@ class Cryosphere:
         melt_i = take_i - sub_i
         ice_on = ice_on - take_i
         # firn ages; the old part becomes ice
-        t_c = F.close_off_age(blend("t_mean"), 15.0)
+        # Herron-Langway close-off age from the temperature and the accumulation (N07)
+        b_mwe = F.accumulation_mwe(acc, firn1, st.span_yr[:, on], A_f)
+        t_c = F.close_off_age_hl(blend("t_mean"), b_mwe)
         firn2, span2, to_ice = F.step(firn1, st.span_yr[:, on], acc, dt, t_c)
+        if diag is not None:
+            diag["firn_b_mwe"] = F.accumulation_mwe(acc, firn2, span2, A_f)
         ice_on = ice_on + to_ice.sum(axis=0)
         st.firn_kg[:, on] = firn2
         st.span_yr[:, on] = span2
@@ -521,6 +525,7 @@ class Cryosphere:
         flow_div = np.zeros(self.n)
         calv_sea = np.zeros(self.n)
         calv_lake = np.zeros(self.n)
+        clamp_kg = 0.0
         ok = True
         if self.p.flow and (st.ice_kg > 0).any():
             h = st.ice_kg / (RHO_ICE * self.A)
@@ -533,6 +538,7 @@ class Cryosphere:
                                              "pileup", "substeps", "limited_donors",
                                              "limited_defect_m3")
                 }  # fmt: skip
+            clamp_kg = float(info["clamp_correction_m3"]) * RHO_ICE
             new_ice = h_new * RHO_ICE * self.A
             flow_div = (new_ice - st.ice_kg) / max(dt, 1e-12)
             calv_sea = info["calving_sea_m3"] * RHO_ICE
@@ -562,7 +568,33 @@ class Cryosphere:
                     ledger.get("residual_max_m", 0.0), float(info.get("residual_max_m", 0.0))
                 )
                 ledger["limited_donors"] = ledger.get("limited_donors", 0) + info["limited_donors"]
+        if diag is not None:
+            # per-cell masses of the step (kg over dt) for the flux handoff (N02)
+            ck = {}
+
+            def put(key, facet_or_cell):
+                a = np.zeros(self.n)
+                v = np.asarray(facet_or_cell, dtype=np.float64)
+                a[on] = v.sum(axis=0) if v.ndim == 2 else v
+                ck[key] = a
+
+            put("snowfall", snowfall * dt)
+            put("rain", rain * dt)
+            put("snow_melt", s_melt * dt)
+            put("snow_sublimation", s_sub * dt)
+            put("accumulation", acc * dt)
+            put("firn_melt", melt_f)
+            put("firn_sublimation", sub_f)
+            put("ice_melt", melt_i)
+            put("ice_sublimation", sub_i)
+            put("firn_to_ice", to_ice)
+            ck["calving_sea"] = np.asarray(calv_sea, dtype=np.float64).copy()
+            ck["calving_lake"] = np.asarray(calv_lake, dtype=np.float64).copy()
+            diag["cell_kg"] = ck
         dust = (st.ice_kg > 0) & (st.ice_kg < ICE_DUST_M * RHO_ICE * self.A)
+        if diag is not None:
+            diag["cell_kg"]["dust_removed"] = np.where(dust, st.ice_kg, 0.0)
+            diag["clamp_correction_kg"] = clamp_kg
         if dust.any():
             if ledger is not None:
                 ledger["dust_removed_kg"] = ledger.get("dust_removed_kg", 0.0) + float(
@@ -662,7 +694,8 @@ class Cryosphere:
         end = (np.floor(t_yr / dt + 1e-9) + 1.0) * dt
         return float(end - t_yr)
 
-    def run(self, st: CryoState, years: float, ledger=None, progress=None, t_stop=None):
+    def run(self, st: CryoState, years: float, ledger=None, progress=None, t_stop=None,
+            on_accept=None):  # fmt: skip
         """Advance ``st`` by ``years`` with the adaptive step controller. Every step is
         tried on a copy; a step whose transport does not converge is discarded whole (state,
         firn ages, ledger, time) and retried with half the length. Raises
@@ -696,6 +729,8 @@ class Cryosphere:
                     ledger["dt_min_yr"] = min(ledger.get("dt_min_yr", np.inf), dt)
                     ledger["dt_max_yr"] = max(ledger.get("dt_max_yr", 0.0), dt)
                 diag = d
+                if on_accept is not None:
+                    on_accept(d, dt)
                 if progress is not None:
                     progress(st.time_yr)
                 continue

@@ -123,3 +123,26 @@ def build(layout, lat_deg=None, planet: bool = False) -> CryoGeometry:
         wrap_x=wrap,
         spacing_m=L,
     )
+
+
+def edge_distance(g: CryoGeometry, max_ring: int = 64) -> np.ndarray:
+    """Graph distance (cells) of every cell to the window edge (cells with fewer than six
+    neighbours); ``max_ring + 1`` beyond, and a large value on a wrapped seam-only planet."""
+    deg = np.bincount(g.i, minlength=g.n) + np.bincount(g.j, minlength=g.n)
+    dist = np.full(g.n, max_ring + 1, dtype=np.int32)
+    front = deg < 6
+    if not front.any():
+        return dist
+    dist[front] = 0
+    seen = front.copy()
+    for r in range(1, max_ring + 1):
+        nxt = np.zeros(g.n, dtype=bool)
+        nxt[g.j[front[g.i]]] = True
+        nxt[g.i[front[g.j]]] = True
+        nxt &= ~seen
+        if not nxt.any():
+            break
+        dist[nxt] = r
+        seen |= nxt
+        front = nxt
+    return dist
