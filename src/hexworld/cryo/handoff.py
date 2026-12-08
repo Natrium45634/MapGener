@@ -2,9 +2,9 @@
 cycle (CRYO-FIX-02 N02). Not a water cycle itself.
 
 The published state is continued **on a copy** over fixed windows (1 / 10 / 30 years by
-default) with the same forcing and the adaptive step (internal steps never longer than the
-window); the published state is not changed. Every term is a mass in kg over the window per
-cell, with its physical support, receiver and status:
+default) with the same forcing and the adaptive step, capped at one year
+(``WINDOW_STEP_CAP_YR``); the published state is not changed. Every term is a mass in kg
+over the window per cell, with its physical support, receiver and status:
 
 =====================  ========================  ===================  ======================
 term                   support / receiver        status               note
@@ -39,6 +39,11 @@ import numpy as np
 SECONDS_PER_YEAR = 365.25 * 86400.0
 RHO_FRESH = 1000.0
 WINDOWS = (1.0, 10.0, 30.0)
+#: internal step cap of a handoff window (yr). The SMB of a step is taken from the state at
+#: its start, so a retreating body over 8-16 yr steps misstated the melt by 15-22 % against
+#: a 1 yr reference (CRYO-FIX-02 N02 refinement, calWarm); one year is the annual cycle the
+#: SMB integrates. Checked against 0.5 yr with tol/4 (<= 5 % global, <= 10 % per basin).
+WINDOW_STEP_CAP_YR = 1.0
 TERMS = {
     # term: (receiver kind, status)
     "accumulation": ("cryo_reservoir", "applied"),
@@ -152,7 +157,7 @@ def handoff(cr, st, revision, windows=WINDOWS, epoch="present_published_state"):
     }
     cells = None
     for y in windows:
-        acc, rec = window(cr, st, y)
+        acc, rec = window(cr, st, y, step_cap=WINDOW_STEP_CAP_YR)
         mode = "instantaneous_estimate" if y <= 1.0 else (
             "climatological_diagnostic" if y >= 30.0 else "transient_integrated")  # fmt: skip
         terms = {}
