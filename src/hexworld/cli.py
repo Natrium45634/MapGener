@@ -877,8 +877,9 @@ def cmd_biomes(args) -> int:
     print("land shares     " + ", ".join(f"{k} {100 * v:.1f} %" for k, v in top))
     c = s["cryosphere"]
     print(
-        f"cryosphere      {c['ice_hexes']} ice hexes, max {c['max_ice_thickness_m']:.0f} m, "
-        f"{s['ice_body_count']} ice bodies; mass residual {c['mass_residual_mm_max']:.1e} mm"
+        f"cryosphere      {c.get('owner')} rev {c.get('revision')} {c.get('status')}, "
+        f"{c.get('body_area_km2')} km2 of ice bodies, {s['ice_body_count']} bodies; "
+        f"relative mass residual {c.get('relative_residual') or 0:.1e}"
     )
     print(f"time            {time.perf_counter() - t0:.2f} s")
     print(f"saved           {save_project(result, _save_target(args))}")

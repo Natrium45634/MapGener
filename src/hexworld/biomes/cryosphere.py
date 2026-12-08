@@ -1,4 +1,14 @@
-"""Snow - firn - glacier ice: three mass reservoirs with memory, and a light ice flow (TZ 5.0, 10).
+"""LEGACY cryosphere kernel of TZ 5.0 (snow - firn - ice per unit, light ice flow).
+
+Since CRYO-FIX-01 (Cryosphere Unification 3.0) the pipeline does **not** run this kernel:
+the land cryosphere is owned by :mod:`hexworld.cryo` (one state, one revision). What is still
+used from here are the stateless helpers (:func:`month_step` for the seasonal snow
+diagnostic, :func:`sublimation_potential`, :func:`close_off_age`). :func:`run_cryosphere`,
+:func:`flow_step` and :func:`facet_cover` are kept only to replay the pre-unification
+baseline (``tools/cryo_audit``); its end-of-run ``equilibrium_retreat`` is the unbooked sink
+D1 of the audit and must not be used for new worlds.
+
+Snow - firn - glacier ice: three mass reservoirs with memory, and a light ice flow (TZ 5.0, 10).
 
 Reservoirs per dry terrain unit, all in **mm water equivalent on the plan area of the unit**:
 

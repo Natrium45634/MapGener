@@ -161,9 +161,11 @@ def run_volcanism(config, project, report=None) -> dict:
     ice_proxy = venv.ice_cover_proxy(project)
     earth = getattr(project, "earth", None)
     if earth is not None and "land_ice_thickness_m" in earth.layers:
-        # the v5.3 ice sheet: subglacial melt from the actual ice mass, not a proxy
-        ice_proxy = earth.layers["land_ice_thickness_m"].astype(np.float64).ravel()
-        ice_quality = "v53_ice_sheet"
+        # the ice body of the one cryosphere revision: subglacial melt from the actual ice
+        from .cryo.stage import grounded_ice
+
+        ice_proxy = grounded_ice(project)
+        ice_quality = "cryo_unified_body"
     else:
         ice_quality = "proxy_glacial_potential_approximate"
     deltas = []

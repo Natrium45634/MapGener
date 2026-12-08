@@ -342,10 +342,10 @@ def test_v5_t16_seeded_ice_shrinks_slowly_under_negative_balance():
     assert 0 < h10 < h1 <= 1500.0 + 1e-6
 
 
-def test_tg2_18_relic_seed_ice_retreats_where_the_climate_cannot_keep_it():
-    """TG2-18: a 1.5 km seed in a climate with a negative balance (a dry cold range: no
-    melt, but sublimation above the snowfall; a mild range: melt) is a relic after the
-    spin-up and retreats; a cold, snowy range keeps its ice. The mass audit stays closed."""
+def test_legacy_kernel_reports_its_retreat_as_an_explicit_sink():
+    """LEGACY kernel (baseline replay only, not the pipeline): its end-of-run retreat of
+    TG2-18 deletes relic ice; the replay must at least report that sink (the audit's D1).
+    The unified kernel has no such step (tests/test_cryo_unified.py)."""
     seed = np.array([1500.0])
     # 24 mm/yr of snow, 36 mm/yr of sublimation (12 % of a 25 mm/month PET)
     dry_cold = _one_hex_cryo(-15.0, 2.0, years=30, seed=seed, pet=25.0)
@@ -462,7 +462,7 @@ def test_v7_stage_on_a_generated_world(hist_project):
     assert b is not None and b.validation["ok"], b.validation
     s = b.summary
     assert s["fraction_sum_max_error"] < 1e-5 and s["cover_sum_max_error"] < 1e-5
-    assert s["cryosphere"]["mass_residual_mm_max"] < 1e-3
+    assert s["cryosphere"]["relative_residual"] < 1e-9
     assert s["classes_present_land"] >= 5
     off = b.fractions["offsets"]
     fr = b.fractions["fraction"].astype(np.float64)

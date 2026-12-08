@@ -165,7 +165,13 @@ SHALLOW_WATER_M = 200.0
 
 
 def _ice_thickness(project) -> np.ndarray | None:
-    """Land ice thickness per hex (m), from the earth-system stage or the biomes."""
+    """Thickness (m) of the ice body over each hex (where it covers the hex), from the one
+    published cryosphere revision; a legacy world falls back to its old fields."""
+    from ..cryo.stage import canonical, grounded_ice_view
+
+    C, _s = canonical(project)
+    if C is not None:
+        return np.nan_to_num(np.asarray(grounded_ice_view(C), float)).ravel()
     for owner, key in (("earth", "land_ice_thickness_m"), ("biomes", "ice_thickness_m")):
         o = getattr(project, owner, None)
         if o is not None and key in getattr(o, "layers", {}):

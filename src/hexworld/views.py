@@ -3879,10 +3879,12 @@ def _render_cryo(project: Project, mode: str, overlays: frozenset) -> np.ndarray
         rgb[none] = (0.4 * base[none] + 0.6 * np.array([200, 190, 170])).astype(np.uint8)
         return _finish_bio(project, rgb, np.ones(rgb.shape[:2], bool), overlays)
     if mode == "state":
+        # unified classes (cryo.views.STATE_CLASSES); a legacy world has codes 0..3 only
         cols = np.array(
-            [[200, 190, 170], [120, 170, 230], [90, 120, 200], [230, 200, 140]], dtype=np.uint8
-        )
-        rgb = cols[B["glacier_state"].astype(int)]
+            [[200, 190, 170], [120, 170, 230], [235, 150, 90], [150, 110, 190], [205, 225, 245],
+             [245, 245, 250]], dtype=np.uint8,
+        )  # fmt: skip
+        rgb = cols[np.clip(B["glacier_state"].astype(int), 0, 5)]
         return _finish_bio(project, rgb, np.ones(rgb.shape[:2], bool), overlays)
     if mode == "sea_ice":
         v = B["sea_ice_potential_months"].astype(float)
@@ -3903,10 +3905,13 @@ def _render_cryo(project: Project, mode: str, overlays: frozenset) -> np.ndarray
 def _legend_cryo(project: Project, mode: str) -> list[LegendItem]:
     lo, hi = tuple(render.ramp(np.array(0.0))), tuple(render.ramp(np.array(1.0)))
     c = project.biomes.summary.get("cryosphere", {})
-    note = LegendItem(
-        f"снег/фирн/лёд: {c.get('spinup_years')} лет разгона; масса сходится "
-        f"до {c.get('mass_residual_mm_max', 0):.1e} мм; течение льда — упрощённое"
-    )
+    if c.get("schema"):
+        note = LegendItem(
+            f"единая криосфера: {c.get('years')} лет, {c.get('status')}; невязка массы "
+            f"{c.get('relative_residual') or 0:.1e}; ревизия {c.get('revision')}"
+        )
+    else:
+        note = LegendItem("мир до унификации криосферы: legacy_inconsistent")
     if mode == "ice_form":
         return [
             LegendItem("горный ледник", (150, 190, 230)),
@@ -3917,9 +3922,11 @@ def _legend_cryo(project: Project, mode: str) -> list[LegendItem]:
         ]
     if mode == "state":
         return [
-            LegendItem("лёд: смоделирован с течением", (120, 170, 230)),
-            LegendItem("лёд: древний (засеян сценарием, затем баланс)", (90, 120, 200)),
-            LegendItem("только потенциал (накопление без льда)", (230, 200, 140)),
+            LegendItem("лёд с областью питания", (120, 170, 230)),
+            LegendItem("язык, питаемый притоком льда", (235, 150, 90)),
+            LegendItem("реликт без питания и притока", (150, 110, 190)),
+            LegendItem("фирновое поле вне ледника", (205, 225, 245)),
+            LegendItem("многолетний снег", (245, 245, 250)),
             note,
         ]
     if mode == "balance":
@@ -4219,7 +4226,7 @@ register_view(
             Option("firn", "Фирн"),
             Option("snow_months", "Месяцы со снегом"),
             Option("glacier_fraction", "Доля льда"),
-            Option("state", "Происхождение льда"),
+            Option("state", "Состояние льда"),
             Option("sea_ice", "Морской лёд (потенциал)"),
         ),
         overlays=_V50_OVERLAYS,
@@ -4759,7 +4766,7 @@ for _spec in (
 
 # -- v5.3b: grounded ice sheets, shelves, isostasy ------------------------------------------------
 _ICE_SCALES = {
-    "thickness": ("land_ice_thickness_m", 0.0, 4000.0, 0.7, "толщина льда", "м"),
+    "thickness": ("land_ice_thickness_m", 0.0, 4000.0, 0.7, "объём льда / площадь гекса", "м"),
     "smb": ("land_ice_smb_m_yr", -2.0, 2.0, 1.0, "баланс массы поверхности", "м льда/год"),
     "velocity": ("ice_velocity_m_yr", 0.0, 300.0, 0.5, "скорость течения льда", "м/год"),
     "seed": ("ice_seed_m", 0.0, 4000.0, 0.7, "начальный щит (затравка Вялова)", "м"),

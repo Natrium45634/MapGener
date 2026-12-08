@@ -733,10 +733,18 @@ def _earth_section(project, earth, col, row, sections) -> None:
         s.add("Ветер на высотах (зима)", "; ".join(parts))
     if "land_ice_thickness_m" in E:
         h = float(E["land_ice_thickness_m"][row, col])
-        if h > 1.0:
+        if "cryo_body_fraction_cell" in E and float(E["cryo_body_fraction_cell"][row, col]) > 0:
+            f = float(E["cryo_body_fraction_cell"][row, col])
+            hb = float(E["cryo_body_thickness_on_body_m"][row, col])
+            smb = float(np.nan_to_num(E["cryo_body_smb_mm_yr"][row, col]))
+            s.add("Наземный лёд", f"тело ледника на {100 * f:.0f} % гекса, толщина {hb:.0f} м "
+                  f"(в среднем по гексу {h:.0f} м); баланс поверхности {smb:+.0f} мм в.э./год; "
+                  f"течение {float(E['ice_velocity_m_yr'][row, col]):.0f} м/год")  # fmt: skip
+        elif h > 1.0 and "cryo_body_fraction_cell" not in E:
             smb = float(np.nan_to_num(E["land_ice_smb_m_yr"][row, col]))
             s.add("Наземный лёд", f"{h:.0f} м; баланс массы {smb:+.2f} м/год; "
-                  f"течение {float(E['ice_velocity_m_yr'][row, col]):.0f} м/год")  # fmt: skip
+                  f"течение {float(E['ice_velocity_m_yr'][row, col]):.0f} м/год "
+                  "(мир до унификации криосферы)")  # fmt: skip
             w = float(E["bedrock_deflection_m"][row, col])
             if w < -1.0:
                 s.add("Прогиб ложа под льдом", f"{w:.0f} м (рельеф v4 не изменён)")

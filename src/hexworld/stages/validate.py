@@ -482,17 +482,32 @@ def validate_biomes(project) -> dict:
     b = project.biomes
     s = b.summary
     errors: list[str] = list(validate_registry())
+    cs = s.get("cryosphere", {})
+    warnings: list[str] = []
     checks = {
         "fraction_sum_max_error": s["fraction_sum_max_error"],
         "cover_sum_max_error": s["cover_sum_max_error"],
-        "cryo_mass_residual_mm": s["cryosphere"]["mass_residual_mm_max"],
+        "cryo_relative_residual": cs.get("relative_residual"),
+        "cryo_status": cs.get("status"),
+        "cryo_revision": cs.get("revision"),
     }
     if s["fraction_sum_max_error"] > 1e-5:
         errors.append("the biome fractions of a hex do not sum to its area")
     if s["cover_sum_max_error"] > 1e-5:
         errors.append("the cover fractions of a unit do not sum to 1")
-    if s["cryosphere"]["mass_residual_mm_max"] > 1e-3:
-        errors.append("the snow / firn / ice mass budget does not close")
+    if cs.get("schema") is None:
+        # a world built before the unified cryosphere (CRYO-FIX-01): its glacier fields
+        # mixed two models; shown, but marked
+        warnings.append("legacy_inconsistent: cryosphere from before the unification")
+    else:
+        if (cs.get("relative_residual") or 0.0) > 1e-9:
+            errors.append("the snow / firn / ice mass budget does not close")
+        if cs.get("status") in ("NUMERICAL_FAILURE", "UNKNOWN_FORCING"):
+            errors.append(f"cryosphere status {cs.get('status')}")
+        elif cs.get("status") in ("MAX_YEARS_NOT_CONVERGED", "BUDGET_STOP"):
+            warnings.append(f"cryosphere not converged ({cs.get('status')})")
+        if cs.get("ice_without_form_units", 0):
+            errors.append("ice cover without a body form (CRYO-05)")
     fr = b.fractions
     if fr["biome"].size and int(fr["biome"].max()) >= len(BIOMES):
         errors.append("unknown biome code")
@@ -502,7 +517,7 @@ def validate_biomes(project) -> dict:
         errors.append("unknown dominant biome code")
     if (np.nan_to_num(b.layers["ice_thickness_m"]) < 0).any():
         errors.append("negative ice thickness")
-    return {"ok": not errors, "errors": errors, "warnings": [], "checks": checks}
+    return {"ok": not errors, "errors": errors, "warnings": warnings, "checks": checks}
 
 
 def validate_resources(project) -> dict:

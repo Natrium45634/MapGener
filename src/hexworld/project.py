@@ -979,10 +979,8 @@ class Project:
             "limiting_factors": decode_bits(int(L["limiting_flags"][row, col]), LIMITING_FACTORS),
             "habitat_modifiers": decode_bits(int(L["habitat_modifiers"][row, col]), MODIFIERS),
             "ice_thickness_m": _num(L["ice_thickness_m"][row, col]),
-            "ice_form": ("none", "glacier_mountain", "glacier_ice_cap", "glacier_ice_sheet")[
-                int(L["ice_form"][row, col])],
-            "glacier_state": ("none", "simulated_flow", "initialized_existing_ice",
-                              "potential_only")[int(L["glacier_state"][row, col])],
+            "ice_form": _CRYO_FORMS[min(int(L["ice_form"][row, col]), len(_CRYO_FORMS) - 1)],
+            "glacier_state": _glacier_state_name(bio, int(L["glacier_state"][row, col])),
             "firn_swe_mm": _num(L["firn_swe_mm"][row, col]),
             "quality": bio.summary.get("input_quality"),
             "model": bio.provenance.get("classification_version"),
@@ -1090,3 +1088,18 @@ class Project:
         for key, value in sorted(self.content_hashes().items()):
             h.update(f"{key}={value};".encode())
         return h.hexdigest()
+
+
+_CRYO_FORMS = ("none", "glacier_mountain", "glacier_ice_cap", "glacier_ice_sheet", "unknown")
+_LEGACY_GLACIER_STATES = ("none", "simulated_flow", "initialized_existing_ice", "potential_only")
+
+
+def _glacier_state_name(bio, code: int) -> str:
+    """Name of a ``glacier_state`` code: the unified cryosphere classes, or the legacy codes
+    of a world built before the unification (marked ``legacy_inconsistent``)."""
+    from .cryo.views import STATE_CLASSES
+
+    if (bio.summary.get("cryosphere") or {}).get("schema"):
+        return STATE_CLASSES[code] if 0 <= code < len(STATE_CLASSES) else "unknown"
+    name = _LEGACY_GLACIER_STATES[code] if 0 <= code < 4 else "unknown"
+    return f"{name} (legacy_inconsistent)" if code else name

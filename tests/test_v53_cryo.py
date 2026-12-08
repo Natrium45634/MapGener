@@ -209,8 +209,8 @@ def test_t48_sea_level_from_grounded_ice_not_from_sea_ice():
 def test_stage_reports_the_ice_state(hist_project):
     e = hist_project.earth
     ice_s = e.summary.get("ice")
-    assert ice_s is not None and ice_s["status"] in (
-        "CONVERGED", "NOT_CONVERGED", "TRANSIENT_RETREAT")  # fmt: skip
+    assert ice_s is not None and ice_s["status"] in ("CONVERGED", "MAX_YEARS_NOT_CONVERGED")
+    assert ice_s["schema"] == "cryo-unified/1"
     assert ice_s["ledger"]["relative_residual"] < 1e-9
     assert ice_s["applied_to_relief"] is False
     L = e.layers
@@ -228,12 +228,14 @@ def test_t24_ice_kinds_are_separate_covers(hist_project):
     assert not ((cover == 6) & ~ocean).any()  # shelves on the sea only
 
 
-def test_v50_uses_the_sheet_as_its_initial_state(hist_project):
+def test_v50_reads_the_one_cryosphere_revision(hist_project):
+    """CRYO-03: the biome stage spins nothing up; it reads the Earth stage's revision."""
     b = hist_project.biomes
-    assert b.summary["cryosphere"].get("seed_source") in ("v53_ice_sheet", "v50_paleo_seed",
-                                                          "none")  # fmt: skip
-    if (hist_project.earth.layers["land_ice_thickness_m"] > 0).any():
-        assert b.summary["cryosphere"]["seed_source"] == "v53_ice_sheet"
+    ice_s = hist_project.earth.summary["ice"]
+    assert b.summary["cryosphere"]["owner"] == "earth_v53"
+    assert b.summary["cryo_revision_used"] == ice_s["revision"]
+    assert "cryosphere_unified" not in b.summary  # not a second owner
+    assert (b.layers["ice_form"] == hist_project.earth.layers["cryo_ice_form"]).all()
 
 
 def test_spinup_reports_progress_and_skips_the_ocean():

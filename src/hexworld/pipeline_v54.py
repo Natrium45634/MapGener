@@ -644,9 +644,12 @@ def actual_water_state(project, grid, G, wys, days, shape) -> dict:
     )
     soil = hs.soil_from_layers(*(E[k].ravel() for k in keys))
     earth = getattr(project, "earth", None)
-    ice_m = np.zeros(n)
-    if earth is not None and "land_ice_thickness_m" in earth.layers:
-        ice_m = earth.layers["land_ice_thickness_m"].ravel().astype(np.float64)
+    from .cryo.stage import grounded_ice
+
+    del earth
+    # the ice body of the one cryosphere revision where it covers the hex (CRYO-03)
+    ice_m = grounded_ice(project)
+    ice_m = np.zeros(n) if ice_m is None else ice_m
     glacier = land & (ice_m > 1.0)
     st = hs.initial_state(soil, np.where(glacier, ice_m * hs.RHO_ICE, 0.0))
     for _ in range(3):

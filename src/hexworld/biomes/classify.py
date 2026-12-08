@@ -95,7 +95,9 @@ def classify_units(c: dict) -> dict:
     put(is_ice & ablation & (c["ice_balance"] < -300.0) & (ice_form > 0), "glacier_ablation_zone")
     put(is_ice & (ice_form == 3), "glacier_ice_sheet")
     put(is_ice & (ice_form == 2), "glacier_ice_cap")
-    put(is_ice, "glacier_mountain")
+    # a form comes from a body (CRYO-05): ice cover without a body form is an inconsistent
+    # input, never silently a mountain glacier (reported by the stage as ice_without_form)
+    put(is_ice & (ice_form == 1), "glacier_mountain")
     put(firn_c > 0.5, "firn_field")
     put(snow_c > 0.5, "snow_perennial_field")
     nunatak = (c["in_ice_body"]) & (ice_c + firn_c + snow_c < 0.5) & ((slope > 20) | (rocky > 0.5))
