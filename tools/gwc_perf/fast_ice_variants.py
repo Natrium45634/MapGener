@@ -78,6 +78,19 @@ VARIANTS = {
 
 def run_variant(cr, st0, name):
     base = cr.p
+    if name.startswith("paleo") and name[5:].isdigit():
+        # the paleo-cooled analytic seed (an oversized sheet that retreats) + a capped spin-up
+        y = float(name[5:])
+        cr.p = replace(base, max_years=y, min_years=min(base.min_years, y))
+        try:
+            st = cr.initial_state(mode="paleoclimate_spinup")
+            t = time.perf_counter()
+            res = cr.spinup(st)
+            wall = time.perf_counter() - t
+        finally:
+            cr.p = base
+        v = V.derive(cr, res.state, res.diag)
+        return res, wall, v, np.asarray(v["body_fraction_cell"], np.float64)
     if name.startswith("cap") and name[3:].isdigit():
         y = float(name[3:])
         cr.p = replace(base, max_years=y, min_years=min(base.min_years, y))
