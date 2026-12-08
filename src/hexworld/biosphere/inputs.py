@@ -199,7 +199,11 @@ def from_project(project, detail: str = "standard") -> BioInputs:
         "marine_coral_reef_potential",
     ):
         f[k] = _flat(B[k]).astype(np.float64) if k in B else np.full(n, np.nan)
-    f["marine_benthic_zone"] = _flat(B["marine_benthic_zone"]).astype(np.int64)
+    # without the marine biome stage (Earth off) the benthic zone is unknown (-1 on the sea),
+    # not a depth proxy (CRYO-FIX-02 N05: the Earth-off run failed here with a KeyError)
+    f["marine_benthic_zone"] = (_flat(B["marine_benthic_zone"]).astype(np.int64)
+                                if "marine_benthic_zone" in B
+                                else np.where(ocean, -1, 0).astype(np.int64))  # fmt: skip
     f["ocean_basin_id"] = (_flat(ea["ocean_basin_id"]).astype(np.int64)
                            if "ocean_basin_id" in ea else np.where(ocean, 0, -1))  # fmt: skip
 
