@@ -22,7 +22,7 @@ import numpy as np
 from scipy import ndimage
 
 from .atmosphere import settings as atmosphere_settings
-from .cryo.stage import grounded_ice_view
+from .cryo.support import IceSupport
 from .project import EarthData
 from .version import EARTH_ALGORITHM_VERSION
 
@@ -136,10 +136,13 @@ def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
         sh = build_shelves(h, bed, depth, ocean, sst_ann, nbr, spacing,
                            inflow_hex=calving_m3_yr)  # fmt: skip
         shelf, gl, shelf_ledger = sh.thickness_m, sh.grounding_line, sh.ledger
+    # N06: the load of every reservoir (dense ice + firn on and off the body), once
+    sup = IceSupport.from_layers(layers, csum)
+    load_ie = sup.load_ie_cell_m
     w = np.zeros(n)
-    if ep.isostasy and h.any():
+    if ep.isostasy and load_ie.any():
         years = res.state.time_yr if ep.ice_init_mode == "cold_start" else 1e6
-        w = isostatic_deflection(h, years, grid_shape=shape)
+        w = isostatic_deflection(load_ie, years, grid_shape=shape)
     t_ann = (
         project.env.monthly["temperature_monthly_c"].reshape(12, n).astype(np.float64).mean(axis=0)
     )
@@ -148,8 +151,9 @@ def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
     f_body = layers["cryo_body_fraction_cell"].ravel().astype(np.float64)
     h_body = layers["cryo_body_thickness_on_body_m"].ravel().astype(np.float64)
     erosion = glacial_erosion_rate(speed, h_body, t_ann) * 1000.0 * f_body  # mm/yr
-    # the ice above flotation is what would raise the sea (bed below sea level displaces)
-    above = np.maximum(h + np.minimum(bed, 0.0) * 1028.0 / 917.0, 0.0)
+    # the ice above flotation is what would raise the sea (bed below sea level displaces);
+    # all reservoirs (firn too), relative to an ice-free base state (conditional, N06)
+    above = np.maximum(load_ie + np.minimum(bed, 0.0) * 1028.0 / 917.0, 0.0)
     sea_share = float(ocean.mean()) if n else 0.7
     radius_m = config.earth.planet_radius_km * 1000.0
     ocean_area = max(sea_share, 0.05) * 4.0 * np.pi * radius_m**2
@@ -158,9 +162,12 @@ def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
     out["shelf_thickness_m"] = g(shelf)
     out["grounding_line"] = g(gl, np.bool_)
     out["bedrock_deflection_m"] = g(w)
-    out["land_surface_with_ice_m"] = g(np.where(land, bed + w + h, np.nan))
+    # cell-mean surface on the sea-level datum: f zb_body + (1 - f) zb_bare = bed, so the
+    # mean is bed + f H_geom_on; the delayed deflection w is shown here once (diagnostic:
+    # not applied to the relief nor to the kernel bed, whose SMB uses its own Airy rise)
+    out["land_surface_with_ice_m"] = g(np.where(land, bed + sup.f * sup.h_geom_on + w, np.nan))
     out["glacial_erosion_mm_yr"] = g(erosion)
-    ice = grounded_ice_view(layers).ravel() > 10.0
+    ice = sup.display_mask(0.5, 10.0)  # display count only (physics reads f and H)
     body = f_body > 0
     cell_a = layers["cryo_cell_area_m2"].ravel().astype(np.float64)
     vol = float((h * cell_a).sum())
@@ -170,10 +177,25 @@ def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
         "area_km2": csum["body_area_km2"],
         "volume_km3": round(vol / 1e9, 1),
         "h_max_m": round(float(h.max()), 1) if n else 0.0,
-        "h_mean_m": round(float(h_body[ice].mean()), 1) if ice.any() else 0.0,
-        "h_basis": "h_max: cell-mean dense ice; h_mean: body thickness of ice_hexes",
+        "h_mean_m": round(float((sup.h_geom_on * sup.body_area_m2).sum()
+                                / max(float(sup.body_area_m2.sum()), 1e-30)), 1),
+        "h_basis": "h_max: cell-mean dense ice; h_mean: body-area weighted H_geom_on",
         "sea_level_equivalent_m": round(sea_level_equivalent_m((above * area).sum(),
                                                                ocean_area), 3),
+        "sea_level_equivalent_basis": (
+            "CONDITIONAL: all reservoirs above flotation vs an ice-free base state, over an "
+            "assumed ocean (window ocean share x planet area); not applied to the sea"),
+        "ice_hexes_basis": "display only: f >= 0.5 and H_geom_on > 10 m",
+        "load_basis": "g (M_dense + M_firn_on + M_firn_free) / A_cell; seasonal snow not a stock",
+        "datum": {
+            "kernel_bed": "hydro elevation_m - sea_level_m (m above sea level)",
+            "sea_level_m": float(project.hydro.sea_level_m),
+            "ice_surface": "bed_under_body + H_geom_on (undeformed bed)",
+            "smb_altitude": "facet bed + (1 - rho_i/rho_m) H_dense_on (Airy, SMB only)",
+            "land_surface_with_ice_m": "cell mean: bed + f H_geom_on + delayed deflection w",
+            "deflection_applied_to": "land_surface_with_ice_m only (diagnostic)",
+        },
+        "unsupported_mass_kg": float(sup.unsupported_mass_kg.sum()),
         "shelves": {k: float(v) for k, v in shelf_ledger.items()},
         "shelf_hexes": int((shelf > 0).sum()),
         "max_bed_deflection_m": round(float(w.min()), 1) if n else 0.0,
@@ -214,9 +236,10 @@ def _morphodynamics(project, out, ocean_hex, lake_hex, shape):
                        ((11, 0, 1), (2, 3, 4), (5, 6, 7), (8, 9, 10))])  # fmt: skip
     wet = np.clip(np.nan_to_num(E["aridity_p_over_pet"].ravel(), nan=1.0), 0.0, 1.0)
     veg = np.clip(np.nan_to_num(E["aet_over_pet"].ravel(), nan=0.0) * 1.2, 0.0, 1.0)
-    ice = grounded_ice_view(out)
-    if ice is not None:  # sand under an ice sheet does not blow
-        frozen = np.where(ice.ravel()[None] > 10.0, 1.0, frozen)
+    sup = IceSupport.from_layers(out)
+    if sup is not None:  # sand under the ice body does not blow: only its share of the hex
+        fb = np.clip(sup.f, 0.0, 1.0)[None]
+        frozen = fb + (1.0 - fb) * frozen
     us = out["wind_surface_u_seasonal_ms"].reshape(4, n).astype(np.float64)
     vs = out["wind_surface_v_seasonal_ms"].reshape(4, n).astype(np.float64)
     ae = aeolian(nbr, spacing, us, vs, inv, wet, veg, frozen, ocean, lake,
@@ -334,7 +357,7 @@ def run_earth(config, project, progress=None) -> dict:
         )
     lake_summary = None
     if "land_ice_thickness_m" in out:
-        lake_summary = _reconcile_lakes(config, project, grounded_ice_view(out))
+        lake_summary = _reconcile_lakes(config, project, IceSupport.from_layers(out))
         lake_hex = (L["lake_id"] >= 0) & ~ocean_hex
     morpho_summary = None
     if getattr(config.earth, "morphodynamics", False):
@@ -342,8 +365,8 @@ def run_earth(config, project, progress=None) -> dict:
     # lake ice: a lake freezes in the months with a mean air temperature below -1 degC
     t_m = project.env.monthly["temperature_monthly_c"]
     lake_ice = ((t_m < -1.0).sum(axis=0) * lake_hex).astype(np.uint8)
-    if "land_ice_thickness_m" in out:  # a lake under the sheet is subglacial, not ice-covered
-        lake_ice = np.where(grounded_ice_view(out) > 10.0, 0, lake_ice).astype(np.uint8)
+    if "lake_subglacial_mask" in L:  # a subglacial lake has no seasonal lake ice
+        lake_ice = np.where(L["lake_subglacial_mask"], 0, lake_ice).astype(np.uint8)
     out["lake_ice_months"] = lake_ice
     realm = np.where(ocean_hex, 3, np.where(lake_hex, 2, 1)).astype(np.uint8)
     out["realm"] = realm
@@ -352,8 +375,9 @@ def run_earth(config, project, progress=None) -> dict:
         st = out["sea_ice_type"]
         cover = np.where(st == 1, 1, np.where(st == 2, 2, np.where(st == 3, 3, 0)))
     cover = np.where(lake_ice > 0, 4, cover).astype(np.uint8)
-    if "land_ice_thickness_m" in out:
-        cover = np.where(grounded_ice_view(out) > 10.0, 5, cover)
+    if "land_ice_thickness_m" in out:  # display code (f >= 0.5); physics reads f and H
+        disp = IceSupport.from_layers(out).display_mask(0.5, 10.0).reshape(shape)
+        cover = np.where(disp, 5, cover)
         cover = np.where(out["shelf_thickness_m"] > 0.0, 6, cover).astype(np.uint8)
     out["ice_cover"] = cover
     pet = project.env.monthly["pet_monthly_mm"].astype(np.float64).sum(axis=0)
@@ -385,7 +409,7 @@ def run_v53(config, geometry, project, old_keys: dict, old_cache: dict, report):
     if old_keys.get("v53_earth") == keys["v53_earth"] and "v53_earth" in old_cache:
         data = old_cache["v53_earth"]
         if "land_ice_thickness_m" in data.layers:  # a fresh hydrology meets the reused ice
-            _reconcile_lakes(config, project, grounded_ice_view(data.layers))
+            _reconcile_lakes(config, project, IceSupport.from_layers(data.layers))
         return data, {"v53_earth": data}, ["v53_earth"]
     from .progress import sub_report
 

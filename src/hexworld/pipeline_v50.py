@@ -303,12 +303,9 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     uh = d["hex"]
     typ = d["type"]
     volc0 = getattr(project, "volcanism", None)
+    newlake = None
     if volc0 is not None and "volcanic_new_lake" in volc0.layers:
-        # v5.3 G7: a lake dammed by lava / lahar / PDC deposits is water now (the rebuilt
-        # post-volcanic drainage, not an overlay)
-        newlake = volc0.layers["volcanic_new_lake"].ravel()
-        typ = np.where((typ == 0) & newlake[d["hex"]], 1, typ).astype(typ.dtype)
-        d["type"] = typ
+        newlake = np.asarray(volc0.layers["volcanic_new_lake"]).ravel().astype(bool)
     dry = typ == 0
     flat = lambda a: np.asarray(a).ravel()  # noqa: E731
     lat = flat(L["latitude_deg"]).astype(np.float64)
@@ -335,6 +332,18 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         C = own_cryo
     ch = lambda k: np.nan_to_num(flat(C[k]).astype(np.float64))  # noqa: E731
     f_body = ch("cryo_body_fraction_cell")
+    volcanic_lakes = {"open": 0, "candidate_under_ice": 0}
+    if newlake is not None:
+        # v5.3 G7: a lake dammed by lava / lahar / PDC deposits is water now (the rebuilt
+        # post-volcanic drainage). Only on an ice-free hex: where the canonical ice body
+        # covers the hex the late volcanic basin is a candidate (subglacial / ice-covered
+        # / unknown) - neither the ice is removed nor the hex repainted as water (N04)
+        open_lake = newlake & (f_body <= 0.0)
+        volcanic_lakes = {"open": int(open_lake.sum()),
+                          "candidate_under_ice": int((newlake & (f_body > 0.0)).sum())}  # fmt: skip
+        typ = np.where((typ == 0) & open_lake[uh], 1, typ).astype(typ.dtype)
+        d["type"] = typ
+        dry = typ == 0
     f_firn = ch("cryo_standalone_firn_fraction_cell")
     f_snow = ch("cryo_perennial_snow_fraction_cell")
     dry_hex_w = np.bincount(uh, weights=d["w"] * dry, minlength=n_hex)
@@ -834,6 +843,7 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         "cover_sum_max_error": float(np.abs(cov_sum - 1.0).max()) if U else 0.0,
         "cryosphere": cryo_summary,
         "cryo_revision_used": csum.get("revision"),
+        "volcanic_new_lakes": volcanic_lakes,
         **({"cryosphere_unified": csum} if own_cryo else {}),
         "ice_bodies": bodies[:200],
         "ice_body_count": len(bodies),

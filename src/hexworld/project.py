@@ -323,6 +323,12 @@ HYDRO_LAYER_SPECS: dict[str, tuple[str, str, str]] = {
     "lake_fraction_hydrology": ("float32", "0..1", "lake_fraction before the reconciliation"),
     "lake_body_id_hydrology": ("int32", "id", "lake_body_id before the reconciliation"),
     "lake_subglacial_mask": ("bool", "bool", "hex of a lake body under the ice sheet"),
+    "lake_ice_contact_uncertain": (
+        "bool",
+        "bool",
+        "hex of a lake body whose ice cover is uncertain (Fréchet bounds of lake and body "
+        "shares straddle 1/2): kept as a surface lake",
+    ),
 }
 
 

@@ -164,19 +164,26 @@ def drop_inventory(plan, dropped: dict, reason: str) -> None:
 SHALLOW_WATER_M = 200.0
 
 
-def _ice_thickness(project) -> np.ndarray | None:
-    """Thickness (m) of the ice body over each hex (where it covers the hex), from the one
-    published cryosphere revision; a legacy world falls back to its old fields."""
-    from ..cryo.stage import canonical, grounded_ice_view
+def _ice_support(project):
+    """The ice of the one published cryosphere revision (body fraction and thickness on the
+    body, CRYO-FIX-02 N03); a legacy world falls back to its old cell fields."""
+    from ..cryo.stage import canonical
+    from ..cryo.support import IceSupport
 
-    C, _s = canonical(project)
+    C, s = canonical(project)
     if C is not None:
-        return np.nan_to_num(np.asarray(grounded_ice_view(C), float)).ravel()
+        return IceSupport.from_layers(C, s)
     for owner, key in (("earth", "land_ice_thickness_m"), ("biomes", "ice_thickness_m")):
         o = getattr(project, owner, None)
         if o is not None and key in getattr(o, "layers", {}):
-            return np.nan_to_num(np.asarray(o.layers[key], float).ravel())
+            return IceSupport.from_layers({key: o.layers[key]})
     return None
+
+
+def _ice_thickness(project) -> np.ndarray | None:
+    """Thickness (m) of the ice body on its support per hex (0 without a body)."""
+    sup = _ice_support(project)
+    return None if sup is None else sup.h_geom_on
 
 
 #: placers are made by today's rivers and beaches; one under an ice sheet was formed in the
@@ -187,7 +194,7 @@ PLACER_MODELS = ("PLACER_RIVER", "PLACER_COAST")
 def set_environment(plan, ctx, project) -> None:
     """Where every system lies (MIN-05/12): land, under ice, shelf or deep sea floor, with
     the water column and the ice cover separate from the depth below the solid surface."""
-    ice = _ice_thickness(project)
+    sup = _ice_support(project)
     lake = None
     hyd = getattr(project, "hydro", None)
     if hyd is not None and "lake_id" in getattr(hyd, "layers", {}):
@@ -195,15 +202,22 @@ def set_environment(plan, ctx, project) -> None:
     for s in plan.systems:
         h = int(s["hex"])
         water = float(ctx.water_depth_m[h]) if ctx.ocean[h] else 0.0
-        ice_m = float(ice[h]) if ice is not None and not ctx.ocean[h] else 0.0
+        # a system is a point of unknown sub-hex position: under the body with the
+        # probability of its share f of the hex (N03) - "unknown" when 0 < f < 1
+        p_ice, ice_state = (0.0, "ice_free")
+        if sup is not None and not ctx.ocean[h]:
+            p_ice, ice_state = sup.point_cover(h, 1.0)
+        ice_m = float(sup.h_geom_on[h]) if p_ice > 0 else 0.0
         if ctx.ocean[h]:
             # MIN-31: the environment is the *access* class of the water column (shallow
             # sea floor <= 200 m is reached with shelf technology wherever it lies); the
             # landform (shelf, slope / basin) and the water body are separate fields and
             # are not rewritten by the depth
             env = "shelf_seabed" if water <= SHALLOW_WATER_M else "deep_seabed"
-        elif ice_m > 1.0:
+        elif ice_state == "ice_covered":
             env = "subglacial"
+        elif ice_state == "unknown":
+            env = "land_or_subglacial_unknown"
         else:
             env = "land"
         s["environment"] = env
@@ -213,7 +227,8 @@ def set_environment(plan, ctx, project) -> None:
             s["water_access"] = ("shallow" if water <= SHALLOW_WATER_M else
                                  "mid" if water <= 500.0 else "deep")  # fmt: skip
         s["water_column_m"] = round(water, 1)
-        s["ice_cover_m"] = round(ice_m, 1)
+        s["ice_cover_m"] = round(ice_m, 1)  # body thickness where the body may cover it
+        s["ice_cover_probability"] = round(p_ice, 4)
         if env == "subglacial" and s.get("model_id") in PLACER_MODELS:
             # laid down by the rivers / beaches of the ice-free erosion epoch, now buried by
             # the ice sheet: a relict placer, not an active one (TG2-MIN-12)

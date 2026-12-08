@@ -156,7 +156,8 @@ def build_inventory(hyd_layers: dict, bodies: list, cell_area_km2: float, driver
     dry = ai < PERMANENT_ARIDITY
     f_pan = np.where(free & endo & dry, F_PAN * np.clip(1.0 - frac * 2.0, 0.0, 1.0), 0.0)
     # the small lakes share the hex with the resolved water: never above the dry rest
-    room = np.clip(1.0 - frac, 0.0, 1.0)
+    ice_f = np.asarray(drivers.get("ice_fraction", np.zeros(n)), np.float64).ravel()
+    room = np.clip(1.0 - frac - ice_f, 0.0, 1.0)
     f_small = np.minimum(f_small, 0.5 * room)
     u = Stream(str(seed), "lakes/small_counts").random(n * len(SMALL_CLASSES))
     u = u.reshape(len(SMALL_CLASSES), n)
@@ -254,13 +255,29 @@ SUBGLACIAL_ICE_M = 10.0
 _RAW = ("lake_id", "lake_level_m", "lake_depth_m", "lake_fraction", "lake_body_id")
 
 
-def reconcile_subglacial(hydro, ice_thickness_m) -> dict:
-    """Lakes under the ice sheet of the Earth stage are subglacial, not surface lakes.
+def _ice_share(ice):
+    """Share of each cell under ice thicker than ``SUBGLACIAL_ICE_M``: an
+    :class:`~hexworld.cryo.support.IceSupport` (body fraction, thickness on the body) or a
+    legacy cell thickness array (the whole cell)."""
+    if ice is None:
+        return None
+    if hasattr(ice, "thick_fraction"):
+        return np.asarray(ice.thick_fraction(SUBGLACIAL_ICE_M), np.float64)
+    return (np.asarray(ice, np.float64).ravel() > SUBGLACIAL_ICE_M).astype(np.float64)
+
+
+def reconcile_subglacial(hydro, ice) -> dict:
+    """Lakes under the ice body of the canonical cryosphere are subglacial, not surface lakes.
 
     The hydrology runs before the ice spin-up; its lakes are kept as ``*_hydrology`` (the
-    spin-up and every stage before it read those, so a reused and a fresh run agree) and
-    the surface fields lose the bodies whose water lies under ice thicker than
-    ``SUBGLACIAL_ICE_M`` over at least half of its area. Idempotent."""
+    spin-up and every stage before it read those, so a reused and a fresh run agree). The
+    lake and the ice body share a hex with unknown sub-hex positions, so the ice-covered
+    lake area is only bounded (Fréchet: ``max(0, f_lake + f_ice - 1) .. min(f_lake, f_ice)``,
+    CRYO-FIX-02 N03/N04). A body whose **lower** bound reaches half of its area is
+    subglacial; one whose upper bound reaches it but not the lower is ``ice_contact
+    uncertain`` and stays a surface lake (never removed on a guess). Idempotent."""
+    from ..cryo.support import overlap_bounds
+
     L = hydro.layers
     for name in _RAW:
         if name in L and f"{name}_hydrology" not in L:
@@ -270,14 +287,20 @@ def reconcile_subglacial(hydro, ice_thickness_m) -> dict:
     shape = L["lake_id"].shape
     body = L["lake_body_id_hydrology"].ravel().astype(np.int64)
     frac = L["lake_fraction_hydrology"].ravel().astype(np.float64)
-    ice = np.asarray(ice_thickness_m, np.float64).ravel() > SUBGLACIAL_ICE_M
+    share = _ice_share(ice)
+    share = np.zeros(frac.size) if share is None else share
+    lo, hi = overlap_bounds(frac, share)
     bodies = getattr(hydro, "lake_bodies", []) or []
     nb = len(bodies)
     if nb == 0:
         return {"subglacial_bodies": 0}
-    w = np.bincount(np.maximum(body, 0), frac * (body >= 0), nb)
-    w_ice = np.bincount(np.maximum(body, 0), frac * ((body >= 0) & ice), nb)
-    sub = w_ice >= 0.5 * np.maximum(w, 1e-12)
+    inb = body >= 0
+    w = np.bincount(np.maximum(body, 0), frac * inb, nb)
+    w_lo = np.bincount(np.maximum(body, 0), lo * inb, nb)
+    w_hi = np.bincount(np.maximum(body, 0), hi * inb, nb)
+    half = 0.5 * np.maximum(w, 1e-12)
+    sub = w_lo >= half
+    uncertain = ~sub & (w_hi >= half)
     cells = (body >= 0) & sub[np.maximum(body, 0)]
     lid_raw = L["lake_id_hydrology"].ravel()
     gone_ids = set(np.unique(lid_raw[cells & (lid_raw >= 0)]).tolist())
@@ -291,8 +314,14 @@ def reconcile_subglacial(hydro, ice_thickness_m) -> dict:
     L["lake_fraction"] = np.where(cells, 0.0, frac).reshape(shape).astype(np.float32)
     L["lake_body_id"] = np.where(cells, -1, body).reshape(shape).astype(np.int32)
     L["lake_subglacial_mask"] = cells.reshape(shape)
+    L["lake_ice_contact_uncertain"] = ((body >= 0) & uncertain[np.maximum(body, 0)]).reshape(shape)
     for i, b in enumerate(bodies):
         b["subglacial"] = bool(sub[i])
+        b["ice_contact"] = "subglacial" if sub[i] else ("uncertain" if uncertain[i] else "open")
+        b["ice_covered_share_bounds"] = [
+            round(float(w_lo[i] / max(w[i], 1e-12)), 4),
+            round(float(w_hi[i] / max(w[i], 1e-12)), 4),
+        ]
     if not getattr(hydro, "lakes_hydrology", None):
         hydro.lakes_hydrology = list(hydro.lakes)
     hydro.lakes = [lk for lk in hydro.lakes_hydrology if int(lk["id"]) not in gone_ids]
@@ -302,6 +331,8 @@ def reconcile_subglacial(hydro, ice_thickness_m) -> dict:
             float(sum(b["area_km2"] for b, s in zip(bodies, sub, strict=True) if s)), 1
         ),
         "subglacial_lake_hexes": int((cells & (lid_raw >= 0)).sum()),
+        "ice_contact_uncertain_bodies": int(uncertain.sum()),
+        "rule": "lower Fréchet bound of the ice-covered lake area >= 1/2 (N03)",
     }
 
 
@@ -332,7 +363,8 @@ def drivers_from_layers(L: dict, ice=None) -> dict:
         "slope_m_km": np.asarray(L["slope_m_per_km"], np.float64).ravel()
         if "slope_m_per_km" in L
         else None,
-        "ice": np.zeros(n, bool)
-        if ice is None
-        else np.asarray(ice, np.float64).ravel() > SUBGLACIAL_ICE_M,
+        # surface lakes need an ice-free share: none where the body covers the whole hex;
+        # the small lakes of a part-covered hex share only its ice-free rest (N03)
+        "ice": np.zeros(n, bool) if ice is None else _ice_share(ice) >= 1.0 - 1e-9,
+        "ice_fraction": np.zeros(n) if ice is None else _ice_share(ice),
     }

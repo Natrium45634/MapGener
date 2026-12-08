@@ -158,16 +158,20 @@ def run_volcanism(config, project, report=None) -> dict:
     lahar_vol = np.zeros(n)
     new_land = np.zeros(n)
     budgets = Counter()
-    ice_proxy = venv.ice_cover_proxy(project)
-    earth = getattr(project, "earth", None)
-    if earth is not None and "land_ice_thickness_m" in earth.layers:
-        # the ice body of the one cryosphere revision: subglacial melt from the actual ice
-        from .cryo.stage import grounded_ice
+    from .cryo.support import IceSupport
 
-        ice_proxy = grounded_ice(project)
-        ice_quality = "cryo_unified_body"
+    ice_sup = IceSupport.from_project(project)
+    if ice_sup is not None and ice_sup.source == "cryo_unified":
+        # the ice body of the one cryosphere revision (N03): a vent is a point, the body
+        # covers a share f of its hex at an unknown position -> probability, not a mask
+        ice_quality = "cryo_unified_body_fraction"
     else:
-        ice_quality = "proxy_glacial_potential_approximate"
+        # no canonical revision yet (Earth ice sheets off: the biome stage owns the ice and
+        # runs after this one). The old glacial-potential proxy is not actual ice: the
+        # subglacial melt is an explicit unsupported dependency, not a hidden proxy (N05)
+        ice_sup = None
+        ice_quality = "unsupported_dependency"
+    ice_contact = Counter()
     deltas = []
     glac = np.nan_to_num(H["glacial_potential"].ravel().astype(np.float64))
 
@@ -284,17 +288,30 @@ def run_volcanism(config, project, report=None) -> dict:
                         "to_sea_or_lake_m3",
                     )
                 }
-            if prm.subglacial and ice_proxy is not None:
-                sg = venv.subglacial_melt(project, s, e, float(ice_proxy[fh]))
-                if sg is not None:
-                    ob = sg.pop("outburst", None)
-                    if ob is not None:
-                        np.add.at(lahar_frac, ob["hex_index"], ob["hex_fraction"] * 0.3)
-                        sg["outburst_peak_m3_s"] = ob["peak_discharge_m3_s"]
-                        sg["outburst_runout_hexes"] = ob["runout_hexes"]
-                    sg["event_id"] = e.event_id
-                    subglacial.append(sg)
-                    res["subglacial"] = {k: v for k, v in sg.items() if k != "event_id"}
+            sg = None
+            p_ice = 1.0
+            if prm.subglacial and ice_sup is not None:
+                p_ice, ice_state = ice_sup.point_cover(fh, 1.0)
+                ice_contact[f"{e.environment}:{ice_state}"] += 1
+                if p_ice > 0.0:  # under the body with probability p_ice (1: whole hex)
+                    sg = venv.subglacial_melt(project, s, e, float(ice_sup.h_geom_on[fh]),
+                                              force=True)  # fmt: skip
+                    if sg is not None:
+                        sg.update({"ice_cover_probability": round(p_ice, 4),
+                                   "ice_contact": ice_state, "system_env_proxy": e.environment,
+                                   "applied_to_cryo_state": False})  # fmt: skip
+            elif prm.subglacial and e.environment == "subglacial":
+                ice_contact["unsupported_dependency"] += 1
+            if sg is not None:
+                ob = sg.pop("outburst", None)
+                if ob is not None:
+                    # an uncertain contact adds its expected (probability-weighted) share
+                    np.add.at(lahar_frac, ob["hex_index"], ob["hex_fraction"] * 0.3 * p_ice)
+                    sg["outburst_peak_m3_s"] = ob["peak_discharge_m3_s"]
+                    sg["outburst_runout_hexes"] = ob["runout_hexes"]
+                sg["event_id"] = e.event_id
+                subglacial.append(sg)
+                res["subglacial"] = {k: v for k, v in sg.items() if k != "event_id"}
         t_lah += time.perf_counter() - tt
         e.results = res
         results[e.event_id] = res
@@ -528,6 +545,13 @@ def run_volcanism(config, project, report=None) -> dict:
         "hydrothermal_fields": dict(Counter(f["kind"] for f in fields)),
         "subglacial_events": len(subglacial),
         "subglacial_ice_source": ice_quality,
+        "subglacial_ice_dependency": (
+            "canonical cryosphere revision"
+            if ice_sup is not None
+            else "unsupported_dependency: no canonical cryosphere before volcanism (Earth ice "
+            "sheets off); subglacial melt not computed, no proxy ice used"
+        ),  # fmt: skip
+        "subglacial_ice_contact": dict(ice_contact),
         "terrain": terrain_summary,
         "emergent_islands": len(emergences),
         "climate_pulses": len(pulses),
@@ -549,6 +573,11 @@ def run_volcanism(config, project, report=None) -> dict:
     }
     if summary["reservoir_max_relative_residual"] > 1e-9:
         warnings.append("v5.1: reservoir mass budget residual above 1e-9")
+    if ice_contact.get("unsupported_dependency"):
+        warnings.append(
+            f"v5.1: subglacial melt of {ice_contact['unsupported_dependency']} event(s) not "
+            "computed - unsupported_dependency (no canonical cryosphere before volcanism)"
+        )
     if not systems:
         warnings.append(
             "v5.1: no volcanic sources in this world (no arcs, hotspots, ridges, "

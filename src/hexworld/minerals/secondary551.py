@@ -132,6 +132,8 @@ def evaporate(plan, basin_id: str, dissolved_kg: dict, volume_m3: float,
 DISCOVERY_METHODS = {
     "land": ("outcrop", "float / stream sediment"),
     "subglacial": ("nunatak / moraine boulders",),
+    # a hex only partly under the ice body: the system may lie in its ice-free share (N03)
+    "land_or_subglacial_unknown": ("outcrop", "float / stream sediment"),
     "shelf_seabed": ("dredge / grab sample (marine survey)",),
     "deep_seabed": ("deep-sea survey (ROV / box core)",),
 }
@@ -139,6 +141,7 @@ DISCOVERY_METHODS = {
 DISCOVERY_EPOCH = {
     "land": "any",
     "subglacial": "early_modern",
+    "land_or_subglacial_unknown": "any",
     "shelf_seabed": "industrial",
     "deep_seabed": "modern",
 }

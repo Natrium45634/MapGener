@@ -94,9 +94,12 @@ def emergence(system, erupted_m3: float) -> dict | None:
             "island_km2": round(math.pi * (0.3 * r / 1000.0) ** 2, 2)}  # fmt: skip
 
 
-def subglacial_melt(project, system, event, ice_thickness_m: float) -> dict | None:
-    """Energy-limited melt under ice and its outburst (jokulhlaup) or lake."""
-    if event.environment != "subglacial" or ice_thickness_m <= 0:
+def subglacial_melt(project, system, event, ice_thickness_m: float, force=False) -> dict | None:
+    """Energy-limited melt under ice and its outburst (jokulhlaup) or lake.
+
+    The melt is bounded by the heat: ``M <= E / L_f`` (and by the ice present). ``force``:
+    the canonical ice body (not the system's proxy class) decides that the vent is covered."""
+    if (event.environment != "subglacial" and not force) or ice_thickness_m <= 0:
         return None
     m = float(event.products.get("magma_mass_kg", 0.0))
     energy = SUBGLACIAL_EFF * m * (C_P * max(system.magma.temperature_c, 0.0) + L_CRYST)

@@ -644,17 +644,40 @@ def actual_water_state(project, grid, G, wys, days, shape) -> dict:
     )
     soil = hs.soil_from_layers(*(E[k].ravel() for k in keys))
     earth = getattr(project, "earth", None)
-    from .cryo.stage import grounded_ice
+    from .cryo.support import IceSupport
 
     del earth
-    # the ice body of the one cryosphere revision where it covers the hex (CRYO-03)
-    ice_m = grounded_ice(project)
-    ice_m = np.zeros(n) if ice_m is None else ice_m
-    glacier = land & (ice_m > 1.0)
-    st = hs.initial_state(soil, np.where(glacier, ice_m * hs.RHO_ICE, 0.0))
+    # the ice body of the one cryosphere revision (CRYO-FIX-02 N03): a part-covered hex is
+    # two tiles - the body (share f, its own ice store per m2 of the body) and the ice-free
+    # rest (1 - f) - and every flux of the hex is their area-weighted sum
+    sup = IceSupport.from_project(project)
+    f_g = np.zeros(n) if sup is None else np.where(land, np.clip(sup.f, 0.0, 1.0), 0.0)
+    we_on = np.zeros(n) if sup is None else sup.h_ie_on * hs.RHO_ICE  # mm w.e. on the body
+    f_g = np.where(we_on > 1.0 * hs.RHO_ICE, f_g, 0.0)  # bodies thinner than 1 m: no tile
+    gcell = np.nonzero(f_g > 0)[0]
+    t_idx = np.concatenate([np.arange(n), gcell])
+    t_w = np.concatenate([1.0 - f_g, f_g[gcell]])
+    t_glac = np.concatenate([np.zeros(n, bool), np.ones(gcell.size, bool)])
+    soil_t = hs.SoilParams(*(np.asarray(a)[t_idx] for a in
+                             (soil.s_wp, soil.s_fc, soil.s_sat, soil.infil_mm_day)))  # fmt: skip
+    tile = lambda a: a[:, t_idx]  # noqa: E731
+
+    def cells(a):
+        """Area-weighted hex value of a tile array (..., n_t) -> (..., n)."""
+        a = np.asarray(a, np.float64)
+        if a.ndim == 1:
+            return np.bincount(t_idx, t_w * np.nan_to_num(a), minlength=n)
+        return np.stack([cells(r) for r in a])
+
+    def year(st_, p_, t_, pet_):
+        st1, fl, led = hs.run_year(st_, tile(p_), tile(t_), tile(pet_), days, soil_t, t_glac)
+        return st1, fl, led
+
+    glacier = f_g > 0
+    st = hs.initial_state(soil_t, np.where(t_glac, we_on[t_idx], 0.0))
     for _ in range(3):
-        st, _f, _l = hs.run_year(st, p_n, t_n, pet_n, days, soil, glacier)
-    s_norm, f_norm, led_norm = hs.run_year(st, p_n, t_n, pet_n, days, soil, glacier)
+        st, _f, _l = year(st, p_n, t_n, pet_n)
+    s_norm, f_norm, led_norm = year(st, p_n, t_n, pet_n)
     norm_m = G["precipitation_mm"].astype(np.float64)
     state = st
     for wy in wys:
@@ -664,7 +687,17 @@ def actual_water_state(project, grid, G, wys, days, shape) -> dict:
         p_a = p_n * r_hex
         t_a = t_n + dt
         pet_a = np.maximum(pet_n * (1.0 + 0.04 * dt), 0.0)  # [A] ~4 % per K
-        state, f_act, led_act = hs.run_year(state, p_a, t_a, pet_a, days, soil, glacier)
+        state, f_act, led_act = year(state, p_a, t_a, pet_a)
+    # the body tile's own balance (per m2 of the body), then every field to the hex
+    smb_body = np.full(n, np.nan)
+    smb_body[gcell] = led_act["smb_mm_we"][n:]
+    f_norm = {k: cells(v) for k, v in f_norm.items()}
+    f_act = {k: cells(v) for k, v in f_act.items()}
+    led_norm = {k: cells(v) for k, v in led_norm.items() if k != "smb_mm_we"}
+    led_act = {k: cells(v) for k, v in led_act.items() if k != "smb_mm_we"}
+    led_act["smb_mm_we"] = smb_body
+    state = hs.State(*(cells(a) for a in (state.soil, state.swe, state.gw, state.firn,
+                                          state.ice)))  # fmt: skip
     area_m2 = lay.hex_area_km2 * 1e6
     lu = hs.routing_operator(L["flow_receiver"])
     secs = np.asarray(days, dtype=np.float64).reshape(12, 1) * 86400.0
@@ -720,6 +753,9 @@ def actual_water_state(project, grid, G, wys, days, shape) -> dict:
             "aet_normal_mm": float(led_norm["aet_mm"][land].mean()) if land.any() else 0.0,
         },
         "glacier_hexes": int(glacier.sum()),
+        "glacier_support": "tiles: body share f (canonical cryo) + ice-free rest; "
+        "fluxes area-weighted; SMB per m2 of the body",
+        "glacier_body_area_km2": float((f_g * lay.hex_area_km2).sum()),
         "glacier_smb_mean_mm_we": float(np.nanmean(led_act["smb_mm_we"][glacier]))
         if glacier.any()
         else None,

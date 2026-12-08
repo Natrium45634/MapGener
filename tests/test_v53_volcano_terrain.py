@@ -111,9 +111,10 @@ def test_t77_subglacial_uses_the_ice_sheet_when_present(hist_project):
     v = hist_project.volcanism
     src = v.summary.get("subglacial_ice_source")
     if hist_project.earth is not None and "land_ice_thickness_m" in hist_project.earth.layers:
-        assert src == "cryo_unified_body"  # the one cryosphere revision (CRYO-FIX-01)
-    else:
-        assert src == "proxy_glacial_potential_approximate"
+        # the one cryosphere revision, read as body fraction + thickness (CRYO-FIX-02 N03)
+        assert src == "cryo_unified_body_fraction"
+    else:  # no canonical ice before volcanism: explicit, never a hidden proxy (N05)
+        assert src == "unsupported_dependency"
 
 
 def test_t73_t78_stage_applies_and_rebuilds(hist_project):
