@@ -321,7 +321,12 @@ def stages(project) -> dict:
     regional = raw.copy()
     reason = np.zeros(n, dtype=np.int8)  # 0 kept, 1 regional label, 2 not eligible -> kept
     cand = (region >= 0) & (fw_lab > 0) & ~np.isin(raw, lin_codes)
-    rl = np.where(region >= 0, region_label[np.maximum(region, 0)], 0)
+    # a world without any region (a small map with no framework class) has an empty label
+    # table: nothing to look up
+    if nreg:
+        rl = np.where(region >= 0, region_label[np.maximum(region, 0)], 0)
+    else:
+        rl = np.zeros(region.shape, dtype=np.int64)
     ok = (
         cand
         & (rl > 0)
