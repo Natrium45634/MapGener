@@ -740,7 +740,9 @@ def r_tests(D, ws=None):
     ok = (
         bool(full.get("summary"))
         and not full.get("failed")
-        and "failed" not in str(full.get("summary"))
+        # "1 xfailed" is an expected failure, not a failed test
+        and not re.search(r"(?<!x)\b\d+ failed", str(full.get("summary")))
+        and not re.search(r"\d+ errors?\b", str(full.get("summary")))
     )
     add(
         "R36",
@@ -1213,7 +1215,8 @@ def main(fx, cal02, out, report=None):
     write(out / "performance.csv", perf_rows(D))
     write(out / "deferred.csv", [dict(item=a, current=b, physical_consequence=c)
                                  for a, b, c in DEFERRED])  # fmt: skip
-    G = gate(D, list(Rs.values()))
+    # the gate reads the published supported-mode column of R_tests.csv
+    G = gate(D, [{"id": r["id"], "status": r["status_supported_mode"]} for r in R])
     json.dump(G, open(out / "gate.json", "w", encoding="utf-8"), indent=1, default=str)
     for sub in ("maps", "snapshots"):
         src = D.fx / "pkgw" / sub
