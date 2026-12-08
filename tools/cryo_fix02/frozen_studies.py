@@ -18,7 +18,8 @@ Sections (each bounded in model years, see ``YEARS``):
                ice they receive is boundary flux): 30 yr handoff and a 500 yr transient (N08).
 * ``retreat``  +2 K and +8 K warming of the forcing for 500 yr: mass trajectory, per-step
                closure (no unbooked removal) (R15).
-* ``starts``   cold_start vs analytic_steady_seed spin-ups to 4000 yr (R14).
+* ``starts``   cold_start / paleoclimate_spinup vs analytic_steady_seed spin-ups to 4000 yr
+               at the time-accurate step (R14).
 * ``restart``  200 yr continuous vs 100 + 100 yr through a pickled state (R34).
 * ``replay``   spin-up from the frozen inputs with the production parameters = published (R01).
 """
@@ -323,7 +324,7 @@ def sec_retreat(world, d, out):
 # -- starts ----------------------------------------------------------------------------------
 def sec_starts(world, d, out):
     rows, res = [], {}
-    for mode in ("cold_start", "analytic_steady_seed"):
+    for mode in ("cold_start", "analytic_steady_seed", "paleoclimate_spinup"):
         cr = kernel(d, max_years=YEARS["starts"], min_years=1000.0)
         t = time.perf_counter()
         r = cr.spinup(cr.initial_state(mode))
@@ -332,11 +333,12 @@ def sec_starts(world, d, out):
         rows.append(dict(world=world, start=mode, status=r.status, years=r.state.time_yr,
                          runtime_s=round(time.perf_counter() - t, 1), **mt,
                          transport_valid=M.solver_record(r.ledger)["transport_valid"]))  # fmt: skip
-    cr, a = res["cold_start"]
-    _, b = res["analytic_steady_seed"]
-    c = compare(cr, a, b)
+    # every start against the analytic seed (the production start): same forcing and the
+    # same step, so a difference is a hysteresis / not-yet-converged state, not a dt error
+    cr, b = res["analytic_steady_seed"]
     for r in rows:
-        r.update({f"cold_vs_seed_{k}": v for k, v in c.items()})
+        c = compare(cr, res[r["start"]][1], b)
+        r.update({f"vs_seed_{k}": v for k, v in c.items()})
     return {"starts.csv": rows}
 
 
