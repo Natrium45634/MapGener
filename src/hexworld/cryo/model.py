@@ -59,8 +59,15 @@ class CryoParams:
     first_step_years: float = 1.0  # the steps double from here (resolves the early firn)
     paleo_cooling_k: float = 6.0
     flow: bool = True
-    picard: int = 6
-    max_flow_splits: int = 7  # a transport step may be halved this often (250 yr -> ~2 yr)
+    picard: int = 30  # iteration limit of one implicit transport solve
+    max_flow_splits: int = 12  # direct ``advance`` calls: transport halvings (250 yr -> 3 wk)
+    # adaptive step (CRYO-FIX-02 N01): a step whose transport solve does not converge is
+    # rolled back whole (SMB, firn, ledger, time) and retried with half the length; after
+    # ``dt_grow_after`` accepted steps the length doubles again, up to ``step_years``
+    dt_grow_after: int = 3
+    dt_min_years: float = 1.0e-3
+    solver_atol_m: float = 0.05
+    solver_rtol: float = 0.01
     # convergence of a window (engineering thresholds of the TZ, to be calibrated)
     tol_mass: float = 1.0e-3
     tol_area: float = 5.0e-3
@@ -101,6 +108,9 @@ class CryoState:
     revision: str = ""
     seed_kg: float = 0.0
     init_mode: str = "cold_start"
+    # step controller (part of the state: a restart continues with the same step lengths)
+    dt_level: int = 0  # current step = step_years / 2**dt_level (capped by the ramp)
+    dt_streak: int = 0  # accepted steps since the last change of the level
 
     def copy(self):
         return CryoState(
@@ -111,7 +121,18 @@ class CryoState:
             self.revision,
             self.seed_kg,
             self.init_mode,
+            self.dt_level,
+            self.dt_streak,
         )
+
+    def assign(self, other: CryoState):
+        """Commit an accepted trial state into this object (in place)."""
+        self.ice_kg = other.ice_kg
+        self.firn_kg = other.firn_kg
+        self.span_yr = other.span_yr
+        self.time_yr = other.time_yr
+        self.dt_level = other.dt_level
+        self.dt_streak = other.dt_streak
 
     def mass_kg(self) -> float:
         return float(self.ice_kg.sum() + self.firn_kg.sum())
@@ -136,6 +157,22 @@ LEDGER_KEYS = (
     "final_kg",
     "residual_kg",
 )
+# solver record of a run (counts and extremes; not masses)
+SOLVER_KEYS = (
+    "steps_attempted",
+    "steps_accepted",
+    "steps_rejected",
+    "rejected_nonlinear",
+    "rejected_linear",
+    "rejected_pileup",
+    "accepted_unconverged",
+    "transport_iterations",
+    "numerical_stop",
+)
+
+
+class NumericalFailure(RuntimeError):
+    """The step controller reached ``dt_min_years`` without a converged transport solve."""
 
 
 PILEUP_RATIO = 1.0
@@ -144,6 +181,8 @@ PILEUP_M = 5
 # (seen down to 1e-310 kg): it is removed as a booked sink, so that a body, its form and
 # its thickness exist on exactly the same cells (no body fraction that underflows to 0)
 ICE_DUST_M = 1.0e-6
+# body share of the cell below which its bed is blended towards the cell mean (top band)
+BED_RAMP_F = 1.0 / 6.0
 
 
 class Cryosphere:
@@ -189,6 +228,8 @@ class Cryosphere:
         bal = S.facet_balance_bare(self.bare, sp)
         # the body covers the facets with the best balance first (high, shaded)
         self.order = np.argsort(-bal, axis=0, kind="stable")  # (9, m)
+        self.on_pos = -np.ones(self.n, dtype=np.int64)  # cell -> column of the land arrays
+        self.on_pos[self.on] = np.arange(self.on.size)
         self.bare_balance = bal
         self.sigma = np.maximum(np.nan_to_num(forcing.sigma_m), 0.0)
         self.revision = self._revision()
@@ -216,7 +257,15 @@ class Cryosphere:
         return cov
 
     def bed_under_body(self, h):
-        """Mean bed elevation under the body (m); the cell mean where there is no body."""
+        """Mean bed elevation under the body (m); the cell mean where there is no body.
+
+        The body sits on the facets it covers (best balance first). A body smaller than the
+        top height band of the cell (``BED_RAMP_F`` = 1/6 of the cell) is not resolved in
+        height: its bed blends linearly from the cell mean (f -> 0) to the covered facets.
+        Without the blend the bed jumped by up to 1.7 sigma (500 m on polN1) between an
+        empty cell and the first metre of ice, the implicit transport had no solution at
+        such a margin (ice flows in while the cell is empty, out once it holds ice) and its
+        residual could not converge (CRYO-FIX-02 N01)."""
         z = np.asarray(self.f.z_m, dtype=np.float64)
         f = self.body_fraction(h)
         out = z.copy()
@@ -225,8 +274,56 @@ class Cryosphere:
             fon = f[self.on]
             mean_dz = (cov * FACET_W[:, None] * FACET_DZ[:, None]).sum(axis=0)
             mean_dz = np.where(fon > 0, mean_dz / np.maximum(fon, 1e-12), 0.0)
-            out[self.on] = z[self.on] + mean_dz * self.sigma[self.on]
+            ramp = np.clip(fon / BED_RAMP_F, 0.0, 1.0)
+            out[self.on] = z[self.on] + ramp * mean_dz * self.sigma[self.on]
         return out
+
+    def _local_geometry(self, h):
+        """``(f_of, zb_of)`` evaluated only on the cells within two rings of the ice (all a
+        transport solve and its residual read); identical values there, the cell mean bed
+        and no body elsewhere. Saves the full-grid facet sort in every Picard iteration."""
+        g = self.g
+        near = (np.asarray(h) > 0) & self.land
+        for _ in range(2):
+            nxt = near.copy()
+            nxt[g.j[near[g.i]]] = True
+            nxt[g.i[near[g.j]]] = True
+            near = nxt
+        sub = np.nonzero(near & self.land)[0]
+        pos = self.on_pos[sub]
+        z = np.asarray(self.f.z_m, dtype=np.float64)
+        p = self.p
+        A_s = self.A[sub]
+        h_bury = np.maximum(p.bury_sigma_k * self.sigma[sub], p.bury_min_m)
+        w_sorted = FACET_W[self.order[:, pos]]
+        cum = np.cumsum(w_sorted, axis=0)
+        dz_sorted = FACET_DZ[self.order[:, pos]]
+        sig = self.sigma[sub]
+
+        def f_sub(hs):
+            hs = np.maximum(hs, 0.0)
+            v_km3 = hs * A_s / 1e9
+            f_va = np.where(v_km3 > 0, (np.maximum(v_km3, 0) / p.va_c_km) ** (1.0 / p.va_gamma),
+                            0.0) / (A_s / 1e6)  # fmt: skip
+            f = np.clip(np.maximum(f_va, hs / h_bury), 0.0, 1.0)
+            return np.where(hs > 0, f, 0.0)
+
+        def f_of(hh):
+            out = np.zeros(self.n)
+            out[sub] = f_sub(np.asarray(hh, dtype=np.float64)[sub])
+            return out
+
+        def zb_of(hh):
+            out = z.copy()
+            fs = f_sub(np.asarray(hh, dtype=np.float64)[sub])
+            cov = np.clip((fs[None, :] - (cum - w_sorted)) / w_sorted, 0.0, 1.0)
+            mean_dz = (cov * w_sorted * dz_sorted).sum(axis=0)
+            mean_dz = np.where(fs > 0, mean_dz / np.maximum(fs, 1e-12), 0.0)
+            ramp = np.clip(fs / BED_RAMP_F, 0.0, 1.0)
+            out[sub] = z[sub] + ramp * mean_dz * sig
+            return out
+
+        return f_of, zb_of
 
     # -- initial state -------------------------------------------------------------------------
     def initial_state(self, mode=None, seed_thickness_m=None) -> CryoState:
@@ -289,8 +386,16 @@ class Cryosphere:
         return out
 
     # -- one step ------------------------------------------------------------------------------
-    def advance(self, st: CryoState, dt: float, ledger: dict | None = None, diag=None):
-        """One step of ``dt`` years in place; fluxes added to ``ledger`` (kg)."""
+    def advance(self, st: CryoState, dt: float, ledger: dict | None = None, diag=None,
+                split_transport: bool = True):  # fmt: skip
+        """One step of ``dt`` years in place; fluxes added to ``ledger`` (kg).
+
+        Returns True when the transport of the step converged. With ``split_transport``
+        (direct calls) a transport solve that does not converge is retried in halves (the
+        SMB of the step is applied once, before the transport: Lie splitting); a sub-step
+        that still does not converge after ``max_flow_splits`` halvings is not applied and the
+        step returns False. :meth:`run` calls it without splitting on a trial copy and rolls
+        the whole step back instead (CRYO-FIX-02 N01)."""
         sp = self.p.smb
         on = self.on
         A_f = FACET_W[:, None] * self.A_land[on][None, :]  # (9, m) m2
@@ -416,9 +521,18 @@ class Cryosphere:
         flow_div = np.zeros(self.n)
         calv_sea = np.zeros(self.n)
         calv_lake = np.zeros(self.n)
+        ok = True
         if self.p.flow and (st.ice_kg > 0).any():
             h = st.ice_kg / (RHO_ICE * self.A)
-            h_new, info = self.transport(h, dt)
+            h_new, info = self.transport(h, dt, 0 if split_transport else self.p.max_flow_splits)
+            ok = info["unconverged_substeps"] == 0
+            if diag is not None:
+                diag["transport_info"] = {
+                    k: info.get(k) for k in ("reason", "iterations", "residual_max_m",
+                                             "residual_p95_m", "residual_l1_rel", "linear_fail",
+                                             "pileup", "substeps", "limited_donors",
+                                             "limited_defect_m3")
+                }  # fmt: skip
             new_ice = h_new * RHO_ICE * self.A
             flow_div = (new_ice - st.ice_kg) / max(dt, 1e-12)
             calv_sea = info["calving_sea_m3"] * RHO_ICE
@@ -441,6 +555,12 @@ class Cryosphere:
                 ledger["flow_unconverged_substeps"] = ledger.get(
                     "flow_unconverged_substeps", 0
                 ) + info.get("unconverged_substeps", 0)
+                ledger["transport_iterations"] = ledger.get("transport_iterations", 0) + int(
+                    info.get("iterations_total", info.get("iterations", 0))
+                )
+                ledger["residual_max_m"] = max(
+                    ledger.get("residual_max_m", 0.0), float(info.get("residual_max_m", 0.0))
+                )
                 ledger["limited_donors"] = ledger.get("limited_donors", 0) + info["limited_donors"]
         dust = (st.ice_kg > 0) & (st.ice_kg < ICE_DUST_M * RHO_ICE * self.A)
         if dust.any():
@@ -458,7 +578,8 @@ class Cryosphere:
             diag["flux_div_kg_yr"] = flow_div
             diag["calving_sea_kg_yr"] = calv_sea / max(dt, 1e-12)
             diag["calving_lake_kg_yr"] = calv_lake / max(dt, 1e-12)
-        return st
+            diag["dt_yr"] = dt
+        return ok
 
     def _surface(self, h):
         """Ice (or bed / water) surface of the cells for cell-mean dense ice ``h`` (m)."""
@@ -467,44 +588,57 @@ class Cryosphere:
         return np.where(self.land, s, self.f.water_surface_m)
 
     def transport(self, h, dt, depth: int = 0):
-        """Flow of the dense ice over ``dt`` years with adaptive sub-steps.
+        """Flow of the dense ice over ``dt`` years.
 
-        Shallow-ice flow spreads ice; within one step no cell gets much thicker than the
-        thickest ice around it. A step whose lagged (Picard) coefficients piled ice up
-        beyond ``PILEUP_RATIO * max + PILEUP_M`` of the neighbourhood and raised its surface
-        above every old surface around it - the artefact of a
-        too long linearised step (on polN1 one 250-yr step stacked 37 km of ice into one
-        cell) - is rejected. Otherwise the step is split in two halves (at most ``max_flow_splits``
-        times); the fluxes of the halves are summed, the ledger stays exact either way."""
-        args = (self.body_fraction, self.bed_under_body, self.land, self.ocean, self.lake,
-                self.f.water_surface_m)  # fmt: skip
-        h_new, info = T.step(self.g, h, *args, dt, picard=self.p.picard)
+        One fully implicit solve (:func:`transport.step`); it is valid when its residual
+        converged and it did not pile ice up: within one step no cell gets much thicker than
+        the thickest ice around it unless it fills a bed depression (surface maximum
+        principle of the diffusion of ``s``). An invalid solve is split in two halves until
+        ``depth`` reaches ``max_flow_splits``; a sub-step still invalid there is **not
+        applied** (ice unchanged, ``unconverged_substeps`` counts it) - an unconverged solve
+        is never accepted. The fluxes of the halves are summed, the ledger stays exact."""
+        f_of, zb_of = self._local_geometry(h)
+        args = (f_of, zb_of, self.land, self.ocean, self.lake, self.f.water_surface_m)
+        tol = T.SolverTol(atol_m=self.p.solver_atol_m, rtol=self.p.solver_rtol,
+                          max_iter=self.p.picard)  # fmt: skip
+        h_new, info = T.step(self.g, h, *args, dt, tol=tol)
+        info["iterations_total"] = info["iterations"]
         g = self.g
         top = h.copy()  # thickest old ice of the cell and its neighbours
         np.maximum.at(top, g.i, h[g.j])
         np.maximum.at(top, g.j, h[g.i])
         thin = h_new <= PILEUP_RATIO * top + PILEUP_M
-        ok = bool(np.all(thin))
-        if not ok:
-            # a cell filling a bed depression legitimately grows thicker than its neighbours;
-            # it is a pile-up only when its ice surface also rises above every old surface of
-            # the neighbourhood (surface maximum principle of the diffusion of s)
+        pile_ok = bool(np.all(thin))
+        if not pile_ok:
             s_old, s_new = self._surface(h), self._surface(h_new)
             s_top = s_old.copy()
             np.maximum.at(s_top, g.i, s_old[g.j])
             np.maximum.at(s_top, g.j, s_old[g.i])
-            ok = bool(np.all(thin | (s_new <= s_top + PILEUP_M)))
-        if ok or depth >= self.p.max_flow_splits:
-            info["substeps"] = 1
-            info["unconverged_substeps"] = 0 if ok else 1
+            pile_ok = bool(np.all(thin | (s_new <= s_top + PILEUP_M)))
+        info["pileup"] = not pile_ok
+        if not pile_ok and info["converged"]:
+            info["reason"] = "pileup"
+        valid = info["converged"] and pile_ok
+        info["substeps"] = 1
+        info["unconverged_substeps"] = 0 if valid else 1
+        if valid:
             return h_new, info
+        if depth >= self.p.max_flow_splits:
+            # not applied: no flux, no calving (the caller sees unconverged_substeps)
+            keep = dict(info)
+            keep.update(edges=np.zeros(0, dtype=np.int64), q_m3=np.zeros(0),
+                        calving_sea_m3=np.zeros(self.n), calving_lake_m3=np.zeros(self.n),
+                        clamp_correction_m3=0.0, flow_moved_m3=0.0)  # fmt: skip
+            return h.copy(), keep
         h1, a = self.transport(h, dt / 2.0, depth + 1)
         h2, b = self.transport(h1, dt / 2.0, depth + 1)
         out = dict(b)
         for k in ("calving_sea_m3", "calving_lake_m3"):
             out[k] = a[k] + b[k]
-        for k in ("clamp_correction_m3", "limited_donors", "substeps", "unconverged_substeps"):
+        for k in ("clamp_correction_m3", "limited_donors", "substeps", "unconverged_substeps",
+                  "iterations_total"):  # fmt: skip
             out[k] = a[k] + b[k]
+        out["residual_max_m"] = max(a["residual_max_m"], b["residual_max_m"])
         out["flow_moved_m3"] = a.get("flow_moved_m3", float(np.abs(a["q_m3"]).sum())) + b.get(
             "flow_moved_m3", float(np.abs(b["q_m3"]).sum())
         )
@@ -512,32 +646,75 @@ class Cryosphere:
         return h2, out
 
     # -- time loop -----------------------------------------------------------------------------
-    def dt_at(self, t_yr: float) -> float:
+    def dt_at(self, t_yr: float, level: int = 0) -> float:
         """Step length at time ``t``: doubling from ``first_step_years`` up to
-        ``step_years``, deterministic in the absolute time."""
+        ``step_years / 2**level`` (the controller level of the state), deterministic in the
+        absolute time. Steps end on multiples of their length, so a run split at a multiple
+        of the longest step takes the same steps as a continuous one (U42)."""
         p = self.p
-        dt = min(p.first_step_years, p.step_years)
+        cap = p.step_years / (2.0**level)
+        dt = min(p.first_step_years, cap)
         while True:
-            nxt = min(dt * 2.0, p.step_years)
-            # the doubled step starts once the shorter steps have covered 2 dt - first
+            nxt = min(dt * 2.0, cap)
             if nxt <= dt or t_yr < dt * 2.0 - p.first_step_years - 1e-9:
                 break
             dt = nxt
-        # steps end on multiples of their length: a run split at a multiple of the longest
-        # step (every spin-up window boundary) takes the same steps as a continuous one (U42)
         end = (np.floor(t_yr / dt + 1e-9) + 1.0) * dt
         return float(end - t_yr)
 
     def run(self, st: CryoState, years: float, ledger=None, progress=None, t_stop=None):
-        """Advance ``st`` by ``years`` with the step schedule; stops early at ``t_stop``
-        (absolute time of a safe boundary). Returns the state and the last-step diagnostic."""
+        """Advance ``st`` by ``years`` with the adaptive step controller. Every step is
+        tried on a copy; a step whose transport does not converge is discarded whole (state,
+        firn ages, ledger, time) and retried with half the length. Raises
+        :class:`NumericalFailure` (``st`` = the last accepted state) when the step would fall
+        below ``dt_min_years``. Returns the state and the last accepted step's diagnostic."""
         end = st.time_yr + years
         diag = {}
+        p = self.p
         while st.time_yr < end - 1e-9:
-            dt = min(self.dt_at(st.time_yr), end - st.time_yr)
-            self.advance(st, dt, ledger, diag)
-            if progress is not None:
-                progress(st.time_yr)
+            dt = min(self.dt_at(st.time_yr, st.dt_level), end - st.time_yr)
+            trial = st.copy()
+            led_t = dict(ledger) if ledger is not None else None
+            d = {}
+            ok = self.advance(trial, dt, led_t, d, split_transport=False)
+            if ledger is not None:
+                ledger["steps_attempted"] = ledger.get("steps_attempted", 0) + 1
+            if ok:
+                # the step may grow only after easy solves (no more than a third of the
+                # iteration limit), never because the mass changed little
+                it_used = d.get("transport_info", {}).get("iterations") or 0
+                trial.dt_streak = trial.dt_streak + 1 if it_used <= p.picard // 3 else 0
+                if trial.dt_level > 0 and trial.dt_streak >= p.dt_grow_after:
+                    trial.dt_level -= 1
+                    trial.dt_streak = 0
+                st.assign(trial)
+                if ledger is not None:
+                    led_t["steps_attempted"] = ledger["steps_attempted"]
+                    ledger.clear()
+                    ledger.update(led_t)
+                    ledger["steps_accepted"] = ledger.get("steps_accepted", 0) + 1
+                    ledger["dt_min_yr"] = min(ledger.get("dt_min_yr", np.inf), dt)
+                    ledger["dt_max_yr"] = max(ledger.get("dt_max_yr", 0.0), dt)
+                diag = d
+                if progress is not None:
+                    progress(st.time_yr)
+                continue
+            ti = d.get("transport_info", {})
+            if ledger is not None:
+                ledger["steps_rejected"] = ledger.get("steps_rejected", 0) + 1
+                key = ("rejected_linear" if ti.get("linear_fail") else
+                       "rejected_pileup" if ti.get("reason") == "pileup" else
+                       "rejected_nonlinear")  # fmt: skip
+                ledger[key] = ledger.get(key, 0) + 1
+            st.dt_level += 1
+            st.dt_streak = 0
+            if p.step_years / (2.0**st.dt_level) < p.dt_min_years:
+                if ledger is not None:
+                    ledger["numerical_stop"] = 1
+                raise NumericalFailure(
+                    f"transport did not converge at t={st.time_yr:.3f} yr with dt down to "
+                    f"{dt:.3g} yr ({ti.get('reason')})"
+                )
         return st, diag
 
     def spinup(self, st: CryoState, progress=None):
@@ -553,14 +730,20 @@ class Cryosphere:
         throughput_rate = float(self.hex_snowfall_kg_yr().sum())
         while st.time_yr < p.max_years - 1e-9:
             win = min(p.window_years, p.max_years - st.time_yr)
-            st, diag = self.run(
-                st,
-                win,
-                ledger,
-                None
-                if progress is None
-                else (lambda t: progress(min(1.0, t / max(p.max_years, 1.0)))),
-            )
+            try:
+                st, d_run = self.run(
+                    st,
+                    win,
+                    ledger,
+                    None
+                    if progress is None
+                    else (lambda t: progress(min(1.0, t / max(p.max_years, 1.0)))),
+                )
+                diag = d_run or diag
+            except NumericalFailure as exc:
+                status = "NUMERICAL_FAILURE"
+                ledger["numerical_failure"] = str(exc)
+                break
             if not (np.all(np.isfinite(st.ice_kg)) and np.all(np.isfinite(st.firn_kg))):
                 status = "NUMERICAL_FAILURE"
                 break
@@ -645,7 +828,24 @@ def new_ledger(st: CryoState) -> dict:
     led = {k: 0.0 for k in LEDGER_KEYS}
     led["initial_kg"] = st.mass_kg()
     led["limited_donors"] = 0
+    for k in SOLVER_KEYS:
+        led[k] = 0
     return led
+
+
+def solver_record(led: dict) -> dict:
+    """The solver counters of a ledger and the published validity flag: the transport of a
+    run is valid when no unconverged solve was accepted and the controller did not stop."""
+    rec = {k: led.get(k, 0) for k in SOLVER_KEYS}
+    for k in ("dt_min_yr", "dt_max_yr", "residual_max_m", "flow_unconverged_substeps"):
+        if k in led:
+            rec[k] = led[k]
+    rec["transport_valid"] = bool(
+        rec["accepted_unconverged"] == 0
+        and not rec["numerical_stop"]
+        and led.get("flow_unconverged_substeps", 0) == 0
+    )
+    return rec
 
 
 def close_ledger(led: dict, st: CryoState) -> dict:

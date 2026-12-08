@@ -181,7 +181,8 @@ def run(config, project, owner: str, progress=None):
         np.where(forcing.land, v.get("smb_kg_yr", 0.0) / cr.A / RHO_ICE, np.nan)
     )
     layers["ice_velocity_m_yr"] = g(velocity(cr, res.state, res.diag))
-    ledger = {k: float(x) for k, x in res.ledger.items()}
+    ledger = {k: (float(x) if isinstance(x, (int, float, np.number)) else x)
+              for k, x in res.ledger.items()}  # fmt: skip
     det = [b for b in v["bodies"] if b["detectable"]]
     body_area = float(v["body_area_m2"].sum()) / 1e6
     summary = {
