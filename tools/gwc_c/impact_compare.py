@@ -30,12 +30,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from hexworld.biomes.registry import BIOMES  # noqa: E402
 from hexworld.pipeline_v50 import KOPPEN  # noqa: E402
 
-VARIANTS = ("A", "B", "C", "D")
+VARIANTS = ("A", "N", "B1", "B2", "B", "C", "D")
 VARIANT_RU = {
     "A": "текущий генератор",
     "B": "орография без создания воды + нет ice_discharge",
     "C": "осадки из консервативной атмосферы 5.4",
     "D": "B + C (близко к плану GWC-C)",
+    "N": "контроль: осадки x1.001 (+0.1 %)",
+    "B1": "только орография без создания воды",
+    "B2": "только без ice_discharge",
 }
 #: (container, layer, label, domain) — the key fields compared hex by hex
 FIELDS = [
@@ -312,6 +315,7 @@ def main(runs: str, out: str, worlds: list[str]):
                     m = np.ones(a.shape, bool)
                 if a.ndim > m.ndim:
                     continue
+                m = m & np.isfinite(a) & np.isfinite(b)
                 x, y = a[m], b[m]
                 if x.size == 0:
                     continue

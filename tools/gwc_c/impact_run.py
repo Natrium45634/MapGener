@@ -14,7 +14,10 @@ VARIANT (the default generator code is not changed; the variants patch it in thi
 * ``C`` — the precipitation amount from the mass-conservative atmosphere 5.4
   (``atmosphere.precipitation_coupling = "full"``) instead of the v4 rain scaled to
   1100 mm/yr over the ocean;
-* ``D`` — B and C together (closest to the planned GWC-C state).
+* ``D`` — B and C together (closest to the planned GWC-C state);
+* ``B1`` / ``B2`` — the two parts of B alone (orography / no ice_discharge);
+* ``N`` — control: the hex precipitation times 1.001 (+0.1 %), to measure how much a
+  tiny change moves the world through the erosion feedback (the noise floor).
 
 Writes OUT_DIR/WORLD_VARIANT.pkl and OUT_DIR/WORLD_VARIANT.run.json.
 """
@@ -42,6 +45,9 @@ VARIANTS = {
     "B": dict(oro=True, noice=True, full=False),
     "C": dict(oro=False, noice=False, full=True),
     "D": dict(oro=True, noice=True, full=True),
+    "B1": dict(oro=True, noice=False, full=False),
+    "B2": dict(oro=False, noice=True, full=False),
+    "N": dict(oro=False, noice=False, full=False, nudge=True),
 }
 
 ORO_OLD = "        return np.where(sea, p_world, p)\n"
@@ -69,14 +75,21 @@ def _patched(func, old: str, new: str):
     return ns[func.__name__]
 
 
-def apply(oro: bool, noice: bool) -> list[str]:
+NUDGE_NEW = "        return np.where(sea, p_world, p) * 1.001  # impact study: control +0.1 %\n"
+
+
+def apply(oro: bool, noice: bool, nudge: bool = False) -> list[str]:
     done = []
+    if nudge:
+        oro_new = NUDGE_NEW
+    else:
+        oro_new = ORO_NEW
     if noice:
         C.season_balance = _patched(C.season_balance, ICE_OLD, ICE_NEW)
         done.append("season_balance: no ice_discharge")
-    if oro:
+    if oro or nudge:
         orig = C.hex_climate
-        new = _patched(orig, ORO_OLD, ORO_NEW)
+        new = _patched(orig, ORO_OLD, oro_new)
         C.hex_climate = new
         import hexworld.api  # noqa: F401
         import hexworld.pipeline_v4  # noqa: F401
@@ -131,7 +144,7 @@ def world_config(name: str) -> Config:
 
 def main(world: str, variant: str, out: str):
     v = VARIANTS[variant]
-    patches = apply(v["oro"], v["noice"])
+    patches = apply(v["oro"], v["noice"], v.get("nudge", False))
     cfg = world_config(world)
     if v["full"]:
         cfg = replace(cfg, atmosphere=replace(cfg.atmosphere, precipitation_coupling="full"))
