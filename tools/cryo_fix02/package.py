@@ -422,9 +422,9 @@ def refine_row(D, w, run="cap8"):
     return None
 
 
-def r_tests(D):
+def r_tests(D, ws=None):
     T = []
-    ws = D.present()
+    ws = D.present() if ws is None else [w for w in ws if D.after.get(w)]
 
     def add(i, title, status, measured, evidence):
         T.append(dict(id=i, title=title, status=status, measured=measured, evidence=evidence))
@@ -679,8 +679,15 @@ def r_tests(D):
         "before_after.csv, pytest_cryo_verbose.log",
     )
     s, t = unit(D, "test_r03_")
+    # a checkpoint on a step boundary continues bit for bit; one inside a step cuts that
+    # step and is compared with the spin-up mass tolerance (1e-3) instead (frozen_studies)
     rs = [r for w in ws for r in D.study(w, "restart")]
-    ok = bool(rs) and all(truth(r["identical_ice"]) and truth(r["identical_firn"]) for r in rs)
+    ok = bool(rs) and all(
+        (truth(r["identical_ice"]) and truth(r["identical_firn"]))
+        if truth(r.get("on_step_boundary", "True"))
+        else num(r.get("ice_L1_rel_diff")) is not None and num(r["ice_L1_rel_diff"]) <= 1e-3
+        for r in rs
+    )
     add(
         "R34",
         "restart + time budget",
@@ -688,8 +695,9 @@ def r_tests(D):
         t
         + "; split restart: "
         + ", ".join(
-            f"{r['world']} at {r['split_yr']} yr identical ice {r['identical_ice']} firn "
-            f"{r['identical_firn']}"
+            f"{r['world']} at {r['split_yr']} yr (step boundary {r.get('on_step_boundary')})"
+            f" identical ice {r['identical_ice']} firn {r['identical_firn']}, L1 "
+            f"{g(r.get('ice_L1_rel_diff'))}"
             for r in rs
         ),
         "restart.csv",
@@ -972,6 +980,13 @@ def exp_verdict(D, i):
 
 
 # ---------------------------------------------------------------- gate
+def supported_worlds(D):
+    """Earth-on classic worlds whose body is not edge-bound (the supported mode)."""
+    return [w for w in D.present()
+            if not (D.after[w].get("window_edge") or {}).get("boundary_sensitive")
+            and D.after[w].get("cryo_owner") == "earth_v53"]  # fmt: skip
+
+
 def gate(D, R):
     rid = {r["id"]: r["status"] for r in R}
     mandatory = [f"R{i:02d}" for i in list(range(1, 25)) + list(range(27, 33)) + [34, 35, 36]]
@@ -979,7 +994,7 @@ def gate(D, R):
     miss = [k for k in mandatory if rid.get(k) != "PASS"]
     modes = []
     ws = D.present()
-    closed = [w for w in ws if not (D.after[w].get("window_edge") or {}).get("boundary_sensitive")]
+    closed = supported_worlds(D)
     edge = [w for w in ws if w not in closed]
 
     def world_ok(w):
@@ -1160,13 +1175,37 @@ def main(fx, cal02, out, report=None):
     write(out / "consumer_matrix.csv", consumer_matrix())
     for name in ("restart", "retreat", "retreat_trajectory", "starts", "replay"):
         write(out / f"{name}.csv", cat_study(D, name))
+    # R statuses over every world, and over the worlds of the supported mode (TZ 3.1
+    # section 10: mandatory "for the declared mode"); the gate reads the second
+    sup = supported_worlds(D)
     R = r_tests(D)
-    write(out / "R_tests.csv", R)
+    Rs = {r["id"]: r for r in r_tests(D, sup)}
+    for r in R:
+        r["status_all_worlds"] = r.pop("status")
+        r["status_supported_mode"] = Rs[r["id"]]["status"]
+        r["supported_mode_worlds"] = ";".join(sup)
+        if Rs[r["id"]]["measured"] != r["measured"]:
+            r["measured_supported_mode"] = Rs[r["id"]]["measured"]
+        r["status"] = r["status_all_worlds"]
+    write(
+        out / "R_tests.csv",
+        R,
+        keys=[
+            "id",
+            "title",
+            "status_all_worlds",
+            "status_supported_mode",
+            "supported_mode_worlds",
+            "measured",
+            "measured_supported_mode",
+            "evidence",
+        ],
+    )
     write(out / "regression_CAL_C_U.csv", cal_after(D, R))
     write(out / "performance.csv", perf_rows(D))
     write(out / "deferred.csv", [dict(item=a, current=b, physical_consequence=c)
                                  for a, b, c in DEFERRED])  # fmt: skip
-    G = gate(D, R)
+    G = gate(D, list(Rs.values()))
     json.dump(G, open(out / "gate.json", "w", encoding="utf-8"), indent=1, default=str)
     for sub in ("maps", "snapshots"):
         src = D.fx / "pkgw" / sub
