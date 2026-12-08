@@ -4,7 +4,9 @@ Usage: python tools/cryo_fix02/world_package.py WORLD_PKL LABEL OUT_DIR [HANDOFF
 
 Writes OUT_DIR/LABEL_mass_budget.json (spin-up ledger of the canonical revision and the
 published stock by reservoir), OUT_DIR/maps/LABEL_cryo.png (body thickness on the body,
-firn, body fraction, body SMB, handoff receivers of the 30 yr window, window edge distance)
+firn, body fraction, body SMB, steady-state imbalance SMB + inflow - calving, final ice
+difference of the production step against the reference step from the refine study,
+handoff receivers of the 30 yr window, window edge distance)
 and OUT_DIR/snapshots/LABEL_fields.npz (the canonical layers, float32). Read-only.
 """
 
@@ -19,7 +21,10 @@ import numpy as np
 
 from hexworld.cryo import geometry as G
 from hexworld.cryo import stage as CS
+from hexworld.cryo.smb import RHO_ICE
 from hexworld.cryo.support import IceSupport
+
+RHO_I = RHO_ICE
 
 SNAP = (
     "cryo_body_fraction_cell",
@@ -65,6 +70,12 @@ def maps(out, label, p, C, sup, handoff_npz):
     firn = g(sup.m_firn_on_kg + sup.m_firn_free_kg) / np.maximum(g(sup.area_m2), 1.0)
     firn = np.where(firn > 0, firn, np.nan)
     smb = np.where(f > 0, g(np.nan_to_num(np.asarray(C["cryo_smb_kg_m2_yr"]).ravel())), np.nan)
+    # flux_div is the net inflow (> 0 feeds a tongue); calving leaves the cell
+    imb = (np.nan_to_num(np.asarray(C["cryo_smb_kg_m2_yr"], np.float64).ravel())
+           + np.nan_to_num(np.asarray(C["cryo_flux_div_kg_m2_yr"], np.float64).ravel())
+           - np.nan_to_num(np.asarray(C["cryo_calving_sea_kg_yr"], np.float64).ravel())
+           / np.maximum(np.asarray(sup.area_m2, np.float64), 1.0))  # fmt: skip
+    imb = np.where(f > 0, g(imb), np.nan)
     land = ~np.asarray(p.hydro.layers["ocean_mask"], bool).reshape(shape)
     edge = G.edge_distance(G.build(lay)).astype(np.float64).reshape(shape)
     edge = np.where(land, np.minimum(edge, 12), np.nan)
@@ -77,15 +88,25 @@ def maps(out, label, p, C, sup, handoff_npz):
         for code, (_name, keys) in enumerate(terms.items(), start=1):
             v = sum(np.asarray(d[k], np.float64) for k in keys if k in d.files)
             recv = np.where(g(v) > 0, code, recv)
+    dterr = np.full(shape, np.nan)
+    ref = Path(handoff_npz).parent / f"refine_{label}.npz" if handoff_npz else None
+    if ref is not None and ref.exists():
+        d = np.load(ref)
+        if "cap8" in d.files and "cap2_tol4" in d.files:
+            a, b = np.asarray(d["cap8"], np.float64), np.asarray(d["cap2_tol4"], np.float64)
+            dterr = g((a - b) / RHO_I) / np.maximum(g(sup.area_m2), 1.0)
+            dterr = np.where(g(a + b) > 0, dterr, np.nan)
     panels = [
         ("body thickness on the body H_geom (m)", body, "viridis", None),
         ("firn (all reservoirs, kg/m2 of cell)", firn, "magma", "log"),
         ("body fraction f of the cell", np.where(f > 0, f, np.nan), "Blues", None),
         ("body SMB (kg/m2/yr of cell)", smb, "RdBu", "sym"),
-        ("30 yr handoff receivers (1 melt, 2 sea, 3 lake)", recv, "Set1", None),
+        ("imbalance SMB + inflow - calving (kg/m2/yr)", imb, "RdBu", "sym"),
+        ("ice H: 8 yr production - 2 yr reference (m)", dterr, "PuOr", "sym"),
+        ("30 yr handoff receivers (1 melt, 2 sea, 3 lake)", recv, "Set1", "cat"),
         ("distance to the window edge (cells, land)", edge, "cividis_r", None),
     ]
-    fig, ax = plt.subplots(2, 3, figsize=(15, 8.5))
+    fig, ax = plt.subplots(2, 4, figsize=(19, 8.5))
     for a, (title, im, cmap, mode) in zip(ax.ravel(), panels, strict=True):
         a.imshow(np.where(land, 0.0, np.nan), cmap="Greys", vmin=-1, vmax=1,
                  interpolation="nearest")  # fmt: skip
@@ -97,6 +118,8 @@ def maps(out, label, p, C, sup, handoff_npz):
         elif mode == "sym" and np.isfinite(im).any():
             v = float(np.nanpercentile(np.abs(im), 98)) or 1.0
             kw.update(vmin=-v, vmax=v)
+        elif mode == "cat":
+            kw.update(vmin=0.5, vmax=3.5)
         h = a.imshow(im, cmap=cmap, interpolation="nearest", **kw)
         fig.colorbar(h, ax=a, fraction=0.035)
         a.set_title(title, fontsize=9)
