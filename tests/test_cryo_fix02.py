@@ -469,3 +469,20 @@ def test_r28b_surface_lake_under_the_ice_margin_keeps_open_share_le_one_minus_f(
     assert s["lake_cells_ice_covered"] == 1
     reconcile_subglacial(hydro, ice)  # idempotent
     assert np.allclose(L["lake_fraction"], [0.6, 0.6, 0.0])
+
+
+def test_r13_spinup_ends_with_a_refined_phase_at_the_transient_step():
+    kw = dict(step_years=250.0, max_years=8000.0, min_years=500.0)
+    cr = _world(**kw)
+    r = cr.spinup(_dome(cr))
+    assert r.status == "CONVERGED"
+    ph = r.phases
+    assert ph["final_phase"] == "refined" and ph["polish_step_years"] == M.TRANSIENT_STEP_YEARS
+    assert ph["refined_years"] >= 2 * cr.p.window_years  # its own windows, not inherited
+    assert cr.p.step_years == 250.0  # the kernel's parameters are restored
+    assert r.ledger["dt_max_yr"] >= 64.0  # the accelerator ran before the refined phase
+    # without the refined phase the spin-up stops at the long-step equilibrium
+    cr0 = _world(polish_step_years=None, **kw)
+    r0 = cr0.spinup(_dome(cr0))
+    assert r0.phases["final_phase"] == "adaptive"
+    assert r.state.time_yr > r0.state.time_yr

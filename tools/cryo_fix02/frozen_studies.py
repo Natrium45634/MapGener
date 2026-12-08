@@ -45,6 +45,12 @@ from hexworld.cryo import views as V  # noqa: E402
 YEARS = {"refine": 2000.0, "boundary": 500.0, "retreat": 500.0, "starts": 4000.0}
 REFINE = (("default", 250.0, 1.0), ("tol2", 250.0, 0.5), ("cap8", 8.0, 1.0),
           ("cap2_tol4", 2.0, 0.25))  # fmt: skip
+ROLE = {
+    "default": "spin-up accelerator (adaptive steps up to the quality step): not time-accurate",
+    "tol2": "spin-up accelerator with tol/2: not time-accurate",
+    "cap8": "PRODUCTION time-accurate mode (TRANSIENT_STEP_YEARS; refined final spin-up phase)",
+    "cap2_tol4": "reference (2 yr, tol/4)",
+}
 HANDOFF_GLOBAL_TOL = 0.05
 HANDOFF_BASIN_TOL = 0.10
 BASIN_MIN_SHARE = 0.01
@@ -57,6 +63,9 @@ def load(path):
 
 
 def kernel(d, forcing=None, **kw):
+    """The production kernel of the world; transient sections run time-accurate steps
+    (``M.TRANSIENT_STEP_YEARS``) unless a section sets ``step_years`` itself."""
+    kw.setdefault("step_years", M.TRANSIENT_STEP_YEARS)
     return M.Cryosphere(d["geom"], forcing or d["forcing"], replace(d["params"], **kw),
                         nbr=d["nbr"])  # fmt: skip
 
@@ -115,7 +124,8 @@ def sec_refine(world, d, out):
                  **{k: rec.get(k) for k in M.SOLVER_KEYS}, dt_min_yr=rec.get("dt_min_yr"),
                  dt_max_yr=rec.get("dt_max_yr"), residual_max_m=rec.get("residual_max_m"),
                  transport_valid=rec["transport_valid"])  # fmt: skip
-        if 1500.0 in snaps and lab == "default":
+        r["role"] = ROLE[lab]
+        if 1500.0 in snaps and lab == "cap8":
             # the window convergence test of the kernel on the last 500 yr (R13)
             ice0, m0 = snaps[1500.0]
             thr = float(cr.hex_snowfall_kg_yr().sum()) * 500.0

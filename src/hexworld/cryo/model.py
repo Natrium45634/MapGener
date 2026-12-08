@@ -48,6 +48,12 @@ INIT_MODES = (
 )
 
 
+#: longest step of a time-accurate run (the refined final spin-up phase, transient studies):
+#: the dt refinement result of CRYO-FIX-02 (8 yr vs 2 yr with tol/4: < 1e-4 of the mass on
+#: four worlds). The flux handoff windows use 1 yr (``handoff.WINDOW_STEP_CAP_YR``)
+TRANSIENT_STEP_YEARS = 8.0
+
+
 @dataclass(frozen=True)
 class CryoParams:
     smb: SMBParams = field(default_factory=SMBParams)
@@ -73,6 +79,13 @@ class CryoParams:
     tol_area: float = 5.0e-3
     tol_shape: float = 5.0e-3
     windows_needed: int = 2
+    # refined final phase (CRYO-FIX-02 N01/R13): transport is implicit, the SMB explicit per
+    # step, so the margin of a long-step equilibrium carries an O(dt) splitting error. After
+    # convergence at ``step_years`` the spin-up continues with steps of at most
+    # ``polish_step_years`` until the same window criteria hold again; only that state is
+    # CONVERGED. The length is the dt refinement result (8 yr vs 2 yr / tol/4: <1e-4 mass),
+    # not a threshold. None = no refined phase (synthetic tests, studies)
+    polish_step_years: float | None = TRANSIENT_STEP_YEARS
     # body footprint (P0 hypsometric approximation): volume-area scaling of the ice complex
     # of a cell [Bahr et al. 1997], the cell buried once the mean ice exceeds the relief
     va_c_km: float = 0.034
@@ -763,7 +776,21 @@ class Cryosphere:
         diag = {}
         prev = self._metrics(st)
         throughput_rate = float(self.hex_snowfall_kg_yr().sum())
-        while st.time_yr < p.max_years - 1e-9:
+        coarse = self.p
+        refined = p.polish_step_years is not None and p.flow and p.polish_step_years < p.step_years
+        phase = "adaptive"
+        phase_info = {"polish_step_years": p.polish_step_years if refined else None}
+        try:
+            return self._spinup_loop(st, progress, ledger, history, good, status, diag, prev,
+                                     throughput_rate, refined, phase, phase_info, t0)  # fmt: skip
+        finally:
+            self.p = coarse
+
+    def _spinup_loop(self, st, progress, ledger, history, good, status, diag, prev,
+                     throughput_rate, refined, phase, phase_info, t0):  # fmt: skip
+        p = self.p
+        max_years = p.max_years
+        while st.time_yr < max_years - 1e-9:
             win = min(p.window_years, p.max_years - st.time_yr)
             try:
                 st, d_run = self.run(
@@ -772,7 +799,7 @@ class Cryosphere:
                     ledger,
                     None
                     if progress is None
-                    else (lambda t: progress(min(1.0, t / max(p.max_years, 1.0)))),
+                    else (lambda t: progress(min(1.0, t / max(max_years, 1.0)))),
                 )
                 diag = d_run or diag
             except NumericalFailure as exc:
@@ -792,6 +819,7 @@ class Cryosphere:
             good = good + 1 if ok else 0
             history.append(
                 {
+                    "phase": phase,
                     "year": round(st.time_yr, 1),
                     "mass_kg": cur["mass_kg"],
                     "ice_kg": cur["ice_only_kg"],
@@ -807,13 +835,29 @@ class Cryosphere:
                 status = "CONVERGED"  # nothing can accumulate: the bare state is the answer
                 break
             if st.time_yr >= p.min_years - 1e-9 and good >= p.windows_needed:
+                if refined and phase == "adaptive":
+                    # converged at long steps: continue at the refined step length
+                    phase = "refined"
+                    phase_info["adaptive_converged_yr"] = round(st.time_yr, 1)
+                    self.p = replace(p, step_years=p.polish_step_years)
+                    p = self.p
+                    st.dt_level = 0
+                    st.dt_streak = 0
+                    good = 0
+                    continue
                 status = "CONVERGED"
                 break
             if p.time_budget_s is not None and time.perf_counter() - t0 > p.time_budget_s:
                 status = "BUDGET_STOP"
                 break
         close_ledger(ledger, st)
-        return SpinupResult(st, status, ledger, history, diag, time.perf_counter() - t0)
+        phase_info["final_phase"] = phase
+        if phase == "refined":
+            phase_info["refined_years"] = round(
+                st.time_yr - phase_info.get("adaptive_converged_yr", st.time_yr), 1
+            )
+        return SpinupResult(st, status, ledger, history, diag, time.perf_counter() - t0,
+                            phase_info)  # fmt: skip
 
     # -- helpers -------------------------------------------------------------------------------
     def hex_snowfall_kg_yr(self):
@@ -857,6 +901,7 @@ class SpinupResult:
     history: list
     diag: dict
     runtime_s: float
+    phases: dict = field(default_factory=dict)
 
 
 def new_ledger(st: CryoState) -> dict:

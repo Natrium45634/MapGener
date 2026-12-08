@@ -224,7 +224,13 @@ def run(config, project, owner: str, progress=None):
         "statuses": {
             "SPINUP_CONVERGED": res.status == "CONVERGED",
             "TRANSPORT_VALID": bool(solver["transport_valid"]),
-            "TIME_STEP_VERIFIED": "offline (dt refinement study), not per world",
+            "TIME_STEP_VERIFIED": (
+                "refined final phase: converged again at steps <= "
+                f"{res.phases.get('polish_step_years')} yr (step length from the offline dt "
+                "refinement study)"
+                if res.phases.get("final_phase") == "refined"
+                else "offline (dt refinement study), not per world"
+            ),
             "PHYSICS_CALIBRATED": False,
         },
         "solver": solver,
@@ -235,6 +241,7 @@ def run(config, project, owner: str, progress=None):
         "years": round(res.state.time_yr, 1),
         "runtime_s": round(res.runtime_s, 2),
         "ledger": ledger,
+        "spinup_phases": res.phases,
         "convergence_history": res.history[-6:],
         "windows": len(res.history),
         "seed_kg": res.state.seed_kg,
