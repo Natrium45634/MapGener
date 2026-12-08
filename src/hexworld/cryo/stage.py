@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..config import FAST_ICE_SPINUP_YEARS
 from . import geometry as CG
 from . import model as M
 from . import views as V
@@ -129,10 +130,14 @@ def params(config, owner: str) -> M.CryoParams:
         mode = ep.ice_init_mode
     else:
         mode = "paleo_seed_v50" if bp.paleo_ice_initialization else "cold_start"
+    max_years = float(ep.ice_max_spinup_years)
+    if getattr(ep, "ice_spinup", "full") == "fast":
+        # a quick world: the spin-up stops early (not the equilibrium; the status says so)
+        max_years = min(max_years, FAST_ICE_SPINUP_YEARS)
     return M.CryoParams(
         init_mode=mode,
-        min_years=float(ep.ice_min_spinup_years),
-        max_years=float(ep.ice_max_spinup_years),
+        min_years=min(float(ep.ice_min_spinup_years), max_years),
+        max_years=max_years,
         window_years=float(ep.ice_window_years),
         step_years=STEP_YEARS.get(ep.quality, 250.0),
         flow=bool(bp.glacier_flow),
@@ -245,6 +250,8 @@ def run(config, project, owner: str, progress=None):
         "dt_streak": int(res.state.dt_streak),
         "flux_handoff": ho,
         "init_mode": res.state.init_mode,
+        # ``fast``: stopped at FAST_ICE_SPINUP_YEARS by design (world_tools.complete_ice)
+        "spinup_mode": getattr(config.earth, "ice_spinup", "full"),
         "years": round(res.state.time_yr, 1),
         "runtime_s": round(res.runtime_s, 2),
         "ledger": ledger,

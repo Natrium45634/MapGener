@@ -397,3 +397,51 @@ def thumbnail(project, view: str = "biomes", max_px: int = 360) -> np.ndarray:
     k = max(b.width, b.height) / float(max_px)
     w, h = max(1, int(b.width / k)), max(1, int(b.height / k))
     return render.render_view(project.layout, rgb, b.xmin, b.ymin, k, w, h, outline=False)
+
+
+# -- fast ice spin-up and its later completion ------------------------------------------------
+def ice_completion_pending(project) -> bool:
+    """The world was built with the fast ice spin-up and its ice stopped before the
+    equilibrium: :func:`complete_ice` would change it."""
+    if project is None or getattr(project, "config", None) is None:
+        return False
+    if getattr(project.config.earth, "ice_spinup", "full") != "fast":
+        return False
+    from .cryo.stage import canonical
+
+    _layers, summary = canonical(project)
+    return bool(summary) and summary.get("status") != "CONVERGED"
+
+
+def full_ice_config(config: Config) -> Config:
+    """The same world with the full ice spin-up (to the equilibrium)."""
+    return replace(config, earth=replace(config.earth, ice_spinup="full"))
+
+
+def complete_ice(project, progress=None):
+    """The world of ``project`` with the full ice spin-up: every stage before the ice is
+    reused as it is, the ice and every stage after it (biomes, volcanism, soils and
+    resources, minerals, nature) are recomputed. The result is the world that the full
+    settings generate from scratch. ``project`` keeps its own state, also when the run
+    is cancelled or fails."""
+    from .api import stage_depth
+    from .pipeline import generate
+
+    config = full_ice_config(project.config)
+    try:
+        return generate(config, progress=progress, reuse=project, through=stage_depth(project))
+    except BaseException:
+        _restore_lakes(project)
+        raise
+
+
+def _restore_lakes(project) -> None:
+    """The lake inventory of ``project`` against its own ice (a cancelled re-run may have
+    reconciled the shared hydrology with another ice state; the reconciliation is
+    idempotent from the hydrology lakes)."""
+    earth = getattr(project, "earth", None)
+    if earth is None or "land_ice_thickness_m" not in (earth.layers or {}):
+        return
+    from .pipeline_v53 import IceSupport, _reconcile_lakes
+
+    _reconcile_lakes(project.config, project, IceSupport.from_layers(earth.layers))

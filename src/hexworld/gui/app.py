@@ -484,6 +484,10 @@ class MainWindow(QMainWindow):
             tip="Плодородие почв по гексам: классы, лимитирующие факторы, сводка")  # fmt: skip
         act(world, "⛰ Экспорт высот (CSV, JSON)…", self.export_elevation,
             tip="Высоты и глубины по гексам, гипсометрия, крайние точки, вершины")  # fmt: skip
+        act(world, "🧊 Ледники: полный расчёт", self.complete_ice,
+            tip="Мир создан с быстрыми ледниками (5 000 лет разгона): досчитать их до "
+                "равновесия и обновить биомы, почвы, ресурсы и природу. Рельеф, климат и "
+                "реки берутся готовыми")  # fmt: skip
         act(world, "🧊 Экспорт ледников (CSV, JSON)…", self.export_glaciers,
             tip="Ледники, фирн и многолетний снег по гексам, ледниковые тела, баланс массы, "
                 "потоки талой воды и отёла, статус решателя")  # fmt: skip
@@ -988,7 +992,14 @@ class MainWindow(QMainWindow):
             box.setChecked(option.id in overlays)
             box.toggled.connect(lambda on, oid=option.id: self._on_overlay_toggled(oid, on))
             self.overlay_row.addWidget(box)
-        self.note.setText(spec.note)
+        note = spec.note
+        if spec.id in self.ICE_VIEWS:
+            from ..world_tools import ice_completion_pending
+
+            if ice_completion_pending(self.project):
+                note += ("  ·  Ледники посчитаны быстро (5 000 лет разгона): «Мир → Ледники: "
+                         "полный расчёт»")  # fmt: skip
+        self.note.setText(note)
         self.month_box.setVisible(bool(getattr(spec, "months", False)))
         self._apply_view()
 
@@ -1360,9 +1371,71 @@ class MainWindow(QMainWindow):
         dlg.canceled.connect(worker.cancel)
         worker.start()
 
+    #: tabs that show the ice itself: opening one on a world with the fast ice spin-up
+    #: offers the full calculation (once per world)
+    ICE_VIEWS = ("ice_sheets", "cryosphere")
+
+    def _maybe_offer_full_ice(self, spec):
+        from ..world_tools import ice_completion_pending
+
+        p = self.project
+        if spec.id not in self.ICE_VIEWS or p is None or getattr(self, "_worker", None):
+            return
+        if getattr(self, "_ice_offered_for", None) is p or not ice_completion_pending(p):
+            return
+        self._ice_offered_for = p
+        ans = QMessageBox.question(
+            self,
+            "Ледники: быстрый расчёт",
+            "Ледники этого мира посчитаны быстро: 5 000 лет разгона, а не до равновесия. "
+            "Щиты и ледники могут быть чуть тоньше и меньше итоговых.\n\n"
+            "Посчитать их полностью сейчас? Рельеф, климат и реки возьмутся готовыми; "
+            "ледники, биомы, почвы, ресурсы и природа пересчитаются. На большом ледниковом "
+            "мире это может занять десятки минут.\n\n"
+            "Позже: «Мир → Ледники: полный расчёт».",
+        )
+        if ans == QMessageBox.StandardButton.Yes:
+            self.complete_ice()
+
+    def complete_ice(self):
+        """The full ice spin-up of a world built with the fast one, and every stage after it;
+        the stages before the ice are reused. The map keeps the quick world until the full
+        one is ready (cancel keeps it)."""
+        from ..world_tools import complete_ice, ice_completion_pending
+
+        p = self.project
+        if p is None:
+            return
+        if not ice_completion_pending(p):
+            mode = getattr(p.config.earth, "ice_spinup", "full")
+            QMessageBox.information(
+                self,
+                "Ледники: полный расчёт",
+                "Ледники этого мира уже посчитаны до равновесия."
+                if mode == "full"
+                else "Ледники этого мира дошли до равновесия уже в быстром расчёте: "
+                "полный расчёт их не изменит.",
+            )
+            return
+        self._ice_offered_for = p
+        previous = p
+
+        def done(project):
+            self._show_project(project, "Ледники посчитаны полностью")
+            self._remember_world(project, stage_depth(project))
+
+        self._run(
+            lambda progress: complete_ice(previous, progress=progress),
+            done,
+            through=stage_depth(previous),
+            hexes=previous.config.width * previous.config.height,
+            title=f"Ледники: полный расчёт «{previous.config.seed}»",
+        )
+
     def _apply_view(self):
         spec = self.current_view()
         mode, overlays = self._view_state[spec.id]
+        self._maybe_offer_full_ice(spec)
         missing = self._atlas_views_missing(spec, mode)
         if missing:
             self._build_atlas_then_apply(missing)
@@ -2291,7 +2364,7 @@ class MainWindow(QMainWindow):
             self.sea_level.setValue(project.geo.sea_level_m)
         self._fill_epochs()
         self.view.set_project(project)
-        self._apply_view()
+        self._refresh_view_controls()  # the tab note depends on the world (fast ice)
         self._show_info()
         if self.view.selected_hex is not None and self.hex_dock.isVisible():
             self.show_hex_panel(*self.view.selected_hex)

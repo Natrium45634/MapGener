@@ -22,6 +22,7 @@ import numpy as np
 
 from .atmosphere import settings as atmosphere_settings
 from .atmosphere.normals import ALGORITHM_VERSION as ATMOSPHERE_ALGORITHM_VERSION
+from .config import earth_key_params
 from .geomorph.surface_water import ocean_mask, water_layers, world_ocean_hexes
 from .lakes.glacial import glacial_scour_m
 from .pipeline_v2 import _component_table, _names
@@ -96,7 +97,7 @@ def v4_stage_keys(config, hist_keys: dict, sea_level_m: float) -> dict:
         config.hydrology.edge_outlets,
         # v5.3 Earth system: only when on, so the keys of older projects do not change
         *(
-            [("earth", EARTH_ALGORITHM_VERSION, asdict(config.earth))]
+            [("earth", EARTH_ALGORITHM_VERSION, earth_key_params(config.earth))]
             if config.earth.enabled
             else []
         ),

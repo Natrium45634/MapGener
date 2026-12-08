@@ -508,6 +508,23 @@ class VolcanismParams:
     apply_terrain: bool = True
 
 
+#: ``earth.ice_spinup`` modes and the spin-up length of the fast one (model years; fixed
+#: before any comparison run: ~20 % of the time of a full spin-up of a 1000x800 world)
+ICE_SPINUP_MODES = ("fast", "full")
+FAST_ICE_SPINUP_YEARS = 5000.0
+
+
+def earth_key_params(earth, keep_spinup: bool = False) -> dict:
+    """``asdict(earth)`` for the stage keys. ``ice_spinup`` is dropped unless
+    ``keep_spinup`` (only the ice reads it) and, where kept, its ``full`` value is dropped
+    too, so the keys of the projects saved before the setting do not change."""
+    d = asdict(earth)
+    mode = d.pop("ice_spinup", "full")
+    if keep_spinup and mode != "full":
+        d["ice_spinup"] = mode
+    return d
+
+
 @dataclass(frozen=True)
 class EarthParams:
     """v5.3 Earth system: planet, upper winds, ocean, sea ice, FAO-56 evapotranspiration.
@@ -545,6 +562,11 @@ class EarthParams:
     ice_sheets: bool = True
     #: ``cold_start`` / ``analytic_steady_seed`` / ``paleoclimate_spinup``.
     ice_init_mode: str = "analytic_steady_seed"
+    #: ``fast``: the spin-up stops at :data:`FAST_ICE_SPINUP_YEARS` (a quick world for
+    #: browsing; the ice is not at its equilibrium, the status says so) and the full
+    #: equilibrium is computed later on request (``world_tools.complete_ice``);
+    #: ``full``: the spin-up runs to its equilibrium (up to ``ice_max_spinup_years``).
+    ice_spinup: str = "fast"
     ice_min_spinup_years: float = 500.0
     ice_max_spinup_years: float = 50000.0
     ice_window_years: float = 500.0
@@ -965,6 +987,8 @@ class Config:
         if ep.ice_init_mode not in ("cold_start", "analytic_steady_seed", "paleoclimate_spinup"):
             raise ConfigError("earth.ice_init_mode: cold_start, analytic_steady_seed or "
                               "paleoclimate_spinup")  # fmt: skip
+        if ep.ice_spinup not in ICE_SPINUP_MODES:
+            raise ConfigError("earth.ice_spinup: fast or full")
         if not 0.0 <= ep.ice_min_spinup_years <= ep.ice_max_spinup_years <= 1e6:
             raise ConfigError("earth: 0 <= ice_min_spinup_years <= ice_max_spinup_years <= 1e6")
         if not 50.0 <= ep.ice_window_years <= 1e5:
@@ -1092,6 +1116,9 @@ class Config:
         if "plates" in data and "ridge_segment_km" not in data["plates"]:
             # saved before the ridge segments (HexWorld 1.25): the smooth borders of that time
             data["plates"] = {**data["plates"], "ridge_segment_km": 0.0}
+        if "earth" in data and "ice_spinup" not in data["earth"]:
+            # saved before the fast ice spin-up (HexWorld 1.39): the full spin-up of that time
+            data["earth"] = {**data["earth"], "ice_spinup": "full"}
         if "erosion" in data and "uplift_decay_ma" not in data["erosion"]:
             # saved before the uplift decay: keep the constant rate of that time
             data["erosion"] = {**data["erosion"], "uplift_decay_ma": 0.0}

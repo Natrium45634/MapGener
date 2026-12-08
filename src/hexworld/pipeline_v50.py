@@ -58,6 +58,8 @@ def biome_stage_keys(config, upstream: dict) -> dict:
             "max": ep.ice_max_spinup_years, "window": ep.ice_window_years,
             "quality": ep.quality, "rh": (config.topoclimate.rh_inland,
                                           config.topoclimate.rh_marine)}  # fmt: skip
+    if getattr(ep, "ice_spinup", "full") != "full":  # absent when full: old keys stay
+        cryo["spinup"] = ep.ice_spinup
     return {"v50_biomes": _key("v50", BIOMES_ALGORITHM_VERSION, REGISTRY_VERSION,
                                PFT_REGISTRY_VERSION, upstream, asdict(config.biomes),
                                cryo)}  # fmt: skip

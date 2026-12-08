@@ -417,6 +417,10 @@ def cmd_generate(args) -> int:
             print(f"[{100 * st.overall:5.1f}%] {st.title}  (прошло {format_seconds(st.elapsed_s)}"
                   f", осталось ~{format_seconds(st.eta_s)})", file=sys.stderr)  # fmt: skip
 
+    if getattr(args, "full_ice", False):
+        from .world_tools import full_ice_config
+
+        config = full_ice_config(config)
     t0 = time.perf_counter()
     through = "v1" if args.v1_only else "v2" if args.no_history else "v3" if args.no_v4 else "v4"
     if getattr(args, "through", None):
@@ -1025,6 +1029,25 @@ def _bio_or_fail(project):
     return b
 
 
+def cmd_complete_ice(args) -> int:
+    """The full ice spin-up of a world saved with the fast one (a copy, or in place)."""
+    from .world_tools import complete_ice, ice_completion_pending
+
+    project = load_project(args.project)
+    if not ice_completion_pending(project):
+        print("The ice of this world is already at its equilibrium: nothing to do.")
+        return 0
+    t0 = time.perf_counter()
+    done = complete_ice(project)
+    s = (done.earth.summary or {}).get("ice", {}) if done.earth is not None else {}
+    reused = len(done.stats.get("reused_stages", []))
+    dt = time.perf_counter() - t0
+    print(f"ice: {s.get('status')} after {s.get('years')} yr; reused {reused} stages; {dt:.1f} s")
+    out = save_project(done, args.out or args.project)
+    print(f"saved           {out}")
+    return 0
+
+
 def cmd_bio_generate(args) -> int:
     """Add the 5.5 biosphere to a saved world as a derived copy; the original is untouched."""
     from dataclasses import replace
@@ -1329,6 +1352,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("v1", "v2", "v3", "v46", "v4", "v45", "v47", "v51", "v50"),
         help="last stage to compute (v50 = everything, with biomes and ice)",
     )
+    g.add_argument(
+        "--full-ice",
+        action="store_true",
+        help="ice spin-up to the equilibrium (default: the fast 5000-year spin-up)",
+    )
     g.add_argument("--preset", choices=sorted(PRESETS), help="size preset")
     g.add_argument("--seed", help="case-sensitive seed [0-9A-Za-z]+")
     g.add_argument("--width", type=int)
@@ -1565,6 +1593,10 @@ def build_parser() -> argparse.ArgumentParser:
     ee.add_argument("project")
     ee.add_argument("out", help="output folder")
     ee.set_defaults(func=cmd_elevation_export)
+    ci = sub.add_parser("complete-ice", help="full ice spin-up of a world made with the fast one")
+    ci.add_argument("project")
+    ci.add_argument("--out", help="folder of the completed world (default: in place)")
+    ci.set_defaults(func=cmd_complete_ice)
     ge = sub.add_parser("glaciers-export", help="glaciers, firn, snow per hex, bodies, summary")
     ge.add_argument("project")
     ge.add_argument("out", help="output folder")

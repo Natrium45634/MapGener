@@ -22,6 +22,7 @@ import numpy as np
 from scipy import ndimage
 
 from .atmosphere import settings as atmosphere_settings
+from .config import earth_key_params
 from .cryo.support import IceSupport
 from .project import EarthData
 from .version import EARTH_ALGORITHM_VERSION
@@ -48,7 +49,7 @@ def earth_stage_keys(config, project) -> dict:
     cryo = {"schema": CRYO_SCHEMA, "glacier_flow": bool(config.biomes.glacier_flow),
             "rh": [config.topoclimate.rh_inland, config.topoclimate.rh_marine],
             "mode": getattr(config, "mode", "regional")}  # fmt: skip
-    return {"v53_earth": _key("v53", EARTH_ALGORITHM_VERSION, asdict(config.earth),
+    return {"v53_earth": _key("v53", EARTH_ALGORITHM_VERSION, earth_key_params(config.earth, True),
                               project.env.stage_keys if project.env else {}, cryo)}  # fmt: skip
 
 
