@@ -136,7 +136,15 @@ def params(config, owner: str) -> M.CryoParams:
         window_years=float(ep.ice_window_years),
         step_years=STEP_YEARS.get(ep.quality, 250.0),
         flow=bool(bp.glacier_flow),
+        smb=SMBParams(lapse_k_per_m=lapse_k_per_m(config)),
     )
+
+
+def lapse_k_per_m(config) -> float:
+    """The world lapse rate (``config.climate.lapse_rate_c_per_km``) in K/m (N10)."""
+    cl = getattr(config, "climate", None)
+    v = getattr(cl, "lapse_rate_c_per_km", None)
+    return 0.0065 if v is None else float(v) / 1000.0
 
 
 def run(config, project, owner: str, progress=None):
@@ -245,6 +253,10 @@ def run(config, project, owner: str, progress=None):
         "lakes": "grounded ice allowed over lake cells (subglacial when covered)",
         "boundary": "planet seam wrapped" if geom.wrap_x else "closed window (no flux)",
         "window_edge": edge,
+        "lapse_rate_k_per_m": cp.smb.lapse_k_per_m,
+        "lapse_rule": "config.climate.lapse_rate_c_per_km; applied only to sub-hex height and "
+        "ice-surface departures from the hex mean bare surface (the climate stage holds the "
+        "rest)",
         "geometry_issues": geom.validate(),
         "legacy_semantics": LEGACY_SEMANTICS,
         "quality": {

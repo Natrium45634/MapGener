@@ -171,15 +171,35 @@ def derive(cr, st, diag=None):
     sc[~has & (sc == 0) & (out["perennial_snow_fraction_cell"] > 0)] = 5
     sc[~has & (sc == 0) & (out["relic_firn_fraction_cell"] > 0)] = 6
     out["state_class"] = sc
-    ice_id, form, bodies = bodies_of(cr, f, A, st.ice_kg + firn_on)
+    ice_id, form, bodies = bodies_of(cr, f, A, st.ice_kg + firn_on, zb=zb, h_on=H_body)
     out["ice_id"] = ice_id
     out["ice_form"] = form
     out["bodies"] = bodies
     return out
 
 
-def bodies_of(cr, f, A, mass_kg):
-    """Connected bodies on the cryosphere graph; form from size and relief burial."""
+#: morphology metadata (N09, fixed before any run; the form code is not changed by it)
+PLATEAU_MIN_BED_M = 1000.0
+PLATEAU_MAX_REL_RELIEF = 0.3
+
+
+def morphology(relief_m, bed_mean_m, h_max_m):
+    """Metadata class of a non-sheet body: ``ice_cap_dome`` when its thickness buries the bed
+    relief under it, ``plateau_icefield`` when it lies on a high, gentle bed it does not
+    bury, else ``topography_constrained``."""
+    burial = h_max_m / max(relief_m, 1.0)
+    if burial >= 1.0:
+        return "ice_cap_dome", burial
+    rel = relief_m / max(bed_mean_m, 1.0)
+    if bed_mean_m >= PLATEAU_MIN_BED_M and rel <= PLATEAU_MAX_REL_RELIEF:
+        return "plateau_icefield", burial
+    return "topography_constrained", burial
+
+
+def bodies_of(cr, f, A, mass_kg, zb=None, h_on=None):
+    """Connected bodies on the cryosphere graph; form from size and relief burial. With the
+    bed under the body and the thickness on it, every body also carries its bed relief, mean
+    bed height, maximum thickness, burial ratio and a morphology class (metadata)."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
@@ -202,6 +222,19 @@ def bodies_of(cr, f, A, mass_kg):
     order = np.argsort(-area, kind="stable")
     rank = np.empty_like(order)
     rank[order] = np.arange(order.size)
+    meta = None
+    if zb is not None and h_on is not None:
+        w = (f * A)[has]
+        zbh = np.asarray(zb, np.float64)[has]
+        hh = np.asarray(h_on, np.float64)[has]
+        zmin = np.full(ids.size, np.inf)
+        zmax = np.full(ids.size, -np.inf)
+        hmax = np.zeros(ids.size)
+        np.minimum.at(zmin, inv, zbh)
+        np.maximum.at(zmax, inv, zbh)
+        np.maximum.at(hmax, inv, hh)
+        zmean = np.bincount(inv, weights=w * zbh) / np.maximum(np.bincount(inv, weights=w), 1e-30)
+        meta = (zmax - zmin, zmean, hmax)
     for k in range(ids.size):
         if area[k] >= SHEET_MIN_KM2:
             fm = 3
@@ -219,6 +252,16 @@ def bodies_of(cr, f, A, mass_kg):
                 "detectable": bool(area[k] >= DETECT_MIN_KM2),
             }
         )
+        if meta is not None:
+            rel, zm, hm = float(meta[0][k]), float(meta[1][k]), float(meta[2][k])
+            mo, bur = morphology(rel, zm, hm)
+            bodies[-1].update(
+                bed_relief_m=rel,
+                bed_mean_m=zm,
+                h_max_on_body_m=hm,
+                burial_ratio=bur,
+                morphology="ice_sheet" if fm == 3 else mo,
+            )
     ice_id[has] = rank[inv].astype(np.int32)
     fm_cell = np.array([FORMS.index(b["form"]) for b in bodies], dtype=np.uint8)
     form[has] = fm_cell[inv]

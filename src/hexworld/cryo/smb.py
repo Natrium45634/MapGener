@@ -58,6 +58,11 @@ class SMBParams:
     sublimation_share: float = 0.12  # of PET in freezing months, when no humidity / wind
     radiative_share: float = 0.6
     slope_length_m: float = 800.0
+    #: environmental lapse rate (K/m) of the sub-hex height and ice-surface corrections; the
+    #: hex forcing already holds the climate lapse at the mean bare surface, so this applies
+    #: only to departures from that surface (no double count). Set from
+    #: ``config.climate.lapse_rate_c_per_km`` by the stage.
+    lapse_k_per_m: float = LAPSE
     slope_max_deg: float = 40.0
 
 
@@ -150,8 +155,9 @@ def annual(t_m, p_m, sub_m, sigma_m, kf, sp: SMBParams, rise_m=None):
     sig = np.maximum(np.asarray(sigma_m, dtype=np.float64), 0.0)
     dz = FACET_DZ[:, None] * sig[None, :]  # (9, m)
     rise = np.zeros(m) if rise_m is None else np.maximum(np.asarray(rise_m, np.float64), 0.0)
-    dt_c = -LAPSE * (dz + rise[None, :])  # (9, m)
-    p_scale = np.exp(-PRECIP_CC * LAPSE * rise)[None, :]
+    lapse = float(sp.lapse_k_per_m)
+    dt_c = -lapse * (dz + rise[None, :])  # (9, m)
+    p_scale = np.exp(-PRECIP_CC * lapse * rise)[None, :]
     start = (np.argmax(t_m, axis=0) + 1) % 12
     cols = np.arange(m)
     snow = np.zeros((N_FACETS, m))

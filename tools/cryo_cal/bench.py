@@ -138,12 +138,16 @@ class PicardProbe:
 
         def step(*args, **kw):
             h_new, info = orig(*args, **kw)
+            # a key the solver did not report is unknown (None), never "converged" / 0
+            g = lambda k, cast: None if info.get(k) is None else cast(info[k])  # noqa: E731
             self.calls.append(
                 (
-                    bool(info.get("converged")),
-                    int(info.get("iterations", 0)),
-                    float(info.get("picard_change_m", 0.0)),
+                    g("converged", bool),
+                    g("iterations", int),
+                    g("picard_change_m", float),
                     float(args[8] if len(args) > 8 else kw.get("dt", np.nan)),
+                    g("residual_max_m", float),
+                    info.get("reason"),
                 )
             )
             return h_new, info
@@ -154,16 +158,25 @@ class PicardProbe:
     def summary(self):
         if not self.calls:
             return {"solves": 0}
-        c = np.array([x[0] for x in self.calls])
-        it = np.array([x[1] for x in self.calls])
-        ch = np.array([x[2] for x in self.calls])
+        known = [x for x in self.calls if x[0] is not None]
+        c = np.array([x[0] for x in known], dtype=bool)
+        it = np.array([x[1] for x in self.calls if x[1] is not None], dtype=float)
+        ch = np.array([x[2] for x in self.calls if x[2] is not None], dtype=float)
+        rs = np.array([x[4] for x in self.calls if x[4] is not None], dtype=float)
+        reasons = {}
+        for x in self.calls:
+            reasons[str(x[5])] = reasons.get(str(x[5]), 0) + 1
+        nan = float("nan")
         return {
-            "solves": int(c.size),
-            "picard_converged_share": float(c.mean()),
+            "solves": len(self.calls),
+            "converged_unknown": len(self.calls) - len(known),
+            "picard_converged_share": float(c.mean()) if c.size else None,
             "picard_unconverged": int((~c).sum()),
-            "iterations_mean": float(it.mean()),
-            "max_picard_change_m": float(ch.max()),
-            "p95_picard_change_m": float(np.percentile(ch, 95)),
+            "iterations_mean": float(it.mean()) if it.size else None,
+            "max_picard_change_m": float(ch.max()) if ch.size else nan,
+            "p95_picard_change_m": float(np.percentile(ch, 95)) if ch.size else nan,
+            "max_residual_m": float(rs.max()) if rs.size else None,
+            "reasons": reasons,
         }
 
 

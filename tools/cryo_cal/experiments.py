@@ -259,7 +259,9 @@ def kernel_for(varied, v):
     elif varied == "sub_scale":
         f = SN.forcing_variant(sub_scale=v)
     elif varied == "lapse_scale":
-        patches.append((S, "LAPSE", S.LAPSE * v))
+        from dataclasses import replace
+
+        kw["smb"] = replace(sp, lapse_k_per_m=sp.lapse_k_per_m * v)
     elif varied == "precip_cc_scale":
         patches.append((S, "PRECIP_CC", S.PRECIP_CC * v))
     elif varied in ("k_snow_scale", "k_ice_scale", "k_joint_scale"):

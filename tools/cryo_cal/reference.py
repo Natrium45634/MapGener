@@ -42,7 +42,24 @@ def main(out, audit_dir, pairs):
         lat = np.abs(np.asarray(hy["latitude_deg"], float).ravel())
         z = np.asarray(hy["elevation_m"], float).ravel() - float(p.hydro.sea_level_m or 0.0)
         land = ~np.asarray(hy["ocean_mask"]).ravel().astype(bool)
+        # CRYO-FIX-02 N10: ``~ocean_mask`` also holds lake cells; the RGI share is a share of
+        # land area, so the support is the cell area without its open-lake share, and the
+        # band mean is weighted by that support (the old mean was unweighted over cells)
+        lake = np.zeros(land.size)
+        if "lake_fraction" in hy:
+            lake = np.clip(np.nan_to_num(np.asarray(hy["lake_fraction"], float).ravel()), 0, 1)
+            if "lake_subglacial_mask" in hy:
+                lake[np.asarray(hy["lake_subglacial_mask"]).ravel().astype(bool)] = 0.0
+        area = None
+        for st in (getattr(p, "earth", None), getattr(p, "biomes", None)):
+            if area is None and st is not None and "cryo_cell_area_m2" in st.layers:
+                area = np.asarray(st.layers["cryo_cell_area_m2"], float).ravel()
+        area_basis = "cryo_cell_area_m2" if area is not None else "uniform (no area layer)"
+        if area is None:
+            area = np.ones(land.size)
+        support = area * (1.0 - lake)
         f = F["body_fraction_cell"].ravel().astype(float)
+        f_land = np.where(support > 0, np.minimum(f * area / np.maximum(support, 1e-30), 1), 0)
         form = F["ice_form"].ravel()
         del p
         for key, r in ref.items():
@@ -60,13 +77,18 @@ def main(out, audit_dir, pairs):
                 game_cells_outside_sheets=int(m_ns.sum()),
             )
             if m_ns.sum() >= 5:
-                g = f[m_ns]
+                g = f_land[m_ns]
+                w = support[m_ns]
+                wm = float((g * w).sum() / max(w.sum(), 1e-30))
                 row.update(
-                    game_mean_share=float(g.mean()),
+                    game_mean_share=wm,
+                    game_mean_share_unweighted_cell=float(f[m_ns].mean()),
                     game_share_gt05=float((g > 0.5).mean()),
                     game_ice_free=float((g <= 0).mean()),
-                    ratio_mean=float(g.mean() / r["mean"]) if r["mean"] > 0 else None,
+                    ratio_mean=wm / r["mean"] if r["mean"] > 0 else None,
                     comparable=bool(r["n"] >= 10),
+                    support="land area without open lakes, area-weighted",
+                    area_basis=area_basis,
                 )
             else:
                 row.update(comparable=False, note="fewer than 5 game cells outside sheets")

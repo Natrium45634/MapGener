@@ -363,7 +363,7 @@ def cal11():
                     model_depth_m=round(depth_m, 2),
                     HL_depth_m=round(h_depth, 2),
                     model_mean_density=round(rho_m, 1),
-                    HL_mean_density=round(h_rho * 1000.0, 1),
+                    HL_mean_density=round(h_rho, 1),  # kg/m3 already (CRYO-FIX-02 N07: was x1000)
                 )
             )
     r = {(x["T_c"], x["b_mm_we_yr"]): x for x in FIRN}
