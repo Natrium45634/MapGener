@@ -165,6 +165,9 @@ def run(config, project, owner: str, progress=None):
     ):
         layers[f"cryo_{k}"] = g(np.where(forcing.land, v[k], np.nan))
     layers["cryo_body_smb_mm_yr"] = g(v.get("body_smb_mm_yr", np.full(cr.n, np.nan)))
+    # its actual terms: snowfall - melt - sublimation = body SMB (one SMB, D9)
+    for k in ("snowfall", "melt", "sublimation"):
+        layers[f"cryo_body_{k}_mm_yr"] = g(v.get(f"body_{k}_mm_yr", np.full(cr.n, np.nan)))
     layers["cryo_ice_id"] = g(v["ice_id"], np.int32)
     layers["cryo_ice_form"] = g(v["ice_form"], np.uint8)
     layers["cryo_state_class"] = g(v["state_class"], np.uint8)

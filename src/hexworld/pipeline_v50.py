@@ -351,6 +351,14 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     snow_months_u, snow_max_u = _seasonal_snow(d, dry)
     perennial_u = ice_c + firn_c + snow_c >= 0.5
     snow_months_u = np.where(perennial_u, 12, snow_months_u)
+
+    def body_or_bare(term, bare_key):
+        bare = ch(bare_key)[uh]
+        if f"cryo_body_{term}_mm_yr" not in C:  # an older canonical state
+            return bare
+        body = flat(C[f"cryo_body_{term}_mm_yr"]).astype(np.float64)[uh]
+        return np.where((ice_c > 0) & np.isfinite(body), body, bare)
+
     cryo_unit = {
         "snow_max_mm": snow_max_u,
         "snow_months": snow_months_u.astype(np.int8),
@@ -361,9 +369,12 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         "firn_swe_mm": firn_mm_hex[uh],
         "firn_density_kg_m3": flat(C["cryo_firn_density_kg_m3"]).astype(np.float64)[uh],
         "annual_balance_mm": np.where(ice_c > 0, bal_hex[uh], bare_bal[uh]),
-        "annual_melt_mm": ch("cryo_bare_melt_potential_mm_yr")[uh],
-        "annual_snowfall_mm": ch("cryo_bare_snowfall_mm_yr")[uh],
-        "annual_sublimation_mm": ch("cryo_bare_sublimation_potential_mm_yr")[uh],
+        # one SMB (D9): on the body the actual terms of its balance, elsewhere the bare surface
+        "annual_melt_mm": body_or_bare("melt", "cryo_bare_melt_potential_mm_yr"),
+        "annual_snowfall_mm": body_or_bare("snowfall", "cryo_bare_snowfall_mm_yr"),
+        "annual_sublimation_mm": body_or_bare(
+            "sublimation", "cryo_bare_sublimation_potential_mm_yr"
+        ),
     }
     form_hex = flat(C["cryo_ice_form"]).astype(np.uint8)
     ice_id_hex = flat(C["cryo_ice_id"]).astype(np.int32)

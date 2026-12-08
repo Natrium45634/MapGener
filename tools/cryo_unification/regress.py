@@ -288,7 +288,7 @@ def main(world, npz, pkl, out_dir):
     }
     summ = {
         "world": world,
-        "layout": [p.layout.width, p.layout.height, p.layout.hex_spacing_km],
+        "layout": [p.layout.width, p.layout.height, p.layout.spacing_km],
         "hex_area_km2": area_km2,
         "status": ice["status"],
         "years": ice["years"],

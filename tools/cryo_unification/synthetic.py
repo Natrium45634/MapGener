@@ -417,16 +417,21 @@ def main(out_csv):  # noqa: C901 - one list of checks
     seed = np.where((cols == 0) & (np.abs(lat) < 50), 2000.0, 0.0)
     st = cr.initial_state(seed_thickness_m=seed)
     m0 = st.ice_kg.sum()
-    cr.run(st, 2000.0)
+    led22 = M.new_ledger(st)
+    cr.run(st, 2000.0, led22)
+    led22 = M.close_ledger(led22, st)
     crossed = float(st.ice_kg[cols == w - 1].sum())
-    dm22 = abs(st.ice_kg.sum() - m0) / m0
+    dust22 = led22.get("dust_removed_kg", 0.0)
+    # no SMB: the only booked change is the dust rule at the spreading front
+    dm22 = abs(st.ice_kg.sum() + dust22 - m0) / m0
     ok = g.validate() == [] and crossed > 0 and dm22 < 1e-12
     rec(
         "C22",
         "PASS" if ok else "FAIL",
         "planet 24x12, a 2 km band at the first column",
         "the seam is connected; nothing lost or duplicated; pole rows valid",
-        f"ice crossed to the last column {crossed:.3e} kg; relative mass change {dm22:.1e}; "
+        f"ice crossed to the last column {crossed:.3e} kg; unbooked relative mass change "
+        f"{dm22:.1e} (booked dust sink {dust22 / m0:.1e}); "
         f"geometry issues {g.validate()}",
         dm22,
     )

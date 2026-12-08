@@ -20,7 +20,7 @@ C18,PASS,"melt-out unit mean, sub-cell spread 900 m, 720 mm/yr",no body without 
 C19,PASS,facet firn vs the cell totals,firn on the body + standalone firn = facet firn,relative error 0.0e+00,0.0,
 C20,PASS,"spin-up 500 yr, save (ice float64, firn float32), restore, 500 yr more",continues the continuous run (float32 firn rounding only); stale state refused,max relative ice difference 2.1e-09; stale revision refused True,2.062600577799143e-09,
 C21,PASS,same inputs twice,identical arrays,True,,
-C22,PASS,"planet 24x12, a 2 km band at the first column",the seam is connected; nothing lost or duplicated; pole rows valid,ice crossed to the last column 2.283e+16 kg; relative mass change 2.1e-15; geometry issues [],2.0645762099671664e-15,
+C22,PASS,"planet 24x12, a 2 km band at the first column",the seam is connected; nothing lost or duplicated; pole rows valid,ice crossed to the last column 2.283e+16 kg; unbooked relative mass change 1.7e-15 (booked dust sink 1.3e-09); geometry issues [],1.6891987172458633e-15,
 C23,PASS,"T=-20C, 30 vs 600 mm/yr, sublimation 10 mm/yr",ice not from T alone,"dry 5995 kg/m2, wet 174072 kg/m2",,
 C24,PASS,T_mean -8C: flat vs +-14C seasonal cycle,more melt with warm summers,melt potential 43 vs 3366 mm/yr,,
 C25,PASS,200 m ice under 200 mm/yr accumulation,body present though firn covers it,"body 1.00, firn facies 1.00, bare ice 0.00",,

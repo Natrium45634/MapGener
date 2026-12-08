@@ -135,6 +135,11 @@ def derive(cr, st, diag=None):
             out["body_smb_mm_yr"] = np.where(
                 A_body > 0, diag["smb_body_kg_yr"] / np.maximum(A_body, 1e-30), np.nan
             )
+        for key in ("snowfall", "melt", "sublimation"):
+            if f"body_{key}_kg_yr" in diag:
+                out[f"body_{key}_mm_yr"] = np.where(
+                    A_body > 0, diag[f"body_{key}_kg_yr"] / np.maximum(A_body, 1e-30), np.nan
+                )
     # state class per cell
     sc = np.zeros(n, dtype=np.uint8)
     has = f > 0

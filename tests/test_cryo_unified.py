@@ -359,3 +359,32 @@ def test_unit_allocation_keeps_the_cell_fractions():
     assert np.bincount(uh, w * firn)[0] == pytest.approx(0.2)
     assert left == pytest.approx([0.0, 0.2])  # more ice than dry land: reported
     assert (body + firn + snow <= 1.0 + 1e-12).all()
+
+
+def test_d9_body_balance_terms_close():
+    """D9: snowfall - melt - sublimation of the body equals its published SMB."""
+    cr = _world(t_ann=-6.0, flow=False)
+    st = cr.initial_state("cold_start", seed_thickness_m=np.where(cr.land, 300.0, 0.0))
+    diag = {}
+    cr.advance(st, 5.0, None, diag)
+    v = V.derive(cr, st, diag)
+    b = v["body_fraction_cell"] > 0
+    lhs = v["body_snowfall_mm_yr"] - v["body_melt_mm_yr"] - v["body_sublimation_mm_yr"]
+    assert b.any() and (v["body_melt_mm_yr"][b] > 0).any()
+    assert np.allclose(lhs[b], v["body_smb_mm_yr"][b], rtol=1e-9, atol=1e-6)
+
+
+def test_u09_numerical_dust_is_a_booked_sink():
+    """U09: a vanishing stock clears the geometry and its mass is accounted, not lost."""
+    cr = _world(t_ann=-40.0, flow=False)
+    st = cr.initial_state("cold_start")
+    c = int(np.nonzero(cr.land)[0][0])
+    dust = 0.1 * M.ICE_DUST_M * RHO * cr.A[c]  # 0.1 micrometre over the cell
+    st.ice_kg[c] = dust
+    led = M.new_ledger(st)
+    cr.advance(st, 1e-6, led)  # a tiny step: the ablation takes almost nothing
+    led = M.close_ledger(led, st)
+    assert st.ice_kg[c] == 0.0 and led["dust_removed_kg"] > 0.99 * dust
+    assert led["relative_residual"] < 1e-12
+    v = V.derive(cr, st)
+    assert v["ice_form"][c] == 0 and v["body_fraction_cell"][c] == 0

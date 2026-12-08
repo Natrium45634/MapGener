@@ -132,6 +132,7 @@ LEDGER_KEYS = (
     "calving_lake_kg",
     "flow_moved_kg",
     "clamp_correction_kg",
+    "dust_removed_kg",
     "final_kg",
     "residual_kg",
 )
@@ -139,6 +140,10 @@ LEDGER_KEYS = (
 
 PILEUP_RATIO = 1.0
 PILEUP_M = 5
+# a cell-mean dense ice below this (1 micrometre) is numerical dust of the flux limiter
+# (seen down to 1e-310 kg): it is removed as a booked sink, so that a body, its form and
+# its thickness exist on exactly the same cells (no body fraction that underflows to 0)
+ICE_DUST_M = 1.0e-6
 
 
 class Cryosphere:
@@ -337,6 +342,7 @@ class Cryosphere:
         melt_f = np.zeros_like(firn0)
         used_cov = np.zeros_like(firn0)  # share of the covered ablation energy the firn used
         removed_cov = np.zeros_like(firn0)
+        melt_cov = np.zeros_like(firn0)
         for share, use_ice in ((u_share, False), (c_share, True)):
             e = part("e_left", use_ice)
             sl = part("sub_left", use_ice)
@@ -351,6 +357,7 @@ class Cryosphere:
             if use_ice:
                 used_cov = frac
                 removed_cov = take
+                melt_cov = d_melt * frac
         firn1 = firn0 - removed_f
         sub_f = removed_f - melt_f
         # the rest of the covered ablation potential works on the dense ice
@@ -388,6 +395,20 @@ class Cryosphere:
         smb_body = np.zeros(self.n)
         acc_body = (A_f * cov * part("surviving", True)).sum(axis=0)
         smb_body[on] = (acc_body * dt - removed_cov.sum(axis=0) - take_i) / max(dt, 1e-12)
+        # the actual terms of the body balance (kg / yr): snowfall - melt - sublimation = SMB
+        body_terms = {}
+        if ice_pot is not None:
+            w_b = A_f * cov
+            inv = 1.0 / max(dt, 1e-12)
+            for key, val in (
+                ("snowfall", (w_b * part("snowfall", True)).sum(axis=0)),
+                ("melt", (w_b * part("snow_melt", True)).sum(axis=0)
+                 + melt_cov.sum(axis=0) * inv + melt_i * inv),
+                ("sublimation", (w_b * part("snow_sublimation", True)).sum(axis=0)
+                 + (removed_cov - melt_cov).sum(axis=0) * inv + sub_i * inv),
+            ):  # fmt: skip
+                body_terms[key] = np.zeros(self.n)
+                body_terms[key][on] = val
         flow_div = np.zeros(self.n)
         calv_sea = np.zeros(self.n)
         calv_lake = np.zeros(self.n)
@@ -417,10 +438,19 @@ class Cryosphere:
                     "flow_unconverged_substeps", 0
                 ) + info.get("unconverged_substeps", 0)
                 ledger["limited_donors"] = ledger.get("limited_donors", 0) + info["limited_donors"]
+        dust = (st.ice_kg > 0) & (st.ice_kg < ICE_DUST_M * RHO_ICE * self.A)
+        if dust.any():
+            if ledger is not None:
+                ledger["dust_removed_kg"] = ledger.get("dust_removed_kg", 0.0) + float(
+                    st.ice_kg[dust].sum()
+                )
+            st.ice_kg = np.where(dust, 0.0, st.ice_kg)
         st.time_yr += dt
         if diag is not None:
             diag["smb_kg_yr"] = smb_cell
             diag["smb_body_kg_yr"] = smb_body
+            for key, val in body_terms.items():
+                diag[f"body_{key}_kg_yr"] = val
             diag["flux_div_kg_yr"] = flow_div
             diag["calving_sea_kg_yr"] = calv_sea / max(dt, 1e-12)
             diag["calving_lake_kg_yr"] = calv_lake / max(dt, 1e-12)
@@ -628,6 +658,7 @@ def close_ledger(led: dict, st: CryoState) -> dict:
         - led["calving_sea_kg"]
         - led["calving_lake_kg"]
         + led["clamp_correction_kg"]
+        - led.get("dust_removed_kg", 0.0)
     )
     led["residual_kg"] = led["final_kg"] - expect
     thr = max(
