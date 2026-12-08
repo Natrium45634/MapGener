@@ -1,0 +1,451 @@
+world,variant,from_A,to_variant,hexes,share_of_land_%
+polN1,N,tundra_polar_desert_sparse (полярная пустыня),barren_polar_rock (безрастительный полярный камень),28,0.16837
+polN1,N,desert_temperate_cold (умеренная холодная пустыня),tundra_sedge_graminoid (осоковая тундра),23,0.138304
+polN1,N,water_lake_fresh_open (пресное озеро),savanna_open_grass (открытая травяная саванна),22,0.132291
+polN1,N,barren_polar_rock (безрастительный полярный камень),tundra_polar_desert_sparse (полярная пустыня),21,0.126278
+polN1,N,tundra_sedge_graminoid (осоковая тундра),desert_temperate_cold (умеренная холодная пустыня),17,0.102225
+polN1,N,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),17,0.102225
+polN1,N,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),14,0.0841852
+polN1,N,forest_tropical_floodplain (тропический пойменный (галерейный) лес),forest_tropical_monsoon (муссонный лес),14,0.0841852
+polN1,N,forest_tundra_mosaic (лесотундра),tundra_sedge_graminoid (осоковая тундра),13,0.078172
+polN1,N,savanna_tree_grass (древесная саванна),woodland_dry_tropical (сухое тропическое редколесье (мёомбо)),13,0.078172
+polN1,N,tundra_polar_desert_sparse (полярная пустыня),tundra_sedge_graminoid (осоковая тундра),11,0.0661455
+polN1,N,tundra_shrub (кустарниковая тундра),tundra_sedge_graminoid (осоковая тундра),10,0.0601323
+polN1,N,steppe_alpine (высокогорная степь),grassland_alpine (альпийские луга),10,0.0601323
+polN1,N,woodland_boreal_sparse (северное редколесье),forest_tundra_mosaic (лесотундра),10,0.0601323
+polN1,N,grassland_dry_steppe (сухая степь),grassland_steppe (степь),10,0.0601323
+polN1,N,savanna_tree_grass (древесная саванна),savanna_open_grass (открытая травяная саванна),9,0.0541191
+polN1,N,savanna_tree_grass (древесная саванна),forest_tropical_monsoon (муссонный лес),9,0.0541191
+polN1,N,tundra_sedge_graminoid (осоковая тундра),tundra_polar_desert_sparse (полярная пустыня),8,0.0481058
+polN1,N,grassland_steppe (степь),grassland_dry_steppe (сухая степь),8,0.0481058
+polN1,N,grassland_steppe (степь),woodland_boreal_sparse (северное редколесье),8,0.0481058
+polN1,N,woodland_dry_tropical (сухое тропическое редколесье (мёомбо)),savanna_tree_grass (древесная саванна),8,0.0481058
+polN1,N,tundra_polar_desert_sparse (полярная пустыня),tundra_moss_lichen (мохово-лишайниковая тундра),7,0.0420926
+polN1,N,tundra_sedge_graminoid (осоковая тундра),barren_rock_cliff (голые скалы и осыпи),7,0.0420926
+polN1,N,meadow_subalpine (субальпийские луга),tundra_sedge_graminoid (осоковая тундра),7,0.0420926
+polN1,N,tundra_sedge_graminoid (осоковая тундра),forest_tundra_mosaic (лесотундра),7,0.0420926
+polN1,B1,tundra_polar_desert_sparse (полярная пустыня),barren_polar_rock (безрастительный полярный камень),54,0.324714
+polN1,B1,glacier_ice_sheet (материковый ледниковый щит),barren_polar_rock (безрастительный полярный камень),51,0.306675
+polN1,B1,tundra_sedge_graminoid (осоковая тундра),desert_temperate_cold (умеренная холодная пустыня),47,0.282622
+polN1,B1,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),39,0.234516
+polN1,B1,barren_polar_rock (безрастительный полярный камень),tundra_polar_desert_sparse (полярная пустыня),37,0.222489
+polN1,B1,grassland_steppe (степь),grassland_dry_steppe (сухая степь),35,0.210463
+polN1,B1,glacier_ice_sheet (материковый ледниковый щит),glacier_mountain (горный ледник),31,0.18641
+polN1,B1,woodland_boreal_sparse (северное редколесье),grassland_steppe (степь),26,0.156344
+polN1,B1,forest_tundra_mosaic (лесотундра),tundra_sedge_graminoid (осоковая тундра),25,0.150331
+polN1,B1,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),24,0.144317
+polN1,B1,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),24,0.144317
+polN1,B1,desert_temperate_cold (умеренная холодная пустыня),tundra_sedge_graminoid (осоковая тундра),23,0.138304
+polN1,B1,barren_nunatak (нунатак),barren_polar_rock (безрастительный полярный камень),23,0.138304
+polN1,B1,water_lake_fresh_open (пресное озеро),savanna_open_grass (открытая травяная саванна),22,0.132291
+polN1,B1,tundra_shrub (кустарниковая тундра),tundra_sedge_graminoid (осоковая тундра),21,0.126278
+polN1,B1,woodland_boreal_sparse (северное редколесье),forest_tundra_mosaic (лесотундра),21,0.126278
+polN1,B1,meadow_subalpine (субальпийские луга),grassland_alpine (альпийские луга),20,0.120265
+polN1,B1,tundra_sedge_graminoid (осоковая тундра),forest_tundra_mosaic (лесотундра),20,0.120265
+polN1,B1,glacier_ice_sheet (материковый ледниковый щит),barren_nunatak (нунатак),18,0.108238
+polN1,B1,steppe_alpine (высокогорная степь),grassland_alpine (альпийские луга),18,0.108238
+polN1,B1,tundra_sedge_graminoid (осоковая тундра),tundra_shrub (кустарниковая тундра),16,0.0962117
+polN1,B1,meadow_subalpine (субальпийские луга),tundra_sedge_graminoid (осоковая тундра),16,0.0962117
+polN1,B1,tundra_polar_desert_sparse (полярная пустыня),grassland_alpine (альпийские луга),15,0.0901984
+polN1,B1,tundra_polar_desert_sparse (полярная пустыня),glacier_ablation_zone (зона абляции ледника),15,0.0901984
+polN1,B1,grassland_alpine (альпийские луга),steppe_alpine (высокогорная степь),15,0.0901984
+polN1,B2,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),147,0.883626
+polN1,B2,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),81,0.486896
+polN1,B2,tundra_polar_desert_sparse (полярная пустыня),barren_polar_rock (безрастительный полярный камень),76,0.456841
+polN1,B2,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),72,0.432796
+polN1,B2,tundra_polar_desert_sparse (полярная пустыня),glacier_ice_sheet (материковый ледниковый щит),57,0.34263
+polN1,B2,tundra_sedge_graminoid (осоковая тундра),tundra_shrub (кустарниковая тундра),50,0.300553
+polN1,B2,tundra_sedge_graminoid (осоковая тундра),desert_temperate_cold (умеренная холодная пустыня),45,0.270498
+polN1,B2,glacier_ice_sheet (материковый ледниковый щит),glacier_ablation_zone (зона абляции ледника),41,0.246453
+polN1,B2,tundra_polar_desert_sparse (полярная пустыня),glacier_ablation_zone (зона абляции ледника),41,0.246453
+polN1,B2,desert_temperate_cold (умеренная холодная пустыня),tundra_sedge_graminoid (осоковая тундра),39,0.234431
+polN1,B2,barren_polar_rock (безрастительный полярный камень),glacier_ablation_zone (зона абляции ледника),39,0.234431
+polN1,B2,barren_polar_rock (безрастительный полярный камень),tundra_polar_desert_sparse (полярная пустыня),38,0.22842
+polN1,B2,grassland_alpine (альпийские луга),glacier_ablation_zone (зона абляции ледника),38,0.22842
+polN1,B2,grassland_dry_steppe (сухая степь),tundra_sedge_graminoid (осоковая тундра),35,0.210387
+polN1,B2,forest_boreal_mixed (смешанная тайга),glacier_ice_sheet (материковый ледниковый щит),35,0.210387
+polN1,B2,desert_temperate_cold (умеренная холодная пустыня),barren_polar_rock (безрастительный полярный камень),34,0.204376
+polN1,B2,barren_polar_rock (безрастительный полярный камень),barren_nunatak (нунатак),34,0.204376
+polN1,B2,forest_tundra_mosaic (лесотундра),tundra_sedge_graminoid (осоковая тундра),28,0.16831
+polN1,B2,tundra_shrub (кустарниковая тундра),tundra_sedge_graminoid (осоковая тундра),26,0.156288
+polN1,B2,woodland_boreal_sparse (северное редколесье),forest_tundra_mosaic (лесотундра),26,0.156288
+polN1,B2,tundra_polar_desert_sparse (полярная пустыня),barren_nunatak (нунатак),25,0.150277
+polN1,B2,snow_perennial_field (многолетнее снежное поле),glacier_ice_sheet (материковый ледниковый щит),25,0.150277
+polN1,B2,forest_tundra_mosaic (лесотундра),glacier_ice_sheet (материковый ледниковый щит),24,0.144265
+polN1,B2,glacier_ice_sheet (материковый ледниковый щит),water_lake_fresh_open (пресное озеро),23,0.138254
+polN1,B2,grassland_montane (горные луга),glacier_ice_sheet (материковый ледниковый щит),22,0.132243
+polN1,B,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),149,0.89581
+polN1,B,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),92,0.553117
+polN1,B,tundra_polar_desert_sparse (полярная пустыня),barren_polar_rock (безрастительный полярный камень),72,0.432874
+polN1,B,tundra_polar_desert_sparse (полярная пустыня),glacier_ice_sheet (материковый ледниковый щит),62,0.372753
+polN1,B,tundra_sedge_graminoid (осоковая тундра),tundra_shrub (кустарниковая тундра),57,0.342692
+polN1,B,tundra_sedge_graminoid (осоковая тундра),desert_temperate_cold (умеренная холодная пустыня),57,0.342692
+polN1,B,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),55,0.330668
+polN1,B,desert_temperate_cold (умеренная холодная пустыня),tundra_sedge_graminoid (осоковая тундра),45,0.270547
+polN1,B,barren_polar_rock (безрастительный полярный камень),tundra_polar_desert_sparse (полярная пустыня),44,0.264534
+polN1,B,grassland_alpine (альпийские луга),glacier_ablation_zone (зона абляции ледника),42,0.25251
+polN1,B,forest_tundra_mosaic (лесотундра),tundra_sedge_graminoid (осоковая тундра),41,0.246498
+polN1,B,tundra_polar_desert_sparse (полярная пустыня),glacier_ablation_zone (зона абляции ледника),39,0.234474
+polN1,B,glacier_ice_sheet (материковый ледниковый щит),glacier_ablation_zone (зона абляции ледника),38,0.228461
+polN1,B,grassland_dry_steppe (сухая степь),tundra_sedge_graminoid (осоковая тундра),36,0.216437
+polN1,B,desert_temperate_cold (умеренная холодная пустыня),barren_polar_rock (безрастительный полярный камень),35,0.210425
+polN1,B,barren_polar_rock (безрастительный полярный камень),glacier_ablation_zone (зона абляции ледника),35,0.210425
+polN1,B,forest_boreal_mixed (смешанная тайга),glacier_ice_sheet (материковый ледниковый щит),35,0.210425
+polN1,B,woodland_boreal_sparse (северное редколесье),forest_tundra_mosaic (лесотундра),29,0.174352
+polN1,B,grassland_steppe (степь),grassland_dry_steppe (сухая степь),28,0.16834
+polN1,B,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),28,0.16834
+polN1,B,barren_polar_rock (безрастительный полярный камень),barren_nunatak (нунатак),27,0.162328
+polN1,B,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),26,0.156316
+polN1,B,tundra_polar_desert_sparse (полярная пустыня),barren_nunatak (нунатак),24,0.144291
+polN1,B,forest_tundra_mosaic (лесотундра),glacier_ice_sheet (материковый ледниковый щит),24,0.144291
+polN1,B,steppe_alpine (высокогорная степь),grassland_alpine (альпийские луга),23,0.138279
+polN1,C,glacier_ice_sheet (материковый ледниковый щит),barren_polar_rock (безрастительный полярный камень),906,5.44471
+polN1,C,tundra_sedge_graminoid (осоковая тундра),desert_temperate_cold (умеренная холодная пустыня),476,2.86058
+polN1,C,tundra_polar_desert_sparse (полярная пустыня),barren_polar_rock (безрастительный полярный камень),347,2.08534
+polN1,C,tundra_shrub (кустарниковая тундра),desert_temperate_cold (умеренная холодная пустыня),193,1.15986
+polN1,C,forest_tropical_swamp (заболоченный тропический лес),desert_hot_gravel_reg (щебнистая пустыня (рег)),148,0.889423
+polN1,C,savanna_tree_grass (древесная саванна),savanna_open_grass (открытая травяная саванна),129,0.77524
+polN1,C,savanna_open_grass (открытая травяная саванна),barren_gypsum_alkali (гипсовые / щелочные пустоши),128,0.769231
+polN1,C,barren_nunatak (нунатак),barren_polar_rock (безрастительный полярный камень),116,0.697115
+polN1,C,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),112,0.673077
+polN1,C,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),107,0.643029
+polN1,C,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),90,0.540865
+polN1,C,grassland_dry_steppe (сухая степь),woodland_boreal_sparse (северное редколесье),89,0.534856
+polN1,C,grassland_dry_steppe (сухая степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),88,0.528846
+polN1,C,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),83,0.498798
+polN1,C,savanna_open_grass (открытая травяная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),80,0.480769
+polN1,C,grassland_steppe (степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),76,0.456731
+polN1,C,grassland_dry_steppe (сухая степь),barren_gypsum_alkali (гипсовые / щелочные пустоши),75,0.450721
+polN1,C,shrubland_mediterranean (маквис / чапараль),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),74,0.444712
+polN1,C,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),73,0.438702
+polN1,C,desert_temperate_cold (умеренная холодная пустыня),tundra_sedge_graminoid (осоковая тундра),70,0.420673
+polN1,C,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),70,0.420673
+polN1,C,forest_tropical_monsoon (муссонный лес),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),70,0.420673
+polN1,C,glacier_ice_sheet (материковый ледниковый щит),barren_nunatak (нунатак),66,0.396635
+polN1,C,grassland_dry_steppe (сухая степь),desert_hot_gravel_reg (щебнистая пустыня (рег)),66,0.396635
+polN1,C,forest_tropical_monsoon (муссонный лес),savanna_open_grass (открытая травяная саванна),65,0.390625
+polN1,D,glacier_ice_sheet (материковый ледниковый щит),barren_polar_rock (безрастительный полярный камень),737,4.42909
+polN1,D,tundra_sedge_graminoid (осоковая тундра),desert_temperate_cold (умеренная холодная пустыня),437,2.6262
+polN1,D,tundra_polar_desert_sparse (полярная пустыня),barren_polar_rock (безрастительный полярный камень),308,1.85096
+polN1,D,tundra_shrub (кустарниковая тундра),desert_temperate_cold (умеренная холодная пустыня),183,1.09976
+polN1,D,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),153,0.919471
+polN1,D,forest_tropical_swamp (заболоченный тропический лес),desert_hot_gravel_reg (щебнистая пустыня (рег)),152,0.913462
+polN1,D,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),133,0.799279
+polN1,D,savanna_tree_grass (древесная саванна),savanna_open_grass (открытая травяная саванна),125,0.751202
+polN1,D,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),120,0.721154
+polN1,D,savanna_open_grass (открытая травяная саванна),barren_gypsum_alkali (гипсовые / щелочные пустоши),119,0.715144
+polN1,D,barren_nunatak (нунатак),barren_polar_rock (безрастительный полярный камень),105,0.63101
+polN1,D,tundra_polar_desert_sparse (полярная пустыня),glacier_ice_sheet (материковый ледниковый щит),97,0.582933
+polN1,D,grassland_dry_steppe (сухая степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),90,0.540865
+polN1,D,grassland_dry_steppe (сухая степь),woodland_boreal_sparse (северное редколесье),88,0.528846
+polN1,D,tundra_sedge_graminoid (осоковая тундра),barren_polar_rock (безрастительный полярный камень),83,0.498798
+polN1,D,grassland_alpine (альпийские луга),glacier_ablation_zone (зона абляции ледника),80,0.480769
+polN1,D,savanna_open_grass (открытая травяная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),80,0.480769
+polN1,D,glacier_ice_sheet (материковый ледниковый щит),barren_nunatak (нунатак),79,0.47476
+polN1,D,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),79,0.47476
+polN1,D,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),79,0.47476
+polN1,D,grassland_steppe (степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),76,0.456731
+polN1,D,grassland_dry_steppe (сухая степь),barren_gypsum_alkali (гипсовые / щелочные пустоши),75,0.450721
+polN1,D,shrubland_mediterranean (маквис / чапараль),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),74,0.444712
+polN1,D,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),73,0.438702
+polN1,D,forest_tropical_monsoon (муссонный лес),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),71,0.426683
+calWarm,N,desert_hot_gravel_reg (щебнистая пустыня (рег)),grassland_dry_steppe (сухая степь),20,0.218317
+calWarm,N,woodland_temperate_open (умеренное редколесье),forest_steppe_mosaic (лесостепь),6,0.065495
+calWarm,N,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_steppe (степь),5,0.0545792
+calWarm,N,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_temperate_open (умеренное редколесье),4,0.0436634
+calWarm,N,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),forest_temperate_conifer (умеренный хвойный лес),4,0.0436634
+calWarm,N,forest_steppe_mosaic (лесостепь),woodland_temperate_open (умеренное редколесье),3,0.0327475
+calWarm,N,forest_temperate_conifer (умеренный хвойный лес),forest_temperate_mixed (смешанный лес),3,0.0327475
+calWarm,N,forest_temperate_mixed (смешанный лес),forest_temperate_deciduous (широколиственный листопадный лес),3,0.0327475
+calWarm,N,grassland_dry_steppe (сухая степь),shrubland_mediterranean (маквис / чапараль),3,0.0327475
+calWarm,N,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),3,0.0327475
+calWarm,N,water_lake_fresh_open (пресное озеро),oceanic_heathland (океанические верещатники),2,0.0218317
+calWarm,N,grassland_dry_steppe (сухая степь),grassland_steppe (степь),2,0.0218317
+calWarm,N,forest_temperate_mixed (смешанный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),2,0.0218317
+calWarm,N,forest_temperate_deciduous (широколиственный листопадный лес),forest_temperate_mixed (смешанный лес),2,0.0218317
+calWarm,N,shrubland_mediterranean (маквис / чапараль),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),2,0.0218317
+calWarm,N,shrubland_mediterranean (маквис / чапараль),grassland_dry_steppe (сухая степь),2,0.0218317
+calWarm,N,woodland_boreal_sparse (северное редколесье),grassland_steppe (степь),2,0.0218317
+calWarm,N,forest_steppe_mosaic (лесостепь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),1,0.0109158
+calWarm,N,water_lake_fresh_open (пресное озеро),grassland_temperate_prairie (прерия / луговая степь),1,0.0109158
+calWarm,N,woodland_temperate_open (умеренное редколесье),oceanic_heathland (океанические верещатники),1,0.0109158
+calWarm,N,woodland_temperate_open (умеренное редколесье),forest_temperate_conifer (умеренный хвойный лес),1,0.0109158
+calWarm,N,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),1,0.0109158
+calWarm,N,woodland_temperate_open (умеренное редколесье),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),1,0.0109158
+calWarm,N,forest_temperate_mixed (смешанный лес),grassland_temperate_prairie (прерия / луговая степь),1,0.0109158
+calWarm,N,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_temperate_prairie (прерия / луговая степь),1,0.0109158
+calWarm,B1,grassland_steppe (степь),grassland_dry_steppe (сухая степь),97,1.05907
+calWarm,B1,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),48,0.524075
+calWarm,B1,grassland_steppe (степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),47,0.513156
+calWarm,B1,shrubland_mediterranean (маквис / чапараль),grassland_steppe (степь),47,0.513156
+calWarm,B1,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),38,0.414892
+calWarm,B1,grassland_dry_steppe (сухая степь),grassland_steppe (степь),37,0.403974
+calWarm,B1,grassland_dry_steppe (сухая степь),shrubland_mediterranean (маквис / чапараль),33,0.360301
+calWarm,B1,desert_semi_arid_sparse (полупустыня),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),31,0.338465
+calWarm,B1,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_steppe (степь),29,0.316628
+calWarm,B1,woodland_temperate_open (умеренное редколесье),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),27,0.294792
+calWarm,B1,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),forest_temperate_mixed (смешанный лес),25,0.272956
+calWarm,B1,forest_temperate_mixed (смешанный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),24,0.262037
+calWarm,B1,grassland_montane (горные луга),grassland_steppe (степь),24,0.262037
+calWarm,B1,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),23,0.251119
+calWarm,B1,desert_hot_gravel_reg (щебнистая пустыня (рег)),grassland_dry_steppe (сухая степь),23,0.251119
+calWarm,B1,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),shrubland_mediterranean (маквис / чапараль),21,0.229283
+calWarm,B1,shrubland_mediterranean (маквис / чапараль),grassland_dry_steppe (сухая степь),20,0.218364
+calWarm,B1,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),20,0.218364
+calWarm,B1,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_temperate_prairie (прерия / луговая степь),17,0.18561
+calWarm,B1,woodland_boreal_sparse (северное редколесье),meadow_subalpine (субальпийские луга),16,0.174692
+calWarm,B1,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_temperate_open (умеренное редколесье),15,0.163773
+calWarm,B1,forest_temperate_conifer (умеренный хвойный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),13,0.141937
+calWarm,B1,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_boreal_sparse (северное редколесье),13,0.141937
+calWarm,B1,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_semi_arid_sparse (полупустыня),11,0.1201
+calWarm,B1,grassland_dry_steppe (сухая степь),desert_semi_arid_sparse (полупустыня),11,0.1201
+calWarm,B2,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),25,0.272896
+calWarm,B2,desert_hot_gravel_reg (щебнистая пустыня (рег)),grassland_dry_steppe (сухая степь),20,0.218317
+calWarm,B2,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),17,0.185569
+calWarm,B2,grassland_dry_steppe (сухая степь),grassland_steppe (степь),9,0.0982425
+calWarm,B2,desert_hot_rock_hamada (каменистая пустыня (хамада)),barren_gypsum_alkali (гипсовые / щелочные пустоши),9,0.0982425
+calWarm,B2,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_steppe (степь),8,0.0873267
+calWarm,B2,desert_high_mountain_cold (холодная высокогорная пустыня),barren_nunatak (нунатак),7,0.0764109
+calWarm,B2,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),7,0.0764109
+calWarm,B2,grassland_steppe (степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),6,0.065495
+calWarm,B2,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),6,0.065495
+calWarm,B2,grassland_steppe (степь),grassland_montane (горные луга),6,0.065495
+calWarm,B2,barren_polar_rock (безрастительный полярный камень),barren_nunatak (нунатак),6,0.065495
+calWarm,B2,desert_hot_rock_hamada (каменистая пустыня (хамада)),desert_hot_gravel_reg (щебнистая пустыня (рег)),6,0.065495
+calWarm,B2,grassland_montane (горные луга),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),5,0.0545792
+calWarm,B2,barren_nunatak (нунатак),barren_polar_rock (безрастительный полярный камень),5,0.0545792
+calWarm,B2,forest_temperate_mixed (смешанный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),4,0.0436634
+calWarm,B2,shrubland_mediterranean (маквис / чапараль),grassland_steppe (степь),4,0.0436634
+calWarm,B2,grassland_steppe (степь),grassland_dry_steppe (сухая степь),4,0.0436634
+calWarm,B2,meadow_subalpine (субальпийские луга),barren_nunatak (нунатак),4,0.0436634
+calWarm,B2,scree_alpine_sparse (растительность осыпей),barren_nunatak (нунатак),4,0.0436634
+calWarm,B2,barren_polar_rock (безрастительный полярный камень),tundra_polar_desert_sparse (полярная пустыня),4,0.0436634
+calWarm,B2,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),4,0.0436634
+calWarm,B2,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_playa_dry_lake (такыр / сухое озёрное дно),4,0.0436634
+calWarm,B2,desert_temperate_cold (умеренная холодная пустыня),desert_playa_dry_lake (такыр / сухое озёрное дно),4,0.0436634
+calWarm,B2,desert_temperate_cold (умеренная холодная пустыня),desert_high_mountain_cold (холодная высокогорная пустыня),4,0.0436634
+calWarm,B,grassland_steppe (степь),grassland_dry_steppe (сухая степь),96,1.04815
+calWarm,B,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),48,0.524075
+calWarm,B,grassland_steppe (степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),47,0.513156
+calWarm,B,shrubland_mediterranean (маквис / чапараль),grassland_steppe (степь),47,0.513156
+calWarm,B,grassland_dry_steppe (сухая степь),grassland_steppe (степь),40,0.436729
+calWarm,B,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),37,0.403974
+calWarm,B,grassland_dry_steppe (сухая степь),shrubland_mediterranean (маквис / чапараль),34,0.37122
+calWarm,B,desert_semi_arid_sparse (полупустыня),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),30,0.327547
+calWarm,B,woodland_temperate_open (умеренное редколесье),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),27,0.294792
+calWarm,B,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_steppe (степь),27,0.294792
+calWarm,B,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),27,0.294792
+calWarm,B,forest_temperate_mixed (смешанный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),26,0.283874
+calWarm,B,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),26,0.283874
+calWarm,B,grassland_montane (горные луга),grassland_steppe (степь),25,0.272956
+calWarm,B,desert_hot_gravel_reg (щебнистая пустыня (рег)),grassland_dry_steppe (сухая степь),24,0.262037
+calWarm,B,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),forest_temperate_mixed (смешанный лес),23,0.251119
+calWarm,B,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),shrubland_mediterranean (маквис / чапараль),21,0.229283
+calWarm,B,shrubland_mediterranean (маквис / чапараль),grassland_dry_steppe (сухая степь),19,0.207446
+calWarm,B,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_temperate_prairie (прерия / луговая степь),17,0.18561
+calWarm,B,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_temperate_open (умеренное редколесье),16,0.174692
+calWarm,B,woodland_boreal_sparse (северное редколесье),meadow_subalpine (субальпийские луга),16,0.174692
+calWarm,B,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),16,0.174692
+calWarm,B,forest_temperate_conifer (умеренный хвойный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),12,0.131019
+calWarm,B,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_boreal_sparse (северное редколесье),12,0.131019
+calWarm,B,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_semi_arid_sparse (полупустыня),11,0.1201
+calWarm,C,grassland_steppe (степь),grassland_dry_steppe (сухая степь),376,4.10705
+calWarm,C,grassland_dry_steppe (сухая степь),desert_hot_gravel_reg (щебнистая пустыня (рег)),184,2.00983
+calWarm,C,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),150,1.63845
+calWarm,C,forest_temperate_mixed (смешанный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),119,1.29984
+calWarm,C,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_steppe (степь),115,1.25614
+calWarm,C,grassland_dry_steppe (сухая степь),grassland_steppe (степь),108,1.17968
+calWarm,C,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),forest_temperate_mixed (смешанный лес),105,1.14691
+calWarm,C,shrubland_mediterranean (маквис / чапараль),grassland_steppe (степь),102,1.11415
+calWarm,C,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_temperate_open (умеренное редколесье),101,1.10322
+calWarm,C,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_semi_arid_sparse (полупустыня),100,1.0923
+calWarm,C,savanna_open_grass (открытая травяная саванна),savanna_tree_grass (древесная саванна),94,1.02676
+calWarm,C,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),82,0.895685
+calWarm,C,desert_semi_arid_sparse (полупустыня),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),71,0.775532
+calWarm,C,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),shrubland_mediterranean (маквис / чапараль),64,0.699072
+calWarm,C,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_tree_grass (древесная саванна),64,0.699072
+calWarm,C,grassland_dry_steppe (сухая степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),60,0.65538
+calWarm,C,woodland_temperate_open (умеренное редколесье),forest_steppe_mosaic (лесостепь),54,0.589842
+calWarm,C,shrubland_mediterranean (маквис / чапараль),grassland_dry_steppe (сухая степь),53,0.578919
+calWarm,C,woodland_temperate_open (умеренное редколесье),forest_temperate_conifer (умеренный хвойный лес),52,0.567996
+calWarm,C,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_dry_steppe (сухая степь),50,0.54615
+calWarm,C,shrubland_mediterranean (маквис / чапараль),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),49,0.535227
+calWarm,C,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),49,0.535227
+calWarm,C,grassland_steppe (степь),desert_semi_arid_sparse (полупустыня),47,0.513381
+calWarm,C,grassland_steppe (степь),desert_hot_gravel_reg (щебнистая пустыня (рег)),45,0.491535
+calWarm,C,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_steppe (степь),45,0.491535
+calWarm,D,grassland_steppe (степь),grassland_dry_steppe (сухая степь),383,4.18351
+calWarm,D,grassland_dry_steppe (сухая степь),desert_hot_gravel_reg (щебнистая пустыня (рег)),186,2.03168
+calWarm,D,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),142,1.55106
+calWarm,D,forest_temperate_mixed (смешанный лес),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),128,1.39814
+calWarm,D,grassland_dry_steppe (сухая степь),grassland_steppe (степь),112,1.22338
+calWarm,D,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),forest_temperate_mixed (смешанный лес),110,1.20153
+calWarm,D,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),grassland_steppe (степь),103,1.12507
+calWarm,D,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),woodland_temperate_open (умеренное редколесье),102,1.11415
+calWarm,D,shrubland_mediterranean (маквис / чапараль),grassland_steppe (степь),100,1.0923
+calWarm,D,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_semi_arid_sparse (полупустыня),96,1.04861
+calWarm,D,savanna_open_grass (открытая травяная саванна),savanna_tree_grass (древесная саванна),92,1.00492
+calWarm,D,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),82,0.895685
+calWarm,D,desert_semi_arid_sparse (полупустыня),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),68,0.742764
+calWarm,D,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_tree_grass (древесная саванна),68,0.742764
+calWarm,D,forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),shrubland_mediterranean (маквис / чапараль),65,0.709995
+calWarm,D,grassland_dry_steppe (сухая степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),59,0.644457
+calWarm,D,woodland_temperate_open (умеренное редколесье),forest_temperate_conifer (умеренный хвойный лес),52,0.567996
+calWarm,D,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),52,0.567996
+calWarm,D,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_dry_steppe (сухая степь),52,0.567996
+calWarm,D,shrubland_mediterranean (маквис / чапараль),grassland_dry_steppe (сухая степь),51,0.557073
+calWarm,D,shrubland_mediterranean (маквис / чапараль),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),51,0.557073
+calWarm,D,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),50,0.54615
+calWarm,D,woodland_temperate_open (умеренное редколесье),forest_steppe_mosaic (лесостепь),48,0.524304
+calWarm,D,grassland_steppe (степь),desert_hot_gravel_reg (щебнистая пустыня (рег)),48,0.524304
+calWarm,D,grassland_steppe (степь),desert_semi_arid_sparse (полупустыня),45,0.491535
+w300x200,N,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),199,1.32808
+w300x200,N,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),desert_hot_gravel_reg (щебнистая пустыня (рег)),63,0.420448
+w300x200,N,desert_hot_gravel_reg (щебнистая пустыня (рег)),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),49,0.327015
+w300x200,N,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),42,0.280299
+w300x200,N,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),39,0.260278
+w300x200,N,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),35,0.233582
+w300x200,N,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),34,0.226909
+w300x200,N,desert_hot_gravel_reg (щебнистая пустыня (рег)),savanna_open_grass (открытая травяная саванна),34,0.226909
+w300x200,N,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),barren_gypsum_alkali (гипсовые / щелочные пустоши),30,0.200214
+w300x200,N,grassland_dry_steppe (сухая степь),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),26,0.173518
+w300x200,N,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),25,0.166845
+w300x200,N,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),25,0.166845
+w300x200,N,grassland_steppe (степь),grassland_dry_steppe (сухая степь),19,0.126802
+w300x200,N,grassland_dry_steppe (сухая степь),desert_hot_gravel_reg (щебнистая пустыня (рег)),19,0.126802
+w300x200,N,meadow_subalpine (субальпийские луга),grassland_alpine (альпийские луга),18,0.120128
+w300x200,N,desert_high_mountain_cold (холодная высокогорная пустыня),tundra_polar_desert_sparse (полярная пустыня),18,0.120128
+w300x200,N,savanna_open_grass (открытая травяная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),16,0.106781
+w300x200,N,desert_semi_arid_sparse (полупустыня),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),15,0.100107
+w300x200,N,grassland_alpine (альпийские луга),desert_high_mountain_cold (холодная высокогорная пустыня),15,0.100107
+w300x200,N,meadow_subalpine (субальпийские луга),tundra_sedge_graminoid (осоковая тундра),14,0.093433
+w300x200,N,grassland_dry_steppe (сухая степь),meadow_subalpine (субальпийские луга),14,0.093433
+w300x200,N,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),14,0.093433
+w300x200,N,grassland_dry_steppe (сухая степь),grassland_steppe (степь),14,0.093433
+w300x200,N,savanna_open_grass (открытая травяная саванна),savanna_shrub_grass (кустарниковая саванна),13,0.0867592
+w300x200,N,woodland_temperate_open (умеренное редколесье),woodland_boreal_sparse (северное редколесье),12,0.0800854
+w300x200,B1,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),168,1.1239
+w300x200,B1,desert_hot_gravel_reg (щебнистая пустыня (рег)),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),92,0.615467
+w300x200,B1,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),desert_hot_gravel_reg (щебнистая пустыня (рег)),75,0.501739
+w300x200,B1,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),71,0.47498
+w300x200,B1,grassland_dry_steppe (сухая степь),grassland_steppe (степь),61,0.408081
+w300x200,B1,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),57,0.381322
+w300x200,B1,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),57,0.381322
+w300x200,B1,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),56,0.374632
+w300x200,B1,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),47,0.314423
+w300x200,B1,tundra_polar_desert_sparse (полярная пустыня),desert_high_mountain_cold (холодная высокогорная пустыня),43,0.287664
+w300x200,B1,grassland_steppe (степь),grassland_dry_steppe (сухая степь),43,0.287664
+w300x200,B1,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),barren_gypsum_alkali (гипсовые / щелочные пустоши),38,0.254215
+w300x200,B1,desert_hot_gravel_reg (щебнистая пустыня (рег)),savanna_open_grass (открытая травяная саванна),34,0.227455
+w300x200,B1,woodland_temperate_open (умеренное редколесье),grassland_montane (горные луга),32,0.214075
+w300x200,B1,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_semi_arid_sparse (полупустыня),31,0.207386
+w300x200,B1,woodland_temperate_open (умеренное редколесье),woodland_boreal_sparse (северное редколесье),31,0.207386
+w300x200,B1,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),31,0.207386
+w300x200,B1,meadow_subalpine (субальпийские луга),grassland_alpine (альпийские луга),30,0.200696
+w300x200,B1,woodland_boreal_sparse (северное редколесье),meadow_subalpine (субальпийские луга),30,0.200696
+w300x200,B1,desert_high_mountain_cold (холодная высокогорная пустыня),steppe_alpine (высокогорная степь),30,0.200696
+w300x200,B1,grassland_alpine (альпийские луга),desert_high_mountain_cold (холодная высокогорная пустыня),30,0.200696
+w300x200,B1,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),28,0.187316
+w300x200,B1,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),27,0.180626
+w300x200,B1,grassland_steppe (степь),grassland_montane (горные луга),25,0.167246
+w300x200,B1,steppe_alpine (высокогорная степь),tundra_sedge_graminoid (осоковая тундра),25,0.167246
+w300x200,B2,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),176,1.17757
+w300x200,B2,desert_hot_gravel_reg (щебнистая пустыня (рег)),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),111,0.742674
+w300x200,B2,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),96,0.642312
+w300x200,B2,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),76,0.508497
+w300x200,B2,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),desert_hot_gravel_reg (щебнистая пустыня (рег)),76,0.508497
+w300x200,B2,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),57,0.381373
+w300x200,B2,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),56,0.374682
+w300x200,B2,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),55,0.367991
+w300x200,B2,grassland_montane (горные луга),scrub_subtropical (субтропический кустарник),47,0.314465
+w300x200,B2,desert_hot_gravel_reg (щебнистая пустыня (рег)),savanna_open_grass (открытая травяная саванна),47,0.314465
+w300x200,B2,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),44,0.294393
+w300x200,B2,tundra_polar_desert_sparse (полярная пустыня),desert_high_mountain_cold (холодная высокогорная пустыня),43,0.287702
+w300x200,B2,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),43,0.287702
+w300x200,B2,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),42,0.281012
+w300x200,B2,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),42,0.281012
+w300x200,B2,woodland_temperate_open (умеренное редколесье),grassland_montane (горные луга),32,0.214104
+w300x200,B2,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),barren_gypsum_alkali (гипсовые / щелочные пустоши),32,0.214104
+w300x200,B2,grassland_montane (горные луга),barren_nunatak (нунатак),29,0.194032
+w300x200,B2,desert_high_mountain_cold (холодная высокогорная пустыня),glacier_ice_sheet (материковый ледниковый щит),29,0.194032
+w300x200,B2,steppe_alpine (высокогорная степь),tundra_sedge_graminoid (осоковая тундра),28,0.187341
+w300x200,B2,tundra_polar_desert_sparse (полярная пустыня),glacier_ice_sheet (материковый ледниковый щит),26,0.17396
+w300x200,B2,meadow_subalpine (субальпийские луга),grassland_alpine (альпийские луга),25,0.167269
+w300x200,B2,desert_high_mountain_cold (холодная высокогорная пустыня),steppe_alpine (высокогорная степь),25,0.167269
+w300x200,B2,grassland_steppe (степь),grassland_dry_steppe (сухая степь),25,0.167269
+w300x200,B2,grassland_montane (горные луга),glacier_ice_sheet (материковый ледниковый щит),25,0.167269
+w300x200,B,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),195,1.30723
+w300x200,B,desert_hot_gravel_reg (щебнистая пустыня (рег)),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),132,0.884896
+w300x200,B,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),96,0.643561
+w300x200,B,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),80,0.536301
+w300x200,B,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),76,0.509486
+w300x200,B,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),61,0.408929
+w300x200,B,grassland_dry_steppe (сухая степь),grassland_steppe (степь),60,0.402226
+w300x200,B,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),60,0.402226
+w300x200,B,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),56,0.375411
+w300x200,B,tropical_thorn_scrub (колючие кустарники (каатинга)),savanna_open_grass (открытая травяная саванна),55,0.368707
+w300x200,B,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),desert_hot_gravel_reg (щебнистая пустыня (рег)),55,0.368707
+w300x200,B,steppe_alpine (высокогорная степь),tundra_sedge_graminoid (осоковая тундра),46,0.308373
+w300x200,B,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),46,0.308373
+w300x200,B,desert_hot_gravel_reg (щебнистая пустыня (рег)),savanna_open_grass (открытая травяная саванна),45,0.301669
+w300x200,B,tundra_polar_desert_sparse (полярная пустыня),desert_high_mountain_cold (холодная высокогорная пустыня),43,0.288262
+w300x200,B,barren_polar_rock (безрастительный полярный камень),glacier_ice_sheet (материковый ледниковый щит),42,0.281558
+w300x200,B,grassland_steppe (степь),grassland_dry_steppe (сухая степь),39,0.261447
+w300x200,B,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),desert_semi_arid_sparse (полупустыня),38,0.254743
+w300x200,B,grassland_alpine (альпийские луга),desert_high_mountain_cold (холодная высокогорная пустыня),37,0.248039
+w300x200,B,desert_high_mountain_cold (холодная высокогорная пустыня),steppe_alpine (высокогорная степь),32,0.21452
+w300x200,B,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),31,0.207817
+w300x200,B,grassland_montane (горные луга),barren_nunatak (нунатак),31,0.207817
+w300x200,B,meadow_subalpine (субальпийские луга),grassland_dry_steppe (сухая степь),30,0.201113
+w300x200,B,woodland_temperate_open (умеренное редколесье),grassland_montane (горные луга),30,0.201113
+w300x200,B,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),barren_gypsum_alkali (гипсовые / щелочные пустоши),30,0.201113
+w300x200,C,desert_hot_gravel_reg (щебнистая пустыня (рег)),savanna_open_grass (открытая травяная саванна),626,4.17779
+w300x200,C,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),savanna_open_grass (открытая травяная саванна),494,3.29685
+w300x200,C,grassland_dry_steppe (сухая степь),grassland_steppe (степь),311,2.07555
+w300x200,C,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_dry_steppe (сухая степь),240,1.60171
+w300x200,C,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),209,1.39482
+w300x200,C,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),grassland_dry_steppe (сухая степь),203,1.35478
+w300x200,C,savanna_open_grass (открытая травяная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),193,1.28804
+w300x200,C,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),181,1.20796
+w300x200,C,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),143,0.954351
+w300x200,C,savanna_open_grass (открытая травяная саванна),barren_gypsum_alkali (гипсовые / щелочные пустоши),143,0.954351
+w300x200,C,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),130,0.867592
+w300x200,C,desert_high_mountain_cold (холодная высокогорная пустыня),woodland_boreal_sparse (северное редколесье),124,0.827549
+w300x200,C,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),122,0.814202
+w300x200,C,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),122,0.814202
+w300x200,C,desert_hot_gravel_reg (щебнистая пустыня (рег)),lake_unknown_salinity (озеро (солёность неизвестна)),120,0.800854
+w300x200,C,grassland_dry_steppe (сухая степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),106,0.707421
+w300x200,C,grassland_steppe (степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),97,0.647357
+w300x200,C,grassland_dry_steppe (сухая степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),97,0.647357
+w300x200,C,barren_gypsum_alkali (гипсовые / щелочные пустоши),savanna_open_grass (открытая травяная саванна),93,0.620662
+w300x200,C,savanna_tree_grass (древесная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),91,0.607314
+w300x200,C,savanna_open_grass (открытая травяная саванна),savanna_shrub_grass (кустарниковая саванна),86,0.573946
+w300x200,C,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_steppe (степь),85,0.567272
+w300x200,C,desert_semi_arid_sparse (полупустыня),grassland_dry_steppe (сухая степь),83,0.553924
+w300x200,C,scrub_subtropical (субтропический кустарник),grassland_montane (горные луга),71,0.473839
+w300x200,C,grassland_alpine (альпийские луга),woodland_boreal_sparse (северное редколесье),70,0.467165
+w300x200,D,desert_hot_gravel_reg (щебнистая пустыня (рег)),savanna_open_grass (открытая травяная саванна),608,4.05766
+w300x200,D,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),savanna_open_grass (открытая травяная саванна),457,3.04992
+w300x200,D,grassland_dry_steppe (сухая степь),grassland_steppe (степь),316,2.10892
+w300x200,D,desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),grassland_dry_steppe (сухая степь),236,1.57501
+w300x200,D,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_dry_steppe (сухая степь),231,1.54164
+w300x200,D,desert_hot_gravel_reg (щебнистая пустыня (рег)),barren_gypsum_alkali (гипсовые / щелочные пустоши),215,1.43486
+w300x200,D,savanna_open_grass (открытая травяная саванна),lake_unknown_salinity (озеро (солёность неизвестна)),208,1.38815
+w300x200,D,savanna_open_grass (открытая травяная саванна),desert_hot_gravel_reg (щебнистая пустыня (рег)),193,1.28804
+w300x200,D,savanna_open_grass (открытая травяная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),175,1.16791
+w300x200,D,barren_gypsum_alkali (гипсовые / щелочные пустоши),desert_hot_gravel_reg (щебнистая пустыня (рег)),160,1.06781
+w300x200,D,savanna_open_grass (открытая травяная саванна),barren_gypsum_alkali (гипсовые / щелочные пустоши),154,1.02776
+w300x200,D,desert_high_mountain_cold (холодная высокогорная пустыня),grassland_alpine (альпийские луга),134,0.894287
+w300x200,D,desert_high_mountain_cold (холодная высокогорная пустыня),woodland_boreal_sparse (северное редколесье),133,0.887613
+w300x200,D,grassland_steppe (степь),shrubland_mediterranean (маквис / чапараль),127,0.847571
+w300x200,D,grassland_steppe (степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),110,0.734116
+w300x200,D,grassland_dry_steppe (сухая степь),desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),108,0.720769
+w300x200,D,barren_nunatak (нунатак),glacier_ice_sheet (материковый ледниковый щит),105,0.700747
+w300x200,D,grassland_dry_steppe (сухая степь),forest_mediterranean_sclerophyll (средиземноморский жёстколистный лес),103,0.6874
+w300x200,D,savanna_open_grass (открытая травяная саванна),tropical_thorn_scrub (колючие кустарники (каатинга)),103,0.6874
+w300x200,D,desert_sparse_undifferentiated (пустыня (без уточнения субстрата)),grassland_steppe (степь),95,0.63401
+w300x200,D,savanna_tree_grass (древесная саванна),desert_hot_sand_erg (жаркая песчаная пустыня (эрг)),91,0.607314
+w300x200,D,barren_gypsum_alkali (гипсовые / щелочные пустоши),savanna_open_grass (открытая травяная саванна),89,0.593967
+w300x200,D,desert_hot_gravel_reg (щебнистая пустыня (рег)),lake_unknown_salinity (озеро (солёность неизвестна)),88,0.587293
+w300x200,D,desert_semi_arid_sparse (полупустыня),grassland_dry_steppe (сухая степь),84,0.560598
+w300x200,D,glacier_ablation_zone (зона абляции ледника),glacier_ice_sheet (материковый ледниковый щит),80,0.533903

@@ -1,0 +1,259 @@
+{
+ "variants": {
+  "A": "текущий генератор",
+  "B": "орография без создания воды + нет ice_discharge",
+  "C": "осадки из консервативной атмосферы 5.4",
+  "D": "B + C (близко к плану GWC-C)",
+  "N": "контроль: осадки x1.001 (+0.1 %)",
+  "B1": "только орография без создания воды",
+  "B2": "только без ice_discharge"
+ },
+ "runs": {
+  "polN1_A": {
+   "world": "polN1",
+   "variant": "A",
+   "patches": [],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 582.4,
+   "rss_mb": 2007
+  },
+  "polN1_N": {
+   "world": "polN1",
+   "variant": "N",
+   "patches": [
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 551.3,
+   "rss_mb": 2021
+  },
+  "polN1_B1": {
+   "world": "polN1",
+   "variant": "B1",
+   "patches": [
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 533.0,
+   "rss_mb": 2010
+  },
+  "polN1_B2": {
+   "world": "polN1",
+   "variant": "B2",
+   "patches": [
+    "season_balance: no ice_discharge"
+   ],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 479.7,
+   "rss_mb": 2067
+  },
+  "polN1_B": {
+   "world": "polN1",
+   "variant": "B",
+   "patches": [
+    "season_balance: no ice_discharge",
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 603.1,
+   "rss_mb": 1993
+  },
+  "polN1_C": {
+   "world": "polN1",
+   "variant": "C",
+   "patches": [
+    "atmosphere.precipitation_coupling = full"
+   ],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 469.1,
+   "rss_mb": 2066
+  },
+  "polN1_D": {
+   "world": "polN1",
+   "variant": "D",
+   "patches": [
+    "season_balance: no ice_discharge",
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4",
+    "atmosphere.precipitation_coupling = full"
+   ],
+   "size": "240x160",
+   "seed": "polN1",
+   "generate_s": 802.8,
+   "rss_mb": 2053
+  },
+  "calWarm_A": {
+   "world": "calWarm",
+   "variant": "A",
+   "patches": [],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 125.3,
+   "rss_mb": 2315
+  },
+  "calWarm_N": {
+   "world": "calWarm",
+   "variant": "N",
+   "patches": [
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 118.9,
+   "rss_mb": 2255
+  },
+  "calWarm_B1": {
+   "world": "calWarm",
+   "variant": "B1",
+   "patches": [
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 118.6,
+   "rss_mb": 2261
+  },
+  "calWarm_B2": {
+   "world": "calWarm",
+   "variant": "B2",
+   "patches": [
+    "season_balance: no ice_discharge"
+   ],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 119.9,
+   "rss_mb": 2239
+  },
+  "calWarm_B": {
+   "world": "calWarm",
+   "variant": "B",
+   "patches": [
+    "season_balance: no ice_discharge",
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 137.0,
+   "rss_mb": 2242
+  },
+  "calWarm_C": {
+   "world": "calWarm",
+   "variant": "C",
+   "patches": [
+    "atmosphere.precipitation_coupling = full"
+   ],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 122.2,
+   "rss_mb": 2259
+  },
+  "calWarm_D": {
+   "world": "calWarm",
+   "variant": "D",
+   "patches": [
+    "season_balance: no ice_discharge",
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4",
+    "atmosphere.precipitation_coupling = full"
+   ],
+   "size": "200x150",
+   "seed": "calWarm1",
+   "generate_s": 124.2,
+   "rss_mb": 2288
+  },
+  "w300x200_A": {
+   "world": "w300x200",
+   "variant": "A",
+   "patches": [],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 181.2,
+   "rss_mb": 1950
+  },
+  "w300x200_N": {
+   "world": "w300x200",
+   "variant": "N",
+   "patches": [
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 175.0,
+   "rss_mb": 1966
+  },
+  "w300x200_B1": {
+   "world": "w300x200",
+   "variant": "B1",
+   "patches": [
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 189.2,
+   "rss_mb": 2026
+  },
+  "w300x200_B2": {
+   "world": "w300x200",
+   "variant": "B2",
+   "patches": [
+    "season_balance: no ice_discharge"
+   ],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 184.5,
+   "rss_mb": 2024
+  },
+  "w300x200_B": {
+   "world": "w300x200",
+   "variant": "B",
+   "patches": [
+    "season_balance: no ice_discharge",
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4"
+   ],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 190.4,
+   "rss_mb": 1915
+  },
+  "w300x200_C": {
+   "world": "w300x200",
+   "variant": "C",
+   "patches": [
+    "atmosphere.precipitation_coupling = full"
+   ],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 252.8,
+   "rss_mb": 2009
+  },
+  "w300x200_D": {
+   "world": "w300x200",
+   "variant": "D",
+   "patches": [
+    "season_balance: no ice_discharge",
+    "hex_climate in hexworld.stages.landscape",
+    "hex_climate in hexworld.pipeline_v4",
+    "atmosphere.precipitation_coupling = full"
+   ],
+   "size": "300x200",
+   "seed": "gwcimpact",
+   "generate_s": 190.5,
+   "rss_mb": 2020
+  }
+ }
+}
