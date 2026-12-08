@@ -49,10 +49,11 @@ def test_code_does_not_depend_on_this_builds_defaults(monkeypatch):
 
 
 def test_frozen_dictionary_never_changes():
-    from hexworld._world_code_dict import DICT_1, DICT_2
+    from hexworld._world_code_dict import DICT_1, DICT_2, DICT_3
 
     assert hashlib.sha256(DICT_1.encode()).hexdigest()[:16] == "b551c8c58d9e401f"
     assert hashlib.sha256(DICT_2.encode()).hexdigest()[:16] == "ffd08d2cd6f0d73e"
+    assert hashlib.sha256(DICT_3.encode()).hexdigest()[:16] == "ca4a1bf6f4cc6570"
 
 
 #: made by 1.25 with dictionary 1 before dictionary 2 existed (as every code of 1.8-1.24)
@@ -62,16 +63,25 @@ OLD_DICT1_CODE = (
 )
 
 
-def test_dictionary_1_codes_still_decode_and_new_codes_use_dictionary_2():
+def test_dictionary_1_codes_still_decode_and_new_codes_use_dictionary_3():
     cfg = Config(seed="Ab12", width=300, height=200)
     back, _t = wt.parse_world_code(OLD_DICT1_CODE)
-    assert back == cfg
+    # an old code keeps the full ice spin-up of its time (the world does not change)
+    assert back == wt.full_ice_config(cfg)
     code = wt.world_code(cfg)
     assert code != OLD_DICT1_CODE and len(code) < len(OLD_DICT1_CODE)
     assert wt.parse_world_code(code)[0] == cfg
+    assert wt.parse_world_code(wt.world_code(back))[0] == back
     # a 1.24 code without the 1.25 keys reads them as off (the world does not change)
-    d1 = wt._encode(cfg, "v50", 1)
+    d1 = wt._encode(wt.full_ice_config(cfg), "v50", 1)
     assert d1 == OLD_DICT1_CODE
+
+
+def test_dictionary_2_codes_keep_the_full_ice_spinup():
+    cfg = Config(seed="Ab12", width=300, height=200)
+    old = wt._encode(wt.full_ice_config(cfg), "v50", 2)  # a 1.25-1.38 code of this world
+    assert wt.parse_world_code(old)[0].earth.ice_spinup == "full"
+    assert wt.parse_world_code(wt.world_code(cfg))[0].earth.ice_spinup == "fast"
 
 
 def test_damaged_or_foreign_codes_are_rejected():

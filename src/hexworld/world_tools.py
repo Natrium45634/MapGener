@@ -80,9 +80,10 @@ def _merge(base: dict, diff: dict) -> dict:
     return base
 
 
-#: Dictionary of new codes. Dictionary 1 (5.8.0 defaults) is kept for decoding: the 1.25
-#: settings were missing from it and cost ~50 characters in every new code.
-CODE_DICT_ID = 2
+#: Dictionary of new codes. Dictionaries 1 (5.8.0 defaults) and 2 (5.26.0) are kept for
+#: decoding: the settings added later were missing from them and cost characters in every
+#: new code (1.39: the fast ice spin-up, whose absence means the full one of older codes).
+CODE_DICT_ID = 3
 
 
 def _canonical(config: Config, through: str, dict_id: int = CODE_DICT_ID) -> bytes:
