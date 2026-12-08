@@ -253,3 +253,45 @@ def test_spinup_reports_progress_and_skips_the_ocean():
     # the mass balance is computed on land only: the ocean gets none, no ice anywhere there
     assert r.thickness_m[ocean].max() == 0.0
     assert r.ledger["relative_residual"] < 1e-9
+
+
+def test_u48_stale_revision_is_rejected(hist_project):
+    """U48: a biome stage built on another cryosphere revision fails validation."""
+    import copy
+
+    from hexworld.stages.validate import validate_biomes
+
+    assert validate_biomes(hist_project)["ok"]
+    p = copy.copy(hist_project)
+    p.biomes = copy.copy(hist_project.biomes)
+    p.biomes.summary = dict(hist_project.biomes.summary, cryo_revision_used="0000stale000")
+    v = validate_biomes(p)
+    assert not v["ok"] and any("stale cryosphere revision" in e for e in v["errors"])
+
+
+def test_u47_legacy_summary_is_marked_not_merged(hist_project):
+    """U47: a pre-unification save is shown with a warning, never summed with a new state."""
+    import copy
+
+    from hexworld.cryo import stage as CS
+    from hexworld.stages.validate import validate_biomes
+
+    p = copy.copy(hist_project)
+    p.biomes = copy.copy(hist_project.biomes)
+    p.biomes.summary = dict(hist_project.biomes.summary, cryosphere={"mass_residual_mm_max": 0})
+    v = validate_biomes(p)
+    assert any(w.startswith("legacy_inconsistent") for w in v["warnings"])
+    with pytest.raises(CS.StaleCryosphereState):
+        CS.restore(None, {}, {"years": 100.0})
+
+
+def test_u53_atlas_and_wonders_read_the_same_bodies(hist_project):
+    """U53: atlas / wonders read the biome ice_id and ice_thickness_m of the same revision:
+    the ids are the cryosphere body ids and the thickness is on the body support."""
+    b = hist_project.biomes.layers
+    e = hist_project.earth.layers
+    assert (b["ice_id"] == e["cryo_ice_id"]).all()
+    th = np.nan_to_num(b["ice_thickness_m"])
+    body = np.nan_to_num(e["cryo_body_thickness_on_body_m"])
+    assert np.allclose(th, body, rtol=1e-6, atol=1e-3)
+    assert ((b["ice_id"] >= 0) == (b["ice_form"] > 0)).all()

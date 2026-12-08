@@ -508,6 +508,14 @@ def validate_biomes(project) -> dict:
             warnings.append(f"cryosphere not converged ({cs.get('status')})")
         if cs.get("ice_without_form_units", 0):
             errors.append("ice cover without a body form (CRYO-05)")
+        # U48: every consumer must read the published revision, never a stale snapshot
+        e = getattr(project, "earth", None)
+        e_ice = e.summary.get("ice", {}) if e is not None else {}
+        if cs.get("owner") == "earth_v53" and e_ice.get("revision") != s.get("cryo_revision_used"):
+            errors.append(
+                f"stale cryosphere revision: biomes read {s.get('cryo_revision_used')}, "
+                f"the Earth stage publishes {e_ice.get('revision')}"
+            )
     fr = b.fractions
     if fr["biome"].size and int(fr["biome"].max()) >= len(BIOMES):
         errors.append("unknown biome code")
