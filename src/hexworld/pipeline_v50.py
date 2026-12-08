@@ -633,20 +633,23 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     water_u = typ != 0
     cov_u[:, water_u] = 0.0
     cov_u[ci["open_water"], water_u] = 1.0
-    # the body share that found no dry unit lies over the lake units of its hex: that lake
-    # surface is ice, not open water (CRYO-FIX-02 N04 all-cell vertical stack). The same
-    # body area, nothing added; sea units never carry grounded ice
+    # the body share that found no dry unit lies over the water units of its hex: lake units
+    # first (that lake surface is ice), then the sub-hex sea units of a land hex (the kernel
+    # cell is land: a grounded margin on a bed at or below sea level). It is the same body
+    # area, nothing added (CRYO-FIX-02 N04 all-cell vertical stack); ocean hexes carry none
     placed_body = np.bincount(uh, weights=d["w"] * dry * ice_c, minlength=n_hex)
     body_left = np.maximum(f_body - placed_body, 0.0)
-    lake_u = typ == 1
-    (ice_w, _left_w) = allocate_cover(uh, d["w"] * lake_u, d["z"], n_hex, (body_left,))
-    ice_w = np.where(lake_u, ice_w, 0.0)
-    cov_u[ci["glacier_ice"], lake_u] = ice_w[lake_u]
-    cov_u[ci["open_water"], lake_u] = 1.0 - ice_w[lake_u]
-    body_over_lake_km2 = float(
-        (np.bincount(uh, weights=d["w"] * ice_w, minlength=n_hex) * ch("cryo_cell_area_m2")).sum()
-        / 1e6
-    )
+    land_hex = ~flat(L["ocean_mask"]).astype(bool)
+    cell_km2 = ch("cryo_cell_area_m2") / 1e6
+    body_over_water_km2 = {}
+    for kind, sel in (("lake", typ == 1), ("sea", (typ == 2) & land_hex[uh])):
+        (ice_w, _left_w) = allocate_cover(uh, d["w"] * sel, d["z"], n_hex, (body_left,))
+        ice_w = np.where(sel, ice_w, 0.0)
+        cov_u[ci["glacier_ice"], sel] = ice_w[sel]
+        cov_u[ci["open_water"], sel] = 1.0 - ice_w[sel]
+        put = np.bincount(uh, weights=d["w"] * ice_w, minlength=n_hex)
+        body_left = np.maximum(body_left - put, 0.0)
+        body_over_water_km2[kind] = float((put * cell_km2).sum())
     # sea-ice potential stays an overlay of the sea (never land, never cover)
 
     # -- hex aggregation: whole-hex biome fractions (CSR) -----------------------------------------
@@ -858,7 +861,8 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         "cryosphere": cryo_summary,
         "cryo_revision_used": csum.get("revision"),
         "volcanic_new_lakes": volcanic_lakes,
-        "body_over_lake_units_km2": round(body_over_lake_km2, 1),
+        "body_over_lake_units_km2": round(body_over_water_km2["lake"], 1),
+        "body_over_land_hex_sea_units_km2": round(body_over_water_km2["sea"], 1),
         **({"cryosphere_unified": csum} if own_cryo else {}),
         "ice_bodies": bodies[:200],
         "ice_body_count": len(bodies),
