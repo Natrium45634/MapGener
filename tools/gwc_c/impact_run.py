@@ -91,6 +91,35 @@ def apply(oro: bool, noice: bool) -> list[str]:
     return done
 
 
+def slim(p):
+    """Only what impact_compare.py reads (a full project is 0.7-1.3 GB on disk)."""
+    from types import SimpleNamespace as NS
+
+    def cont(name, keys=None, summary=False):
+        c = getattr(p, name, None)
+        if c is None:
+            return None
+        lay = getattr(c, "layers", {}) or {}
+        sel = {k: v for k, v in lay.items() if keys is None or k in keys}
+        return NS(layers=sel, summary=(getattr(c, "summary", None) if summary else None))
+
+    wc = p.cache["v4_climate"]["world"]
+    return NS(
+        hydro=cont("hydro", summary=True),
+        env=cont("env"),
+        biomes=cont("biomes"),
+        earth=NS(
+            layers={k: v for k, v in p.earth.layers.items() if k.startswith("cryo_ice_mass")},
+            summary={"ice": (p.earth.summary or {}).get("ice", {})},
+        )
+        if p.earth is not None
+        else None,
+        resources=cont("resources"),
+        biosphere=cont("biosphere", {"npp_gc_m2_yr", "total_richness"}),
+        cache={"v4_climate": {"world": NS(precipitation=wc.precipitation, sea=wc.sea)}},
+    )
+
+
 def world_config(name: str) -> Config:
     if name.startswith("w") and "x" in name:
         w, h = (int(v) for v in name[1:].split("x"))
@@ -112,7 +141,7 @@ def main(world: str, variant: str, out: str):
     dt = time.perf_counter() - t0
     Path(out).mkdir(parents=True, exist_ok=True)
     with open(Path(out) / f"{world}_{variant}.pkl", "wb") as fh:
-        pickle.dump(p, fh, protocol=pickle.HIGHEST_PROTOCOL)
+        pickle.dump(slim(p), fh, protocol=pickle.HIGHEST_PROTOCOL)
     info = {
         "world": world,
         "variant": variant,
