@@ -78,7 +78,15 @@ def corrected(p) -> dict:
     st = e["cryo_state_class"].ravel()
     form = e["cryo_ice_form"].ravel()
     dry = np.nan_to_num(np.asarray(p.layer("topo_dry_fraction"), float).ravel())
+    volc = getattr(p, "volcanism", None)
+    new_lake = np.zeros(n, dtype=bool)
+    if volc is not None and "volcanic_new_lake" in volc.layers:
+        # a lava-dammed lake is water in v50 (its units are not dry): the ice there is
+        # reported as unplaced (ice over water), not as dry-land cover
+        new_lake = volc.layers["volcanic_new_lake"].ravel().astype(bool)
+        dry = np.where(new_lake, 0.0, dry)
     return {
+        "ice_over_post_volcanic_lake": int((land & (H > 0) & new_lake).sum()),
         "n": n,
         "land_hexes": int(land.sum()),
         "v53_sheet_E>10": int((land & (E > 10)).sum()),

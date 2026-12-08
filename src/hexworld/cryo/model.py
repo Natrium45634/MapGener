@@ -352,14 +352,18 @@ class Cryosphere:
             avail = firn0 * share
             take = np.minimum(avail, dem)
             frac = np.where(dem > 0, take / np.maximum(dem, 1e-30), 0.0)
+            # take = melt + sublimation exactly, neither part negative by round-off
+            d_sub_take = np.maximum(take - d_melt * frac, 0.0)
+            d_melt_take = take - d_sub_take
             removed_f += take
-            melt_f += d_melt * frac
+            melt_f += d_melt_take
             if use_ice:
                 used_cov = frac
                 removed_cov = take
-                melt_cov = d_melt * frac
+                melt_cov = d_melt_take
         firn1 = firn0 - removed_f
-        sub_f = removed_f - melt_f
+        sub_f = np.maximum(removed_f - melt_f, 0.0)
+        melt_f = removed_f - sub_f
         # the rest of the covered ablation potential works on the dense ice
         e_i = part("e_left", True)
         sl_i = part("sub_left", True)
@@ -370,8 +374,8 @@ class Cryosphere:
         ice_on = st.ice_kg[on]
         take_i = np.minimum(ice_on, dem_i)
         fr_i = np.where(dem_i > 0, take_i / np.maximum(dem_i, 1e-30), 0.0)
-        melt_i = dem_melt_i * fr_i
-        sub_i = take_i - melt_i
+        sub_i = np.maximum(take_i - dem_melt_i * fr_i, 0.0)
+        melt_i = take_i - sub_i
         ice_on = ice_on - take_i
         # firn ages; the old part becomes ice
         t_c = F.close_off_age(blend("t_mean"), 15.0)
@@ -405,7 +409,7 @@ class Cryosphere:
                 ("melt", (w_b * part("snow_melt", True)).sum(axis=0)
                  + melt_cov.sum(axis=0) * inv + melt_i * inv),
                 ("sublimation", (w_b * part("snow_sublimation", True)).sum(axis=0)
-                 + (removed_cov - melt_cov).sum(axis=0) * inv + sub_i * inv),
+                 + np.maximum(removed_cov - melt_cov, 0.0).sum(axis=0) * inv + sub_i * inv),
             ):  # fmt: skip
                 body_terms[key] = np.zeros(self.n)
                 body_terms[key][on] = val
