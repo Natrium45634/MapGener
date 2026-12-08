@@ -111,7 +111,7 @@ def test_t77_subglacial_uses_the_ice_sheet_when_present(hist_project):
     v = hist_project.volcanism
     src = v.summary.get("subglacial_ice_source")
     if hist_project.earth is not None and "land_ice_thickness_m" in hist_project.earth.layers:
-        assert src == "v53_ice_sheet"
+        assert src == "cryo_unified_body"  # the one cryosphere revision (CRYO-FIX-01)
     else:
         assert src == "proxy_glacial_potential_approximate"
 
