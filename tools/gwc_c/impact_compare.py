@@ -117,6 +117,7 @@ def scalars(p) -> dict:
         f = BIOMES[int(code)].family
         fam[f] = fam.get(f, 0) + int((dom[land] == code).sum())
     ar = np.asarray(E["aridity_p_over_pet"], float)[land]
+    ar = ar[np.isfinite(ar)]
     out = {
         "land_hexes": int(land.sum()),
         "world_ocean_P_mm_yr": _world_p(p, True),
@@ -130,9 +131,7 @@ def scalars(p) -> dict:
         "deep_infiltration_mm_yr": wb.get("deep_infiltration_mm_yr"),
         "runoff_ratio": hs.get("runoff_ratio"),
         "v45_runoff_mm_yr": _m(E["local_runoff_annual_mm"], land),
-        "v45_recharge_mm_yr": float(
-            np.asarray(E["groundwater_recharge_annual_mm"], float)[land].mean()
-        ),
+        "v45_recharge_mm_yr": _m(E["groundwater_recharge_annual_mm"], land),
         "share_hyperarid_PPET_lt_0.05": float((ar < 0.05).mean()),
         "share_arid_PPET_0.05_0.2": float(((ar >= 0.05) & (ar < 0.2)).mean()),
         "share_semiarid_PPET_0.2_0.5": float(((ar >= 0.2) & (ar < 0.5)).mean()),
@@ -159,9 +158,7 @@ def scalars(p) -> dict:
         else len(ice["bodies"]),
         "glacier_share_of_land": _m(B["glacier_fraction"], land),
         "perennial_snow_share": _m(B["perennial_snow_fraction"], land),
-        "permafrost_potential_mean": float(
-            np.asarray(E["permafrost_potential"], float)[land].mean()
-        ),
+        "permafrost_potential_mean": _m(E["permafrost_potential"], land),
         "vegetation_fraction_mean": _m(B["vegetation_fraction"], land),
         "tree_canopy_mean": _m(B["tree_canopy_fraction"], land),
         "bare_fraction_mean": _m(B["bare_fraction"], land),
@@ -277,6 +274,33 @@ def main(runs: str, out: str, worlds: list[str]):
                     "world": w,
                     "indicator": f"hexes_biome_changed_share_{v}",
                     v: float(ch.sum()) / max(int(both.sum()), 1),
+                }
+            )
+            dz = np.abs(
+                np.asarray(p.hydro.layers["elevation_m"], float)
+                - np.asarray(P["A"].hydro.layers["elevation_m"], float)
+            )
+            same_relief = both & (dz < 10.0)
+            moved = both & (dz >= 10.0)
+            summary_rows.append(
+                {
+                    "world": w,
+                    "indicator": f"land_share_relief_changed_ge_10m_{v}",
+                    v: float(moved.sum()) / max(int(both.sum()), 1),
+                }
+            )
+            summary_rows.append(
+                {
+                    "world": w,
+                    "indicator": f"biome_changed_share_where_relief_same_{v}",
+                    v: float((ch & same_relief).sum()) / max(int(same_relief.sum()), 1),
+                }
+            )
+            summary_rows.append(
+                {
+                    "world": w,
+                    "indicator": f"biome_changed_share_where_relief_moved_{v}",
+                    v: float((ch & moved).sum()) / max(int(moved.sum()), 1),
                 }
             )
             summary_rows.append(
@@ -405,7 +429,8 @@ def maps(P, w, out):
     plt.close(fig)
     rgb = np.array([b.rgb for b in BIOMES], dtype=float) / 255.0
     cm = ListedColormap(rgb)
-    fig, axs = plt.subplots(2, 2 + (len(vs) > 2), figsize=(15, 8.5), squeeze=False)
+    ncol = max(2, (len(vs) + 3) // 2)
+    fig, axs = plt.subplots(2, ncol, figsize=(5 * ncol, 8.5), squeeze=False)
     bA = np.asarray(P["A"].biomes.layers["dominant_biome"])
     axs[0, 0].imshow(
         np.where(land, bA, np.nan),
@@ -415,7 +440,7 @@ def maps(P, w, out):
         interpolation="nearest",
     )
     axs[0, 0].set_title(f"{w}: биомы A")
-    last = vs[-1]
+    last = "D" if "D" in vs else vs[-1]
     bD = np.asarray(P[last].biomes.layers["dominant_biome"])
     axs[0, 1].imshow(
         np.where(land_of(P[last]), bD, np.nan),
