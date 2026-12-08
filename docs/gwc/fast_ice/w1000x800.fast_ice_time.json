@@ -1,0 +1,57 @@
+{
+ "size": "1000x800",
+ "seed": "gwcperf",
+ "fast_generate_s": 922.0,
+ "fast_stage_s": {
+  "hydro": 154.6,
+  "env": 10.3,
+  "earth": 102.0,
+  "topo": 96.1,
+  "volcanism": 160.1,
+  "biomes": 28.7,
+  "resources": 89.4,
+  "minerals": 375.2,
+  "biosphere": 210.1,
+  "atmosphere": 4.3
+ },
+ "ice_fast": {
+  "status": "MAX_YEARS_NOT_CONVERGED",
+  "years": 5000.0,
+  "spinup_mode": "fast",
+  "body_area_km2": 6074337.6,
+  "ice_mass_kg": 4.329473802563982e+18,
+  "runtime_s": 73.92
+ },
+ "rss_after_fast_mb": 7717,
+ "complete_ice_s": 841.7,
+ "complete_reused_stages": [
+  "plates",
+  "crust",
+  "motion",
+  "raster",
+  "boundary_edges",
+  "tectonic_fields",
+  "world_tectonics",
+  "continental_blocks",
+  "macro_elevation",
+  "v2_raster",
+  "geo_history",
+  "mountain_plan",
+  "v3_raster",
+  "v46_terrain",
+  "v4_climate",
+  "v4_evolution",
+  "v4_network",
+  "v45_environment",
+  "v47_topoclimate"
+ ],
+ "ice_done": {
+  "status": "CONVERGED",
+  "years": 32500.0,
+  "spinup_mode": "full",
+  "body_area_km2": 6685601.5,
+  "ice_mass_kg": 4.970616065127383e+18,
+  "runtime_s": 352.16
+ },
+ "peak_rss_mb": 10684
+}
