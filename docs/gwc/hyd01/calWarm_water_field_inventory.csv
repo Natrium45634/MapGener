@@ -1,0 +1,217 @@
+owner,layer,dtype,shape,unit_from_name,hash,land_mean,land_max,land_nonzero_share,sea_mean,sea_max,sea_nonzero_share,nan_share
+hist,delta_elevation_m,float32,150x200,m,7568e0388282933c,2323.970126,9359.470703,1.0,-910.308989,4926.174805,1.0,0.0
+hydro,v4_delta_elevation_m,float32,150x200,m,ddfc3fbaceb80e0f,19.687912,2002.233154,1.0,3.011699,48.127419,1.0,0.0
+hydro,temperature_seasonal_c,float32,150x200,degC,f07d22743fc5e86f,5.950456,10.501864,1.0,4.705166,7.373821,1.0,0.0
+hydro,precipitation_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),161ab0608ca56a9e,555.646484,3743.454834,1.0,846.543675,1842.17688,1.0,0.0
+hydro,precipitation_djf_mm,float32,150x200,mm,e26a38bb9c27cc4b,181.261224,2064.23291,1.0,258.282501,974.27887,1.0,0.0
+hydro,precipitation_jja_mm,float32,150x200,mm,ff5aef68f9d4cfc5,178.003806,1323.79541,1.0,169.72339,841.414612,1.0,0.0
+hydro,potential_evapotranspiration_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),8819132b1cbbde46,871.706439,1865.075562,0.9969,1056.469796,1704.869263,1.0,0.0
+hydro,actual_evapotranspiration_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),46652128dfc16f4e,380.209331,1630.031494,0.9969,1056.469796,1704.869263,1.0,0.0
+hydro,humidity_index,float32,150x200,index,98e47c3ec59524a4,0.779476,5.0,1.0,0.894374,1.927323,1.0,0.0
+hydro,snow_fraction,float32,150x200,fraction 0..1,467dc72b2511d935,0.089598,0.999999,0.9979,0.0,0.0,0.0,0.0
+hydro,snow_storage_mm,float32,150x200,mm,114c81b08107838a,1.514074,327.542816,0.0436,0.0,0.0,0.0,0.0
+hydro,snowmelt_share,float32,150x200,fraction 0..1,3c3f446b77326a9f,0.090313,1.0,0.9979,0.0,0.0,0.0,0.0
+hydro,glacial_potential,float32,150x200,,64521686602fea1c,0.00563,0.974226,0.0322,0.0,0.0,0.0,0.0
+hydro,runoff_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),ae0b50deebaf12b9,167.09452,2731.564453,0.4924,0.0,0.0,0.0,0.0
+hydro,baseflow_index,float32,150x200,index,e2204efa741122c2,0.166567,0.348463,0.483,0.0,0.0,0.0,0.0
+hydro,runoff_peak_season,uint8,150x200,,2c2ba9ec1f4205e2,130.086126,255.0,0.6814,255.0,255.0,1.0,0.0
+hydro,flow_receiver,int64,150x200,,b626c2083ea7ec30,20443.492959,29898.0,1.0,12602.21191,29999.0,1.0,0.0
+hydro,flow_direction,uint8,150x200,,82de935819096725,5.757778,255.0,0.8573,255.0,255.0,1.0,0.0
+hydro,flow_accumulation_area_km2,float32,150x200,km2,ed5af44fad472311,14236.054591,611067.5,1.0,516.714496,505758.84375,0.0308,0.0
+hydro,discharge_m3_s,float32,150x200,m3/s,e73bf6d668ed1652,70.316749,5338.723633,0.5683,3.166794,5338.723633,0.0185,0.0
+hydro,external_inflow_m3_s,float32,150x200,m3/s,44be0d450009ab72,0.730631,5025.822754,0.0016,0.01667,259.221649,0.0001,0.0
+hydro,basin_id,int32,150x200,id,73642e3b89d44826,95.752756,801.0,0.9582,-1.0,-1.0,1.0,0.0
+hydro,lake_id,int32,150x200,id,560b54d530d3929b,-0.992577,7.0,0.9997,-1.0,-1.0,1.0,0.0
+hydro,lake_level_m,float32,150x200,m,d2448126d65ee98e,577.803829,2874.534668,1.0,,,,0.9994
+hydro,lake_depth_m,float32,150x200,m,24e79f288ae1ef3d,4.413614,18.0249,1.0,,,,0.9994
+hydro,lake_fraction,float32,150x200,fraction 0..1,25b0c0758a0d7e9a,0.002009,0.924587,0.004,0.0,0.0,0.0,0.0
+hydro,lake_body_id,int32,150x200,id,3ae9cefc97711506,-0.974129,16.0,0.9998,-1.0,-1.0,1.0,0.0
+hydro,drained_pit_fill_m,float32,150x200,m,6306dd9ca7d5a6eb,0.094258,191.131256,0.0028,0.0,0.0,0.0,0.0
+hydro,outflow_share,float32,150x200,fraction 0..1,bc760a063c5a3e3d,0.822723,1.0,0.8781,1.0,1.0,1.0,0.0
+hydro,no_outflow_mask,bool,150x200,bool,b6f8a8b6aa446ed8,0.12455,1.0,0.1245,0.0,0.0,0.0,0.0
+hydro,river_mask,bool,150x200,bool,e510f7b9e7070c6d,0.156206,1.0,0.1562,0.0,0.0,0.0,0.0
+hydro,river_width_m,float32,150x200,m,b3d8f79540c7bfab,12.08801,365.332855,0.1562,0.0,0.0,0.0,0.0
+hydro,river_depth_m,float32,150x200,m,4b6dc5644f3d088d,0.405747,9.291722,0.1562,0.0,0.0,0.0,0.0
+hydro,river_mouth,bool,150x200,,4e0698d5b8633db1,0.013099,1.0,0.0131,0.0,0.0,0.0,0.0
+hydro,coastal_discharge_m3_s,float32,150x200,m3/s,d782d699e384230b,5.647222,5338.723633,0.0106,0.0,0.0,0.0,0.0
+hydro,ocean_mask,bool,150x200,bool,b5e08eaf324d6830,0.0,0.0,0.0,1.0,1.0,1.0,0.0
+hydro,inland_water_mask,bool,150x200,bool,e79376ff4902cf97,0.000873,1.0,0.0009,0.0,0.0,0.0,0.0
+hydro,below_sea_level_land_mask,bool,150x200,bool,6f80bac2152eef8f,0.000873,1.0,0.0009,0.0,0.0,0.0,0.0
+hydro,above_sea_level_mask,bool,150x200,bool,69620f45322c5c2b,0.999127,1.0,0.9991,0.0,0.0,0.0,0.0
+hydro,lake_surface_level_m,float32,150x200,m,5ed03111c94dd790,72.51873,704.692139,1.0,,,,0.9997
+hydro,water_surface_level_m,float32,150x200,m,15802fdcc719ad5e,72.51873,704.692139,1.0,-27.750999,-27.750999,1.0,0.3051
+hydro,water_depth_m,float32,150x200,m,9595f9877ccce73d,0.00218,7.045,0.0009,3767.114523,8920.890625,1.0,0.0
+hydro,coast_type,uint8,150x200,,c8cdf9aea3e0a3de,1.571335,17.0,0.1041,0.0,0.0,0.0,0.0
+hydro,sea_surface_temperature_c,float32,150x200,degC,437bc06e17c3ca34,17.43425,23.99231,1.0,,,,0.9682
+hydro,lgm_ice_mask,bool,150x200,bool,9863c5cd39366a58,0.140378,1.0,0.1404,0.0,0.0,0.0,0.0
+hydro,glacial_scour_m,float32,150x200,m,7d22a2708012fcc9,0.636654,67.213058,0.0741,0.0,0.0,0.0,0.0
+hydro,lgm_ice_duration,float32,150x200,,a1d31ab49ab358dd,0.04623,1.0,0.1404,0.0,0.0,0.0,0.0
+hydro,lake_origin,uint8,150x200,,f982ed6571d0560b,0.019539,8.0,0.004,0.0,0.0,0.0,0.0
+hydro,lake_count,uint16,150x200,,e5d870ae6b9d9b76,5.007532,190.0,0.6309,0.0,0.0,0.0,0.0
+hydro,lake_area_total_km2,float32,150x200,km2,916723973168c8e0,6.502735,1315.654785,0.8031,0.0,0.0,0.0,0.0
+hydro,lake_fraction_total,float32,150x200,fraction 0..1,26b496ec3bd6b27c,0.004693,0.949492,0.8031,0.0,0.0,0.0,0.0
+hydro,largest_lake_area_km2,float32,150x200,km2,360b45309fe4d432,12.83998,6465.734863,0.5408,0.0,0.0,0.0,0.0
+hydro,dominant_lake_type,uint8,150x200,,671216c3048582b4,6.260015,10.0,0.8031,0.0,0.0,0.0,0.0
+hydro,has_permanent_lake,bool,150x200,,2ca60a273ceec7b8,0.443511,1.0,0.4435,0.0,0.0,0.0,0.0
+hydro,has_seasonal_lake,bool,150x200,,71308b818b9fb6de,0.187971,1.0,0.188,0.0,0.0,0.0,0.0
+hydro,small_lake_fraction,float32,150x200,fraction 0..1,2b68effe13a73c3a,0.002302,0.091276,0.7291,0.0,0.0,0.0,0.0
+hydro,lake_rejection_reason,uint8,150x200,,0ee56e1066f34d06,0.068333,4.0,0.0258,0.0,0.0,0.0,0.0
+hydro,lake_id_hydrology,int32,150x200,id,560b54d530d3929b,-0.992577,7.0,0.9997,-1.0,-1.0,1.0,0.0
+hydro,lake_level_m_hydrology,float32,150x200,m,d2448126d65ee98e,577.803829,2874.534668,1.0,,,,0.9994
+hydro,lake_depth_m_hydrology,float32,150x200,m,24e79f288ae1ef3d,4.413614,18.0249,1.0,,,,0.9994
+hydro,lake_fraction_hydrology,float32,150x200,fraction 0..1,25b0c0758a0d7e9a,0.002009,0.924587,0.004,0.0,0.0,0.0,0.0
+hydro,lake_body_id_hydrology,int32,150x200,id,3ae9cefc97711506,-0.974129,16.0,0.9998,-1.0,-1.0,1.0,0.0
+hydro,lake_ice_covered_fraction,float32,150x200,fraction 0..1,defde7dbb482224c,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+hydro,lake_subglacial_mask,bool,150x200,bool,e453b77f63b926d6,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+hydro,lake_ice_contact_uncertain,bool,150x200,,e453b77f63b926d6,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+env,terrain_rocky_fraction,float32,150x200,fraction 0..1,071ef3ef58f73b13,0.102328,0.983843,0.2075,,,,0.6953
+env,soil_salinity_proxy,uint8,150x200,,75dc52782cd4631a,0.073027,1.0,0.073,0.0,0.0,0.0,0.0
+env,drainage_class,uint8,150x200,,e10da95bccb0f9d7,2.177819,255.0,0.9776,255.0,255.0,1.0,0.0
+env,wetness_potential,float32,150x200,,3710cbe7a944eddd,0.212464,0.998717,1.0,,,,0.6953
+env,waterlogging_months,uint8,150x200,months,d7f2e47eb03b58d1,0.469272,9.0,0.1327,0.0,0.0,0.0,0.0
+env,coastal_marine_influence,float32,150x200,,a6a7cc4b36196aaf,0.192653,0.67032,1.0,,,,0.6953
+env,lake_shore_influence,float32,150x200,,584a50410c8de280,0.003125,0.263597,0.9616,,,,0.6953
+env,local_runoff_annual_mm,float32,150x200,mm,2eea79f4d9f17f34,211.911682,3110.71167,0.9986,,,,0.6953
+env,runoff_difference_vs_v4_mm,float32,150x200,mm,6081811bebe0828f,44.695667,768.32489,0.9987,,,,0.6953
+env,groundwater_recharge_annual_mm,float32,150x200,mm,c744f453df2c125e,215.05979,2998.861328,0.99,,,,0.6953
+env,groundwater_storage_proxy_mm,float32,150x200,mm,9813c7435f500339,196.091807,2734.91626,0.99,,,,0.6953
+env,persistent_snow_accumulation_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),7289208f2325003a,1.153015,329.054993,0.0107,,,,0.6953
+env,permanent_ice_mask,bool,150x200,bool,0706acb6a69caa0c,0.010698,1.0,0.0107,0.0,0.0,0.0,0.0
+env,permafrost_potential,float32,150x200,,0e1d073111ea46dd,0.065269,1.0,0.0882,,,,0.6953
+env,precip_seasonality_cv,float32,150x200,,9b82963a90715c97,116.220596,320.29837,1.0,,,,0.6953
+env,aridity_p_over_pet,float32,150x200,,25688199036306a8,0.550312,3.693687,1.0,,,,0.6953
+env,aet_over_pet,float32,150x200,,13d0272e05e79ddd,0.32219,1.0,0.9734,,,,0.6953
+env,snow_cover_months,uint8,150x200,months,b02f25be5f94bfed,0.141251,11.0,0.0293,0.0,0.0,0.0,0.0
+env,annual_max_swe_mm,float32,150x200,mm,bfd91dbf445c416d,2.433845,404.121643,0.0418,,,,0.6953
+terrain,oceanic_crust_age_ma,float32,150x200,,ba31a39c06acb1ce,23.452372,106.232635,0.9838,47.018888,126.132973,0.9997,0.329
+terrain,bathymetry_delta_m,float32,150x200,m,25c056f9479ce6ab,28.585734,3557.543213,0.038,-430.613231,3853.879639,0.9596,0.0
+terrain,oceanic_plateau_m,float32,150x200,m,defde7dbb482224c,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+terrain,basin_subsidence_m,float32,150x200,m,bf62b0b150edf820,78.223819,4471.659668,0.5709,3.063174,3705.595703,0.0366,0.0
+terrain,basin_fill_m,float32,150x200,m,47a9181ae5f174b6,60.561544,2700.779053,0.5709,2.643768,2390.75415,0.0366,0.0
+terrain,basin_id,int32,150x200,id,49769d01f54414a5,45.677546,225.0,1.0,1.71395,225.0,1.0,0.0
+terrain,basin_delta_m,float32,150x200,m,d021bd4eda0f0246,-16.937847,398.141113,0.5738,-0.411932,29.701906,0.0406,0.0
+terrain,bedrock_basin_delta_m,float32,150x200,m,2cc6d33f5c34c35d,-77.499391,324.354828,0.6754,-3.0557,4.252735,0.0408,0.0
+terrain,terrain_delta_m,float32,150x200,m,62d6b767a89d47ed,11.647887,3557.543213,0.5975,-431.025163,3853.879639,0.9964,0.0
+terrain,ocean_source_mask,bool,150x200,bool,060f6ee94bcb858d,0.000873,1.0,0.0009,0.945535,1.0,0.9455,0.0
+terrain,ocean_mask_pre_v4,bool,150x200,bool,4eb91fc044f8ac5a,0.00262,1.0,0.0026,0.99928,1.0,0.9993,0.0
+terrain,canyon_fan_delta_m,float64,150x200,m,ede1ac66afad4c86,0.0,0.0,0.0,-0.000254,0.0,0.0006,0.0
+topo,topo_lake_fraction,float32,150x200,fraction 0..1,adc45e4f169ff2f8,0.000828,1.0,0.0021,0.0,0.0,0.0,0.0
+topo,topo_ocean_fraction,float32,150x200,fraction 0..1,13b3d127e1ee47a0,0.013479,0.833333,0.0537,0.997664,1.0,1.0,0.0
+topo,perennial_snow_fraction,float32,150x200,fraction 0..1,b8c588cd7eb3a050,0.000111,0.333333,0.0004,0.0,0.0,0.0,0.6886
+topo,warm_season_snow_cover_frac,float32,150x200,fraction 0..1,12b3b5d64b776a3d,0.002211,1.0,0.0048,0.0,0.0,0.0,0.6886
+topo,snowline_patchy,bool,150x200,,8de459f30beb0274,0.004475,1.0,0.0045,0.0,0.0,0.0,0.0
+topo,permafrost_potential_mean,float32,150x200,,aba6de1baf9f6eb4,0.065134,1.0,0.0986,0.0,0.0,0.0,0.6886
+topo,snow_surplus_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),6748c41140aaeed2,1.113561,318.096649,0.0262,0.0,0.0,0.0,0.6886
+topo,precip_factor_max,float32,150x200,,0599a7164cecd648,1.005243,1.353707,1.0,1.001044,1.030414,1.0,0.6886
+topo,topo_local_runoff_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),967eaed1796b66fc,211.971116,3116.143311,0.9986,423.668435,1555.467529,1.0,0.6886
+biomes,moisture_index,float32,150x200,index,eefd88687dd9b53e,0.322157,1.0,0.9754,0.236272,0.478207,1.0,0.6886
+biomes,dry_season_months,float32,150x200,months,f57555b4999cf211,5.945888,12.0,0.9238,9.156258,12.0,1.0,0.6886
+biomes,ice_thickness_m,float32,150x200,m,65346a5aa64f403d,8.180691,725.100281,0.0408,0.0,0.0,0.0,0.0
+biomes,ice_form,uint8,150x200,,71723f67c5f5e4d3,0.099771,3.0,0.0408,0.0,0.0,0.0,0.0
+biomes,ice_id,int32,150x200,id,f0f6c6adb2a7a98c,-0.927737,7.0,0.9705,-1.0,-1.0,1.0,0.0
+biomes,ice_mass_balance_mm,float32,150x200,mm,bd5de2d1cc9c67a7,-33105.770216,279.565765,1.0,0.0,0.0,0.0,0.6886
+biomes,firn_swe_mm,float32,150x200,mm,0f9e7959ca225da0,212.694887,37090.765625,0.0152,0.0,0.0,0.0,0.0
+biomes,perennial_snow_fraction,float32,150x200,fraction 0..1,fdbdd0a5516af7d0,0.000964,0.775179,0.004,0.0,0.0,0.0,0.6886
+biomes,glacier_fraction,float32,150x200,fraction 0..1,5d329681d7b200a6,0.013139,1.0,0.0408,0.0,0.0,0.0,0.6886
+biomes,glacier_accumulation_fraction,float32,150x200,fraction 0..1,b326f5c915c85baf,0.008981,1.0,0.0131,0.0,0.0,0.0,0.0
+biomes,glacier_accumulation_potential_fraction,float32,150x200,fraction 0..1,1319c75b2bfdd726,0.007825,1.0,0.0096,0.0,0.0,0.0,0.0
+biomes,snow_months,float32,150x200,months,246d1ddce5a821eb,0.218936,12.0,0.0468,0.0,0.0,0.0,0.6886
+biomes,ice_initial_condition,bool,150x200,,5593e59c784544ed,0.008842,1.0,0.0088,0.0,0.0,0.0,0.0
+biomes,sea_ice_potential_months,uint8,150x200,months,c3cdfcacbca1772e,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+biomes,glacier_state,uint8,150x200,,4836b2bf54249c7b,0.072918,5.0,0.0416,0.0,0.0,0.0,0.0
+biomes,cover_snow_perennial,float32,150x200,,48ab0a02fa5678ec,0.000546,0.666667,0.0023,0.0,0.0,0.0,0.0
+biomes,cover_firn,float32,150x200,,8a578fe743abbcd7,0.000418,0.722087,0.0026,0.0,0.0,0.0,0.0
+biomes,cover_glacier_ice,float32,150x200,,53e8ff20618556a5,0.013138,1.0,0.0408,0.0,0.0,0.0,0.0
+biomes,cover_open_water,float32,150x200,,8e13d186bdb46fcc,0.014307,1.0,0.0558,0.997664,1.0,1.0,0.0
+biomes,pft_tree_trop_seasonal,float32,150x200,,717eccd9a5202cef,0.00013,0.536869,0.0009,0.0,0.0,0.0,0.6886
+biomes,marine_estuary_potential,float32,150x200,,bc1cca09281ad09c,,,,0.007918,1.0,0.0079,0.3054
+biomes,mangrove_saltmarsh_potential,float32,150x200,,30ebd21fc4769a77,0.0,0.0,0.0,0.000288,1.0,0.0003,0.0
+volcanism,volcanic_deposit_delta_m,float32,150x200,m,a058b8d945b0db29,0.074182,191.228378,0.1139,0.102019,185.215897,0.0233,0.0
+volcanism,post_volcanic_flow_receiver,int64,150x200,,e93f969ba4efaf2d,20443.520249,29898.0,1.0,12602.21191,29999.0,1.0,0.0
+volcanism,post_volcanic_lake_id,int32,150x200,id,35a751af1fe55426,-0.970636,7.0,0.9988,-1.0,-1.0,1.0,0.0
+volcanism,post_volcanic_discharge_m3_s,float32,150x200,m3/s,32cbeeb32ac89ad4,55.365517,5202.432129,0.5805,3.021578,5202.432129,0.0186,0.0
+volcanism,post_volcanic_ocean_mask,bool,150x200,bool,f4f6be410e3a0e09,0.000546,1.0,0.0005,1.0,1.0,1.0,0.0
+volcanism,volcanic_new_lake,bool,150x200,,e453b77f63b926d6,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+volcanism,volcanic_drainage_changed,bool,150x200,,bf0c11fead7ca814,0.000437,1.0,0.0004,0.0,0.0,0.0,0.0
+earth,sea_ice_concentration_monthly,float16,12x150x200,,f9bf7de26ec1af05,,,,,,,
+earth,sea_ice_thickness_monthly_m,float16,12x150x200,m,f9bf7de26ec1af05,,,,,,,
+earth,sea_surface_salinity_psu,float32,150x200,psu,0da23d06ced1ccc6,,,,34.867607,35.699715,1.0,0.3054
+earth,sea_ice_type,uint8,150x200,,c3cdfcacbca1772e,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+earth,ocean_basin_id,int32,150x200,id,ef6083e4a3a01077,-1.0,-1.0,1.0,0.0,0.0,0.0,0.0
+earth,coastal_upwelling,bool,150x200,,5a4c3ff5309a90df,0.0,0.0,0.0,0.011133,1.0,0.0111,0.0
+earth,wind_surface_u_seasonal_ms,float16,4x150x200,m/s,6dd82a7bcd6a9777,,,,,,,
+earth,wind_surface_v_seasonal_ms,float16,4x150x200,m/s,10f3b797115971a0,,,,,,,
+earth,cryo_ice_mass_kg,float64,150x200,kg,5beda2bb5db7ed4e,6968186136330.996,871972922452840.1,0.0408,0.0,0.0,0.0,0.0
+earth,cryo_firn_mass_kg,float32,150x200,kg,ff7db85257afff01,294718691559.20795,51394476244992.0,0.0152,0.0,0.0,0.0,0.0
+earth,cryo_firn_on_body_kg,float32,150x200,kg,4634f9a6e285fe8e,285755329675.66296,51394476244992.0,0.0143,0.0,0.0,0.0,0.0
+earth,cryo_standalone_firn_kg,float32,150x200,kg,6131a26d675a21e4,8963361708.852745,22012634333184.0,0.0043,0.0,0.0,0.0,0.0
+earth,cryo_firn_density_kg_m3,float32,150x200,kg/m3,37ff028e484e28f9,627.4461,697.952576,1.0,,,,0.9954
+earth,cryo_body_fraction_cell,float32,150x200,fraction 0..1,e75ce9f248f056ad,0.013138,1.0,0.0408,0.0,0.0,0.0,0.0
+earth,cryo_standalone_firn_fraction_cell,float32,150x200,fraction 0..1,70e44b326a8867b5,0.000418,0.722087,0.0026,0.0,0.0,0.0,0.0
+earth,cryo_relic_firn_fraction_cell,float32,150x200,fraction 0..1,29314d1a98af8942,7e-06,0.032771,0.0003,0.0,0.0,0.0,0.0
+earth,cryo_firn_unknown_area_kg,float32,150x200,kg,c4c4f768c7021715,414489.903286,1394488832.0,0.0005,0.0,0.0,0.0,0.0
+earth,cryo_perennial_snow_fraction_cell,float32,150x200,fraction 0..1,48ab0a02fa5678ec,0.000546,0.666667,0.0023,0.0,0.0,0.0,0.0
+earth,cryo_firn_on_glacier_fraction_cell,float32,150x200,fraction 0..1,b326f5c915c85baf,0.008981,1.0,0.0131,0.0,0.0,0.0,0.0
+earth,cryo_bare_ice_fraction_cell,float32,150x200,fraction 0..1,51091ff1330dadf0,0.004157,1.0,0.0382,0.0,0.0,0.0,0.0
+earth,cryo_dense_ice_thickness_on_body_m,float32,150x200,m,fe33d15ca6c0db12,7.801757,686.251099,0.0408,0.0,0.0,0.0,0.0
+earth,cryo_body_thickness_on_body_m,float32,150x200,m,65346a5aa64f403d,8.180691,725.100281,0.0408,0.0,0.0,0.0,0.0
+earth,cryo_ice_equivalent_thickness_on_body_m,float32,150x200,m,23f83409a92237db,8.079969,715.510742,0.0408,0.0,0.0,0.0,0.0
+earth,cryo_bed_under_body_m,float32,150x200,m,454e1ce887b8fe83,864.867256,6675.790039,1.0,0.0,0.0,0.0,0.0
+earth,cryo_ice_surface_elevation_m,float32,150x200,m,48877cacede7d76b,4123.649092,7125.227539,1.0,,,,0.9875
+earth,cryo_accumulation_potential_fraction,float32,150x200,fraction 0..1,1319c75b2bfdd726,0.007825,1.0,0.0096,0.0,0.0,0.0,0.0
+earth,cryo_cell_area_m2,float32,150x200,m2,c2f6c78a62926ed3,1385640704.0,1385640704.0,1.0,1385640704.0,1385640704.0,1.0,0.0
+earth,cryo_smb_kg_m2_yr,float32,150x200,kg/m2/yr,735bde583f87974b,-0.027711,279.565765,0.0419,0.0,0.0,0.0,0.0
+earth,cryo_flux_div_kg_m2_yr,float32,150x200,kg/m2/yr,6823d9a6318a6771,-0.0,977.380981,0.0574,0.0,0.0,0.0,0.0
+earth,cryo_calving_sea_kg_yr,float32,150x200,kg/yr,defde7dbb482224c,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+earth,cryo_bare_snowfall_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),c4ef62d03785e4a9,15.785444,603.506897,0.2654,,,,0.6946
+earth,cryo_bare_rain_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),cf7ff65b200bd346,539.86104,3743.454834,0.9852,,,,0.6946
+earth,cryo_bare_melt_potential_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),677b9bc9d674ab2e,33162.413571,72916.234375,1.0,,,,0.6946
+earth,cryo_bare_sublimation_potential_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),dbae3ba1266b8c2f,27.956406,256.936462,0.6005,,,,0.6946
+earth,cryo_bare_balance_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),75de924bc6315188,-33174.584521,315.46521,1.0,,,,0.6946
+earth,cryo_body_smb_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),166be801d947630d,-1592.577268,279.565765,1.0,,,,0.9875
+earth,cryo_body_snowfall_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),e2cce8923246a76f,157.359257,977.946472,0.9947,,,,0.9875
+earth,cryo_body_melt_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),3b2d41eb24dc128b,1708.862655,14879.754883,1.0,,,,0.9875
+earth,cryo_body_sublimation_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),dd6f296a1fab402b,41.073869,221.526901,1.0,,,,0.9875
+earth,cryo_ice_id,int32,150x200,id,f0f6c6adb2a7a98c,-0.927737,7.0,0.9705,-1.0,-1.0,1.0,0.0
+earth,cryo_ice_form,uint8,150x200,,71723f67c5f5e4d3,0.099771,3.0,0.0408,0.0,0.0,0.0,0.0
+earth,cryo_state_class,uint8,150x200,,4836b2bf54249c7b,0.072918,5.0,0.0416,0.0,0.0,0.0,0.0
+earth,cryo_firn_facet_kg,float32,9x150x200,kg,fa26248cd8bfb15f,,,,,,,
+earth,cryo_firn_facet_span_yr,float32,9x150x200,,5542f4525a10be7b,,,,,,,
+earth,land_ice_thickness_m,float32,150x200,m,15c4ab49285c2ff1,5.48403,686.251099,0.0408,0.0,0.0,0.0,0.0
+earth,ice_seed_m,float32,150x200,m,8c99ab378c007d6e,7.147706,1228.992188,0.0088,0.0,0.0,0.0,0.0
+earth,land_ice_smb_m_yr,float32,150x200,m/yr,001b41621e854cad,-3e-05,0.30487,0.0419,,,,0.6946
+earth,ice_velocity_m_yr,float32,150x200,m/yr,fa5111e46ee1ab9a,0.406568,69.641876,0.0552,0.0,0.0,0.0,0.0
+earth,cryo_handoff_accumulation_kg_yr,float32,150x200,kg/yr,f62c902d49cdc306,1629279527.714878,387376971776.0,0.0152,0.0,0.0,0.0,0.0
+earth,cryo_handoff_melt_kg_yr,float32,150x200,kg/yr,f459116baea5609b,1591307133.278389,1333493628928.0,0.0323,0.0,0.0,0.0,0.0
+earth,cryo_handoff_sublimation_kg_yr,float32,150x200,kg/yr,2ac741a6b4c3c779,56991988.524951,27837917184.0,0.0291,0.0,0.0,0.0,0.0
+earth,cryo_handoff_calving_receiver_kg_yr,float32,150x200,kg/yr,defde7dbb482224c,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+earth,cryo_dt_level,int16,150x200,,4f4b5086b4ebb638,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+earth,land_surface_with_ice_m,float32,150x200,m,201d10f93cd3a637,867.13724,6644.320801,1.0,,,,0.6946
+earth,glacial_erosion_mm_yr,float32,150x200,mm/yr (= kg/m2/yr),84d9d6279448224f,0.001092,1.575669,0.0102,0.0,0.0,0.0,0.0
+earth,shoreline_change_m_yr,float32,150x200,m/yr,1c1c606a5e829f32,-0.142032,8.521756,0.7505,,,,0.9682
+earth,longshore_transport_m3_yr,float32,150x200,m3/yr,976a0e62082e0dde,25126.84335,4192872.0,0.0347,0.0,0.0,0.0,0.0
+earth,lake_ice_months,uint8,150x200,months,d9ce279288ea03bb,0.001856,6.0,0.0003,0.0,0.0,0.0,0.0
+earth,ice_cover,uint8,150x200,,557c424011517616,0.060801,5.0,0.0122,0.0,0.0,0.0,0.0
+atmosphere,rainfall_seasonality,float32,150x200,,48a472ce14d79894,1.157891,3.201182,1.0,0.339281,3.04923,1.0,0.0
+atmosphere,wettest_3month_fraction,float32,150x200,fraction 0..1,28066947c642851a,0.668184,0.998107,1.0,0.366324,0.998012,1.0,0.0
+atmosphere,monsoon_precip_range_mm_day,float32,150x200,mm/day,6c00c84c5a52fc9d,3.914866,26.658251,1.0,1.908762,18.147058,1.0,0.0
+atmosphere,monsoon_rainfall_fraction,float32,150x200,fraction 0..1,cb2294fec4036e4c,0.552034,0.999783,1.0,0.387679,0.999798,1.0,0.0
+atmosphere,wet_season_months,uint8,150x200,months,9a35dfd207876cdc,2.577775,12.0,0.6274,4.791161,12.0,0.8659,0.0
+atmosphere,dry_season_months,uint8,150x200,months,1804da060bd0c955,7.851108,12.0,0.9544,3.061375,12.0,0.5871,0.0
+atmosphere,second_rainy_season_onset_month,uint8,150x200,,8d7cf1fc48760b9f,0.50322,12.0,0.0728,0.177696,12.0,0.0201,0.0
+atmosphere,rainy_season_count,uint8,150x200,,5b40589b0da5e8b4,0.910708,3.0,0.8375,0.421901,3.0,0.4017,0.0
+atmosphere,rain_peak_count,uint8,150x200,,38598980448a5dc2,1.171597,4.0,1.0,1.179519,5.0,1.0,0.0
+atmosphere,rain_regime,uint8,150x200,,48cbde1a6fe584d1,3.226394,6.0,0.7051,5.498057,6.0,0.9762,0.0
+atmosphere,onshore_flux_seasonality,float32,150x200,,1bd75d1c4962ed3f,0.777875,1.0,0.952,0.060469,1.0,0.1448,0.0
+atmosphere,land_sea_contrast_wet_k,float32,150x200,,cbc50a943d3bcbba,-5.762686,2.710764,1.0,-4.749333,5.809436,1.0,0.0
+atmosphere,moisture_source_distance_km,float32,150x200,,0f05f5dfe2715a17,1224.118888,5921.839844,0.9997,86.151492,3807.879883,0.1638,0.0
+atmosphere,precip_share_convective,float32,150x200,fraction 0..1,53ee59185581780b,0.131888,0.757971,0.9178,0.067428,0.785366,0.7509,0.0
+atmosphere,precip_share_orographic,float32,150x200,fraction 0..1,274c730bd5cbdf4a,0.08071,0.541643,0.8716,0.011275,0.533442,0.3684,0.0
+atmosphere,precip_share_frontal,float32,150x200,fraction 0..1,e894d585b7016c2b,0.207456,0.483948,0.9981,0.343556,0.505194,0.9948,0.0
+atmosphere,precip_share_storm,float32,150x200,fraction 0..1,defde7dbb482224c,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+atmosphere,precip_share_background,float32,150x200,fraction 0..1,ec07c87ef5e8ac80,0.579947,1.0,1.0,0.577741,1.0,1.0,0.0
+resources,soil_salinity_ec_ds_m,float32,150x200,m,2a93cdc0c7f8bd0b,0.37182,223.650192,1.0,,,,0.707
+resources,soil_weathering_degree,float32,150x200,,f87299eb9996653c,0.562704,1.0,1.0,,,,0.707
+resources,soil_water_supply_index,float32,150x200,index,c641101f14c8c435,0.376901,0.85423,0.9987,,,,0.707
+resources,suitability_crop_rice_paddy,float32,150x200,,c693fd4d37579683,0.405275,0.790569,1.0,,,,0.707
+biosphere,freshwater_richness,int32,30000,,74cc79be678e551b,2.764218,27.0,0.1494,0.0,0.0,0.0,0.0

@@ -1,0 +1,24 @@
+[
+ {
+  "project": "calWarm",
+  "land_hexes": 9161,
+  "hex_p_land_mean_mm_yr": 555.6464836907405,
+  "raster_p_bilinear_land_mean_mm_yr": 536.5743348994013,
+  "window_mass_change_rel": 0.03554428072843807,
+  "factor_p01": 0.4457207769114155,
+  "factor_p50": 1.024262604516325,
+  "factor_p99": 1.5811538040434268,
+  "share_at_clip": 0.0
+ },
+ {
+  "project": "polN1",
+  "land_hexes": 16640,
+  "hex_p_land_mean_mm_yr": 1479.8025672721067,
+  "raster_p_bilinear_land_mean_mm_yr": 1456.1728430734656,
+  "window_mass_change_rel": 0.016227279825358654,
+  "factor_p01": 0.400164050855549,
+  "factor_p50": 1.0017984516918745,
+  "factor_p99": 1.5996580361075132,
+  "share_at_clip": 0.029927884615384617
+ }
+]

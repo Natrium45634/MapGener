@@ -1,0 +1,4638 @@
+{
+ "world": "polN1",
+ "small": true,
+ "config": {
+  "width": 120,
+  "height": 80,
+  "seed": "polN1"
+ },
+ "stages": [
+  "plates",
+  "crust",
+  "motion",
+  "raster",
+  "boundary_edges",
+  "tectonic_fields",
+  "assemble",
+  "world_tectonics",
+  "continental_blocks",
+  "macro_elevation",
+  "v2_raster",
+  "sea_level_landmasses",
+  "validate",
+  "geo_history",
+  "mountain_plan",
+  "v3_raster",
+  "v3_sea",
+  "validate",
+  "v46_terrain",
+  "v4_climate",
+  "v4_evolution",
+  "v4_network",
+  "v45_months",
+  "v45_soils",
+  "v45_water",
+  "v45_wetness",
+  "v53_earth",
+  "v54_atmosphere",
+  "v47_topoclimate",
+  "v51_volcanism",
+  "v50_biomes",
+  "v52_resources",
+  "v551_minerals",
+  "v55_biosphere",
+  "done"
+ ],
+ "layers": {
+  "geo/continental_fraction": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": [
+    "validate"
+   ]
+  },
+  "geo/continental_margin_km": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": []
+  },
+  "geo/continental_block_id": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": [
+    "validate",
+    "v55_biosphere"
+   ]
+  },
+  "geo/macro_elevation_m": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": [
+    "validate",
+    "mountain_plan",
+    "validate"
+   ]
+  },
+  "geo/tectonic_relief_m": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": []
+  },
+  "geo/land_mask": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": [
+    "validate",
+    "v3_sea"
+   ]
+  },
+  "geo/landmass_id": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": [
+    "validate"
+   ]
+  },
+  "geo/shelf_mask": {
+   "writers": [
+    "sea_level_landmasses"
+   ],
+   "readers": [
+    "validate"
+   ]
+  },
+  "history/elevation_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v46_terrain"
+   ]
+  },
+  "history/delta_elevation_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate"
+   ]
+  },
+  "history/plate_id_epoch": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v46_terrain",
+    "v4_network"
+   ]
+  },
+  "history/new_crust": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "history/boundary_class": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "history/continental_fraction": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v46_terrain",
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/crust_age_ma": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_evolution",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "history/rock_type": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/rock_resistance": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v4_evolution",
+    "v4_network"
+   ]
+  },
+  "history/uplift_rate_mm_yr": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v4_evolution"
+   ]
+  },
+  "history/uplift_total_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "history/erosion_total_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/sediment_thickness_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v46_terrain"
+   ]
+  },
+  "history/mountain_system_id": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_network",
+    "v47_topoclimate",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/mountain_class": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "history/orogen_age_ma": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/last_tectonic_ma": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/volcanic_potential": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate"
+   ]
+  },
+  "history/volcano_id": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_network"
+   ]
+  },
+  "history/volcanic_age_ma": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v45_soils",
+    "v45_wetness",
+    "v50_biomes",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "history/volcano_summit_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "history/slope_m_per_km": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/local_relief_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth"
+   ]
+  },
+  "history/material_x_km": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/material_y_km": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/continentality_km": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "history/base_component_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "history/trench_relief_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "history/trench_distance_km": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/trench_side": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "history/trench_rate_mm_yr": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v51_volcanism"
+   ]
+  },
+  "history/spreading_axis_distance_km": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v51_volcanism",
+    "v55_biosphere"
+   ]
+  },
+  "history/heritage_relief_m": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/geo_province_id": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/geo_province_kind": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/heritage_structure": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/basement_age_ma": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/inherited_orogeny_age_ma": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "history/land_mask": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate",
+    "v4_network"
+   ]
+  },
+  "history/landmass_id": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": [
+    "validate"
+   ]
+  },
+  "history/shelf_mask": {
+   "writers": [
+    "v3_sea"
+   ],
+   "readers": []
+  },
+  "terrain/marine_floor_mask": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_network"
+   ]
+  },
+  "terrain/oceanic_crust_age_ma": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/basement_depth_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/bathymetry_delta_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/marine_sediment_thickness_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/abyssal_fabric_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/ridge_piece_id": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "terrain/fracture_zone_mask": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/fracture_zone_offset_ma": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/trench_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/forearc_lowering_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/trench_axis_mask": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v50_biomes"
+   ]
+  },
+  "terrain/outer_rise_mask": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/margin_type": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/crust_edge_distance_km": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/oceanic_plateau_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/seamount_type": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/spreading_half_rate_mm_yr": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v51_volcanism"
+   ]
+  },
+  "terrain/marine_local_relief_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/slope_width_km": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/arc_platform_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/seamount_field_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/volcanic_group_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/volcanic_group_id": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/shelf_highs_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "terrain/rise_width_km": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/surface_elevation_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_evolution",
+    "v4_network"
+   ]
+  },
+  "terrain/bedrock_elevation_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "terrain/sediment_thickness_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain",
+    "v4_evolution"
+   ]
+  },
+  "terrain/basin_subsidence_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "terrain/basin_fill_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/basin_id": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v4_network",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "terrain/basin_delta_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "terrain/bedrock_basin_delta_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/foreland_deflection_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/terrain_delta_m": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/ocean_source_mask": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": []
+  },
+  "terrain/ocean_mask_pre_v4": {
+   "writers": [
+    "v46_terrain"
+   ],
+   "readers": [
+    "v46_terrain"
+   ]
+  },
+  "hydro/elevation_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_months",
+    "v53_earth",
+    "v47_topoclimate",
+    "v51_volcanism",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/post_erosion_elevation_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/pre_erosion_elevation_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/v4_delta_elevation_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/latitude_deg": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_months",
+    "v53_earth",
+    "v54_atmosphere",
+    "v47_topoclimate",
+    "v51_volcanism",
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/temperature_mean_c": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_months",
+    "v45_soils",
+    "v53_earth",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/temperature_seasonal_c": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/temperature_djf_c": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/temperature_jja_c": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/wind_u_ms": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_months",
+    "v53_earth",
+    "v47_topoclimate",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/wind_v_ms": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_months",
+    "v53_earth",
+    "v47_topoclimate",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/precipitation_mm_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/precipitation_djf_mm": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/precipitation_jja_mm": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/potential_evapotranspiration_mm_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/actual_evapotranspiration_mm_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/humidity_index": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_soils"
+   ]
+  },
+  "hydro/snow_fraction": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/snow_storage_mm": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/snowmelt_share": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/glacial_potential": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_soils",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/infiltration_loss_mm_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/runoff_mm_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_water",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/baseflow_index": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/runoff_peak_season": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/flow_receiver": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_wetness",
+    "v51_volcanism",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/flow_direction": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/flow_accumulation_area_km2": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_wetness"
+   ]
+  },
+  "hydro/discharge_m3_s": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils",
+    "v45_wetness",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/external_inflow_m3_s": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v51_volcanism"
+   ]
+  },
+  "hydro/basin_id": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/lake_id": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_months",
+    "v45_wetness",
+    "v53_earth",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/lake_level_m": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_wetness",
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_depth_m": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/lake_fraction": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_body_id": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth"
+   ]
+  },
+  "hydro/valley_floor_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/ridge_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/valley_fraction": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/drained_pit_fill_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/valley_pond_fill_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/endorheic_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils",
+    "v45_wetness",
+    "v53_earth",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/playa_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/channel_loss_m3_s": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/outflow_share": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/no_outflow_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "hydro/river_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils",
+    "v45_wetness",
+    "v51_volcanism",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/river_width_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "hydro/river_depth_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/strahler_order": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/river_mouth": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/coastal_discharge_m3_s": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/sediment_delivery_m3_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth"
+   ]
+  },
+  "hydro/erosion_rate_m_ma": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v52_resources"
+   ]
+  },
+  "hydro/v4_erosion_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/v4_deposition_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils"
+   ]
+  },
+  "hydro/sediment_thickness_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "hydro/sediment_flux_m3_yr": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/slope_m_per_km": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_soils",
+    "v53_earth",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "hydro/land_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v45_months",
+    "v45_wetness",
+    "v54_atmosphere",
+    "v50_biomes",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/landmass_id": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/shelf_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "hydro/ocean_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth",
+    "v54_atmosphere",
+    "v47_topoclimate",
+    "v51_volcanism",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/inland_water_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v47_topoclimate",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/dry_land_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/below_sea_level_land_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/above_sea_level_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/lake_surface_level_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v47_topoclimate"
+   ]
+  },
+  "hydro/water_surface_level_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "hydro/water_depth_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network",
+    "v53_earth",
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/coast_type": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_months",
+    "v53_earth",
+    "v50_biomes",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/wave_exposure": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v53_earth",
+    "v50_biomes",
+    "v52_resources"
+   ]
+  },
+  "hydro/tidal_range_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "hydro/shelf_width_km": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/sea_surface_temperature_c": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/lgm_ice_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v45_soils",
+    "v45_wetness",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "hydro/glacial_scour_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/lgm_ice_duration": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_origin": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/lake_count": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/lake_area_total_km2": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/lake_fraction_total": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/largest_lake_area_km2": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/dominant_lake_type": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/has_permanent_lake": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/has_seasonal_lake": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/small_lake_fraction": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/lake_rejection_reason": {
+   "writers": [
+    "v4_network",
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "terrain/submarine_canyon_mask": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/canyon_depth_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "terrain/canyon_incision_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "terrain/submarine_fan_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v4_network"
+   ]
+  },
+  "terrain/canyon_fan_delta_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "terrain/spill_level_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": [
+    "v47_topoclimate"
+   ]
+  },
+  "terrain/prominence_m": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "terrain/dissection_index": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "terrain/marine_province": {
+   "writers": [
+    "v4_network"
+   ],
+   "readers": []
+  },
+  "hydro/lake_id_hydrology": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v45_months",
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_level_m_hydrology": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v53_earth"
+   ]
+  },
+  "env/soil_present": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v50_biomes",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "env/parent_material_class": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v53_earth",
+    "v50_biomes",
+    "v52_resources"
+   ]
+  },
+  "env/sand_frac": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v53_earth",
+    "v52_resources"
+   ]
+  },
+  "env/silt_frac": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v53_earth"
+   ]
+  },
+  "env/clay_frac": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v52_resources"
+   ]
+  },
+  "env/coarse_fragment_frac": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v52_resources"
+   ]
+  },
+  "env/soil_depth_m": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v53_earth",
+    "v47_topoclimate",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "env/soil_organic_potential": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "env/field_capacity_vol": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v52_resources"
+   ]
+  },
+  "env/wilting_point_vol": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v52_resources"
+   ]
+  },
+  "env/porosity_vol": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v52_resources"
+   ]
+  },
+  "env/awc_mm": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v45_wetness",
+    "v47_topoclimate",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "env/ks_mm_h": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v47_topoclimate"
+   ]
+  },
+  "env/infiltration_capacity_mm_day": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v47_topoclimate"
+   ]
+  },
+  "env/terrain_rocky_fraction": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "env/soil_salinity_proxy": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "env/drainage_class": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "env/twi": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/twi_anomaly": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/hand_m": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/wetness_potential": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "env/floodplain_potential": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v52_resources"
+   ]
+  },
+  "env/waterlogging_months": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "env/slope_deg": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/aspect_deg": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/coastal_marine_influence": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v53_earth",
+    "v47_topoclimate",
+    "v50_biomes",
+    "v52_resources"
+   ]
+  },
+  "env/lake_shore_influence": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/solar_radiation_toa_mj_day": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/day_length_range_h": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/local_runoff_annual_mm": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/runoff_difference_vs_v4_mm": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/groundwater_recharge_annual_mm": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "env/groundwater_storage_proxy_mm": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/persistent_snow_accumulation_mm_yr": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/permanent_ice_mask": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/environment_feature_flags": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/quality_flags": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/gdd5_proxy_c_day": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "env/freezing_degree_days": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/thawing_degree_days": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/frost_number": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/permafrost_potential": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/warmest_month_c": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/coldest_month_c": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/annual_temperature_range_c": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/cold_month_count": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/dry_month_count": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/growing_month_count": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/precip_seasonality_cv": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/aridity_p_over_pet": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v53_earth",
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals",
+    "v55_biosphere"
+   ]
+  },
+  "env/aet_over_pet": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "env/snow_cover_months": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "env/annual_max_swe_mm": {
+   "writers": [
+    "v45_wetness"
+   ],
+   "readers": []
+  },
+  "hydro/lake_depth_m_hydrology": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_fraction_hydrology": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_body_id_hydrology": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_ice_covered_fraction": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "hydro/lake_subglacial_mask": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "hydro/lake_ice_contact_uncertain": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/sst_monthly_c": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth",
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "earth/sea_ice_concentration_monthly": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth",
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "earth/sea_ice_thickness_monthly_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "earth/current_u_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "earth/current_v_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "earth/upwelling_m_day": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "earth/sea_surface_salinity_psu": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "earth/sea_ice_type": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/ocean_basin_id": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "earth/coastal_upwelling": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "earth/winds_aloft_u_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/winds_aloft_v_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/winds_aloft_height_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/winds_aloft_below_ground": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/jet_intensity_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/wind_surface_u_seasonal_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/wind_surface_v_seasonal_ms": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_ice_mass_kg": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_firn_mass_kg": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_firn_on_body_kg": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_standalone_firn_kg": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_firn_density_kg_m3": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_body_fraction_cell": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_standalone_firn_fraction_cell": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_relic_firn_fraction_cell": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_firn_unknown_area_kg": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_perennial_snow_fraction_cell": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_firn_on_glacier_fraction_cell": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_bare_ice_fraction_cell": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_dense_ice_thickness_on_body_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_body_thickness_on_body_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_ice_equivalent_thickness_on_body_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_bed_under_body_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_ice_surface_elevation_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_accumulation_potential_fraction": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_cell_area_m2": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v551_minerals"
+   ]
+  },
+  "earth/cryo_smb_kg_m2_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_flux_div_kg_m2_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_calving_sea_kg_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_bare_snowfall_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_bare_rain_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_bare_melt_potential_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_bare_sublimation_potential_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_bare_balance_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_body_smb_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_body_snowfall_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_body_melt_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_body_sublimation_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_ice_id": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_ice_form": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_state_class": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/cryo_firn_facet_kg": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_firn_facet_span_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/land_ice_thickness_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/ice_seed_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/land_ice_smb_m_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/ice_velocity_m_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_handoff_accumulation_kg_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_handoff_melt_kg_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_handoff_sublimation_kg_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_handoff_calving_receiver_kg_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/cryo_dt_level": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/shelf_thickness_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/grounding_line": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/bedrock_deflection_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/land_surface_with_ice_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/glacial_erosion_mm_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/sand_thickness_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/sand_accumulation_m": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/sand_flux_kg_m_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/dune_type": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "earth/loess_mm_kyr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/shoreline_change_m_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/longshore_transport_m3_yr": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/lake_ice_months": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": [
+    "v53_earth"
+   ]
+  },
+  "earth/realm": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/ice_cover": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "earth/et0_annual_mm": {
+   "writers": [
+    "v53_earth"
+   ],
+   "readers": []
+  },
+  "atmosphere/rainfall_seasonality": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/wettest_3month_fraction": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/monsoon_precip_range_mm_day": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/monsoon_rainfall_fraction": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/wet_season_months": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/dry_season_months": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/monsoon_onset_month": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/monsoon_withdrawal_month": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/second_rainy_season_onset_month": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/rainy_season_count": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/rain_peak_count": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/monsoon_suitability": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/rain_regime": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/wind_reversal_score": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/onshore_flux_seasonality": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/land_sea_contrast_wet_k": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/itcz_overlap_months": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/moisture_source_distance_km": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/precip_share_convective": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/precip_share_orographic": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/precip_share_frontal": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/precip_share_storm": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/precip_share_background": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/tc_genesis_index": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/tc_potential_intensity_ms": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/tc_passage_per_yr": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/tc_max_wind_ms": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/etc_activity": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/front_frequency_index": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/ar_day_frequency": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "atmosphere/tc_surge_potential_index": {
+   "writers": [
+    "v54_atmosphere"
+   ],
+   "readers": []
+  },
+  "topo/topo_dry_fraction": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v47_topoclimate"
+   ]
+  },
+  "topo/topo_lake_fraction": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "topo/topo_ocean_fraction": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "topo/topo_unit_count": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/hyps_z_mean_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "topo/hyps_z_std_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/hyps_q05_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "topo/hyps_q25_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/hyps_q50_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "topo/hyps_q75_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/hyps_q95_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "topo/hyps_relief_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/dominant_thermal_belt": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/thermal_transition_fraction": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/thermal_margin_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/thermal_tree_score_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/site_tree_score_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/gsl_days_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/gst_c_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/gdd5_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/treeline_proxy_m": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/treeline_state": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/perennial_snow_fraction": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "topo/warm_season_snow_cover_frac": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/snowline_patchy": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/permafrost_potential_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/snow_surplus_mm_yr": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/cap_potential_max": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/cap_temperature_jan_c": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/svf_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/wind_exposure_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/cloud_potential_max": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/fog_potential_mean": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/precip_factor_max": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/topo_local_runoff_mm_yr": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_nival": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_subnival": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_upper_alpine": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_lower_alpine": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_upper_montane": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_lower_montane": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/belt_share_frost_free": {
+   "writers": [
+    "v47_topoclimate"
+   ],
+   "readers": []
+  },
+  "topo/trench_rate_mm_yr": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "env/trench_rate_mm_yr": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "hydro/trench_rate_mm_yr": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "terrain/trench_rate_mm_yr": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "topo/crust_type": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "env/crust_type": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "hydro/crust_type": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "terrain/crust_type": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "history/crust_type": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "topo/spreading_axis_distance_km": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "env/spreading_axis_distance_km": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "hydro/spreading_axis_distance_km": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "terrain/spreading_axis_distance_km": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "topo/elevation_m": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "env/elevation_m": {
+   "writers": [],
+   "readers": [
+    "v51_volcanism",
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "volcanism/volcano_count": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcano_status": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/lava_fraction": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "volcanism/lava_volume_m3": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/lava_youngest_years_bp": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "volcanism/tephra_load_kg_m2": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "volcanism/tephra_thickness_m": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v52_resources"
+   ]
+  },
+  "volcanism/pdc_hazard_fraction": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "volcanism/pdc_deposit_fraction": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes"
+   ]
+  },
+  "volcanism/lahar_fraction": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v51_volcanism"
+   ]
+  },
+  "volcanism/volcanic_hazard_index": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_barren_fraction": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v51_volcanism",
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "volcanism/volcanic_ash_stress": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v52_resources"
+   ]
+  },
+  "volcanism/degassing_stress_fraction": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "volcanism/co2_pooling_flag": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/mud_volcano_flag": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/geothermal_heat_mw": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "volcanism/hydrothermal_kind": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v50_biomes",
+    "v55_biosphere"
+   ]
+  },
+  "volcanism/vegetation_recovery_years": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_deposit_delta_m": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_new_land_km2": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_dam_flag": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/post_volcanic_elevation_m": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_dz_m": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/post_volcanic_flow_receiver": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/post_volcanic_lake_id": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/post_volcanic_discharge_m3_s": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/post_volcanic_ocean_mask": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_new_lake": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "volcanism/volcanic_drainage_changed": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "volcanism/volcanic_new_land": {
+   "writers": [
+    "v51_volcanism"
+   ],
+   "readers": []
+  },
+  "atmosphere/weather_canopy_damage_fraction": {
+   "writers": [],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "atmosphere/weather_water_stress_change": {
+   "writers": [],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "biome/dominant_biome": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "biome/dominant_land_biome": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/biome_family": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/realm": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/climate_zone_koppen": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/vegetation_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v52_resources"
+   ]
+  },
+  "biome/tree_canopy_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v52_resources"
+   ]
+  },
+  "biome/lai_proxy": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/productivity_index": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/bare_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/aridity_index": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/aridity_valid": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/moisture_index": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/dry_season_months": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/growing_months": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/main_limiting_factor": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/limiting_flags": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/habitat_modifiers": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/ice_thickness_m": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v50_biomes"
+   ]
+  },
+  "biome/ice_form": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/ice_id": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/ice_mass_balance_mm": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/firn_swe_mm": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/perennial_snow_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/glacier_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "biome/glacier_accumulation_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/glacier_accumulation_potential_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/snow_months": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/ice_initial_condition": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/sea_ice_potential_months": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/glacier_state": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/cover_vegetation": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/cover_bare_soil": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/cover_rock": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/cover_sand": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/cover_salt": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/cover_snow_perennial": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/cover_firn": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/cover_glacier_ice": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/cover_open_water": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v52_resources"
+   ]
+  },
+  "biome/pft_tree_trop_evergreen": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_trop_seasonal": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_trop_dry": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_temp_decid": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_temp_evergreen": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_temp_conifer": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_boreal_evergreen": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_boreal_decid": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_montane_cloud": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_flood_tolerant": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_tree_mangrove": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_shrub_mesic": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_shrub_xeric": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_shrub_sclerophyll": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_shrub_dwarf_cold": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_grass_c3": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_grass_c4": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_sedge_rush": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_forb_alpine": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_moss_lichen": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_succulent_xerophyte": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/pft_halophyte": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/marine_kd_per_m": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/marine_euphotic_depth_m": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/marine_bottom_light_fraction": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/marine_nutrient_supply_proxy": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/marine_productivity_potential": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/marine_pelagic_zone": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/marine_benthic_zone": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/marine_coral_reef_potential": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "biome/marine_estuary_potential": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/mangrove_saltmarsh_potential": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/marine_ecoregion_id": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/actual_biomass_kg_c_m2": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/potential_biomass_kg_c_m2": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/stand_age_yr": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/burn_fraction_last_decade": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/carbon_emitted_kg_c_m2_yr": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/fuel_load_kg_c_m2": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/succession_stage": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/fire_return_interval_yr": {
+   "writers": [
+    "v50_biomes"
+   ],
+   "readers": []
+  },
+  "biome/elevation_m": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "biome/sediment_thickness_m": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "topo/sediment_thickness_m": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "env/sediment_thickness_m": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "biome/slope_m_per_km": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "topo/slope_m_per_km": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "env/slope_m_per_km": {
+   "writers": [],
+   "readers": [
+    "v52_resources",
+    "v551_minerals"
+   ]
+  },
+  "resource/soil_age_yr": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_layer_bottom_m": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_bulk_density_kg_m3": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_soc_layers_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_ph_layers": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_soc_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "resource/soil_organic_N_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_ammonium_N_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_nitrate_N_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_N_net_mineralisation_kg_m2_yr": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "resource/soil_P_primary_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_P_labile_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "resource/soil_P_sorbed_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_P_organic_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_P_occluded_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_K_mineral_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_K_exchange_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_K_solution_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_cec_cmolc_kg": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_base_saturation_frac": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_ph": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": [
+    "v52_resources",
+    "v55_biosphere"
+   ]
+  },
+  "resource/soil_ph_control": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_acid_equivalent_molc_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_buffer_capacity_molc_m2_per_ph": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_carbonate_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_salt_mass_kg_m2": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_salinity_ec_ds_m": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": [
+    "v55_biosphere"
+   ]
+  },
+  "resource/soil_esp_pct": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_oxic_fraction": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_weathering_degree": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_erosion_risk": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_nutrient_supply_index": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_water_supply_index": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_rooting_index": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_fertility_potential": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/soil_limiting_factor": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/geo_lithology_inferred": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/prospectivity_by_family": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/resource_in_situ_t_by_family": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/deposit_count": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/shallowest_body_depth_m": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/surface_occurrence_mask": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/overburden_m": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/resource_accessibility_proxy": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/construction_material_class": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/construction_material_quality": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_native_generic": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_forest": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_grassland": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_crop_wheat": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_crop_rice_paddy": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_crop_maize": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  },
+  "resource/suitability_crop_cassava": {
+   "writers": [
+    "v52_resources"
+   ],
+   "readers": []
+  }
+ },
+ "conflicts": {
+  "multiple_writers": [
+   {
+    "layer": "hydro/dominant_lake_type",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/has_permanent_lake",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/has_seasonal_lake",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_area_total_km2",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_body_id",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_count",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_depth_m",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_fraction",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_fraction_total",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_id",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_level_m",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_rejection_reason",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/largest_lake_area_km2",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/small_lake_fraction",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ]
+   }
+  ],
+  "read_before_write": [
+   {
+    "layer": "atmosphere/weather_canopy_damage_fraction",
+    "readers": [
+     "v50_biomes"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "atmosphere/weather_water_stress_change",
+    "readers": [
+     "v50_biomes"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "biome/elevation_m",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "biome/sediment_thickness_m",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "biome/slope_m_per_km",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "env/crust_type",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "env/elevation_m",
+    "readers": [
+     "v51_volcanism",
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "env/sediment_thickness_m",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "env/slope_m_per_km",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "env/spreading_axis_distance_km",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "env/trench_rate_mm_yr",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "history/crust_type",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "hydro/crust_type",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "hydro/lake_id_hydrology",
+    "readers": [
+     "v45_months",
+     "v53_earth"
+    ],
+    "writers": [
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/lake_level_m_hydrology",
+    "readers": [
+     "v45_wetness",
+     "v53_earth"
+    ],
+    "writers": [
+     "v53_earth"
+    ]
+   },
+   {
+    "layer": "hydro/spreading_axis_distance_km",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "hydro/trench_rate_mm_yr",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "terrain/crust_type",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "terrain/spreading_axis_distance_km",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "terrain/trench_rate_mm_yr",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "topo/crust_type",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "topo/elevation_m",
+    "readers": [
+     "v51_volcanism",
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "topo/sediment_thickness_m",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "topo/slope_m_per_km",
+    "readers": [
+     "v52_resources",
+     "v551_minerals"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "topo/spreading_axis_distance_km",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   },
+   {
+    "layer": "topo/trench_rate_mm_yr",
+    "readers": [
+     "v51_volcanism"
+    ],
+    "writers": []
+   }
+  ],
+  "stale_reads": [
+   {
+    "layer": "hydro/lake_body_id",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ],
+    "read_before_last_write": [
+     "v4_network"
+    ]
+   },
+   {
+    "layer": "hydro/lake_id",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ],
+    "read_before_last_write": [
+     "v4_network",
+     "v45_months",
+     "v45_wetness"
+    ]
+   },
+   {
+    "layer": "hydro/lake_level_m",
+    "writers": [
+     "v4_network",
+     "v53_earth"
+    ],
+    "read_before_last_write": [
+     "v4_network",
+     "v45_wetness"
+    ]
+   }
+  ]
+ },
+ "note": "only accesses through container .layers dicts are traced"
+}

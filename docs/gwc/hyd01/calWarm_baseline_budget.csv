@@ -1,0 +1,16 @@
+quantity,value,unit,source
+land precipitation,7053.295611,km3/yr,hydro.precipitation_mm_yr
+land actual evapotranspiration,4826.321927,km3/yr,hydro.actual_evapotranspiration_mm_yr
+land runoff,2121.073525,km3/yr,hydro.runoff_mm_yr
+closure P - AET - R (steady state),105.90016,km3/yr,residual
+river outflow to the coast,1632.607284,km3/yr,hydro.coastal_discharge_m3_s
+"closure runoff - coastal outflow (= closed basins, lakes, losses)",488.466241,km3/yr,residual
+groundwater recharge,2724.275762,km3/yr,env.groundwater_recharge_annual_mm
+lake volume (cell lake fraction x depth),79.09161,km3,hydro.lake_depth_m*lake_fraction
+ice_mass stock,63835.553195,Gt,earth.cryo_ice_mass_kg
+firn_on_body stock,2617.804575,Gt,earth.cryo_firn_on_body_kg
+standalone_firn stock,82.113357,Gt,earth.cryo_standalone_firn_kg
+ice handoff melt,14.577965,Gt/yr,earth.cryo_handoff_melt_kg_yr
+ice handoff sublimation,0.522104,Gt/yr,earth.cryo_handoff_sublimation_kg_yr
+ice handoff calving_receiver,0.0,Gt/yr,earth.cryo_handoff_calving_receiver_kg_yr
+ice handoff accumulation,14.92583,Gt/yr,earth.cryo_handoff_accumulation_kg_yr
