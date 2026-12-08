@@ -426,12 +426,19 @@ class Cryosphere:
             diag["calving_lake_kg_yr"] = calv_lake / max(dt, 1e-12)
         return st
 
+    def _surface(self, h):
+        """Ice (or bed / water) surface of the cells for cell-mean dense ice ``h`` (m)."""
+        fe = np.clip(self.body_fraction(h), T.F_FLOOR, 1.0)
+        s = self.bed_under_body(h) + np.where(h > 0, h / fe, 0.0)
+        return np.where(self.land, s, self.f.water_surface_m)
+
     def transport(self, h, dt, depth: int = 0):
         """Flow of the dense ice over ``dt`` years with adaptive sub-steps.
 
         Shallow-ice flow spreads ice; within one step no cell gets much thicker than the
         thickest ice around it. A step whose lagged (Picard) coefficients piled ice up
-        beyond ``PILEUP_RATIO * max + PILEUP_M`` of the neighbourhood - the artefact of a
+        beyond ``PILEUP_RATIO * max + PILEUP_M`` of the neighbourhood and raised its surface
+        above every old surface around it - the artefact of a
         too long linearised step (on polN1 one 250-yr step stacked 37 km of ice into one
         cell) - is rejected. Otherwise the step is split in two halves (at most ``max_flow_splits``
         times); the fluxes of the halves are summed, the ledger stays exact either way."""
@@ -442,7 +449,17 @@ class Cryosphere:
         top = h.copy()  # thickest old ice of the cell and its neighbours
         np.maximum.at(top, g.i, h[g.j])
         np.maximum.at(top, g.j, h[g.i])
-        ok = bool(np.all(h_new <= PILEUP_RATIO * top + PILEUP_M))
+        thin = h_new <= PILEUP_RATIO * top + PILEUP_M
+        ok = bool(np.all(thin))
+        if not ok:
+            # a cell filling a bed depression legitimately grows thicker than its neighbours;
+            # it is a pile-up only when its ice surface also rises above every old surface of
+            # the neighbourhood (surface maximum principle of the diffusion of s)
+            s_old, s_new = self._surface(h), self._surface(h_new)
+            s_top = s_old.copy()
+            np.maximum.at(s_top, g.i, s_old[g.j])
+            np.maximum.at(s_top, g.j, s_old[g.i])
+            ok = bool(np.all(thin | (s_new <= s_top + PILEUP_M)))
         if ok or depth >= self.p.max_flow_splits:
             info["substeps"] = 1
             info["unconverged_substeps"] = 0 if ok else 1
