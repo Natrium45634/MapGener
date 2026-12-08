@@ -20,6 +20,7 @@ Sections (each bounded in model years, see ``YEARS``):
                closure (no unbooked removal) (R15).
 * ``starts``   cold_start vs analytic_steady_seed spin-ups to 4000 yr (R14).
 * ``restart``  200 yr continuous vs 100 + 100 yr through a pickled state (R34).
+* ``replay``   spin-up from the frozen inputs with the production parameters = published (R01).
 """
 
 from __future__ import annotations
@@ -58,6 +59,7 @@ BASIN_MIN_SHARE = 0.01
 
 def load(path):
     d = pickle.load(open(path, "rb"))
+    d["params_production"] = d["params"]
     d["params"] = replace(d["params"], picard=30, max_flow_splits=12)
     return d
 
@@ -362,8 +364,39 @@ def sec_restart(world, d, out):
     return {"restart.csv": rows}
 
 
+# -- replay ----------------------------------------------------------------------------------
+def sec_replay(world, d, out):
+    """R01: the spin-up from the frozen inputs with the production parameters reproduces the
+    published state (revision, status, years, ice bitwise, firn within float32)."""
+    cr = M.Cryosphere(d["geom"], d["forcing"], d["params_production"], nbr=d["nbr"])
+    t = time.perf_counter()
+    st0 = cr.initial_state()
+    res = cr.spinup(st0)
+    pub, summ = d["published"], d.get("summary") or {}
+    firn_rel = float(np.abs(res.state.firn_kg.astype(np.float32) - pub.firn_kg).max()
+                     / max(float(pub.firn_kg.max()), 1.0))  # fmt: skip
+    row = dict(world=world, input_hash=d.get("input_hash"), revision=cr.revision,
+               published_revision=summ.get("revision"),
+               revision_match=cr.revision == summ.get("revision"), status=res.status,
+               published_status=summ.get("status"), years=res.state.time_yr,
+               published_years=summ.get("years"),
+               ice_bitwise=bool(np.array_equal(res.state.ice_kg, pub.ice_kg)),
+               ice_max_rel=float(np.abs(res.state.ice_kg - pub.ice_kg).max()
+                                 / max(float(pub.ice_kg.max()), 1.0)),
+               firn_max_rel_float32=firn_rel, phases=json.dumps(res.phases),
+               ledger_relative_residual=res.ledger["relative_residual"],
+               runtime_s=round(time.perf_counter() - t, 1))  # fmt: skip
+    row["replay_pass"] = bool(
+        row["revision_match"] and row["ice_bitwise"] and firn_rel <= 1e-6
+        and row["status"] == row["published_status"]
+    )  # fmt: skip
+    print(world, "replay", row["replay_pass"], row["runtime_s"], flush=True)
+    return {"replay.csv": [row]}
+
+
 SECTIONS = {"refine": sec_refine, "handoff": sec_handoff, "boundary": sec_boundary,
-            "retreat": sec_retreat, "starts": sec_starts, "restart": sec_restart}  # fmt: skip
+            "retreat": sec_retreat, "starts": sec_starts, "restart": sec_restart,
+            "replay": sec_replay}  # fmt: skip
 
 
 def main(section, out, pairs):

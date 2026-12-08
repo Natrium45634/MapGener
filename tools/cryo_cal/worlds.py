@@ -1,7 +1,8 @@
 """CRYO-CAL-02 T2: the independent classic worlds (configs fixed before the runs).
 
 Usage: python tools/cryo_cal/worlds.py NAME OUT_DIR
-NAME: polN1 (the regression world of CRYO-FIX-01), calCold, calWet, calWarm, polN1_noearth.
+NAME: polN1 (the regression world of CRYO-FIX-01), calCold, calWet, calWarm, holdout
+(CRYO-FIX-02 R35), polN1_noearth.
 Writes OUT_DIR/NAME.pkl and NAME.run.json (config, runtime, peak RSS). Production code only.
 """
 
@@ -46,6 +47,15 @@ WORLDS = {
         height=150,
         latitude_layout="custom",
         latitude_center_deg=38.0,
+    ),
+    # CRYO-FIX-02 R35 holdout: fixed after all CRYO-FIX-02 code changes, never used while
+    # developing them (measured once, nothing tuned on it)
+    "holdout": dict(
+        seed="holdout1",
+        width=200,
+        height=150,
+        latitude_layout="custom",
+        latitude_center_deg=66.0,
     ),
 }
 
