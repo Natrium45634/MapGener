@@ -1,0 +1,10 @@
+case,base_s,new_s,identical,arrays,scalars,digest_base,digest_new
+world calWarm,200.6,134.5,True,1794,528361,534eea5902f76875,534eea5902f76875
+world polN1,821.1,615.5,True,1798,1057785,84aefb88abae98fc,84aefb88abae98fc
+world w500x300,731.5,460.8,True,1930,1923523,553b7d84bb813bf3,553b7d84bb813bf3
+world w1000x800,,1091.9,n/a (no base fingerprint),2566,,,0defd9ea08b63921
+cryo frozen polN1 500 yr,10.0,8.9,True,,,,
+cryo frozen w500x300 500 yr,23.3,9.3,True,,,,
+cryo frozen w1000 (old) 500 yr,20.8,1.9,True,,,,
+cryo frozen g1000 1000 yr,124.1,26.8,True,,,,
+cryo spin-up g1000 to convergence (32500 yr),1365.0,396.1,True,,,,

@@ -1,0 +1,20 @@
+{
+ "rule": "every optimisation in this release must leave all arrays and scalars of the world bitwise identical",
+ "worlds": {
+  "world calWarm": true,
+  "world polN1": true,
+  "world w500x300": true,
+  "world w1000x800": "n/a (no base fingerprint)",
+  "cryo frozen polN1 500 yr": true,
+  "cryo frozen w500x300 500 yr": true,
+  "cryo frozen w1000 (old) 500 yr": true,
+  "cryo frozen g1000 1000 yr": true,
+  "cryo spin-up g1000 to convergence (32500 yr)": true
+ },
+ "tests": "tests/test_cryo_perf_equivalence.py (5) + cryo suites (97)",
+ "rejected_for_quality": [],
+ "not_compared": [
+  "world w1000x800"
+ ],
+ "pass": true
+}
