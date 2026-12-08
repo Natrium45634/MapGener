@@ -173,7 +173,8 @@ def sec_equil():
         r.update(row_metrics(cr, res.state))
         r["relative_residual"] = res.ledger["relative_residual"]
         r["calving_sea_share_of_snowfall"] = res.ledger["calving_sea_kg"] / max(
-            res.ledger["snowfall_kg"], 1.0)
+            res.ledger["snowfall_kg"], 1.0
+        )
         if ref is None:
             ref = res.state
         else:
@@ -238,9 +239,22 @@ def sec_transient():
     pub = SN.published
     t = time.perf_counter()
     st_b, led_b, tr_b = B.run_span(SN.cr, pub, 2000.0, record_every=100.0)
-    rows.append(dict(base_row("tr_baseline", "none", "", SN.params.step_years, 2000.0,
-                              "fixed forcing from published", "TRANSIENT_VALID",
-                              time.perf_counter() - t, ""), **row_metrics(SN.cr, st_b)))  # fmt: skip
+    rows.append(
+        dict(
+            base_row(
+                "tr_baseline",
+                "none",
+                "",
+                SN.params.step_years,
+                2000.0,
+                "fixed forcing from published",
+                "TRANSIENT_VALID",
+                time.perf_counter() - t,
+                "",
+            ),
+            **row_metrics(SN.cr, st_b),
+        )
+    )
     for x in tr_b:
         traj.append(dict(run_id="tr_baseline", **x))
     base = {round(x["year"] - pub.time_yr): x for x in tr_b}
@@ -286,13 +300,15 @@ def sec_transient():
     for dT in (1.0, 2.0):
         crw = SN.kernel(forcing=SN.forcing_variant(dT=dT))
         mono[f"e_left_decrease_cells_dT{dT:g}"] = int(
-            (crw.bare["e_left"] < b0["e_left"] - 1e-9).any(axis=0).sum())
+            (crw.bare["e_left"] < b0["e_left"] - 1e-9).any(axis=0).sum()
+        )
         mono[f"melt_decrease_cells_dT{dT:g}"] = int(
             ((crw.bare["snow_melt"] + crw.bare["e_left"])
              < (b0["snow_melt"] + b0["e_left"]) - 1e-9).any(axis=0).sum())  # fmt: skip
     crp = SN.kernel(forcing=SN.forcing_variant(p_scale=1.5))
     mono["snowfall_decrease_cells_P1.5"] = int(
-        (crp.bare["snowfall"] < b0["snowfall"] - 1e-9).any(axis=0).sum())
+        (crp.bare["snowfall"] < b0["snowfall"] - 1e-9).any(axis=0).sum()
+    )
     mono["land_cells"] = int(on.size)
     json.dump(mono, open(OUT / "monotonic_columns.json", "w"), indent=1)
     print(mono)
@@ -352,7 +368,8 @@ def sec_coast():
     p = SN.project
     flat = lambda a: np.asarray(a).ravel()  # noqa: E731
     z_full = flat(p.hydro.layers["elevation_m"]).astype(float) - float(
-        getattr(p.hydro, "sea_level_m", 0.0) or 0.0)
+        getattr(p.hydro, "sea_level_m", 0.0) or 0.0
+    )
     ocean = SN.forcing.ocean
     g = SN.geom
     h = pub.ice_kg / (RHO_ICE * cr.A)
@@ -387,10 +404,12 @@ def sec_coast():
         calving_into_depth_lt_200m_kg_yr=float(calv[shallow].sum()),
         calving_into_depth_ge_200m_kg_yr=float(calv[deep].sum()),
         receiver_depth_p10_p50_p90_m=[float(x) for x in np.nanpercentile(depth[rec], [10, 50, 90])]
-        if rec.any() else [],
+        if rec.any()
+        else [],
         calving_m3s_water_eq=float(calv.sum() / 1000.0 / (365.25 * 86400)),
         hydro_lake_cells_under_ice=int(((flat(p.hydro.layers["lake_id"]) >= 0) & iced).sum())
-        if "lake_id" in p.hydro.layers else -1,
+        if "lake_id" in p.hydro.layers
+        else -1,
         kernel_lake_receivers=int(SN.forcing.lake.sum()),
     )
     # closed coast counterfactual: the sea is no receiver (ice cannot leave) - a bound
@@ -434,8 +453,9 @@ def sec_misc():
         h1 = s2.ice_kg / (RHO_ICE * cr.A)
         dh = np.abs(h1 - h0)
         c = B.compare(cr, pub, s2)
-        checkpoints[int(yrs)] = dict(c, max_cell_dh_m=float(dh.max()),
-                                     p99_cell_dh_m=float(np.percentile(dh[h0 > 0], 99)))  # fmt: skip
+        checkpoints[int(yrs)] = dict(
+            c, max_cell_dh_m=float(dh.max()), p99_cell_dh_m=float(np.percentile(dh[h0 > 0], 99))
+        )
     r = base_row("continue_5000", "years_after_converged", 5000, cr.p.step_years, 5000.0,
                  "fixed forcing from published", "TRANSIENT_VALID", rt, "published")  # fmt: skip
     for k, v in checkpoints.items():

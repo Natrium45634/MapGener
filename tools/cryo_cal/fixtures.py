@@ -71,8 +71,16 @@ def cal05_06():
     A, f, Mi, Mf = 1.0e6, 0.25, 917 * 10 * 250000, 600 * 5 * 250000
     hd, hg, hie = Mi / (917 * A * f), (Mi / 917 + Mf / 600) / (A * f), (Mi + Mf) / (917 * A * f)
     ok_or = abs(hd - 10) < 1e-12 and abs(hg - 15) < 1e-12 and abs(hie - 13.2715) < 1e-4
-    rec("CAL05a", "P0", "PASS" if ok_or else "FAIL", "oracle 10 / 15 / 13.2715 m",
-        f"H_dense {hd:.4f}, H_geom {hg:.4f}, H_ie {hie:.4f}", "m", "body", "1e-4")
+    rec(
+        "CAL05a",
+        "P0",
+        "PASS" if ok_or else "FAIL",
+        "oracle 10 / 15 / 13.2715 m",
+        f"H_dense {hd:.4f}, H_geom {hg:.4f}, H_ie {hie:.4f}",
+        "m",
+        "body",
+        "1e-4",
+    )
     # the kernel views on one cell: dense ice + firn spread evenly over the facets
     cr = cells(-30.0, 10.0, area=A)
     Mi_k = 917.0 * 2.5 * A  # cell-mean dense ice 2.5 m
@@ -93,13 +101,27 @@ def cal05_06():
                           - cr.bed_under_body(np.array([Mi_k / (917 * A)]))[0])  # fmt: skip
         rise_smb = S.SURFACE_RISE_SHARE * o_d
         load_m = float(v["land_ice_thickness_m"][0])
-        out.append(dict(span=span, f=fb, rho=rho_v, rho_facet_mean=rho,
-                        H_dense=float(v["dense_ice_thickness_on_body_m"][0]), o_d=o_d,
-                        H_body=float(v["body_thickness_on_body_m"][0]), o_g=o_g,
-                        H_eq=float(v["ice_equivalent_thickness_on_body_m"][0]), o_e=o_e,
-                        firn_on=float(v["firn_on_body_kg"][0]), firn_on_oracle=firn_on,
-                        surface_minus_bed=hs, flow_surface_H=flow_surf, smb_rise=rise_smb,
-                        load_cell_m=load_m, mass_load_cell_m=(Mi_k + Mf_k) / (917 * A)))  # fmt: skip
+        out.append(
+            dict(
+                span=span,
+                f=fb,
+                rho=rho_v,
+                rho_facet_mean=rho,
+                H_dense=float(v["dense_ice_thickness_on_body_m"][0]),
+                o_d=o_d,
+                H_body=float(v["body_thickness_on_body_m"][0]),
+                o_g=o_g,
+                H_eq=float(v["ice_equivalent_thickness_on_body_m"][0]),
+                o_e=o_e,
+                firn_on=float(v["firn_on_body_kg"][0]),
+                firn_on_oracle=firn_on,
+                surface_minus_bed=hs,
+                flow_surface_H=flow_surf,
+                smb_rise=rise_smb,
+                load_cell_m=load_m,
+                mass_load_cell_m=(Mi_k + Mf_k) / (917 * A),
+            )
+        )
     err = max(max(abs(r["H_dense"] - r["o_d"]), abs(r["H_body"] - r["o_g"]),
                   abs(r["H_eq"] - r["o_e"])) for r in out)  # fmt: skip
     rec("CAL05", "P0", "PASS" if err < 1e-6 else "FAIL",
@@ -115,11 +137,18 @@ def cal05_06():
         f" {r['smb_rise']:.3f} m; isostatic/sea-level load (land_ice_thickness_m)"
         f" {r['load_cell_m']:.3f} m dense only vs mass-based {r['mass_load_cell_m']:.3f} m"
     )
-    rec("CAL05b", "P0/P1", "FAIL",
+    rec(
+        "CAL05b",
+        "P0/P1",
+        "FAIL",
         "one surface/thickness basis per purpose: geometric surface for display and flow,"
-        " mass for the load", gaps, "m", "body / cell",
+        " mass for the load",
+        gaps,
+        "m",
+        "body / cell",
         reason="three different thickness bases: views (H_geom incl. firn), transport (dense"
-        " ice only), SMB rise (dense, isostatically compensated); the load omits firn mass")  # fmt: skip
+        " ice only), SMB rise (dense, isostatically compensated); the load omits firn mass",
+    )
     hg = [x["H_body"] for x in out]
     he = [x["H_eq"] for x in out]
     ld = [x["load_cell_m"] for x in out]
@@ -148,8 +177,10 @@ def cal08_10():
                 sa_firn=float(v["standalone_firn_fraction_cell"][0]),
                 sa_snow=float(v["perennial_snow_fraction_cell"][0]),
                 pot=float(v["accumulation_potential_fraction"][0]),
-                cls=int(v["state_class"][0]), bodies=len(v["bodies"]),
-                rho=float(v["firn_density_kg_m3"][0]))
+                cls=int(v["state_class"][0]),
+                bodies=len(v["bodies"]),
+                rho=float(v["firn_density_kg_m3"][0]),
+            )
     a, b = res[("P=0", 30.0)], res[("P=10mm/month", 30.0)]
     c = res[("P=10mm/month", 0.0)]
     rec("CAL08", "P0", "FAIL" if a["sa_firn"] + a["sa_snow"] == 0 else "PASS",
@@ -157,7 +188,8 @@ def cal08_10():
         f"no accumulation: f {a['f']}, firn {a['firn']:.3g} kg, standalone firn area"
         f" {a['sa_firn']:.2f}, snow {a['sa_snow']:.2f}, class {a['cls']}, bodies {a['bodies']};"
         f" with 120 mm/yr snow: firn area {b['sa_firn']:.2f} + snow {b['sa_snow']:.2f} (rho"
-        f" {b['rho']:.0f}: firn below 550 is counted as perennial snow); age 0 (rho {c['rho']:.0f}):"
+        f" {b['rho']:.0f}: firn below 550 is counted as perennial snow);"
+        f" age 0 (rho {c['rho']:.0f}):"
         f" firn {c['sa_firn']:.2f} snow {c['sa_snow']:.2f}",
         "share of cell", "facets",
         reason="the view counts firn as a surface only where the BARE climate keeps snow"
@@ -238,13 +270,20 @@ def cal11():
                              model_mean_density=round(rho_m, 1),
                              HL_mean_density=round(h_rho * 1000.0, 1)))  # fmt: skip
     r = {(x["T_c"], x["b_mm_we_yr"]): x for x in FIRN}
-    rec("CAL11", "P1", "FAIL" if worst > math.log(2.0) else "PASS",
+    rec(
+        "CAL11",
+        "P1",
+        "FAIL" if worst > math.log(2.0) else "PASS",
         "close-off age / firn mass / depth within a factor 2 of Herron-Langway (dry, steady)",
         f"age ratio model/HL from {min(x['age_ratio'] for x in FIRN):.2f} to"
         f" {max(x['age_ratio'] for x in FIRN):.2f}; -30C: b=20 {r[(-30.0, 20.0)]['age_ratio']},"
         f" b=1000 {r[(-30.0, 1000.0)]['age_ratio']}; model age independent of accumulation",
-        "yr, kg/m2, m", "column", "factor 2 (screening)", evidence="firn_columns.csv",
-        reason="close_off_age depends on T only; HL ages scale ~1/b (stage 1) and 1/sqrt(b)")  # fmt: skip
+        "yr, kg/m2, m",
+        "column",
+        "factor 2 (screening)",
+        evidence="firn_columns.csv",
+        reason="close_off_age depends on T only; HL ages scale ~1/b (stage 1) and 1/sqrt(b)",
+    )
 
 
 # -- CAL13 / CAL14: flat surface and two control volumes -------------------------------------

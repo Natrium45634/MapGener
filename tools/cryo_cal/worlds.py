@@ -60,8 +60,8 @@ def main(name, out):
         "config": asdict(c),
         "generate_s": round(dt, 1),
         "rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
-        "cryo_owner": ice.get("owner") or (p.biomes.summary or {}).get(
-            "cryosphere_unified", {}).get("owner"),
+        "cryo_owner": ice.get("owner")
+        or (p.biomes.summary or {}).get("cryosphere_unified", {}).get("owner"),
         "cryo_status": ice.get("status"),
         "biomes_valid": p.biomes.validation.get("ok"),
     }
