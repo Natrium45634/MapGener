@@ -2,7 +2,7 @@
 
 Usage: python tools/cryo_cal/worlds.py NAME OUT_DIR
 NAME: polN1 (the regression world of CRYO-FIX-01), calCold, calWet, calWarm, holdout
-(CRYO-FIX-02 R35), polN1_noearth.
+(CRYO-FIX-02 R35), holdout2 (GWC A0), polN1_noearth.
 Writes OUT_DIR/NAME.pkl and NAME.run.json (config, runtime, peak RSS). Production code only.
 """
 
@@ -56,6 +56,17 @@ WORLDS = {
         height=150,
         latitude_layout="custom",
         latitude_center_deg=66.0,
+    ),
+    # GWC 1.1 A0: additional pre-registered holdout of the supported mode (classic, Earth on).
+    # Registered and committed before its first run; the result is kept whatever it is (if
+    # its bodies touch the window edge it lands in the blocked mode and the reasons are
+    # reported, no other seed is tried)
+    "holdout2": dict(
+        seed="gwcHoldout2",
+        width=200,
+        height=150,
+        latitude_layout="custom",
+        latitude_center_deg=52.0,
     ),
 }
 
