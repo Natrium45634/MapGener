@@ -266,6 +266,15 @@ def _ice_share(ice):
     return (np.asarray(ice, np.float64).ravel() > SUBGLACIAL_ICE_M).astype(np.float64)
 
 
+def _body_fraction(ice, n):
+    """Surface share of the cell under the ice body (any thickness)."""
+    if ice is None:
+        return np.zeros(n)
+    if hasattr(ice, "f"):
+        return np.clip(np.asarray(ice.f, np.float64), 0.0, 1.0)
+    return (np.asarray(ice, np.float64).ravel() > 0).astype(np.float64)
+
+
 def reconcile_subglacial(hydro, ice) -> dict:
     """Lakes under the ice body of the canonical cryosphere are subglacial, not surface lakes.
 
@@ -311,7 +320,14 @@ def reconcile_subglacial(hydro, ice) -> dict:
             .reshape(shape)
             .astype(np.float32)
         )
-    L["lake_fraction"] = np.where(cells, 0.0, frac).reshape(shape).astype(np.float32)
+    # a lake body that stays a surface lake may still reach under the ice margin: in each
+    # cell its open share is what the body surface leaves free (<= 1 - f_body), the rest is
+    # the ice-covered part of the lake in that cell (all-cell vertical stack, N04)
+    f_full = _body_fraction(ice, frac.size)
+    open_frac = np.where(cells, 0.0, np.minimum(frac, np.maximum(1.0 - f_full, 0.0)))
+    covered = np.where(cells | (body < 0), 0.0, frac - open_frac)
+    L["lake_fraction"] = open_frac.reshape(shape).astype(np.float32)
+    L["lake_ice_covered_fraction"] = covered.reshape(shape).astype(np.float32)
     L["lake_body_id"] = np.where(cells, -1, body).reshape(shape).astype(np.int32)
     L["lake_subglacial_mask"] = cells.reshape(shape)
     L["lake_ice_contact_uncertain"] = ((body >= 0) & uncertain[np.maximum(body, 0)]).reshape(shape)
@@ -332,6 +348,7 @@ def reconcile_subglacial(hydro, ice) -> dict:
         ),
         "subglacial_lake_hexes": int((cells & (lid_raw >= 0)).sum()),
         "ice_contact_uncertain_bodies": int(uncertain.sum()),
+        "lake_cells_ice_covered": int((covered > 0).sum()),
         "rule": "lower Fréchet bound of the ice-covered lake area >= 1/2 (N03)",
     }
 

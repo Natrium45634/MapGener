@@ -329,6 +329,12 @@ HYDRO_LAYER_SPECS: dict[str, tuple[str, str, str]] = {
         "hex of a lake body whose ice cover is uncertain (Fréchet bounds of lake and body "
         "shares straddle 1/2): kept as a surface lake",
     ),
+    "lake_ice_covered_fraction": (
+        "float32",
+        "0..1",
+        "share of the hex where a surface lake body runs under the ice body (open share is "
+        "capped at 1 - f_body)",
+    ),
 }
 
 

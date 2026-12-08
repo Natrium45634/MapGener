@@ -633,6 +633,20 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     water_u = typ != 0
     cov_u[:, water_u] = 0.0
     cov_u[ci["open_water"], water_u] = 1.0
+    # the body share that found no dry unit lies over the lake units of its hex: that lake
+    # surface is ice, not open water (CRYO-FIX-02 N04 all-cell vertical stack). The same
+    # body area, nothing added; sea units never carry grounded ice
+    placed_body = np.bincount(uh, weights=d["w"] * dry * ice_c, minlength=n_hex)
+    body_left = np.maximum(f_body - placed_body, 0.0)
+    lake_u = typ == 1
+    (ice_w, _left_w) = allocate_cover(uh, d["w"] * lake_u, d["z"], n_hex, (body_left,))
+    ice_w = np.where(lake_u, ice_w, 0.0)
+    cov_u[ci["glacier_ice"], lake_u] = ice_w[lake_u]
+    cov_u[ci["open_water"], lake_u] = 1.0 - ice_w[lake_u]
+    body_over_lake_km2 = float(
+        (np.bincount(uh, weights=d["w"] * ice_w, minlength=n_hex) * ch("cryo_cell_area_m2")).sum()
+        / 1e6
+    )
     # sea-ice potential stays an overlay of the sea (never land, never cover)
 
     # -- hex aggregation: whole-hex biome fractions (CSR) -----------------------------------------
@@ -844,6 +858,7 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         "cryosphere": cryo_summary,
         "cryo_revision_used": csum.get("revision"),
         "volcanic_new_lakes": volcanic_lakes,
+        "body_over_lake_units_km2": round(body_over_lake_km2, 1),
         **({"cryosphere_unified": csum} if own_cryo else {}),
         "ice_bodies": bodies[:200],
         "ice_body_count": len(bodies),

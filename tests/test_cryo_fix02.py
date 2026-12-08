@@ -449,3 +449,23 @@ def test_r33_config_lapse_is_used_and_propagates():
     # the facet at the hex mean height is unchanged: no double count of the climate lapse
     mid = 4
     assert a["t_mean"][mid, 0] == pytest.approx(b["t_mean"][mid, 0])
+
+
+def test_r28b_surface_lake_under_the_ice_margin_keeps_open_share_le_one_minus_f():
+    from hexworld.lakes.inventory import reconcile_subglacial
+
+    n = 3
+    lay = {"lake_id": np.array([0, 0, 0]), "lake_level_m": np.full(n, 10.0),
+           "lake_depth_m": np.full(n, 5.0), "lake_fraction": np.array([0.6, 0.6, 0.6]),
+           "lake_body_id": np.array([0, 0, 0])}  # fmt: skip
+    hydro = SimpleNamespace(layers={k: v.copy() for k, v in lay.items()},
+                            lake_bodies=[{"id": 0}], lakes=[{"id": 0}])  # fmt: skip
+    ice = np.array([0.0, 0.0, 50.0])  # legacy thickness: the body covers the third cell
+    s = reconcile_subglacial(hydro, ice)
+    L = hydro.layers
+    assert not L["lake_subglacial_mask"].any()  # 1/3 of the body under ice: a surface lake
+    assert np.allclose(L["lake_fraction"], [0.6, 0.6, 0.0])
+    assert np.allclose(L["lake_ice_covered_fraction"], [0.0, 0.0, 0.6])
+    assert s["lake_cells_ice_covered"] == 1
+    reconcile_subglacial(hydro, ice)  # idempotent
+    assert np.allclose(L["lake_fraction"], [0.6, 0.6, 0.0])
