@@ -1004,6 +1004,20 @@ def cmd_elevation_export(args) -> int:
     return 0
 
 
+def cmd_glaciers_export(args) -> int:
+    """Glaciers, firn and perennial snow of the unified cryosphere (CSV, JSON, NPZ)."""
+    from .data_export import export_cryosphere
+
+    project = load_project(args.project)
+    try:
+        files = export_cryosphere(project, args.out)
+    except ValueError as exc:
+        print(f"glaciers not exported: {exc}")
+        return 1
+    print(f"glaciers exported to {args.out}: {', '.join(files)}")
+    return 0
+
+
 def _bio_or_fail(project):
     b = getattr(project, "biosphere", None)
     if b is None:
@@ -1551,6 +1565,10 @@ def build_parser() -> argparse.ArgumentParser:
     ee.add_argument("project")
     ee.add_argument("out", help="output folder")
     ee.set_defaults(func=cmd_elevation_export)
+    ge = sub.add_parser("glaciers-export", help="glaciers, firn, snow per hex, bodies, summary")
+    ge.add_argument("project")
+    ge.add_argument("out", help="output folder")
+    ge.set_defaults(func=cmd_glaciers_export)
     bg = sub.add_parser("bio-generate", help="TZ 5.5: add the biosphere to a saved world (copy)")
     bg.add_argument("project")
     bg.add_argument("--out", help="folder of the derived copy (never the source)")

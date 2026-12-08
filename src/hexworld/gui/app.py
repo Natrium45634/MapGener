@@ -484,6 +484,9 @@ class MainWindow(QMainWindow):
             tip="Плодородие почв по гексам: классы, лимитирующие факторы, сводка")  # fmt: skip
         act(world, "⛰ Экспорт высот (CSV, JSON)…", self.export_elevation,
             tip="Высоты и глубины по гексам, гипсометрия, крайние точки, вершины")  # fmt: skip
+        act(world, "🧊 Экспорт ледников (CSV, JSON)…", self.export_glaciers,
+            tip="Ледники, фирн и многолетний снег по гексам, ледниковые тела, баланс массы, "
+                "потоки талой воды и отёла, статус решателя")  # fmt: skip
         act(world, "🤖 Экспорт для анализа ИИ…", self.open_ai_export, "Ctrl+Alt+E",
             tip="Паспорт мира 00_WORLD.md и тематические PNG с общей рамкой и ID")  # fmt: skip
         act(world, "PNG этой вкладки…", self.export_png)
@@ -2204,6 +2207,22 @@ class MainWindow(QMainWindow):
             return []
         files = export_elevation(self.project, folder)
         self.statusBar().showMessage(f"Высоты экспортированы: {len(files)} файла → {folder}")
+        return files
+
+    def export_glaciers(self, folder: str | None = None) -> list[str]:
+        from ..cryo.stage import canonical
+        from ..data_export import export_cryosphere
+
+        if self.project is None or canonical(self.project)[0] is None:
+            msg = ("В этом мире нет единой криосферы (мир создан до её появления "
+                   "или без стадии ледников): пересоздайте мир.")  # fmt: skip
+            QMessageBox.information(self, "Экспорт ледников", msg)
+            return []
+        folder = folder or QFileDialog.getExistingDirectory(self, "Папка для экспорта ледников")
+        if not folder:
+            return []
+        files = export_cryosphere(self.project, folder)
+        self.statusBar().showMessage(f"Ледники экспортированы: {len(files)} файлов → {folder}")
         return files
 
     def export_hazards(self, folder: str | None = None) -> list[str]:

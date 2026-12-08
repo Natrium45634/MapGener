@@ -1,4 +1,4 @@
-"""Fertility and elevation data exports (HexWorld 1.25): files, columns, units, totals."""
+"""Fertility, elevation and glacier data exports: files, columns, units, totals."""
 
 from __future__ import annotations
 
@@ -57,6 +57,40 @@ def test_elevation_export(hist_project, tmp_path):
     assert "elevation_m" in m["units"] and m["crs"]
 
 
+def test_glaciers_export(hist_project, tmp_path):
+    from hexworld.cryo import stage as CS
+
+    C, s0 = CS.canonical(hist_project)
+    assert C is not None
+    files = D.export_cryosphere(hist_project, tmp_path)
+    names = {Path(p).name for p in files}
+    assert names == {"glaciers_hexes.csv", "glaciers_bodies.csv", "glaciers_summary.json",
+                     "glaciers_fields.npz", "glaciers_manifest.json"}  # fmt: skip
+    with open(tmp_path / "glaciers_hexes.csv", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    f = np.nan_to_num(np.asarray(C["cryo_body_fraction_cell"], np.float64))
+    assert len(rows) >= int((f > 0).sum())
+    # masses per hex add up to the published stock
+    ice = sum(float(r["ice_mass_kg"]) for r in rows if r["ice_mass_kg"])
+    total = float(np.nan_to_num(np.asarray(C["cryo_ice_mass_kg"], np.float64)).sum())
+    assert abs(ice - total) <= 1e-5 * max(total, 1.0)
+    for r in rows:
+        if r["ice_id"]:
+            assert int(r["ice_id"]) >= 0 and r["ice_form"] != "none"
+    s = json.loads((tmp_path / "glaciers_summary.json").read_text(encoding="utf-8"))
+    assert s["revision"] == s0["revision"] and s["status"] == s0["status"]
+    assert s["water_coupling_ready"] == (not s["water_coupling_gate"])
+    with open(tmp_path / "glaciers_bodies.csv", encoding="utf-8") as fh:
+        bodies = list(csv.DictReader(fh))
+    assert len(bodies) == min(s0["bodies"], 200)
+    npz = np.load(tmp_path / "glaciers_fields.npz")
+    assert np.array_equal(npz["cryo_body_fraction_cell"], C["cryo_body_fraction_cell"],
+                          equal_nan=True)  # fmt: skip
+    m = json.loads((tmp_path / "glaciers_manifest.json").read_text(encoding="utf-8"))
+    assert set(m["files"]) == names and m["cryosphere_revision"] == s0["revision"]
+    assert m["units"]["cryo_ice_mass_kg"]["column"] == "ice_mass_kg"
+
+
 def test_gui_menu_and_cli(hist_project, tmp_path, monkeypatch):
     import os
 
@@ -70,6 +104,8 @@ def test_gui_menu_and_cli(hist_project, tmp_path, monkeypatch):
     assert (tmp_path / "e" / "elevation_manifest.json").exists()
     assert cli.main(["resources", str(proj), "--export-fertility", str(tmp_path / "f")]) == 0
     assert (tmp_path / "f" / "fertility_hexes.csv").exists()
+    assert cli.main(["glaciers-export", str(proj), str(tmp_path / "c")]) == 0
+    assert (tmp_path / "c" / "glaciers_hexes.csv").exists()
 
     monkeypatch.setenv("HEXWORLD_DATA_DIR", str(tmp_path / "data"))
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -87,6 +123,8 @@ def test_gui_menu_and_cli(hist_project, tmp_path, monkeypatch):
               for a in m.actions()]  # fmt: skip
     assert any("Экспорт плодородия" in t for t in titles)
     assert any("Экспорт высот" in t for t in titles)
+    assert any("Экспорт ледников" in t for t in titles)
     assert len(w.export_fertility(str(tmp_path / "g1"))) == 4
     assert len(w.export_elevation(str(tmp_path / "g2"))) == 4
+    assert len(w.export_glaciers(str(tmp_path / "g3"))) == 5
     w.close()

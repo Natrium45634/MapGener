@@ -460,3 +460,219 @@ def export_elevation(project, out_dir) -> list[str]:
         {"datum": "heights are relative to the sea surface; sea_level_datum_m is that surface "
                   "in the model's own datum"})))  # fmt: skip
     return files
+
+
+# -- glaciers (unified cryosphere) --------------------------------------------------------------
+#: per-hex columns of the glacier table: (CSV column, canonical layer, format, unit / meaning)
+CRYO_COLUMNS = (
+    ("body_fraction", "cryo_body_fraction_cell", "{:.4f}", "share of the cell under the ice body"),
+    ("standalone_firn_fraction", "cryo_standalone_firn_fraction_cell", "{:.4f}",
+     "share of the cell under firn outside the body"),
+    ("relic_firn_fraction", "cryo_relic_firn_fraction_cell", "{:.4f}",
+     "share of the cell under relic firn (no accumulation)"),
+    ("perennial_snow_fraction", "cryo_perennial_snow_fraction_cell", "{:.4f}",
+     "share of the cell under perennial snow (firn lighter than 550 kg/m3)"),
+    ("bare_ice_fraction", "cryo_bare_ice_fraction_cell", "{:.4f}",
+     "share of the cell where glacier ice is bare (ablation zone)"),
+    ("firn_on_glacier_fraction", "cryo_firn_on_glacier_fraction_cell", "{:.4f}",
+     "share of the cell where the body carries firn (accumulation zone)"),
+    ("body_thickness_m", "cryo_body_thickness_on_body_m", "{:.2f}",
+     "m, geometric thickness on the body (ice + firn), surface - bed"),
+    ("dense_ice_thickness_m", "cryo_dense_ice_thickness_on_body_m", "{:.2f}",
+     "m, dense ice only, on the body"),
+    ("ice_equivalent_thickness_m", "cryo_ice_equivalent_thickness_on_body_m", "{:.2f}",
+     "m of ice equivalent (ice + firn mass / 917 kg/m3), on the body"),
+    ("ice_surface_m", "cryo_ice_surface_elevation_m", "{:.1f}",
+     "m above sea level, surface of the body"),
+    ("bed_under_body_m", "cryo_bed_under_body_m", "{:.1f}",
+     "m above sea level, bed under the body"),
+    ("ice_mass_kg", "cryo_ice_mass_kg", "{:.6g}", "kg of dense ice in the cell"),
+    ("firn_on_body_kg", "cryo_firn_on_body_kg", "{:.6g}", "kg of firn on the body"),
+    ("standalone_firn_kg", "cryo_standalone_firn_kg", "{:.6g}",
+     "kg of firn and perennial snow outside the body"),
+    ("firn_unknown_area_kg", "cryo_firn_unknown_area_kg", "{:.4g}",
+     "kg of thin relic firn whose area is below the detection floor (kept in the budget)"),
+    ("firn_density_kg_m3", "cryo_firn_density_kg_m3", "{:.1f}",
+     "kg/m3, mean firn density (Herron-Langway)"),
+    ("smb_kg_m2_yr", "cryo_smb_kg_m2_yr", "{:.2f}",
+     "kg/m2/yr of the cell, surface mass balance of the body"),
+    ("body_smb_mm_yr", "cryo_body_smb_mm_yr", "{:.1f}",
+     "mm w.e./yr on the body: snowfall - melt - sublimation"),
+    ("body_snowfall_mm_yr", "cryo_body_snowfall_mm_yr", "{:.1f}", "mm w.e./yr on the body"),
+    ("body_melt_mm_yr", "cryo_body_melt_mm_yr", "{:.1f}", "mm w.e./yr on the body"),
+    ("body_sublimation_mm_yr", "cryo_body_sublimation_mm_yr", "{:.1f}",
+     "mm w.e./yr on the body"),
+    ("bare_balance_mm_yr", "cryo_bare_balance_mm_yr", "{:.1f}",
+     "mm w.e./yr a bare (ice-free) surface of the hex would gain (> 0) or lose"),
+    ("flux_div_kg_m2_yr", "cryo_flux_div_kg_m2_yr", "{:.2f}",
+     "kg/m2/yr of the cell, net ice inflow by flow (> 0 feeds a tongue)"),
+    ("calving_sea_kg_yr", "cryo_calving_sea_kg_yr", "{:.4g}", "kg/yr calved into the sea"),
+    ("velocity_m_yr", "ice_velocity_m_yr", "{:.2f}", "m/yr, depth-mean SIA flow speed"),
+    ("handoff_accumulation_kg_yr", "cryo_handoff_accumulation_kg_yr", "{:.4g}",
+     "kg/yr snow accumulated on firn and body, present-epoch window (water coupling)"),
+    ("handoff_melt_kg_yr", "cryo_handoff_melt_kg_yr", "{:.4g}",
+     "kg/yr firn + ice melt leaving as liquid water, present-epoch window"),
+    ("handoff_sublimation_kg_yr", "cryo_handoff_sublimation_kg_yr", "{:.4g}",
+     "kg/yr firn + ice sublimation to the air, present-epoch window"),
+    ("handoff_calving_kg_yr", "cryo_handoff_calving_receiver_kg_yr", "{:.4g}",
+     "kg/yr calving into sea and lakes, present-epoch window"),
+)  # fmt: skip
+
+
+def export_cryosphere(project, out_dir) -> list[str]:
+    """Glaciers, firn and perennial snow of every hex that holds any (CSV), the ice bodies
+    (CSV), a summary with the solver statuses, mass by reservoir, form and state class, the
+    spin-up mass budget, the water-coupling flux handoff and the window-edge contract (JSON),
+    the dense canonical fields (NPZ) and a manifest. Reads the one canonical cryosphere
+    revision; a world built before the unification is refused."""
+    from .cryo import stage as CS
+    from .cryo import views as CV
+
+    C, s = CS.canonical(project)
+    if C is None:
+        raise ValueError("no unified cryosphere in this project (legacy world)")
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    lay = project.layout
+    shape = (lay.height, lay.width)
+
+    def lay2(name, dtype=np.float64):
+        if name not in C:
+            return None
+        a = np.asarray(C[name])
+        return a.astype(dtype) if a.shape == shape else None
+
+    f = np.nan_to_num(lay2("cryo_body_fraction_cell"))
+    mass = sum(np.nan_to_num(lay2(k)) for k in
+               ("cryo_ice_mass_kg", "cryo_firn_on_body_kg", "cryo_standalone_firn_kg",
+                "cryo_firn_unknown_area_kg") if lay2(k) is not None)  # fmt: skip
+    snow = np.nan_to_num(lay2("cryo_perennial_snow_fraction_cell"))
+    any_cryo = (f > 0) | (mass > 0) | (snow > 0)
+    rows, cols = np.nonzero(any_cryo)
+    cx, cy = lay.centers()
+    z = _layer(project, "elevation_m")
+    zr = _sea_rel(project, z)[0] if z is not None else None
+    ice_id = lay2("cryo_ice_id", np.int64)
+    form = lay2("cryo_ice_form", np.int64)
+    state = lay2("cryo_state_class", np.int64)
+    name = lambda names, a, rr, cc: (names[int(a[rr, cc])] if a is not None  # noqa: E731
+                                     and 0 <= int(a[rr, cc]) < len(names) else "")  # fmt: skip
+    spec = [(c, lay2(k), fmt) for c, k, fmt, _u in CRYO_COLUMNS if lay2(k) is not None]
+
+    files = []
+    p = out / "glaciers_hexes.csv"
+    with open(p, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["col", "row", "x_km", "y_km", "elevation_m", "ice_id", "ice_form",
+                    "state_class"] + [c for c, _a, _f in spec])  # fmt: skip
+        for rr, cc in zip(rows.tolist(), cols.tolist(), strict=True):
+            row = [cc, rr, f"{cx[rr, cc]:.3f}", f"{cy[rr, cc]:.3f}",
+                   "" if zr is None else f"{zr[rr, cc]:.1f}",
+                   "" if ice_id is None or ice_id[rr, cc] < 0 else int(ice_id[rr, cc]),
+                   name(CV.FORMS, form, rr, cc), name(CV.STATE_CLASSES, state, rr, cc)]  # fmt: skip
+            for _c, a, fmt in spec:
+                v = a[rr, cc]
+                row.append(fmt.format(v) if np.isfinite(v) else "")
+            w.writerow(row)
+    files.append(str(p))
+
+    # bodies: the published table (ids = rank of the area), with the cell extent from the map
+    table = [dict(b) for b in s.get("body_table") or []]
+    if ice_id is not None:
+        for b in table:
+            m = ice_id == int(b["id"])
+            if m.any():
+                rr, cc = np.nonzero(m)
+                b.update(col_min=int(cc.min()), col_max=int(cc.max()), row_min=int(rr.min()),
+                         row_max=int(rr.max()), x_km=round(float(cx[m].mean()), 3),
+                         y_km=round(float(cy[m].mean()), 3))  # fmt: skip
+    p = out / "glaciers_bodies.csv"
+    keys = ["id", "form", "morphology", "area_km2", "cells", "mass_kg", "detectable",
+            "h_max_on_body_m", "bed_mean_m", "bed_relief_m", "burial_ratio", "x_km", "y_km",
+            "col_min", "col_max", "row_min", "row_max"]  # fmt: skip
+    with open(p, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys, extrasaction="ignore")
+        w.writeheader()
+        for b in table:
+            w.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in b.items()})
+    files.append(str(p))
+
+    area = np.nan_to_num(lay2("cryo_cell_area_m2")) if lay2("cryo_cell_area_m2") is not None \
+        else np.full(shape, float(lay.hex_area_km2) * 1e6)  # fmt: skip
+    tot = lambda k: float(np.nan_to_num(lay2(k)).sum()) if lay2(k) is not None else None  # noqa: E731
+    km2 = lambda frac: round(float((np.nan_to_num(frac) * area).sum()) / 1e6, 1)  # noqa: E731
+    summ = {
+        "revision": s.get("revision"),
+        "owner": s.get("owner"),
+        "status": s.get("status"),
+        "statuses": s.get("statuses"),
+        "spinup_years": s.get("years"),
+        "solver": s.get("solver"),
+        "hexes_with_cryosphere": int(any_cryo.sum()),
+        "reservoirs": {
+            "dense_ice_kg": tot("cryo_ice_mass_kg"),
+            "firn_on_body_kg": tot("cryo_firn_on_body_kg"),
+            "standalone_firn_kg": tot("cryo_standalone_firn_kg"),
+            "firn_unknown_area_kg": tot("cryo_firn_unknown_area_kg"),
+            "body_area_km2": km2(f),
+            "standalone_firn_area_km2": km2(lay2("cryo_standalone_firn_fraction_cell")),
+            "relic_firn_area_km2": km2(lay2("cryo_relic_firn_fraction_cell")),
+            "perennial_snow_area_km2": km2(snow),
+        },
+        "bodies": s.get("bodies"),
+        "detectable_bodies": s.get("detectable_bodies"),
+        "largest_bodies": s.get("largest_bodies"),
+    }
+    if form is not None:
+        summ["by_form"] = {
+            n: {"hexes": int(((form == i) & (f > 0)).sum()),
+                "body_area_km2": km2(np.where(form == i, f, 0.0)),
+                "ice_mass_kg": float(np.nan_to_num(lay2("cryo_ice_mass_kg"))[form == i].sum())}
+            for i, n in enumerate(CV.FORMS) if i > 0 and ((form == i) & (f > 0)).any()
+        }  # fmt: skip
+    if state is not None:
+        summ["by_state_class"] = {n: int((state == i).sum())
+                                  for i, n in enumerate(CV.STATE_CLASSES) if i > 0}  # fmt: skip
+    th = lay2("cryo_body_thickness_on_body_m")
+    if th is not None:
+        summ["body_thickness_m"] = _stats(np.where(f > 0, th, np.nan).ravel())
+    if zr is not None:
+        on = f > 0
+        summ["body_elevation_m"] = _stats(np.where(on, zr, np.nan).ravel())
+    ledger = s.get("ledger") or {}
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    summ["spinup_mass_budget_kg"] = {k: v for k, v in ledger.items() if num(v)}
+    ho = dict(s.get("flux_handoff") or {})
+    summ["flux_handoff"] = ho
+    summ["water_coupling_ready"] = bool(ho.get("ready_for_water_coupling", False))
+    summ["water_coupling_gate"] = ho.get("gate_reasons", [])
+    summ["window_edge"] = s.get("window_edge")
+    summ["lapse_rate_k_per_m"] = s.get("lapse_rate_k_per_m")
+    summ["model"] = {k: s.get(k) for k in ("quality", "refreezing", "wind_drift",
+                                            "floating_ice", "lakes", "boundary",
+                                            "sublimation_scheme")}  # fmt: skip
+    files.append(_write(out / "glaciers_summary.json", summ))
+
+    p = out / "glaciers_fields.npz"
+    dense = {k: np.asarray(v) for k, v in C.items()
+             if (k.startswith("cryo_") or k == "ice_velocity_m_yr")
+             and np.asarray(v).shape == shape}  # fmt: skip
+    np.savez_compressed(p, **dense)
+    files.append(str(p))
+
+    units = {lk: {"column": c, "unit": u} for c, lk, _f, u in CRYO_COLUMNS if lk in dense}
+    units.update({
+        "ice_id": "id of the ice body (rank of its area, 0 = largest); empty = no body",
+        "ice_form": "form of the body: " + ", ".join(CV.FORMS[1:]),
+        "state_class": "state of the hex: " + ", ".join(CV.STATE_CLASSES[1:]),
+        "elevation_m": "m relative to the sea surface (hex mean bare surface)",
+    })  # fmt: skip
+    files.append(_write(out / "glaciers_manifest.json", _manifest(
+        project, "cryosphere", files + ["glaciers_manifest.json"], units,
+        {"cryosphere_revision": s.get("revision"), "owner": s.get("owner"),
+         "datum": "ice surface and bed are metres above sea level",
+         "note": "rows: every hex with an ice body, firn or perennial snow; fractions are of "
+                 "the full cell; thicknesses are on the body (divide by nothing), masses per "
+                 "cell. PHYSICS_CALIBRATED is false: the cryosphere is not calibrated "
+                 "against Earth"})))  # fmt: skip
+    return files
