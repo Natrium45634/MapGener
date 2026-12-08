@@ -77,6 +77,7 @@ def corrected(p) -> dict:
     acc = np.nan_to_num(e["cryo_firn_on_glacier_fraction_cell"].ravel().astype(float))
     st = e["cryo_state_class"].ravel()
     form = e["cryo_ice_form"].ravel()
+    dry = np.nan_to_num(np.asarray(p.layer("topo_dry_fraction"), float).ravel())
     return {
         "n": n,
         "land_hexes": int(land.sum()),
@@ -85,7 +86,8 @@ def corrected(p) -> dict:
         "D1_E>10_but_H=0": int((land & (E > 10) & (H <= 0)).sum()),
         "D4_G>0_but_H=0": int((land & (G > 0) & (H <= 0)).sum()),
         "D4_G>=0.5_but_H=0": int((land & (G >= 0.5) & (H <= 0)).sum()),
-        "H>0_but_G=0": int((land & (H > 0) & (G <= 0)).sum()),
+        "H>0_but_G=0": int((land & (H > 0) & (G <= 0) & (dry > 0)).sum()),
+        "H>0_on_hex_without_dry_units": int((land & (H > 0) & (dry <= 0)).sum()),
         "form>0_but_H=0": int((land & (form > 0) & (H <= 0)).sum()),
         "body_without_mass": int(
             ((f > 0) & (np.asarray(e["cryo_ice_mass_kg"]).ravel() <= 0)).sum()
@@ -264,7 +266,12 @@ def main(world, npz, pkl, out_dir):
         rows.append([f"state:{k}", "", v])
     for k, v in C["form_counts"].items():
         rows.append([f"form:{k}", "", v])
-    for k in ("body_without_mass", "potential>0_actual_body=0", "actual_accumulation>potential"):
+    for k in (
+        "H>0_on_hex_without_dry_units",
+        "body_without_mass",
+        "potential>0_actual_body=0",
+        "actual_accumulation>potential",
+    ):
         rows.append([k, "", C[k]])
     _csv(out / "state_counts.csv", ["metric", "baseline", "corrected"], rows)
     er, closure, rst = edge_sample(p)
