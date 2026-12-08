@@ -20,6 +20,8 @@ class Perlin:
         perm = stream.permutation(256)
         self._perm = np.concatenate([perm, perm]).astype(np.int64)
         self._gidx = (stream.raw(256) % np.uint64(16)).astype(np.int64)
+        self._gx = np.ascontiguousarray(_GRAD[self._gidx, 0])
+        self._gy = np.ascontiguousarray(_GRAD[self._gidx, 1])
 
     def __call__(self, x, y):
         x = np.asarray(x, dtype=np.float64)
@@ -33,18 +35,22 @@ class Perlin:
         u = dx * dx * dx * (dx * (dx * 6.0 - 15.0) + 10.0)
         v = dy * dy * dy * (dy * (dy * 6.0 - 15.0) + 10.0)
         p = self._perm
-        g = self._gidx
-
-        def corner(ix, iy, fx, fy):
-            grad = _GRAD[g[p[p[ix] + iy] & 255]]
-            return grad[..., 0] * fx + grad[..., 1] * fy
-
-        xi1 = (xi + 1) & 255
+        gx, gy = self._gx, self._gy
+        # the corner gradients from contiguous per-instance tables, p[xi] shared by the two
+        # corners of a column: the same values and the same arithmetic as indexing
+        # _GRAD[g[p[p[ix] + iy] & 255]] per corner (GWC-PERF, bitwise identical)
+        px0 = p[xi]
+        px1 = p[(xi + 1) & 255]
         yi1 = (yi + 1) & 255
-        n00 = corner(xi, yi, dx, dy)
-        n10 = corner(xi1, yi, dx - 1.0, dy)
-        n01 = corner(xi, yi1, dx, dy - 1.0)
-        n11 = corner(xi1, yi1, dx - 1.0, dy - 1.0)
+
+        def corner(px, iy, fx, fy):
+            h = p[px + iy] & 255
+            return gx[h] * fx + gy[h] * fy
+
+        n00 = corner(px0, yi, dx, dy)
+        n10 = corner(px1, yi, dx - 1.0, dy)
+        n01 = corner(px0, yi1, dx, dy - 1.0)
+        n11 = corner(px1, yi1, dx - 1.0, dy - 1.0)
         nx0 = n00 + u * (n10 - n00)
         nx1 = n01 + u * (n11 - n01)
         return (nx0 + v * (nx1 - nx0)) * _NORM

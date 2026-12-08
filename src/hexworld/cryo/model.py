@@ -21,6 +21,7 @@ never reported as convergence.
 from __future__ import annotations
 
 import hashlib
+import math
 import time
 from dataclasses import dataclass, field, replace
 
@@ -138,6 +139,23 @@ class CryoState:
             self.dt_streak,
         )
 
+    def fork(self):
+        """A trial copy for :meth:`Cryosphere.run`: the ice is copied, the firn arrays are
+        shared and :meth:`Cryosphere.advance` records the columns it overwrites, so a
+        rejected trial is undone with :meth:`rollback` (GWC-PERF-05: no copy of the whole
+        firn state per step)."""
+        t = CryoState(self.ice_kg.copy(), self.firn_kg, self.span_yr, self.time_yr,
+                      self.revision, self.seed_kg, self.init_mode, self.dt_level,
+                      self.dt_streak)  # fmt: skip
+        t._undo = []
+        return t
+
+    def rollback(self):
+        """Restore the firn columns a forked trial overwrote (newest first)."""
+        for idx, firn, span in reversed(self.__dict__.pop("_undo", [])):
+            self.firn_kg[:, idx] = firn
+            self.span_yr[:, idx] = span
+
     def assign(self, other: CryoState):
         """Commit an accepted trial state into this object (in place)."""
         self.ice_kg = other.ice_kg
@@ -194,8 +212,17 @@ PILEUP_M = 5
 # (seen down to 1e-310 kg): it is removed as a booked sink, so that a body, its form and
 # its thickness exist on exactly the same cells (no body fraction that underflows to 0)
 ICE_DUST_M = 1.0e-6
+#: the snow-budget fluxes of the ledger (bare value outside the ice)
+BUDGET_FLUXES = ("snowfall", "rain", "snow_melt", "snow_sublimation")
 # body share of the cell below which its bed is blended towards the cell mean (top band)
 BED_RAMP_F = 1.0 / 6.0
+
+
+def _take_cols(x, cols):
+    """``x[:, cols]`` (C-contiguous ``x``) as a C-contiguous array (fancy indexing returns the
+    columns in Fortran order)."""
+    assert x.flags.c_contiguous
+    return np.ascontiguousarray(x[:, cols])
 
 
 class Cryosphere:
@@ -246,12 +273,72 @@ class Cryosphere:
         self.bare_balance = bal
         self.sigma = np.maximum(np.nan_to_num(forcing.sigma_m), 0.0)
         self.revision = self._revision()
+        # constants of the facet balance (GWC-PERF-05): facet areas, the cover order and the
+        # bare snow fluxes of the land columns
+        self.A_f = FACET_W[:, None] * self.A_land[on][None, :]  # (9, m) m2
+        self._w_sorted = FACET_W[self.order]
+        self._cum_sorted = np.cumsum(self._w_sorted, axis=0)
+        self._bare_flux = {k: self.A_f * self.bare[k] for k in BUDGET_FLUXES}
+        self._bare_flux_sum = {k: v.sum() for k, v in self._bare_flux.items()}
+        self._colsum_cache: dict = {}
+        # solve the transport on the window around the ice (False: on the whole world, the
+        # reference form the tests compare it with)
+        self._window = True
+        # a column without firn, firn age, ice or surviving snow stays empty and all its terms
+        # are exact (+) zeros when the bare potentials it reads are finite, non-negative and
+        # carry no negative zero (the temperature only finite); otherwise every column is
+        # evaluated every step
+        nonneg = ("surviving", "snowfall", "rain", "snow_melt", "snow_sublimation", "e_left",
+                  "sub_left")  # fmt: skip
+        self._dead_ok = bool(
+            all(np.all(np.isfinite(self.bare[k])) for k in nonneg + ("t_mean",))
+            and all(not np.any(np.signbit(self.bare[k])) for k in nonneg)
+        )
+        surv = self.A_f * self.bare["surviving"]
+        self._static_live = (surv.view(np.uint64) != 0).any(axis=0)
+
+    def _live_columns(self, st: CryoState, f):
+        """Land columns (indices into ``on``) whose facet balance can differ from the empty
+        bare column: surviving snow, any firn or firn age, ice or a body (bit patterns: a
+        negative zero counts as present)."""
+        on = self.on
+        live = self._static_live.copy()
+        live |= st.firn_kg.view(np.uint64).any(axis=0)[on]
+        live |= st.span_yr.view(np.uint64).any(axis=0)[on]
+        live |= st.ice_kg.view(np.uint64)[on] != 0
+        live |= f[on] != 0
+        if live.sum() < 2:  # a (9, 1) array is C and F contiguous at once: keep two columns
+            live[:2] = True
+        return np.nonzero(live)[0]
+
+    def _bare_flux_colsum(self, key, dt):
+        """Per land column ``(bare flux * dt).sum(axis=0)`` (kg over the step), cached by the
+        step length (a spin-up uses a handful of lengths)."""
+        k = (key, float(dt))
+        hit = self._colsum_cache.get(k)
+        if hit is None:
+            if len(self._colsum_cache) >= 32:
+                self._colsum_cache.clear()
+            hit = (self._bare_flux[key] * dt).sum(axis=0)
+            self._colsum_cache[k] = hit
+        return hit
 
     # -- geometry of the body ------------------------------------------------------------------
     def body_fraction(self, h):
         """Body fraction of the cell (0..1) for the cell-mean dense ice ``h`` (m)."""
         p = self.p
         h = np.maximum(np.asarray(h, dtype=np.float64), 0.0)
+        if h.shape == (self.n,):
+            # evaluated on the cells with ice only (the others are 0): the same values
+            idx = np.nonzero((h > 0) & self.land)[0]
+            out = np.zeros(self.n)
+            hs, A = h[idx], self.A[idx]
+            v_km3 = hs * A / 1e9
+            a_cell_km2 = A / 1e6
+            f_va = np.where(v_km3 > 0, (v_km3 / p.va_c_km) ** (1.0 / p.va_gamma), 0.0) / a_cell_km2
+            h_bury = np.maximum(p.bury_sigma_k * self.sigma[idx], p.bury_min_m)
+            out[idx] = np.clip(np.maximum(f_va, hs / h_bury), 0.0, 1.0)
+            return out
         v_km3 = h * self.A / 1e9
         a_cell_km2 = self.A / 1e6
         f_va = np.where(v_km3 > 0, (v_km3 / p.va_c_km) ** (1.0 / p.va_gamma), 0.0) / a_cell_km2
@@ -291,17 +378,17 @@ class Cryosphere:
             out[self.on] = z[self.on] + ramp * mean_dz * self.sigma[self.on]
         return out
 
-    def _local_geometry(self, h):
+    def _local_geometry(self, h, near=None, cells=None):
         """``(f_of, zb_of)`` evaluated only on the cells within two rings of the ice (all a
         transport solve and its residual read); identical values there, the cell mean bed
-        and no body elsewhere. Saves the full-grid facet sort in every Picard iteration."""
+        and no body elsewhere. Saves the full-grid facet sort in every Picard iteration.
+
+        ``near`` the mask of the cells within two rings (computed when None); with ``cells``
+        (ascending global ids of a solve window that contains them) the functions take and
+        return the values of those cells only."""
         g = self.g
-        near = (np.asarray(h) > 0) & self.land
-        for _ in range(2):
-            nxt = near.copy()
-            nxt[g.j[near[g.i]]] = True
-            nxt[g.i[near[g.j]]] = True
-            near = nxt
+        if near is None:
+            near = T.ring_masks(g, (np.asarray(h) > 0) & self.land, 2)[2]
         sub = np.nonzero(near & self.land)[0]
         pos = self.on_pos[sub]
         z = np.asarray(self.f.z_m, dtype=np.float64)
@@ -321,19 +408,25 @@ class Cryosphere:
             f = np.clip(np.maximum(f_va, hs / h_bury), 0.0, 1.0)
             return np.where(hs > 0, f, 0.0)
 
+        if cells is None:
+            at, size, z_out = sub, self.n, z
+        else:
+            at, size, z_out = np.searchsorted(cells, sub), cells.size, z[cells]
+        z_sub = z[sub]
+
         def f_of(hh):
-            out = np.zeros(self.n)
-            out[sub] = f_sub(np.asarray(hh, dtype=np.float64)[sub])
+            out = np.zeros(size)
+            out[at] = f_sub(np.asarray(hh, dtype=np.float64)[at])
             return out
 
         def zb_of(hh):
-            out = z.copy()
-            fs = f_sub(np.asarray(hh, dtype=np.float64)[sub])
+            out = z_out.copy()
+            fs = f_sub(np.asarray(hh, dtype=np.float64)[at])
             cov = np.clip((fs[None, :] - (cum - w_sorted)) / w_sorted, 0.0, 1.0)
             mean_dz = (cov * w_sorted * dz_sorted).sum(axis=0)
             mean_dz = np.where(fs > 0, mean_dz / np.maximum(fs, 1e-12), 0.0)
             ramp = np.clip(fs / BED_RAMP_F, 0.0, 1.0)
-            out[sub] = z[sub] + ramp * mean_dz * sig
+            out[at] = z_sub + ramp * mean_dz * sig
             return out
 
         return f_of, zb_of
@@ -408,25 +501,50 @@ class Cryosphere:
         SMB of the step is applied once, before the transport: Lie splitting); a sub-step
         that still does not converge after ``max_flow_splits`` halvings is not applied and the
         step returns False. :meth:`run` calls it without splitting on a trial copy and rolls
-        the whole step back instead (CRYO-FIX-02 N01)."""
+        the whole step back instead (CRYO-FIX-02 N01).
+
+        The facet balance is evaluated on the land columns that can change (GWC-PERF-05): a
+        column with no firn, no firn age, no ice and no surviving snow on any facet gives
+        exact zeros for every firn, ice and body term (checked on the bare potentials, see
+        ``_dead_ok``), so those columns are not computed; every array and every sum is then
+        assembled in the layout of the whole land and is bitwise the one of the full loop."""
         sp = self.p.smb
         on = self.on
-        A_f = FACET_W[:, None] * self.A_land[on][None, :]  # (9, m) m2
+        m = on.size
         h = st.ice_kg / (RHO_ICE * self.A)
         f = self.body_fraction(h)
-        cov = self.facet_cover(f)  # (9, m)
-        b = self.bare
-        covered = np.nonzero(f[on] > 0)[0]
+        cols = self._live_columns(st, f) if self._dead_ok else None
+        full = cols is None or cols.size >= m - 1
+        if full:
+            cols = np.arange(m)
+            A_f = self.A_f
+            b = self.bare
+            w_s, cum_s, order = self._w_sorted, self._cum_sorted, self.order
+        else:
+            # the column subsets keep the memory layout of the land arrays (C order): numpy
+            # reduces a (9, k) array along the facets in the order of its memory, so the sums
+            # of a column are those of the full loop only in the same layout
+            A_f = _take_cols(self.A_f, cols)
+            b = {k: _take_cols(v, cols) for k, v in self.bare.items()}
+            w_s, cum_s, order = (
+                _take_cols(x, cols) for x in (self._w_sorted, self._cum_sorted, self.order)
+            )
+        oc = on[cols]
+        fc = f[oc]
+        cov_sorted = np.clip((fc[None, :] - (cum_s - w_s)) / w_s, 0.0, 1.0)
+        cov = np.empty_like(cov_sorted)
+        np.put_along_axis(cov, order, cov_sorted, axis=0)  # (9, k)
+        covered = np.nonzero(fc > 0)[0]
         ice_pot = None
         if covered.size:
-            cells = on[covered]
+            cells = oc[covered]
             rise = SURFACE_RISE_SHARE * h[cells] / np.maximum(f[cells], 1e-12)
             ice_pot = S.annual(
                 self.f.t_m[:, cells],
                 self.f.p_m[:, cells],
                 self.f.sub_m[:, cells],
                 self.f.sigma_m[cells],
-                self.kf[:, :, covered],
+                self.kf[:, :, cols[covered]],
                 sp,
                 rise,
             )
@@ -455,7 +573,7 @@ class Cryosphere:
         s_melt = A_f * blend("snow_melt")
         s_sub = A_f * blend("snow_sublimation")
         # ablation of the firn, per part (uncovered / covered)
-        firn0 = st.firn_kg[:, on]
+        firn0 = st.firn_kg[:, oc]
         removed_f = np.zeros_like(firn0)
         melt_f = np.zeros_like(firn0)
         used_cov = np.zeros_like(firn0)  # share of the covered ablation energy the firn used
@@ -489,7 +607,7 @@ class Cryosphere:
         dem_melt_i = (A_f * c_share * sp.k_ice_mm * e_i * dt * left).sum(axis=0)
         dem_sub_i = (A_f * c_share * sl_i * dt * left).sum(axis=0)
         dem_i = dem_melt_i + dem_sub_i
-        ice_on = st.ice_kg[on]
+        ice_on = st.ice_kg[oc]
         take_i = np.minimum(ice_on, dem_i)
         fr_i = np.where(dem_i > 0, take_i / np.maximum(dem_i, 1e-30), 0.0)
         sub_i = np.maximum(take_i - dem_melt_i * fr_i, 0.0)
@@ -497,30 +615,54 @@ class Cryosphere:
         ice_on = ice_on - take_i
         # firn ages; the old part becomes ice
         # Herron-Langway close-off age from the temperature and the accumulation (N07)
-        b_mwe = F.accumulation_mwe(acc, firn1, st.span_yr[:, on], A_f)
+        span0 = st.span_yr[:, oc]
+        b_mwe = F.accumulation_mwe(acc, firn1, span0, A_f)
         t_c = F.close_off_age_hl(blend("t_mean"), b_mwe)
-        firn2, span2, to_ice = F.step(firn1, st.span_yr[:, on], acc, dt, t_c)
-        if diag is not None:
-            diag["firn_b_mwe"] = F.accumulation_mwe(acc, firn2, span2, A_f)
+        firn2, span2, to_ice = F.step(firn1, span0, acc, dt, t_c)
         ice_on = ice_on + to_ice.sum(axis=0)
-        st.firn_kg[:, on] = firn2
-        st.span_yr[:, on] = span2
-        st.ice_kg[on] = ice_on
+        undo = getattr(st, "_undo", None)
+        if undo is not None:  # a trial step on shared firn arrays (``run``): keep the old columns
+            undo.append((oc, st.firn_kg[:, oc], span0))
+        st.firn_kg[:, oc] = firn2
+        st.span_yr[:, oc] = span2
+        st.ice_kg[oc] = ice_on
+
+        # the arrays of the whole land: the columns not computed hold exact zeros (firn, ice,
+        # body terms) or the bare fluxes (snow budget)
+        def land_zero(v):
+            if full:
+                return v
+            fortran = v.ndim > 1 and v.flags.f_contiguous and not v.flags.c_contiguous
+            out = np.zeros(v.shape[:-1] + (m,), order="F" if fortran else "C")
+            out[..., cols] = v
+            return out
+
+        def land_flux(key, v):
+            if full:
+                return v
+            out = self._bare_flux[key].copy()
+            out[:, cols[covered]] = v[:, covered]
+            return out
+
         if ledger is not None:
-            ledger["snowfall_kg"] += float(snowfall.sum() * dt)
-            ledger["rain_kg"] += float(rain.sum() * dt)
-            ledger["snow_melt_kg"] += float(s_melt.sum() * dt)
-            ledger["snow_sublimation_kg"] += float(s_sub.sum() * dt)
-            ledger["firn_melt_kg"] += float(melt_f.sum())
-            ledger["firn_sublimation_kg"] += float(sub_f.sum())
-            ledger["ice_melt_kg"] += float(melt_i.sum())
-            ledger["ice_sublimation_kg"] += float(sub_i.sum())
-            ledger["firn_to_ice_kg"] += float(to_ice.sum())
+            for key, val in (("snowfall_kg", ("snowfall", snowfall)), ("rain_kg", ("rain", rain)),
+                             ("snow_melt_kg", ("snow_melt", s_melt)),
+                             ("snow_sublimation_kg", ("snow_sublimation", s_sub))):  # fmt: skip
+                if full or covered.size:
+                    total = land_flux(*val).sum()
+                else:
+                    total = self._bare_flux_sum[val[0]]
+                ledger[key] += float(total * dt)
+            ledger["firn_melt_kg"] += float(land_zero(melt_f).sum())
+            ledger["firn_sublimation_kg"] += float(land_zero(sub_f).sum())
+            ledger["ice_melt_kg"] += float(land_zero(melt_i).sum())
+            ledger["ice_sublimation_kg"] += float(land_zero(sub_i).sum())
+            ledger["firn_to_ice_kg"] += float(land_zero(to_ice).sum())
         smb_cell = np.zeros(self.n)
-        smb_cell[on] = (acc.sum(axis=0) * dt - removed_f.sum(axis=0) - take_i) / max(dt, 1e-12)
+        smb_cell[oc] = (acc.sum(axis=0) * dt - removed_f.sum(axis=0) - take_i) / max(dt, 1e-12)
         smb_body = np.zeros(self.n)
         acc_body = (A_f * cov * part("surviving", True)).sum(axis=0)
-        smb_body[on] = (acc_body * dt - removed_cov.sum(axis=0) - take_i) / max(dt, 1e-12)
+        smb_body[oc] = (acc_body * dt - removed_cov.sum(axis=0) - take_i) / max(dt, 1e-12)
         # the actual terms of the body balance (kg / yr): snowfall - melt - sublimation = SMB
         body_terms = {}
         if ice_pot is not None:
@@ -534,7 +676,9 @@ class Cryosphere:
                  + np.maximum(removed_cov - melt_cov, 0.0).sum(axis=0) * inv + sub_i * inv),
             ):  # fmt: skip
                 body_terms[key] = np.zeros(self.n)
-                body_terms[key][on] = val
+                body_terms[key][oc] = val
+        if diag is not None:
+            diag["firn_b_mwe"] = land_zero(F.accumulation_mwe(acc, firn2, span2, A_f))
         flow_div = np.zeros(self.n)
         calv_sea = np.zeros(self.n)
         calv_lake = np.zeros(self.n)
@@ -588,13 +732,22 @@ class Cryosphere:
             def put(key, facet_or_cell):
                 a = np.zeros(self.n)
                 v = np.asarray(facet_or_cell, dtype=np.float64)
-                a[on] = v.sum(axis=0) if v.ndim == 2 else v
+                a[oc] = v.sum(axis=0) if v.ndim == 2 else v
                 ck[key] = a
 
-            put("snowfall", snowfall * dt)
-            put("rain", rain * dt)
-            put("snow_melt", s_melt * dt)
-            put("snow_sublimation", s_sub * dt)
+            def put_flux(key, v):  # the bare columns from the cache of this step length
+                if full:
+                    return put(key, v * dt)
+                col = self._bare_flux_colsum(key, dt).copy()
+                col[cols] = (v * dt).sum(axis=0)
+                a = np.zeros(self.n)
+                a[on] = col
+                ck[key] = a
+
+            put_flux("snowfall", snowfall)
+            put_flux("rain", rain)
+            put_flux("snow_melt", s_melt)
+            put_flux("snow_sublimation", s_sub)
             put("accumulation", acc * dt)
             put("firn_melt", melt_f)
             put("firn_sublimation", sub_f)
@@ -626,6 +779,35 @@ class Cryosphere:
             diag["dt_yr"] = dt
         return ok
 
+    def _surface_at(self, h, cells):
+        """:meth:`_surface` at the ascending ``cells`` only (bitwise the same values)."""
+        cells = np.asarray(cells, dtype=np.int64)
+        f = self.body_fraction(h)
+        hc = np.asarray(h, dtype=np.float64)[cells]
+        z = np.asarray(self.f.z_m, dtype=np.float64)
+        bed = z[cells].copy()
+        pos = self.on_pos[cells]
+        lk = np.nonzero(pos >= 0)[0]
+        if lk.size:
+            cols = pos[lk]
+            if cols.size < 2:  # (9, 1) is C and F contiguous at once: compute two columns
+                cols = np.array([cols[0], (cols[0] + 1) % max(self.on.size, 1)])
+            fon = f[self.on[cols]]
+            w_s, cum_s, order = (
+                _take_cols(x, cols) for x in (self._w_sorted, self._cum_sorted, self.order)
+            )
+            cov_sorted = np.clip((fon[None, :] - (cum_s - w_s)) / w_s, 0.0, 1.0)
+            cov = np.empty_like(cov_sorted)
+            np.put_along_axis(cov, order, cov_sorted, axis=0)
+            mean_dz = (cov * FACET_W[:, None] * FACET_DZ[:, None]).sum(axis=0)
+            mean_dz = np.where(fon > 0, mean_dz / np.maximum(fon, 1e-12), 0.0)
+            ramp = np.clip(fon / BED_RAMP_F, 0.0, 1.0)
+            val = z[self.on[cols]] + ramp * mean_dz * self.sigma[self.on[cols]]
+            bed[lk] = val[: lk.size]
+        fe = np.clip(f[cells], T.F_FLOOR, 1.0)
+        s = bed + np.where(hc > 0, hc / fe, 0.0)
+        return np.where(self.land[cells], s, np.asarray(self.f.water_surface_m)[cells])
+
     def _surface(self, h):
         """Ice (or bed / water) surface of the cells for cell-mean dense ice ``h`` (m)."""
         fe = np.clip(self.body_fraction(h), T.F_FLOOR, 1.0)
@@ -642,24 +824,61 @@ class Cryosphere:
         ``depth`` reaches ``max_flow_splits``; a sub-step still invalid there is **not
         applied** (ice unchanged, ``unconverged_substeps`` counts it) - an unconverged solve
         is never accepted. The fluxes of the halves are summed, the ledger stays exact."""
-        f_of, zb_of = self._local_geometry(h)
-        args = (f_of, zb_of, self.land, self.ocean, self.lake, self.f.water_surface_m)
         tol = T.SolverTol(atol_m=self.p.solver_atol_m, rtol=self.p.solver_rtol,
                           max_iter=self.p.picard)  # fmt: skip
-        h_new, info = T.step(self.g, h, *args, dt, tol=tol)
-        info["iterations_total"] = info["iterations"]
         g = self.g
-        top = h.copy()  # thickest old ice of the cell and its neighbours
-        np.maximum.at(top, g.i, h[g.j])
-        np.maximum.at(top, g.j, h[g.i])
-        thin = h_new <= PILEUP_RATIO * top + PILEUP_M
+        seeds = (h > 0) & self.land
+        if self._window and seeds.any() and dt > 0 and not np.any((h != 0) & ~self.land):
+            # the solve on the window it reads (GWC-PERF-04): the ice and three rings around
+            # it, renumbered in the order of the world - the same floating-point operations
+            # as the solve on the whole world, whose other cells it never changes
+            rings = T.ring_masks(g, seeds, T.SOLVE_RINGS)
+            sub = T.SubGeometry(g, rings[T.SOLVE_RINGS])
+            c = sub.cells
+            f_of, zb_of = self._local_geometry(h, near=rings[2], cells=c)
+            args = (f_of, zb_of, self.land[c], self.ocean[c], self.lake[c],
+                    self.f.water_surface_m[c])  # fmt: skip
+            h_loc, info = T.step(sub, h[c], *args, dt, tol=tol, embed=(c, self.n))
+            h_new = np.zeros(self.n)
+            h_new[c] = h_loc
+            info["edges"] = sub.edges[info["edges"]]
+            for k in ("calving_sea_m3", "calving_lake_m3"):
+                full = np.zeros(self.n)
+                full[c] = info[k]
+                info[k] = full
+            # thickest old ice of the cell and its neighbours (outside the window: no ice)
+            hl = h[c]
+            top = hl.copy()
+            np.maximum.at(top, sub.i, hl[sub.j])
+            np.maximum.at(top, sub.j, hl[sub.i])
+            thin = np.ones(self.n, dtype=bool)
+            thin[c] = h_loc <= PILEUP_RATIO * top + PILEUP_M
+        else:
+            f_of, zb_of = self._local_geometry(h)
+            args = (f_of, zb_of, self.land, self.ocean, self.lake, self.f.water_surface_m)
+            h_new, info = T.step(g, h, *args, dt, tol=tol)
+            top = h.copy()  # thickest old ice of the cell and its neighbours
+            np.maximum.at(top, g.i, h[g.j])
+            np.maximum.at(top, g.j, h[g.i])
+            thin = h_new <= PILEUP_RATIO * top + PILEUP_M
+        info["iterations_total"] = info["iterations"]
         pile_ok = bool(np.all(thin))
         if not pile_ok:
-            s_old, s_new = self._surface(h), self._surface(h_new)
-            s_top = s_old.copy()
-            np.maximum.at(s_top, g.i, s_old[g.j])
-            np.maximum.at(s_top, g.j, s_old[g.i])
-            pile_ok = bool(np.all(thin | (s_new <= s_top + PILEUP_M)))
+            # the surface test on the thickened cells and their neighbours only (the others
+            # pass ``thin``): the same values as the surfaces of the whole world
+            bad = np.nonzero(~thin)[0]
+            e = T.edges_of(g, bad)
+            nb = np.unique(np.concatenate([bad, g.i[e], g.j[e]]))
+            s_old = self._surface_at(h, nb)
+            pos = np.searchsorted(nb, bad)
+            s_top = s_old[pos].copy()
+            loc = -np.ones(self.n, dtype=np.int64)
+            loc[bad] = np.arange(bad.size)
+            for a, b_ in ((g.i[e], g.j[e]), (g.j[e], g.i[e])):
+                k = loc[a] >= 0
+                np.maximum.at(s_top, loc[a[k]], s_old[np.searchsorted(nb, b_[k])])
+            s_new = self._surface_at(h_new, bad)
+            pile_ok = bool(np.all(s_new <= s_top + PILEUP_M))
         info["pileup"] = not pile_ok
         if not pile_ok and info["converged"]:
             info["reason"] = "pileup"
@@ -719,10 +938,17 @@ class Cryosphere:
         p = self.p
         while st.time_yr < end - 1e-9:
             dt = min(self.dt_at(st.time_yr, st.dt_level), end - st.time_yr)
-            trial = st.copy()
+            trial = st.fork()
             led_t = dict(ledger) if ledger is not None else None
             d = {}
-            ok = self.advance(trial, dt, led_t, d, split_transport=False)
+            try:
+                ok = self.advance(trial, dt, led_t, d, split_transport=False)
+            except BaseException:
+                trial.rollback()
+                raise
+            if not ok:
+                trial.rollback()
+            trial.__dict__.pop("_undo", None)
             if ledger is not None:
                 ledger["steps_attempted"] = ledger.get("steps_attempted", 0) + 1
             if ok:
@@ -790,17 +1016,18 @@ class Cryosphere:
                      throughput_rate, refined, phase, phase_info, t0):  # fmt: skip
         p = self.p
         max_years = p.max_years
+        # reported progress (GWC-PERF-06): how far the window criteria are from being met, not
+        # the share of ``max_years`` (a spin-up that converges after 20 000 of 50 000 years
+        # showed 40 % at its end and seemed to stand still); never moves backwards
+        est = {"done": 0.0, "r0": None}
+
+        def report(t):
+            progress(min(1.0, max(t / max(max_years, 1.0), est["done"])))
+
         while st.time_yr < max_years - 1e-9:
             win = min(p.window_years, p.max_years - st.time_yr)
             try:
-                st, d_run = self.run(
-                    st,
-                    win,
-                    ledger,
-                    None
-                    if progress is None
-                    else (lambda t: progress(min(1.0, t / max(max_years, 1.0)))),
-                )
+                st, d_run = self.run(st, win, ledger, None if progress is None else report)
                 diag = d_run or diag
             except NumericalFailure as exc:
                 status = "NUMERICAL_FAILURE"
@@ -817,6 +1044,7 @@ class Cryosphere:
             shape = float(np.abs(st.ice_kg - prev["ice_kg"]).sum()) / scale_m
             ok = dm <= p.tol_mass and da <= p.tol_area and shape <= p.tol_shape
             good = good + 1 if ok else 0
+            est["done"] = max(est["done"], _spinup_share(est, p, phase, good, dm, da, shape))
             history.append(
                 {
                     "phase": phase,
@@ -891,6 +1119,21 @@ class Cryosphere:
             hsh.update(np.ascontiguousarray(np.asarray(a, dtype=np.float32)).tobytes())
         hsh.update(repr(replace(self.p, time_budget_s=None)).encode())
         return hsh.hexdigest()[:12]
+
+
+def _spinup_share(est, p, phase, good, dm, da, shape) -> float:
+    """Estimated share of a spin-up done after a window (progress display only): the long-step
+    phase covers 0..0.85 by the log distance of the worst window criterion to its threshold
+    (relative to the first window), the refined phase 0.85..1 by its windows in a row."""
+    r = max(dm / p.tol_mass, da / p.tol_area, shape / p.tol_shape, 1e-12)
+    if phase != "adaptive":
+        return 0.85 + 0.15 * min(1.0, good / max(p.windows_needed, 1))
+    if est["r0"] is None:
+        est["r0"] = max(r, 1.0 + 1e-9)
+    r0 = est["r0"]
+    near = 1.0 if r <= 1.0 else max(0.0, math.log(r0 / r) / math.log(r0)) if r0 > 1.0 else 0.0
+    share = 0.75 * min(1.0, near) + 0.10 * min(1.0, good / max(p.windows_needed, 1))
+    return min(0.85, share)
 
 
 @dataclass

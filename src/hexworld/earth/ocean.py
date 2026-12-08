@@ -349,6 +349,36 @@ def ridge(hi, nbrs, cap=H_RIDGE, passes=12):
     """Spread the ice above ``cap`` to the neighbouring ocean cells below it (volume kept)."""
     hi = np.asarray(hi, dtype=np.float64).copy()
     valid = nbrs >= 0
+    if not np.isfinite(hi).all():  # a non-finite thickness spreads: the full-array form
+        return _ridge_full(hi, nbrs, valid, cap, passes)
+    nb0 = np.maximum(nbrs, 0)
+    flat = nb0.ravel()
+    move = np.zeros(hi.size)
+    give = np.zeros(nbrs.shape)
+    for _ in range(passes):
+        excess = np.maximum(hi - cap, 0.0)
+        if not excess.any():
+            break
+        # only cells above the cap give ice (elsewhere move = min(0, room) = 0 and give = 0):
+        # the arithmetic of the giving rows is the full-array arithmetic restricted to them,
+        # the scatter below is the same call on the same full arrays (GWC-PERF, bitwise)
+        r = np.nonzero(excess)[0]
+        v = valid[r]
+        room = np.where(v, np.maximum(cap - hi[nb0[r]], 0.0), 0.0)
+        tot_room = room.sum(axis=1)
+        mv = np.minimum(0.5 * excess[r], tot_room)
+        share = np.where(tot_room[:, None] > 0, room / np.maximum(tot_room[:, None], 1e-30), 0.0)
+        move[:] = 0.0
+        give[:] = 0.0
+        move[r] = mv
+        give[r] = (mv[:, None] * share) * v
+        hi -= move
+        np.add.at(hi, flat, give.ravel())
+    return hi
+
+
+def _ridge_full(hi, nbrs, valid, cap, passes):
+    """The reference form of :func:`ridge` over every ocean cell (also its NaN path)."""
     for _ in range(passes):
         excess = np.maximum(hi - cap, 0.0)
         if not excess.any():

@@ -15,13 +15,17 @@ import numpy as np
 _SKIP = ("timings", "recorder", "cache", "_cache")
 
 
-def _walk(obj, path, out, seen, depth=0):
+def _walk(obj, path, out, seen, depth=0, scalars=None):
     if depth > 12 or id(obj) in seen:
+        return
+    if scalars is not None and isinstance(obj, (bool, int, float, str, np.generic)):
+        v = obj.item() if isinstance(obj, np.generic) else obj
+        scalars[path] = v if not isinstance(v, float) else float(v).hex()
         return
     if isinstance(obj, np.ndarray):
         if obj.dtype == object:
             for i, v in enumerate(obj.ravel()[:10000]):
-                _walk(v, f"{path}[{i}]", out, seen, depth + 1)
+                _walk(v, f"{path}[{i}]", out, seen, depth + 1, scalars)
             return
         a = np.ascontiguousarray(obj)
         h = hashlib.sha256()
@@ -37,20 +41,20 @@ def _walk(obj, path, out, seen, depth=0):
         for f in dataclasses.fields(obj):
             if any(s in f.name for s in _SKIP):
                 continue
-            _walk(getattr(obj, f.name, None), f"{path}.{f.name}", out, seen, depth + 1)
+            _walk(getattr(obj, f.name, None), f"{path}.{f.name}", out, seen, depth + 1, scalars)
     elif isinstance(obj, dict):
         for k, v in obj.items():
             if any(s in str(k) for s in _SKIP):
                 continue
-            _walk(v, f"{path}[{k!r}]", out, seen, depth + 1)
+            _walk(v, f"{path}[{k!r}]", out, seen, depth + 1, scalars)
     elif isinstance(obj, (list, tuple)):
         for i, v in enumerate(obj[:5000]):
-            _walk(v, f"{path}[{i}]", out, seen, depth + 1)
+            _walk(v, f"{path}[{i}]", out, seen, depth + 1, scalars)
     elif hasattr(obj, "__dict__") and not callable(obj):
         for k, v in vars(obj).items():
             if any(s in k for s in _SKIP):
                 continue
-            _walk(v, f"{path}.{k}", out, seen, depth + 1)
+            _walk(v, f"{path}.{k}", out, seen, depth + 1, scalars)
 
 
 def arrays(project) -> dict[str, str]:
@@ -58,6 +62,14 @@ def arrays(project) -> dict[str, str]:
     out: dict[str, str] = {}
     _walk(project, "p", out, set())
     return dict(sorted(out.items()))
+
+
+def everything(project) -> tuple[dict[str, str], dict]:
+    """Array hashes and every scalar (floats as exact hex) reachable from the project."""
+    out: dict[str, str] = {}
+    sc: dict = {}
+    _walk(project, "p", out, set(), 0, sc)
+    return dict(sorted(out.items())), dict(sorted(sc.items()))
 
 
 def digest(fp: dict[str, str]) -> str:

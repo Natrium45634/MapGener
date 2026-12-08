@@ -32,7 +32,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import spsolve
+from scipy.sparse.linalg import splu, spsolve  # noqa: F401  (spsolve: the reference solve)
 
 from .smb import RHO_ICE
 
@@ -75,7 +75,143 @@ class SolverTol:
 DEFAULT_TOL = SolverTol()
 
 
+class PatternLU:
+    """Sparse LU solves of one transport step (GWC-PERF-03).
+
+    The Picard iterations of a step solve matrices with the same sparsity pattern (the
+    unknowns and edges are fixed for the step). The fill-reducing column ordering (COLAMD)
+    depends only on that pattern, so it is computed by the first factorization and reused:
+    a later matrix is factorized with its columns already in that order and no new ordering.
+    SuperLU then performs the same elimination with the same pivots, so the solution is
+    bitwise the one of ``spsolve(mat, rhs)`` (checked on the systems of real worlds and by the
+    world fingerprints of GWC-PERF); a different pattern starts a fresh ordering. An exactly
+    singular matrix gives NaN, as ``spsolve`` does (the caller rejects the solve)."""
+
+    def __init__(self):
+        self.indptr = None
+        self.indices = None
+        self.inv = None
+
+    def solve(self, mat, rhs):
+        same = (
+            self.inv is not None
+            and np.array_equal(mat.indptr, self.indptr)
+            and np.array_equal(mat.indices, self.indices)
+        )
+        try:
+            if same:
+                y = splu(mat[:, self.inv], permc_spec="NATURAL").solve(rhs)
+                x = np.empty_like(y)
+                x[self.inv] = y
+                return x
+            lu = splu(mat)
+            x = lu.solve(rhs)
+        except RuntimeError:  # exactly singular
+            self.inv = None
+            return np.full(np.shape(rhs), np.nan)
+        self.indptr, self.indices = mat.indptr.copy(), mat.indices.copy()
+        self.inv = np.argsort(lu.perm_c)
+        return x
+
+
+#: cell -> incident edge ids (CSR) of recent geometries, keyed by ``id``; the edge array is
+#: kept and compared by identity, so a new geometry that reuses an id is never confused
+_INCIDENCE: dict[int, tuple] = {}
+
+
+def incidence(geom):
+    """``(ptr, eid)``: the edges incident to cell ``c`` are ``eid[ptr[c]:ptr[c + 1]]``."""
+    hit = _INCIDENCE.get(id(geom))
+    if hit is not None and hit[0] is geom.i:
+        return hit[1], hit[2]
+    cells = np.concatenate([geom.i, geom.j])
+    eid = np.concatenate([np.arange(geom.i.size), np.arange(geom.j.size)])
+    order = np.argsort(cells, kind="stable")
+    ptr = np.zeros(geom.n + 1, dtype=np.int64)
+    ptr[1:] = np.cumsum(np.bincount(cells, minlength=geom.n))
+    if len(_INCIDENCE) >= 8:
+        _INCIDENCE.clear()
+    _INCIDENCE[id(geom)] = (geom.i, ptr, eid[order])
+    return ptr, eid[order]
+
+
+def edges_of(geom, cells):
+    """Ids of the edges incident to ``cells`` (an edge between two of them twice)."""
+    ptr, eid = incidence(geom)
+    cells = np.asarray(cells, dtype=np.int64)
+    start = ptr[cells]
+    lens = ptr[cells + 1] - start
+    off = np.repeat(start - (np.cumsum(lens) - lens), lens)
+    return eid[off + np.arange(int(lens.sum()))]
+
+
+def ring_masks(geom, seeds, rings):
+    """Masks of the cells within ``0 .. rings`` graph steps of the ``seeds`` mask: entry ``r``
+    is the mask of the cells at most ``r`` steps away (the neighbours over every edge)."""
+    mask = np.asarray(seeds, dtype=bool).copy()
+    out = [mask.copy()]
+    front = np.nonzero(mask)[0]
+    for _ in range(rings):
+        if front.size:
+            e = edges_of(geom, front)
+            nb = np.concatenate([geom.i[e], geom.j[e]])
+            nb = nb[~mask[nb]]
+            mask[nb] = True
+            front = np.unique(nb)
+        out.append(mask.copy())
+    return out
+
+
+class SubGeometry:
+    """The cells of a window of a geometry and the edges between them, renumbered: cell ``k``
+    is the global cell ``cells[k]``, edge ``k`` the global edge ``edges[k]``. Both lists are
+    ascending, so every loop over the cells or edges of the window visits them in the order of
+    the whole geometry."""
+
+    def __init__(self, geom, mask):
+        self.cells = np.nonzero(mask)[0]
+        pos = -np.ones(geom.n, dtype=np.int64)
+        pos[self.cells] = np.arange(self.cells.size)
+        e = np.unique(edges_of(geom, self.cells))
+        e = e[mask[geom.i[e]] & mask[geom.j[e]]]
+        self.edges = e
+        self.n = int(self.cells.size)
+        self.i = pos[geom.i[e]]
+        self.j = pos[geom.j[e]]
+        self.length_m = geom.length_m[e]
+        self.face_m = geom.face_m[e]
+        self.area_m2 = geom.area_m2[self.cells]
+
+
+#: graph steps from the ice that a transport solve reads: its unknowns are the ice and the
+#: land ring (1), the residual of the new state also its ring (2) and the water beyond (3)
+SOLVE_RINGS = 3
+
+
 def _edges(geom, h, land, ocean, lake):
+    """Cells that are unknowns (ice cells and their land ring) and the edges of the solve.
+
+    Evaluated on the edges incident to the ice and to the unknowns only (GWC-PERF-02): every
+    edge that could qualify has such an end, so the sets are those of the scan over all
+    edges of the world (:func:`_edges_full`), in the same ascending order."""
+    water = ocean | lake
+    has = (h > 0) & land
+    eh = edges_of(geom, np.nonzero(has)[0])
+    hi_, hj_ = geom.i[eh], geom.j[eh]
+    ring = np.zeros(h.size, dtype=bool)
+    ring[hj_[has[hi_]]] = True
+    ring[hi_[has[hj_]]] = True
+    act = (has | ring) & land
+    cand = np.zeros(geom.i.size, dtype=bool)
+    cand[edges_of(geom, np.nonzero(act)[0])] = True
+    c = np.nonzero(cand)[0]
+    gi, gj = geom.i[c], geom.j[c]
+    use = (act[gi] & (act[gj] | water[gj])) | (act[gj] & (act[gi] | water[gi]))
+    return act, water, c[use]
+
+
+def _edges_full(geom, h, land, ocean, lake):
+    """Reference form of :func:`_edges`: the scan over every edge of the world."""
     water = ocean | lake
     has = (h > 0) & land
     ring = np.zeros(h.size, dtype=bool)
@@ -125,8 +261,12 @@ def residual(geom, h_old, h_new, f_of, zb_of, land, ocean, lake, water_surface, 
 
 
 def step(geom, h, f_of, zb_of, land, ocean, lake, water_surface, dt, picard=None,
-         a_yr=GLEN_A_YR, n=GLEN_N, tol: SolverTol = DEFAULT_TOL):  # fmt: skip
+         a_yr=GLEN_A_YR, n=GLEN_N, tol: SolverTol = DEFAULT_TOL, embed=None):  # fmt: skip
     """One fully implicit transport solve over ``dt`` years. ``h`` (n,) m cell-mean dense ice.
+
+    ``embed = (cells, n_world)`` when ``geom`` is a :class:`SubGeometry` window of a larger
+    world: the clamp correction is then summed in the layout of the whole world (the same
+    floating-point sum as a solve on the whole world).
 
     ``f_of(h) -> (n,)`` body fraction of the cell, ``zb_of(h) -> (n,)`` mean bed under the
     body (m, sea level datum); ``land`` (n,) cells that can hold grounded ice; ``ocean`` /
@@ -176,6 +316,7 @@ def step(geom, h, f_of, zb_of, land, ocean, lake, water_surface, dt, picard=None
     info["reason"] = "max_iter"
     hist = []
     X, Gs, Fs = [], [], []
+    lu_solver = PatternLU()
     for it in range(max(1, tol.max_iter)):
         k, fe, zb, _s = _coefficients(geom, e, h_it, f_of, zb_of, water, ws, a_yr, n)
         # matrix of the unknowns: A h' + dt sum k (s'_a - s'_b) = A h, s' = zb + h'/fe
@@ -201,7 +342,7 @@ def step(geom, h, f_of, zb_of, land, ocean, lake, water_surface, dt, picard=None
                 (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m, m)
             )
         ).tocsc()
-        x = spsolve(mat, rhs)
+        x = lu_solver.solve(mat, rhs)
         lin = float(np.abs(mat @ x - rhs).sum() / max(np.abs(rhs).sum(), 1e-30))
         if not np.all(np.isfinite(x)) or lin > tol.linear_rtol:
             info["linear_fail"] = True
@@ -296,7 +437,12 @@ def step(geom, h, f_of, zb_of, land, ocean, lake, water_surface, dt, picard=None
     info["calving_sea_m3"] = np.where(ocean, calv, 0.0)
     info["calving_lake_m3"] = np.where(lake & ~ocean, calv, 0.0)
     v_land = np.where(water, 0.0, v_new)
-    clamp = float(-np.minimum(v_land, 0.0).sum())
+    neg = np.minimum(v_land, 0.0)
+    if embed is not None:
+        full = np.zeros(int(embed[1]))
+        full[embed[0]] = neg
+        neg = full
+    clamp = float(-neg.sum())
     info["clamp_correction_m3"] = clamp
     v_land = np.maximum(v_land, 0.0)
     h_fin = v_land / A

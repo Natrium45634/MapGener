@@ -15,6 +15,12 @@ import sys
 import time
 import traceback
 
+# one BLAS thread before anything imports numpy (see hexworld/__init__.py, GWC-PERF): the
+# multi-threaded OpenBLAS of the numpy wheels spends more time synchronising its threads than
+# computing on the small products of the generator
+for _key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_key, os.environ.get("HEXWORLD_BLAS_THREADS", "1"))
+
 
 def self_test(report_path: str) -> int:
     result: dict = {"ok": False}

@@ -10,7 +10,22 @@ Public API::
     from hexworld import generate_v2, derive_landmasses, get_layer
 """
 
-from .api import (
+import os as _os
+import sys as _sys
+
+# GWC-PERF: one BLAS thread. The generator calls BLAS only for small or memory-bound
+# products (dot products of raster vectors, least squares of a few columns, the supernodes of
+# SuperLU); a multi-threaded OpenBLAS spent more time waking and synchronising its threads
+# than computing (8 ms instead of 0.04 ms for one dot product of 250 000 values on a loaded
+# 4-core machine) and its partial sums depend on the thread count, so the same world code gave
+# results that differed in the last bits between computers. One thread: same maps, less CPU,
+# and the same diagnostics everywhere. Set HEXWORLD_BLAS_THREADS (or OPENBLAS_NUM_THREADS)
+# before starting to override; it only takes effect when numpy is not imported yet.
+if "numpy" not in _sys.modules:
+    for _key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        _os.environ.setdefault(_key, _os.environ.get("HEXWORLD_BLAS_THREADS", "1"))
+
+from .api import (  # noqa: E402
     build_hydrology,
     derive_landmasses,
     erode,

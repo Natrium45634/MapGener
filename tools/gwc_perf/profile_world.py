@@ -66,7 +66,7 @@ def main(name, out, use_cprofile=False, save_pkl=False):
         prof.disable()
     wall, cpu = time.perf_counter() - t0, time.process_time() - c0
     rec.finish()
-    fp = FP.arrays(p)
+    fp, sc = FP.everything(p)
     rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                          text=True).stdout.strip()  # fmt: skip
     info = {
@@ -93,6 +93,7 @@ def main(name, out, use_cprofile=False, save_pkl=False):
     }
     json.dump(info, open(out / f"{name}.perf.json", "w"), indent=1, default=str)
     json.dump(fp, open(out / f"{name}.fp.json", "w"), indent=0)
+    json.dump(sc, open(out / f"{name}.sc.json", "w"), indent=0, default=str)
     if prof:
         prof.dump_stats(out / f"{name}.pstats")
         with open(out / f"{name}.hotspots.txt", "w") as fh:
