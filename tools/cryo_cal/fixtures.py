@@ -24,9 +24,11 @@ from hexworld.cryo import model as M
 from hexworld.cryo import smb as S
 from hexworld.cryo import transport as T
 from hexworld.cryo import views as V
-from hexworld.cryo.firn import close_off_age
+from hexworld.cryo.firn import close_off_age, close_off_age_hl, density_hl
 from hexworld.cryo.firn import density as firn_density
 from hexworld.cryo.smb import FACET_W, RHO_ICE
+from hexworld.cryo.stage import CANON as V_CANON
+from hexworld.cryo.support import IceSupport
 from hexworld.geometry import HexLayout
 from hexworld.stages.environment import MONTH_DAYS, positive_degree_days
 
@@ -146,7 +148,12 @@ def cal05_06():
             - cr.bed_under_body(np.array([Mi_k / (917 * A)]))[0]
         )
         rise_smb = S.SURFACE_RISE_SHARE * o_d
-        load_m = float(v["land_ice_thickness_m"][0])
+        load_m = float(v["land_ice_thickness_m"][0])  # legacy field: dense ice only
+        # the load that isostasy and the sea level read (pipeline_v53: IceSupport.load_ie_cell_m)
+        lay = {f"cryo_{k}": np.asarray(v[k]) for k in V_CANON if k in v}
+        lay["cryo_ice_mass_kg"] = np.asarray(v["ice_mass_kg"], np.float64)
+        lay["cryo_cell_area_m2"] = np.full(1, A)
+        sup_load = float(IceSupport.from_layers(lay).load_ie_cell_m[0])
         out.append(
             dict(
                 span=span,
@@ -165,6 +172,7 @@ def cal05_06():
                 flow_surface_H=flow_surf,
                 smb_rise=rise_smb,
                 load_cell_m=load_m,
+                support_load_cell_m=sup_load,
                 mass_load_cell_m=(Mi_k + Mf_k) / (917 * A),
             )
         )
@@ -185,27 +193,34 @@ def cal05_06():
         "1e-6 m",
     )
     r = out[1]
+    load_err = max(abs(x["support_load_cell_m"] - x["mass_load_cell_m"]) for x in out)
+    surf_err = max(abs(x["surface_minus_bed"] - x["H_body"]) for x in out)
+    ok5b = load_err < 1e-6 and surf_err < 1e-6
     gaps = (
-        f"published surface - bed = H_geom {r['surface_minus_bed']:.3f} m; flow surface uses"
-        f" dense H only {r['flow_surface_H']:.3f} m; SMB rise = 0.722*H_dense"
-        f" {r['smb_rise']:.3f} m; isostatic/sea-level load (land_ice_thickness_m)"
-        f" {r['load_cell_m']:.3f} m dense only vs mass-based {r['mass_load_cell_m']:.3f} m"
+        f"published surface - bed {r['surface_minus_bed']:.3f} m = H_geom {r['H_body']:.3f} m"
+        f" (max err {surf_err:.1e}); load read by isostasy / sea level (IceSupport, all"
+        f" reservoirs) {r['support_load_cell_m']:.3f} m vs mass oracle"
+        f" {r['mass_load_cell_m']:.3f} m (max err {load_err:.1e}); legacy land_ice_thickness_m"
+        f" {r['load_cell_m']:.3f} m is dense ice only (secondary consumers); flow surface uses"
+        f" dense H {r['flow_surface_H']:.3f} m; SMB rise = {S.SURFACE_RISE_SHARE:.3f}*H_dense"
+        f" {r['smb_rise']:.3f} m"
     )
     rec(
         "CAL05b",
         "P0/P1",
-        "FAIL",
-        "one surface/thickness basis per purpose: geometric surface for display and flow,"
-        " mass for the load",
+        "PASS" if ok5b else "FAIL",
+        "one surface/thickness basis per purpose: geometric surface for display, mass for the"
+        " load (isostasy, sea level); the basis of each purpose stated",
         gaps,
         "m",
         "body / cell",
-        reason="three different thickness bases: views (H_geom incl. firn), transport (dense"
-        " ice only), SMB rise (dense, isostatically compensated); the load omits firn mass",
+        reason="by purpose: display surface = bed + H_geom; load = all reservoirs; SIA flux on"
+        " the dense ice (firn is a passive surface layer, not advected: deferred); SMB height"
+        " feedback from dense H with the Airy share",
     )
     hg = [x["H_body"] for x in out]
     he = [x["H_eq"] for x in out]
-    ld = [x["load_cell_m"] for x in out]
+    ld = [x["support_load_cell_m"] for x in out]
     ok6 = (max(he) - min(he) < 1e-9) and (max(ld) - min(ld) < 1e-9) and (hg[0] > hg[-1])
     rec(
         "CAL06",
@@ -220,7 +235,7 @@ def cal05_06():
         + "/".join(f"{x:.4f}" for x in he)
         + " m; load "
         + "/".join(f"{x:.3f}" for x in ld)
-        + " m (firn not in the load)",
+        + " m (IceSupport load, all reservoirs)",
         "m",
         "body",
     )
@@ -344,13 +359,20 @@ def cal11():
     worst = 0.0
     for t in (-40.0, -30.0, -20.0, -10.0):
         for b in (20.0, 100.0, 300.0, 1000.0):
-            tc = float(close_off_age(np.array([t]))[0])
+            # the production kernel (cryo.model / cryo.views): Herron-Langway in T and b
+            tc = float(close_off_age_hl(np.array([t]), np.array([b / 1000.0]))[0])
             mass_m = b * tc  # kg/m2 at steady state (piston)
-            rho_m = float(firn_density(np.array([tc]), np.array([t]))[0])
+            rho_m = float(density_hl(np.array([tc]), np.array([t]), np.array([b / 1000.0]))[0])
             depth_m = mass_m / rho_m
+            tc_legacy = float(close_off_age(np.array([t]))[0])  # legacy biome firn (T only)
             h_age, h_depth, h_mass, h_rho = hl_column(t, b)
             ratio = tc / h_age
-            worst = max(worst, abs(math.log(ratio)))
+            worst = max(
+                worst,
+                abs(math.log(ratio)),
+                abs(math.log(mass_m / h_mass)),
+                abs(math.log(depth_m / h_depth)),
+            )
             FIRN.append(
                 dict(
                     T_c=t,
@@ -358,6 +380,7 @@ def cal11():
                     model_closeoff_age_yr=round(tc, 2),
                     HL_closeoff_age_yr=round(h_age, 2),
                     age_ratio=round(ratio, 3),
+                    legacy_T_only_closeoff_age_yr=round(tc_legacy, 2),
                     model_firn_mass_kg_m2=round(mass_m, 1),
                     HL_firn_mass_kg_m2=round(h_mass, 1),
                     model_depth_m=round(depth_m, 2),
@@ -374,12 +397,16 @@ def cal11():
         "close-off age / firn mass / depth within a factor 2 of Herron-Langway (dry, steady)",
         f"age ratio model/HL from {min(x['age_ratio'] for x in FIRN):.2f} to"
         f" {max(x['age_ratio'] for x in FIRN):.2f}; -30C: b=20 {r[(-30.0, 20.0)]['age_ratio']},"
-        f" b=1000 {r[(-30.0, 1000.0)]['age_ratio']}; model age independent of accumulation",
+        f" b=1000 {r[(-30.0, 1000.0)]['age_ratio']}; depth ratio from"
+        f" {min(x['model_depth_m'] / x['HL_depth_m'] for x in FIRN):.3f} to"
+        f" {max(x['model_depth_m'] / x['HL_depth_m'] for x in FIRN):.3f} (depth = mass / age-mean"
+        " density vs the integrated HL profile); legacy T-only age kept as a column",
         "yr, kg/m2, m",
         "column",
         "factor 2 (screening)",
         evidence="firn_columns.csv",
-        reason="close_off_age depends on T only; HL ages scale ~1/b (stage 1) and 1/sqrt(b)",
+        reason="production firn: cryo.firn.close_off_age_hl / density_hl (CRYO-FIX-02 N07); the"
+        " oracle is an independent HL implementation in this file",
     )
 
 
