@@ -1,0 +1,344 @@
+{
+ "world": "polN1",
+ "pipeline_to_cryo_s": 110.2,
+ "variants": {
+  "full": {
+   "status": "CONVERGED",
+   "years": 26000.0,
+   "phases": {
+    "polish_step_years": 8.0,
+    "adaptive_converged_yr": 25000.0,
+    "final_phase": "refined",
+    "refined_years": 1000.0
+   },
+   "spinup_s": 438.6,
+   "steps_accepted": 1639,
+   "rejections": {
+    "steps_rejected": 4,
+    "rejected_linear": 0,
+    "rejected_pileup": 0,
+    "rejected_nonlinear": 4
+   },
+   "dt_max_yr": 32.0,
+   "mass_Gt": 6006272.410471838,
+   "body_area_km2": 6223199.397440377,
+   "sheet_hexes": 4437,
+   "history": [
+    {
+     "phase": "adaptive",
+     "year": 22500.0,
+     "mass_kg": 6.204218926290076e+18,
+     "area_km2": 6203107.095440847,
+     "rel_dmass": 0.0012595671802604843
+    },
+    {
+     "phase": "adaptive",
+     "year": 23000.0,
+     "mass_kg": 6.211473351271418e+18,
+     "area_km2": 6207095.491352863,
+     "rel_dmass": 0.001167907285613213
+    },
+    {
+     "phase": "adaptive",
+     "year": 23500.0,
+     "mass_kg": 6.218349915970696e+18,
+     "area_km2": 6210795.128850319,
+     "rel_dmass": 0.0011058503931432252
+    },
+    {
+     "phase": "adaptive",
+     "year": 24000.0,
+     "mass_kg": 6.224905338335688e+18,
+     "area_km2": 6213964.984378242,
+     "rel_dmass": 0.0010530959120969008
+    },
+    {
+     "phase": "adaptive",
+     "year": 24500.0,
+     "mass_kg": 6.231051478226269e+18,
+     "area_km2": 6217449.981975786,
+     "rel_dmass": 0.0009863728316253718
+    },
+    {
+     "phase": "adaptive",
+     "year": 25000.0,
+     "mass_kg": 6.236757701503878e+18,
+     "area_km2": 6220482.236414268,
+     "rel_dmass": 0.0009149342576244401
+    },
+    {
+     "phase": "refined",
+     "year": 25500.0,
+     "mass_kg": 6.240792751488078e+18,
+     "area_km2": 6220969.987702215,
+     "rel_dmass": 0.0006465604843611491
+    },
+    {
+     "phase": "refined",
+     "year": 26000.0,
+     "mass_kg": 6.245904051211218e+18,
+     "area_km2": 6223199.397440377,
+     "rel_dmass": 0.000818344259090708
+    }
+   ]
+  },
+  "cap10000": {
+   "status": "MAX_YEARS_NOT_CONVERGED",
+   "years": 10000.0,
+   "phases": {
+    "polish_step_years": 8.0,
+    "final_phase": "adaptive"
+   },
+   "spinup_s": 159.8,
+   "steps_accepted": 553,
+   "rejections": {
+    "steps_rejected": 4,
+    "rejected_linear": 0,
+    "rejected_pileup": 0,
+    "rejected_nonlinear": 4
+   },
+   "dt_max_yr": 32.0,
+   "mass_Gt": 5667991.5513048945,
+   "body_area_km2": 6061403.178071484,
+   "sheet_hexes": 4320,
+   "history": [
+    {
+     "phase": "adaptive",
+     "year": 6500.0,
+     "mass_kg": 5.761182188071311e+18,
+     "area_km2": 5977742.993341023,
+     "rel_dmass": 0.004314342564185725
+    },
+    {
+     "phase": "adaptive",
+     "year": 7000.0,
+     "mass_kg": 5.784668963529202e+18,
+     "area_km2": 5993882.373160718,
+     "rel_dmass": 0.00406017623583444
+    },
+    {
+     "phase": "adaptive",
+     "year": 7500.0,
+     "mass_kg": 5.806886348304802e+18,
+     "area_km2": 6007009.683644946,
+     "rel_dmass": 0.003826040918139551
+    },
+    {
+     "phase": "adaptive",
+     "year": 8000.0,
+     "mass_kg": 5.828569012536812e+18,
+     "area_km2": 6018271.684508062,
+     "rel_dmass": 0.003720066483792498
+    },
+    {
+     "phase": "adaptive",
+     "year": 8500.0,
+     "mass_kg": 5.84958961680276e+18,
+     "area_km2": 6030922.66527362,
+     "rel_dmass": 0.0035935177752584803
+    },
+    {
+     "phase": "adaptive",
+     "year": 9000.0,
+     "mass_kg": 5.869506191204266e+18,
+     "area_km2": 6041821.834477072,
+     "rel_dmass": 0.003393228280660516
+    },
+    {
+     "phase": "adaptive",
+     "year": 9500.0,
+     "mass_kg": 5.88857660988376e+18,
+     "area_km2": 6051864.925843978,
+     "rel_dmass": 0.003238544718512218
+    },
+    {
+     "phase": "adaptive",
+     "year": 10000.0,
+     "mass_kg": 5.906857889815076e+18,
+     "area_km2": 6061403.178071484,
+     "rel_dmass": 0.0030949246236036585
+    }
+   ],
+   "vs_full": {
+    "mass_rel": -0.056321264845922814,
+    "area_rel": -0.025998880806461067,
+    "sheet_hexes_differ": 157,
+    "sheet_differ_share_of_full": 0.03538426864998873,
+    "body_fraction_mad_land": 0.0095335393750426,
+    "time_share_of_full": 0.3643410852713178
+   }
+  },
+  "cap15000": {
+   "status": "MAX_YEARS_NOT_CONVERGED",
+   "years": 15000.0,
+   "phases": {
+    "polish_step_years": 8.0,
+    "final_phase": "adaptive"
+   },
+   "spinup_s": 246.1,
+   "steps_accepted": 873,
+   "rejections": {
+    "steps_rejected": 4,
+    "rejected_linear": 0,
+    "rejected_pileup": 0,
+    "rejected_nonlinear": 4
+   },
+   "dt_max_yr": 32.0,
+   "mass_Gt": 5817776.968080202,
+   "body_area_km2": 6131654.29314909,
+   "sheet_hexes": 4370,
+   "history": [
+    {
+     "phase": "adaptive",
+     "year": 11500.0,
+     "mass_kg": 5.957301501712225e+18,
+     "area_km2": 6085371.865670499,
+     "rel_dmass": 0.002702266087434342
+    },
+    {
+     "phase": "adaptive",
+     "year": 12000.0,
+     "mass_kg": 5.972751554957062e+18,
+     "area_km2": 6092351.223474625,
+     "rel_dmass": 0.0025867563890237745
+    },
+    {
+     "phase": "adaptive",
+     "year": 12500.0,
+     "mass_kg": 5.987702497170669e+18,
+     "area_km2": 6099797.975898888,
+     "rel_dmass": 0.002496941392908394
+    },
+    {
+     "phase": "adaptive",
+     "year": 13000.0,
+     "mass_kg": 6.00218354567623e+18,
+     "area_km2": 6106488.774509358,
+     "rel_dmass": 0.0024126300696007117
+    },
+    {
+     "phase": "adaptive",
+     "year": 13500.0,
+     "mass_kg": 6.01645008513012e+18,
+     "area_km2": 6113602.035463303,
+     "rel_dmass": 0.002371255350252276
+    },
+    {
+     "phase": "adaptive",
+     "year": 14000.0,
+     "mass_kg": 6.030466927237938e+18,
+     "area_km2": 6120142.565008245,
+     "rel_dmass": 0.0023243377796349093
+    },
+    {
+     "phase": "adaptive",
+     "year": 14500.0,
+     "mass_kg": 6.044260202558795e+18,
+     "area_km2": 6126095.26508094,
+     "rel_dmass": 0.0022820452559301286
+    },
+    {
+     "phase": "adaptive",
+     "year": 15000.0,
+     "mass_kg": 6.057640306834582e+18,
+     "area_km2": 6131654.29314909,
+     "rel_dmass": 0.0022087980794585215
+    }
+   ],
+   "vs_full": {
+    "mass_rel": -0.03138309911868087,
+    "area_rel": -0.014710295853438193,
+    "sheet_hexes_differ": 99,
+    "sheet_differ_share_of_full": 0.02231237322515213,
+    "body_fraction_mad_land": 0.0056523987907357446,
+    "time_share_of_full": 0.5611035111719106
+   }
+  },
+  "cap20000": {
+   "status": "MAX_YEARS_NOT_CONVERGED",
+   "years": 20000.0,
+   "phases": {
+    "polish_step_years": 8.0,
+    "final_phase": "adaptive"
+   },
+   "spinup_s": 335.1,
+   "steps_accepted": 1193,
+   "rejections": {
+    "steps_rejected": 4,
+    "rejected_linear": 0,
+    "rejected_pileup": 0,
+    "rejected_nonlinear": 4
+   },
+   "dt_max_yr": 32.0,
+   "mass_Gt": 5922320.168598138,
+   "body_area_km2": 6182218.218387785,
+   "sheet_hexes": 4413,
+   "history": [
+    {
+     "phase": "adaptive",
+     "year": 16500.0,
+     "mass_kg": 6.094491266033319e+18,
+     "area_km2": 6147875.409797403,
+     "rel_dmass": 0.0019236823899013435
+    },
+    {
+     "phase": "adaptive",
+     "year": 17000.0,
+     "mass_kg": 6.105531848574236e+18,
+     "area_km2": 6153842.374647355,
+     "rel_dmass": 0.0018082916959142443
+    },
+    {
+     "phase": "adaptive",
+     "year": 17500.0,
+     "mass_kg": 6.115952991676293e+18,
+     "area_km2": 6159305.988662586,
+     "rel_dmass": 0.001703927926888985
+    },
+    {
+     "phase": "adaptive",
+     "year": 18000.0,
+     "mass_kg": 6.125869933164642e+18,
+     "area_km2": 6164424.971890416,
+     "rel_dmass": 0.001618862560998918
+    },
+    {
+     "phase": "adaptive",
+     "year": 18500.0,
+     "mass_kg": 6.135437077972688e+18,
+     "area_km2": 6168902.417228564,
+     "rel_dmass": 0.0015593257149345272
+    },
+    {
+     "phase": "adaptive",
+     "year": 19000.0,
+     "mass_kg": 6.144736497774334e+18,
+     "area_km2": 6173375.983022052,
+     "rel_dmass": 0.0015133960268295303
+    },
+    {
+     "phase": "adaptive",
+     "year": 19500.0,
+     "mass_kg": 6.153838554242698e+18,
+     "area_km2": 6177942.857354353,
+     "rel_dmass": 0.0014790860026851
+    },
+    {
+     "phase": "adaptive",
+     "year": 20000.0,
+     "mass_kg": 6.162684940101747e+18,
+     "area_km2": 6182218.218387785,
+     "rel_dmass": 0.0014354759240543609
+    }
+   ],
+   "vs_full": {
+    "mass_rel": -0.013977428284359994,
+    "area_rel": -0.006585226735535299,
+    "sheet_hexes_differ": 44,
+    "sheet_differ_share_of_full": 0.009916610322289835,
+    "body_fraction_mad_land": 0.0027232891015183404,
+    "time_share_of_full": 0.7640218878248974
+   }
+  }
+ }
+}

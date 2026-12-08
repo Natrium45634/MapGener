@@ -1,0 +1,242 @@
+{
+ "world": "calCold",
+ "size": "200x150",
+ "seed": "calCold1",
+ "fast_generate_s": 147.5,
+ "fast_v53_earth_s": 2.7,
+ "complete_ice_s": 47.8,
+ "complete_reused_stages": [
+  "plates",
+  "crust",
+  "motion",
+  "raster",
+  "boundary_edges",
+  "tectonic_fields",
+  "world_tectonics",
+  "continental_blocks",
+  "macro_elevation",
+  "v2_raster",
+  "geo_history",
+  "mountain_plan",
+  "v3_raster",
+  "v46_terrain",
+  "v4_climate",
+  "v4_evolution",
+  "v4_network",
+  "v45_environment",
+  "v47_topoclimate"
+ ],
+ "full_generate_s": 162.7,
+ "full_v53_earth_s": 10.1,
+ "done_equals_full": {
+  "identical": true,
+  "arrays": 1769,
+  "scalars": 224661,
+  "array_diff": {
+   "only_a": [],
+   "only_b": [],
+   "changed": []
+  },
+  "scalar_diff": {},
+  "scalar_diff_n": 0
+ },
+ "ice_fast": {
+  "status": "MAX_YEARS_NOT_CONVERGED",
+  "years": 5000.0,
+  "spinup_mode": "fast",
+  "ice_mass_Gt": 247325.13640476894,
+  "ice_hexes": 215,
+  "body_area_km2": 219860.3,
+  "spinup_runtime_s": 1.77
+ },
+ "ice_full": {
+  "status": "CONVERGED",
+  "years": 22500.0,
+  "spinup_mode": "full",
+  "ice_mass_Gt": 304526.2630459431,
+  "ice_hexes": 238,
+  "body_area_km2": 255802.9,
+  "spinup_runtime_s": 9.2
+ },
+ "ice_done": {
+  "status": "CONVERGED",
+  "years": 22500.0,
+  "spinup_mode": "full",
+  "ice_mass_Gt": 304526.2630459431,
+  "ice_hexes": 238,
+  "body_area_km2": 255802.9,
+  "spinup_runtime_s": 10.13
+ },
+ "fast_vs_full": {
+  "elevation_identical": true,
+  "biome_changed_share_land": 0.01994,
+  "biome_share_max_abs_diff_pp": 0.973,
+  "biome_shares_pct_fast_full": {
+   "10": [
+    0.139,
+    0.139
+   ],
+   "13": [
+    0.603,
+    0.556
+   ],
+   "42": [
+    0.139,
+    0.139
+   ],
+   "43": [
+    0.093,
+    0.093
+   ],
+   "56": [
+    3.013,
+    2.411
+   ],
+   "61": [
+    0.695,
+    0.695
+   ],
+   "62": [
+    32.962,
+    32.545
+   ],
+   "63": [
+    0.046,
+    0.046
+   ],
+   "65": [
+    20.862,
+    20.862
+   ],
+   "66": [
+    32.221,
+    32.174
+   ],
+   "67": [
+    0.556,
+    0.417
+   ],
+   "68": [
+    0.139,
+    0.139
+   ],
+   "70": [
+    0.046,
+    0.046
+   ],
+   "71": [
+    0.046,
+    0.046
+   ],
+   "72": [
+    5.471,
+    6.444
+   ],
+   "73": [
+    1.53,
+    1.762
+   ],
+   "74": [
+    0.093,
+    0.093
+   ],
+   "91": [
+    1.252,
+    1.298
+   ],
+   "96": [
+    0.093,
+    0.093
+   ]
+  },
+  "biome_top_transitions": [
+   [
+    "73->72",
+    15,
+    0.00695
+   ],
+   [
+    "56->73",
+    10,
+    0.00464
+   ],
+   [
+    "62->73",
+    8,
+    0.00371
+   ],
+   [
+    "56->72",
+    3,
+    0.00139
+   ],
+   [
+    "66->72",
+    2,
+    0.00093
+   ],
+   [
+    "67->66",
+    1,
+    0.00046
+   ],
+   [
+    "67->91",
+    1,
+    0.00046
+   ],
+   [
+    "62->72",
+    1,
+    0.00046
+   ],
+   [
+    "67->73",
+    1,
+    0.00046
+   ],
+   [
+    "13->73",
+    1,
+    0.00046
+   ]
+  ],
+  "fertility": {
+   "mean_fast": 0.22997,
+   "mean_full": 0.22995,
+   "mean_abs_diff": 3e-05,
+   "share_changed": 0.0208,
+   "share_changed_gt_0.05": 0.0
+  },
+  "minerals": {
+   "lots_fast": 300,
+   "lots_full": 300,
+   "commodities_changed": 0,
+   "commodities": 52,
+   "contained_rel_diff_pct_top20": {
+    "granite": 0.0,
+    "marble": 0.0,
+    "limestone": 0.0,
+    "sand": 0.0,
+    "gas_hydrate": 0.0,
+    "clay": 0.0,
+    "oil": 0.0,
+    "Fe": 0.0,
+    "natural_gas": 0.0,
+    "peat": 0.0,
+    "magnesite": 0.0,
+    "Mn": 0.0,
+    "Cr": 0.0,
+    "Cu": 0.0,
+    "Zn": 0.0,
+    "Ni": 0.0,
+    "P": 0.0,
+    "Pb": 0.0,
+    "Zr": 0.0,
+    "Ti": 0.0
+   },
+   "max_abs_rel_diff_pct": 0.0
+  }
+ },
+ "peak_rss_mb": 2827
+}
