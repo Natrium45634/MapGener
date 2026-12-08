@@ -124,18 +124,28 @@ def main(out_csv):  # noqa: C901 - one list of checks
         )
     # C04 close-off: annual steps, first ice after the close-off age, steady conversion
     cr = one_cell(cold, acc)
-    t_c = float(S.__dict__.get("close_off_age", None) or 0.0) or float(
-        __import__("hexworld.cryo.firn", fromlist=["x"]).close_off_age(cold)
-    )
+    # CRYO-FIX-02 N07: the kernel's close-off age is Herron-Langway (temperature and
+    # accumulation, 20 mm/yr = 0.02 m w.e.); the criterion (first ice in floor(t_c)+1,
+    # steady conversion 20 mm/yr) is unchanged
+    t_c = float(__import__("hexworld.cryo.firn", fromlist=["x"]).close_off_age_hl(cold, 0.02))
     st = cr.initial_state("cold_start")
     first, conv = None, []
-    for year in range(1, int(6 * t_c) + 1):
-        before = st.ice_kg.sum()
-        cr.advance(st, 1.0)
-        d = st.ice_kg.sum() - before
-        if d > 0 and first is None:
-            first = year
-        conv.append(d / AREA)
+    # the firn piston alone: the ice-surface rise feedback on the snowfall is switched off
+    # (over 6 HL close-off ages it lowers the snowfall by ~3.5 %, not a firn property)
+    from hexworld.cryo import model as _M
+
+    rise0 = _M.SURFACE_RISE_SHARE
+    _M.SURFACE_RISE_SHARE = 0.0
+    try:
+        for year in range(1, int(6 * t_c) + 1):
+            before = st.ice_kg.sum()
+            cr.advance(st, 1.0)
+            d = st.ice_kg.sum() - before
+            if d > 0 and first is None:
+                first = year
+            conv.append(d / AREA)
+    finally:
+        _M.SURFACE_RISE_SHARE = rise0
     steady = float(np.mean(conv[-20:]))
     exp = int(np.floor(t_c)) + 1
     rec(
@@ -145,7 +155,7 @@ def main(out_csv):  # noqa: C901 - one list of checks
         f"first ice in year floor(t_c)+1 = {exp}; conversion -> 20 mm/yr",
         f"first ice year {first}; mean conversion last 20 yr {steady:.3f} mm/yr",
         abs((first or 0) - exp),
-        "piston firn; conversion < 20 by the surface-rise snowfall feedback (<1%)",
+        "piston firn, HL close-off age; surface-rise snowfall feedback off for this check",
     )
     # C05 no reset of the age span
     from hexworld.cryo import firn as Fm
@@ -161,7 +171,8 @@ def main(out_csv):  # noqa: C901 - one list of checks
     # C06 densification without snowfall
     F, Sx, ice_t = 1000.0, 10.0, 0.0
     first6 = None
-    for y in range(1, 401):
+    horizon6 = int(t_c) + 50  # the HL close-off age of C04 plus a margin (was 400 yr)
+    for y in range(1, horizon6 + 1):
         F, Sx, ice = Fm.step(F, Sx, 0.0, 1.0, t_c)
         ice_t += float(ice)
         if ice > 0 and first6 is None:
@@ -170,7 +181,7 @@ def main(out_csv):  # noqa: C901 - one list of checks
     rec(
         "C06",
         "PASS" if abs(mt - 1000.0) < 1e-9 and first6 is not None else "FAIL",
-        "firn 1000 mm span 10, no snowfall / losses, 400 yr",
+        f"firn 1000 mm span 10, no snowfall / losses, {horizon6} yr (HL t_c {t_c:.0f} yr)",
         "mass conserved; close-off reached",
         f"mass {mt:.9f}; first conversion year {first6}",
         abs(mt - 1000.0),
