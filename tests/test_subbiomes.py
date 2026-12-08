@@ -84,6 +84,11 @@ def make_c(centre=None, **world):
         "degassing": 0.0,
         "tephra": 0.0,
         "freeze_thaw_months": 4.0,
+        # 2.1 inputs: a calm, thinly snow-covered, slow-ice default
+        "wind_speed_ms": 2.0,
+        "snow_max_u": 40.0,
+        "ice_velocity_m_yr": 0.0,
+        "frost_months": 9.0,
     }
     vals = [dict(base, **world) for _ in range(n)]
     vals[CENTRE].update(centre or {})
@@ -200,6 +205,34 @@ POSITIVE = {
     "GEO_SUBGLACIAL_MARGIN": (
         {}, dict(ICE, hydrothermal_kind=C.HK_SUBGLACIAL, geothermal_heat_mw=5.0)
     ),
+    # -- polar 2.1 facies (B01-B12): substrate, water and wind decide, never a quota ----------
+    "POLAR_DEFLATION_PAVEMENT": ({"wind_speed_ms": 6.0}, {}),
+    "POLAR_OUTWASH_PLAIN": (
+        {"parent_material_class": "alluvium", "lgm_ice_mask": 1, "river_mask": 1,
+         "slope_deg": 1.0},
+        {},
+    ),
+    "POLAR_ALLUVIAL_GRAVEL": (
+        {"parent_material_class": "alluvium", "river_mask": 1, "slope_deg": 1.0}, {}
+    ),
+    "POLAR_LACUSTRINE_SILT": (
+        {"parent_material_class": "marine_lacustrine", "slope_deg": 1.0,
+         "cover": {"bare_soil": 0.9, "rock": 0.1}},
+        {},
+    ),
+    "POLAR_TALUS_DESERT": ({"parent_material_class": "colluvium", "slope_deg": 8.0}, {}),
+    "POLAR_SILT_CLAY_BARREN": (
+        {"parent_material_class": "loess", "coarse_fragment_frac": 0.1,
+         "cover": {"bare_soil": 0.9, "rock": 0.1}},
+        {},
+    ),
+    "POLAR_WIND_SCOURED": ({"wind_speed_ms": 6.0, "snow_max_u": 20.0}, {}),
+    "POLAR_SNOWPATCH_MOSAIC": ({"snow_max_u": 120.0}, {}),
+    "POLAR_DRY_PERMAFROST": ({"precipitation_mm_yr": 100.0}, {}),
+    "ICE_FIRN_FIELD": ({}, dict(ICE, balance_u=200.0, firn_u=500.0)),
+    "ICE_WIND_GLAZED": ({}, dict(ICE, balance_u=200.0, firn_u=500.0, wind_speed_ms=6.0)),
+    "ICE_CREVASSE_ZONE": ({}, dict(ICE, ice_velocity_m_yr=150.0)),
+    "ICE_MARGIN_MORAINE_MOSAIC": ({}, dict(ICE, glacier_fraction=0.8)),
 }  # fmt: skip
 
 #: types whose decisive input has no owner in the generator: the fixture with every modelled
@@ -226,9 +259,9 @@ BLOCKED = {
 
 
 # -- A. registry -----------------------------------------------------------------------------
-def test_registry_has_32_types_with_aliases_and_valid_rules():
+def test_registry_has_45_types_with_aliases_and_valid_rules():
     rows = R.types()
-    assert len(rows) == 32
+    assert len(rows) == 45  # 32 of 6.1.5 + 13 of polar 2.1
     assert set(POSITIVE) | set(BLOCKED) == {r["id"] for r in rows}
     assert R.load()["schema_version"] == R.SCHEMA
 
@@ -359,6 +392,27 @@ def test_type_blocked_by_missing_model(tid):
 
 
 # -- physical negatives and causal branches ----------------------------------------------------
+def test_B13_genesis_outranks_texture_and_no_quota():
+    """Polar 2.1: outwash gravel is both a gravel texture and a confirmed genesis - the
+    genesis wins the exclusive surface class; the same inputs give the same class (no
+    random draw, no area quota)."""
+    world, centre = POSITIVE["POLAR_OUTWASH_PLAIN"]
+    world = dict(copy.deepcopy(world), coarse_fragment_frac=0.4,
+                 cover={"bare_soil": 0.7, "rock": 0.3})  # fmt: skip
+    k1 = C.classify_inputs(make_c(centre, **copy.deepcopy(world)))
+    k2 = C.classify_inputs(make_c(centre, **copy.deepcopy(world)))
+    assert int(k1["status"][k1["code"]["POLAR_GRAVEL_DESERT"], CENTRE]) == R.ELIGIBLE
+    assert int(k1["surface"][CENTRE]) == k1["code"]["POLAR_OUTWASH_PLAIN"] + 1
+    assert np.array_equal(k1["surface"], k2["surface"])
+
+
+def test_B14_dry_permafrost_needs_dry_ground_not_wet_tundra():
+    wet = make_c(None, precipitation_mm_yr=400.0, waterlogging_months=3.0)
+    assert status_of(wet, "POLAR_DRY_PERMAFROST")[0] == R.INELIGIBLE
+    calm = make_c(None, wind_speed_ms=2.0, snow_max_u=20.0)
+    assert status_of(calm, "POLAR_WIND_SCOURED")[0] == R.INELIGIBLE
+
+
 def test_T12_warm_summer_cold_winter_is_continental_not_polar():
     world, centre = POSITIVE["COLD_CONTINENTAL_BASIN_BARREN"]
     c = make_c(centre, **copy.deepcopy(world))

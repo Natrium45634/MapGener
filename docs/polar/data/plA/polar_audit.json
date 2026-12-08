@@ -1,0 +1,1714 @@
+{
+  "rows": 12173,
+  "status": "FAIL",
+  "hard_errors": 223,
+  "counts": {
+    "error:ice_thickness_inconsistent": 223
+  },
+  "unknown_fields": {},
+  "examples": {
+    "ice_thickness_inconsistent": [
+      {
+        "hex_id": "693",
+        "ice_fraction": 0.000336396,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "699",
+        "ice_fraction": 0.000338973,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "790",
+        "ice_fraction": 0.0117432,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "1213",
+        "ice_fraction": 7.78193e-05,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "1598",
+        "ice_fraction": 0.000152347,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "1773",
+        "ice_fraction": 0.000373576,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "1975",
+        "ice_fraction": 0.000318852,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2159",
+        "ice_fraction": 0.00208848,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2543",
+        "ice_fraction": 0.0115316,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2544",
+        "ice_fraction": 0.00470907,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2614",
+        "ice_fraction": 0.000696918,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2926",
+        "ice_fraction": 0.00611195,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2929",
+        "ice_fraction": 0.770205,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "2962",
+        "ice_fraction": 0.000617818,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "3254",
+        "ice_fraction": 0.000581265,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "3311",
+        "ice_fraction": 0.00948118,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "3314",
+        "ice_fraction": 1.0,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "3696",
+        "ice_fraction": 0.0102728,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "3698",
+        "ice_fraction": 0.139624,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "3749",
+        "ice_fraction": 0.00234992,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4082",
+        "ice_fraction": 0.400321,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4441",
+        "ice_fraction": 0.00133192,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4466",
+        "ice_fraction": 0.00177042,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4468",
+        "ice_fraction": 1.0,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4884",
+        "ice_fraction": 0.000728045,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4912",
+        "ice_fraction": 0.0320786,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "4913",
+        "ice_fraction": 0.000442234,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "5011",
+        "ice_fraction": 0.0196101,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "5221",
+        "ice_fraction": 1.7959e-05,
+        "thickness_m": 0.0
+      },
+      {
+        "hex_id": "5237",
+        "ice_fraction": 1.0,
+        "thickness_m": 0.0
+      }
+    ]
+  },
+  "groups": {
+    "global": {
+      "hexes": 12173.0,
+      "total_area_km2": 151807048.39999416,
+      "land_area_km2": 145270011.25920618,
+      "grounded_ice_area_km2": 6834219.734097196,
+      "barren_area_km2": 121000733.33982094,
+      "ice_volume_known_km3": 6286442.668311817,
+      "ice_area_with_thickness_km2": 6834219.734097196,
+      "smb_known_land_area_km2": 145270011.25920618,
+      "grounded_ice_share_of_land": 0.04704494530466343,
+      "barren_share_of_land": 0.8329367657576524
+    },
+    "N:85..90": {
+      "hexes": 843.0,
+      "total_area_km2": 10512884.40000004,
+      "land_area_km2": 10052763.830858648,
+      "grounded_ice_area_km2": 300404.9729356236,
+      "barren_area_km2": 9683558.247036316,
+      "ice_volume_known_km3": 217641.963323165,
+      "ice_area_with_thickness_km2": 300404.9729356236,
+      "smb_known_land_area_km2": 10052763.830858648,
+      "grounded_ice_share_of_land": 0.029882824066102105,
+      "barren_share_of_land": 0.9632732261461278
+    },
+    "N:85..90:z=-inf..500": {
+      "hexes": 549.0,
+      "total_area_km2": 6846469.199999935,
+      "land_area_km2": 6394402.6850349875,
+      "grounded_ice_area_km2": 273848.51915429736,
+      "barren_area_km2": 6065058.841157477,
+      "ice_volume_known_km3": 206419.32230281347,
+      "ice_area_with_thickness_km2": 273848.51915429736,
+      "smb_known_land_area_km2": 6394402.6850349875,
+      "grounded_ice_share_of_land": 0.04282628615104164,
+      "barren_share_of_land": 0.9484949791091069
+    },
+    "N:85..90:z=500..1500": {
+      "hexes": 158.0,
+      "total_area_km2": 1970386.400000005,
+      "land_area_km2": 1962332.345823605,
+      "grounded_ice_area_km2": 22092.998550642027,
+      "barren_area_km2": 1929326.8397152047,
+      "ice_volume_known_km3": 11161.557844626435,
+      "ice_area_with_thickness_km2": 22092.998550642027,
+      "smb_known_land_area_km2": 1962332.345823605,
+      "grounded_ice_share_of_land": 0.011258540683825622,
+      "barren_share_of_land": 0.9831804708419318
+    },
+    "N:85..90:z=2500..3000": {
+      "hexes": 37.0,
+      "total_area_km2": 461419.59999999974,
+      "land_area_km2": 461419.59999999974,
+      "grounded_ice_area_km2": 0.040205146051440724,
+      "barren_area_km2": 461419.56258759974,
+      "ice_volume_known_km3": 7.982248449840734e-10,
+      "ice_area_with_thickness_km2": 0.040205146051440724,
+      "smb_known_land_area_km2": 461419.59999999974,
+      "grounded_ice_share_of_land": 8.713358958189194e-08,
+      "barren_share_of_land": 0.9999999189189189
+    },
+    "N:85..90:z=1500..2500": {
+      "hexes": 70.0,
+      "total_area_km2": 872956.0000000009,
+      "land_area_km2": 872956.0000000009,
+      "grounded_ice_area_km2": 4411.560570416856,
+      "barren_area_km2": 866378.9624340009,
+      "ice_volume_known_km3": 61.05137817453876,
+      "ice_area_with_thickness_km2": 4411.560570416856,
+      "smb_known_land_area_km2": 872956.0000000009,
+      "grounded_ice_share_of_land": 0.005053588692232886,
+      "barren_share_of_land": 0.9924657857142857
+    },
+    "N:85..90:z=3000..4000": {
+      "hexes": 27.0,
+      "total_area_km2": 336711.59999999986,
+      "land_area_km2": 336711.59999999986,
+      "grounded_ice_area_km2": 51.85445512141514,
+      "barren_area_km2": 336432.4411419999,
+      "ice_volume_known_km3": 0.03179754973759137,
+      "ice_area_with_thickness_km2": 51.85445512141514,
+      "smb_known_land_area_km2": 336711.59999999986,
+      "grounded_ice_share_of_land": 0.00015400258001629634,
+      "barren_share_of_land": 0.999170925925926
+    },
+    "N:85..90:z=4000..5000": {
+      "hexes": 2.0,
+      "total_area_km2": 24941.6,
+      "land_area_km2": 24941.6,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 24941.6,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 24941.6,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 1.0
+    },
+    "N:80..85": {
+      "hexes": 706.0,
+      "total_area_km2": 8804384.799999937,
+      "land_area_km2": 8371803.931235315,
+      "grounded_ice_area_km2": 452595.83809815196,
+      "barren_area_km2": 7490036.873310256,
+      "ice_volume_known_km3": 322155.8064893197,
+      "ice_area_with_thickness_km2": 452595.83809815196,
+      "smb_known_land_area_km2": 8371803.931235315,
+      "grounded_ice_share_of_land": 0.054061925221338576,
+      "barren_share_of_land": 0.8946741866904964
+    },
+    "N:80..85:z=-inf..500": {
+      "hexes": 427.0,
+      "total_area_km2": 5325031.599999958,
+      "land_area_km2": 4892450.731235366,
+      "grounded_ice_area_km2": 242289.52209364402,
+      "barren_area_km2": 4301280.841354222,
+      "ice_volume_known_km3": 204776.37299830734,
+      "ice_area_with_thickness_km2": 242289.52209364402,
+      "smb_known_land_area_km2": 4892450.731235366,
+      "grounded_ice_share_of_land": 0.049523139915701266,
+      "barren_share_of_land": 0.879166920147631
+    },
+    "N:80..85:z=1500..2500": {
+      "hexes": 75.0,
+      "total_area_km2": 935310.0000000012,
+      "land_area_km2": 935310.0000000012,
+      "grounded_ice_area_km2": 35643.10004195697,
+      "barren_area_km2": 897157.4580200012,
+      "ice_volume_known_km3": 25300.435860080313,
+      "ice_area_with_thickness_km2": 35643.10004195697,
+      "smb_known_land_area_km2": 935310.0000000012,
+      "grounded_ice_share_of_land": 0.03810832776507995,
+      "barren_share_of_land": 0.9592086666666667
+    },
+    "N:80..85:z=2500..3000": {
+      "hexes": 12.0,
+      "total_area_km2": 149649.6,
+      "land_area_km2": 149649.6,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 149649.6,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 149649.6,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 1.0
+    },
+    "N:80..85:z=500..1500": {
+      "hexes": 152.0,
+      "total_area_km2": 1895561.6000000047,
+      "land_area_km2": 1895561.6000000047,
+      "grounded_ice_area_km2": 2.193956667,
+      "barren_area_km2": 1895439.8351088047,
+      "ice_volume_known_km3": 4.431906714779335e-06,
+      "ice_area_with_thickness_km2": 2.193956667,
+      "smb_known_land_area_km2": 1895561.6000000047,
+      "grounded_ice_share_of_land": 1.157417763157892e-06,
+      "barren_share_of_land": 0.9999357631578948
+    },
+    "N:80..85:z=3000..4000": {
+      "hexes": 17.0,
+      "total_area_km2": 212003.59999999995,
+      "land_area_km2": 212003.59999999995,
+      "grounded_ice_area_km2": 38241.23193079489,
+      "barren_area_km2": 133751.2879156,
+      "ice_volume_known_km3": 4183.176219134923,
+      "ice_area_with_thickness_km2": 38241.23193079489,
+      "smb_known_land_area_km2": 212003.59999999995,
+      "grounded_ice_share_of_land": 0.1803801064264706,
+      "barren_share_of_land": 0.6308915882352942
+    },
+    "N:80..85:z=4000..5000": {
+      "hexes": 22.0,
+      "total_area_km2": 274357.5999999999,
+      "land_area_km2": 274357.5999999999,
+      "grounded_ice_area_km2": 136343.5691690291,
+      "barren_area_km2": 112757.85091167998,
+      "ice_volume_known_km3": 87895.82140736523,
+      "ice_area_with_thickness_km2": 136343.5691690291,
+      "smb_known_land_area_km2": 274357.5999999999,
+      "grounded_ice_share_of_land": 0.49695568545952123,
+      "barren_share_of_land": 0.41098861818181825
+    },
+    "N:80..85:z=5000..inf": {
+      "hexes": 1.0,
+      "total_area_km2": 12470.8,
+      "land_area_km2": 12470.8,
+      "grounded_ice_area_km2": 76.22090605999999,
+      "barren_area_km2": 0.0,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 76.22090605999999,
+      "smb_known_land_area_km2": 12470.8,
+      "grounded_ice_share_of_land": 0.00611195,
+      "barren_share_of_land": 0.0
+    },
+    "N:75..80": {
+      "hexes": 802.0,
+      "total_area_km2": 10001581.600000009,
+      "land_area_km2": 9645384.398694508,
+      "grounded_ice_area_km2": 456809.328669766,
+      "barren_area_km2": 8566568.00581131,
+      "ice_volume_known_km3": 398920.0655228011,
+      "ice_area_with_thickness_km2": 456809.328669766,
+      "smb_known_land_area_km2": 9645384.398694508,
+      "grounded_ice_share_of_land": 0.047360406779805964,
+      "barren_share_of_land": 0.88815205819799
+    },
+    "N:75..80:z=-inf..500": {
+      "hexes": 591.0,
+      "total_area_km2": 7370242.799999927,
+      "land_area_km2": 7027036.019518053,
+      "grounded_ice_area_km2": 237974.7258204057,
+      "barren_area_km2": 6227743.274241132,
+      "ice_volume_known_km3": 279617.6170952176,
+      "ice_area_with_thickness_km2": 237974.7258204057,
+      "smb_known_land_area_km2": 7027036.019518053,
+      "grounded_ice_share_of_land": 0.03386559072123941,
+      "barren_share_of_land": 0.8862546395013725
+    },
+    "N:75..80:z=500..1500": {
+      "hexes": 85.0,
+      "total_area_km2": 1060018.0000000016,
+      "land_area_km2": 1047807.0041764015,
+      "grounded_ice_area_km2": 21852.46577824941,
+      "barren_area_km2": 1014756.8027208011,
+      "ice_volume_known_km3": 6632.206656278827,
+      "ice_area_with_thickness_km2": 21852.46577824941,
+      "smb_known_land_area_km2": 1047807.0041764015,
+      "grounded_ice_share_of_land": 0.02085543014233419,
+      "barren_share_of_land": 0.9684577395227677
+    },
+    "N:75..80:z=1500..2500": {
+      "hexes": 84.0,
+      "total_area_km2": 1047547.2000000016,
+      "land_area_km2": 1046767.7750000015,
+      "grounded_ice_area_km2": 70427.92590845829,
+      "barren_area_km2": 974419.7881172006,
+      "ice_volume_known_km3": 43393.32074195544,
+      "ice_area_with_thickness_km2": 70427.92590845829,
+      "smb_known_land_area_km2": 1046767.7750000015,
+      "grounded_ice_share_of_land": 0.06728132790337206,
+      "barren_share_of_land": 0.9308843961280707
+    },
+    "N:75..80:z=3000..4000": {
+      "hexes": 19.0,
+      "total_area_km2": 236945.19999999992,
+      "land_area_km2": 236945.19999999992,
+      "grounded_ice_area_km2": 71800.499807184,
+      "barren_area_km2": 158727.8186264,
+      "ice_volume_known_km3": 27701.06322070065,
+      "ice_area_with_thickness_km2": 71800.499807184,
+      "smb_known_land_area_km2": 236945.19999999992,
+      "grounded_ice_share_of_land": 0.3030257621052632,
+      "barren_share_of_land": 0.6698925263157897
+    },
+    "N:75..80:z=4000..5000": {
+      "hexes": 5.0,
+      "total_area_km2": 62354.0,
+      "land_area_km2": 62354.0,
+      "grounded_ice_area_km2": 13184.257211576,
+      "barren_area_km2": 8918.773212999999,
+      "ice_volume_known_km3": 2214.929789494727,
+      "ice_area_with_thickness_km2": 13184.257211576,
+      "smb_known_land_area_km2": 62354.0,
+      "grounded_ice_share_of_land": 0.211442044,
+      "barren_share_of_land": 0.14303449999999998
+    },
+    "N:75..80:z=2500..3000": {
+      "hexes": 18.0,
+      "total_area_km2": 224474.39999999994,
+      "land_area_km2": 224474.39999999994,
+      "grounded_ice_area_km2": 41569.454143892406,
+      "barren_area_km2": 182001.5488928,
+      "ice_volume_known_km3": 39360.92801915381,
+      "ice_area_with_thickness_km2": 41569.454143892406,
+      "smb_known_land_area_km2": 224474.39999999994,
+      "grounded_ice_share_of_land": 0.18518572337822228,
+      "barren_share_of_land": 0.810789777777778
+    },
+    "N:70..75": {
+      "hexes": 769.0,
+      "total_area_km2": 9590045.199999984,
+      "land_area_km2": 9260088.598376129,
+      "grounded_ice_area_km2": 763318.8723810985,
+      "barren_area_km2": 7800211.359158293,
+      "ice_volume_known_km3": 797433.6135011399,
+      "ice_area_with_thickness_km2": 763318.8723810985,
+      "smb_known_land_area_km2": 9260088.598376129,
+      "grounded_ice_share_of_land": 0.08243105498093786,
+      "barren_share_of_land": 0.8423473788929143
+    },
+    "N:70..75:z=-inf..500": {
+      "hexes": 634.0,
+      "total_area_km2": 7906487.199999919,
+      "land_area_km2": 7584324.848376089,
+      "grounded_ice_area_km2": 276961.5303761965,
+      "barren_area_km2": 6648565.267306575,
+      "ice_volume_known_km3": 419781.1541871212,
+      "ice_area_with_thickness_km2": 276961.5303761965,
+      "smb_known_land_area_km2": 7584324.848376089,
+      "grounded_ice_share_of_land": 0.036517624958469164,
+      "barren_share_of_land": 0.8766192641036633
+    },
+    "N:70..75:z=1500..2500": {
+      "hexes": 40.0,
+      "total_area_km2": 498831.9999999997,
+      "land_area_km2": 498831.9999999997,
+      "grounded_ice_area_km2": 137227.77843834696,
+      "barren_area_km2": 359766.33054760005,
+      "ice_volume_known_km3": 97211.84203679985,
+      "ice_area_with_thickness_km2": 137227.77843834696,
+      "smb_known_land_area_km2": 498831.9999999997,
+      "grounded_ice_share_of_land": 0.27509818623975013,
+      "barren_share_of_land": 0.7212174250000005
+    },
+    "N:70..75:z=3000..4000": {
+      "hexes": 8.0,
+      "total_area_km2": 99766.40000000001,
+      "land_area_km2": 99766.40000000001,
+      "grounded_ice_area_km2": 37471.57768724,
+      "barren_area_km2": 61765.196166320005,
+      "ice_volume_known_km3": 9278.079942269804,
+      "ice_area_with_thickness_km2": 37471.57768724,
+      "smb_known_land_area_km2": 99766.40000000001,
+      "grounded_ice_share_of_land": 0.37559316249999997,
+      "barren_share_of_land": 0.619098175
+    },
+    "N:70..75:z=2500..3000": {
+      "hexes": 17.0,
+      "total_area_km2": 212003.59999999995,
+      "land_area_km2": 212003.59999999995,
+      "grounded_ice_area_km2": 150429.5986568,
+      "barren_area_km2": 58838.7246606,
+      "ice_volume_known_km3": 114574.08320349679,
+      "ice_area_with_thickness_km2": 150429.5986568,
+      "smb_known_land_area_km2": 212003.59999999995,
+      "grounded_ice_share_of_land": 0.7095615294117649,
+      "barren_share_of_land": 0.27753644117647064
+    },
+    "N:70..75:z=500..1500": {
+      "hexes": 70.0,
+      "total_area_km2": 872956.0000000009,
+      "land_area_km2": 865161.7500000009,
+      "grounded_ice_area_km2": 161228.38722251414,
+      "barren_area_km2": 671275.8404772001,
+      "ice_volume_known_km3": 156588.45413145213,
+      "ice_area_with_thickness_km2": 161228.38722251414,
+      "smb_known_land_area_km2": 865161.7500000009,
+      "grounded_ice_share_of_land": 0.18635635154063845,
+      "barren_share_of_land": 0.7758963459459453
+    },
+    "N:65..70": {
+      "hexes": 599.0,
+      "total_area_km2": 7470009.199999926,
+      "land_area_km2": 7057693.418647738,
+      "grounded_ice_area_km2": 854407.7740565198,
+      "barren_area_km2": 5373018.094827641,
+      "ice_volume_known_km3": 1012277.2379659379,
+      "ice_area_with_thickness_km2": 854407.7740565198,
+      "smb_known_land_area_km2": 7057693.418647738,
+      "grounded_ice_share_of_land": 0.12106048298995471,
+      "barren_share_of_land": 0.7612994467329975
+    },
+    "N:65..70:z=500..1500": {
+      "hexes": 120.0,
+      "total_area_km2": 1496496.0000000033,
+      "land_area_km2": 1492598.8750000033,
+      "grounded_ice_area_km2": 277997.5047624573,
+      "barren_area_km2": 1129223.7031947598,
+      "ice_volume_known_km3": 442472.2902310963,
+      "ice_area_with_thickness_km2": 277997.5047624573,
+      "smb_known_land_area_km2": 1492598.8750000033,
+      "grounded_ice_share_of_land": 0.18625064605013633,
+      "barren_share_of_land": 0.7565486763446457
+    },
+    "N:65..70:z=1500..2500": {
+      "hexes": 42.0,
+      "total_area_km2": 523773.5999999997,
+      "land_area_km2": 523773.5999999997,
+      "grounded_ice_area_km2": 261812.42650328708,
+      "barren_area_km2": 259951.09614188,
+      "ice_volume_known_km3": 276304.06227837707,
+      "ice_area_with_thickness_km2": 261812.42650328708,
+      "smb_known_land_area_km2": 523773.5999999997,
+      "grounded_ice_share_of_land": 0.4998580044952385,
+      "barren_share_of_land": 0.4963043119047622
+    },
+    "N:65..70:z=-inf..500": {
+      "hexes": 423.0,
+      "total_area_km2": 5275148.399999958,
+      "land_area_km2": 4866729.743647771,
+      "grounded_ice_area_km2": 150801.13032557437,
+      "barren_area_km2": 3973926.1661485964,
+      "ice_volume_known_km3": 185392.32069526133,
+      "ice_area_with_thickness_km2": 150801.13032557437,
+      "smb_known_land_area_km2": 4866729.743647771,
+      "grounded_ice_share_of_land": 0.030986132016556985,
+      "barren_share_of_land": 0.8165495878080156
+    },
+    "N:65..70:z=2500..3000": {
+      "hexes": 6.0,
+      "total_area_km2": 74824.8,
+      "land_area_km2": 74824.8,
+      "grounded_ice_area_km2": 64287.5725984,
+      "barren_area_km2": 9662.500548,
+      "ice_volume_known_km3": 53271.61381880316,
+      "ice_area_with_thickness_km2": 64287.5725984,
+      "smb_known_land_area_km2": 74824.8,
+      "grounded_ice_share_of_land": 0.8591746666666666,
+      "barren_share_of_land": 0.129135
+    },
+    "N:65..70:z=3000..4000": {
+      "hexes": 8.0,
+      "total_area_km2": 99766.40000000001,
+      "land_area_km2": 99766.40000000001,
+      "grounded_ice_area_km2": 99509.13986680002,
+      "barren_area_km2": 254.62879439999998,
+      "ice_volume_known_km3": 54836.9509424,
+      "ice_area_with_thickness_km2": 99509.13986680002,
+      "smb_known_land_area_km2": 99766.40000000001,
+      "grounded_ice_share_of_land": 0.997421375,
+      "barren_share_of_land": 0.0025522499999999994
+    },
+    "N:60..65": {
+      "hexes": 467.0,
+      "total_area_km2": 5823863.59999995,
+      "land_area_km2": 5624330.832424034,
+      "grounded_ice_area_km2": 558043.2200260911,
+      "barren_area_km2": 3648715.009459365,
+      "ice_volume_known_km3": 509858.4713744969,
+      "ice_area_with_thickness_km2": 558043.2200260911,
+      "smb_known_land_area_km2": 5624330.832424034,
+      "grounded_ice_share_of_land": 0.09921948702039272,
+      "barren_share_of_land": 0.6487376219806762
+    },
+    "N:60..65:z=-inf..500": {
+      "hexes": 310.0,
+      "total_area_km2": 3865947.999999979,
+      "land_area_km2": 3666415.2324240627,
+      "grounded_ice_area_km2": 6.897800884480766,
+      "barren_area_km2": 2530670.883373842,
+      "ice_volume_known_km3": 0.00016706605078437435,
+      "ice_area_with_thickness_km2": 6.897800884480766,
+      "smb_known_land_area_km2": 3666415.2324240627,
+      "grounded_ice_share_of_land": 1.881347432631154e-06,
+      "barren_share_of_land": 0.6902302993381032
+    },
+    "N:60..65:z=500..1500": {
+      "hexes": 91.0,
+      "total_area_km2": 1134842.800000002,
+      "land_area_km2": 1134842.800000002,
+      "grounded_ice_area_km2": 18546.707086786068,
+      "barren_area_km2": 848840.0043723998,
+      "ice_volume_known_km3": 16653.210632265287,
+      "ice_area_with_thickness_km2": 18546.707086786068,
+      "smb_known_land_area_km2": 1134842.800000002,
+      "grounded_ice_share_of_land": 0.016342974627663,
+      "barren_share_of_land": 0.7479802527472513
+    },
+    "N:60..65:z=1500..2500": {
+      "hexes": 30.0,
+      "total_area_km2": 374123.9999999998,
+      "land_area_km2": 374123.9999999998,
+      "grounded_ice_area_km2": 107344.81907282052,
+      "barren_area_km2": 255075.35878304008,
+      "ice_volume_known_km3": 131738.4108519813,
+      "ice_area_with_thickness_km2": 107344.81907282052,
+      "smb_known_land_area_km2": 374123.9999999998,
+      "grounded_ice_share_of_land": 0.28692310323000014,
+      "barren_share_of_land": 0.6817936266666672
+    },
+    "N:60..65:z=2500..3000": {
+      "hexes": 11.0,
+      "total_area_km2": 137178.80000000002,
+      "land_area_km2": 137178.80000000002,
+      "grounded_ice_area_km2": 120374.79606559999,
+      "barren_area_km2": 14128.76293008,
+      "ice_volume_known_km3": 146130.8773719842,
+      "ice_area_with_thickness_km2": 120374.79606559999,
+      "smb_known_land_area_km2": 137178.80000000002,
+      "grounded_ice_share_of_land": 0.8775029090909089,
+      "barren_share_of_land": 0.10299523636363635
+    },
+    "N:60..65:z=3000..4000": {
+      "hexes": 16.0,
+      "total_area_km2": 199532.79999999996,
+      "land_area_km2": 199532.79999999996,
+      "grounded_ice_area_km2": 199532.79999999996,
+      "barren_area_km2": 0.0,
+      "ice_volume_known_km3": 164507.63536080002,
+      "ice_area_with_thickness_km2": 199532.79999999996,
+      "smb_known_land_area_km2": 199532.79999999996,
+      "grounded_ice_share_of_land": 1.0,
+      "barren_share_of_land": 0.0
+    },
+    "N:60..65:z=4000..5000": {
+      "hexes": 9.0,
+      "total_area_km2": 112237.20000000001,
+      "land_area_km2": 112237.20000000001,
+      "grounded_ice_area_km2": 112237.20000000001,
+      "barren_area_km2": 0.0,
+      "ice_volume_known_km3": 50828.336990399985,
+      "ice_area_with_thickness_km2": 112237.20000000001,
+      "smb_known_land_area_km2": 112237.20000000001,
+      "grounded_ice_share_of_land": 1.0,
+      "barren_share_of_land": 0.0
+    },
+    "N:55..60": {
+      "hexes": 456.0,
+      "total_area_km2": 5686684.799999952,
+      "land_area_km2": 5209676.802260526,
+      "grounded_ice_area_km2": 231537.99182739077,
+      "barren_area_km2": 2698980.4256848195,
+      "ice_volume_known_km3": 160210.08602780645,
+      "ice_area_with_thickness_km2": 231537.99182739077,
+      "smb_known_land_area_km2": 5209676.802260526,
+      "grounded_ice_share_of_land": 0.044443830321091,
+      "barren_share_of_land": 0.5180706074729448
+    },
+    "N:55..60:z=-inf..500": {
+      "hexes": 324.0,
+      "total_area_km2": 4040539.1999999764,
+      "land_area_km2": 3572364.6939077456,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 1683592.0774586643,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 3572364.6939077456,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 0.4712822518736219
+    },
+    "N:55..60:z=500..1500": {
+      "hexes": 73.0,
+      "total_area_km2": 910368.4000000011,
+      "land_area_km2": 901534.908352801,
+      "grounded_ice_area_km2": 13.035639632080349,
+      "barren_area_km2": 557227.4937223999,
+      "ice_volume_known_km3": 3.743786323872376e-05,
+      "ice_area_with_thickness_km2": 13.035639632080349,
+      "smb_known_land_area_km2": 901534.908352801,
+      "grounded_ice_share_of_land": 1.4459384224952344e-05,
+      "barren_share_of_land": 0.6180875399938901
+    },
+    "N:55..60:z=1500..2500": {
+      "hexes": 40.0,
+      "total_area_km2": 498831.9999999997,
+      "land_area_km2": 498831.9999999997,
+      "grounded_ice_area_km2": 46279.28742824268,
+      "barren_area_km2": 407463.935552,
+      "ice_volume_known_km3": 13458.064597126575,
+      "ice_area_with_thickness_km2": 46279.28742824268,
+      "smb_known_land_area_km2": 498831.9999999997,
+      "grounded_ice_share_of_land": 0.09277529795250246,
+      "barren_share_of_land": 0.8168360000000005
+    },
+    "N:55..60:z=2500..3000": {
+      "hexes": 9.0,
+      "total_area_km2": 112237.20000000001,
+      "land_area_km2": 112237.20000000001,
+      "grounded_ice_area_km2": 82606.02138111599,
+      "barren_area_km2": 29327.402526391998,
+      "ice_volume_known_km3": 67107.84185647074,
+      "ice_area_with_thickness_km2": 82606.02138111599,
+      "smb_known_land_area_km2": 112237.20000000001,
+      "grounded_ice_share_of_land": 0.7359950299999999,
+      "barren_share_of_land": 0.2612984155555555
+    },
+    "N:55..60:z=3000..4000": {
+      "hexes": 9.0,
+      "total_area_km2": 112237.20000000001,
+      "land_area_km2": 112237.20000000001,
+      "grounded_ice_area_km2": 90168.8473784,
+      "barren_area_km2": 21369.51642536,
+      "ice_volume_known_km3": 76238.65347277121,
+      "ice_area_with_thickness_km2": 90168.8473784,
+      "smb_known_land_area_km2": 112237.20000000001,
+      "grounded_ice_share_of_land": 0.8033775555555555,
+      "barren_share_of_land": 0.1903960222222222
+    },
+    "N:50..55": {
+      "hexes": 301.0,
+      "total_area_km2": 3753710.7999999807,
+      "land_area_km2": 3526378.4867172656,
+      "grounded_ice_area_km2": 265873.7379182755,
+      "barren_area_km2": 1990777.179233813,
+      "ice_volume_known_km3": 168828.08448561854,
+      "ice_area_with_thickness_km2": 265873.7379182755,
+      "smb_known_land_area_km2": 3526378.4867172656,
+      "grounded_ice_share_of_land": 0.07539568963448945,
+      "barren_share_of_land": 0.5645387149259307
+    },
+    "N:50..55:z=-inf..500": {
+      "hexes": 228.0,
+      "total_area_km2": 2843342.3999999943,
+      "land_area_km2": 2630299.5533644767,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 1461616.7797614124,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 2630299.5533644767,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 0.5556845333041344
+    },
+    "N:50..55:z=500..1500": {
+      "hexes": 35.0,
+      "total_area_km2": 436477.99999999977,
+      "land_area_km2": 422188.5333527998,
+      "grounded_ice_area_km2": 14417.380415989599,
+      "barren_area_km2": 312795.3491759999,
+      "ice_volume_known_km3": 619.8043028147946,
+      "ice_area_with_thickness_km2": 14417.380415989599,
+      "smb_known_land_area_km2": 422188.5333527998,
+      "grounded_ice_share_of_land": 0.03414915204232178,
+      "barren_share_of_land": 0.7408902053590688
+    },
+    "N:50..55:z=3000..4000": {
+      "hexes": 12.0,
+      "total_area_km2": 149649.6,
+      "land_area_km2": 149649.6,
+      "grounded_ice_area_km2": 114496.278436352,
+      "barren_area_km2": 34805.1423148,
+      "ice_volume_known_km3": 104123.94232831673,
+      "ice_area_with_thickness_km2": 114496.278436352,
+      "smb_known_land_area_km2": 149649.6,
+      "grounded_ice_share_of_land": 0.7650957866666667,
+      "barren_share_of_land": 0.23257758333333334
+    },
+    "N:50..55:z=4000..5000": {
+      "hexes": 5.0,
+      "total_area_km2": 62354.0,
+      "land_area_km2": 62354.0,
+      "grounded_ice_area_km2": 61223.2600932,
+      "barren_area_km2": 1130.73616556,
+      "ice_volume_known_km3": 31099.662979750025,
+      "ice_area_with_thickness_km2": 61223.2600932,
+      "smb_known_land_area_km2": 62354.0,
+      "grounded_ice_share_of_land": 0.9818658,
+      "barren_share_of_land": 0.01813414
+    },
+    "N:55..60:z=4000..5000": {
+      "hexes": 1.0,
+      "total_area_km2": 12470.8,
+      "land_area_km2": 12470.8,
+      "grounded_ice_area_km2": 12470.8,
+      "barren_area_km2": 0.0,
+      "ice_volume_known_km3": 3405.5260639999997,
+      "ice_area_with_thickness_km2": 12470.8,
+      "smb_known_land_area_km2": 12470.8,
+      "grounded_ice_share_of_land": 1.0,
+      "barren_share_of_land": 0.0
+    },
+    "N:50..55:z=1500..2500": {
+      "hexes": 14.0,
+      "total_area_km2": 174591.19999999998,
+      "land_area_km2": 174591.19999999998,
+      "grounded_ice_area_km2": 34814.386407537204,
+      "barren_area_km2": 134392.698572,
+      "ice_volume_known_km3": 21160.985025854065,
+      "ice_area_with_thickness_km2": 34814.386407537204,
+      "smb_known_land_area_km2": 174591.19999999998,
+      "grounded_ice_share_of_land": 0.1994051613571429,
+      "barren_share_of_land": 0.7697564285714286
+    },
+    "N:50..55:z=5000..inf": {
+      "hexes": 2.0,
+      "total_area_km2": 24941.6,
+      "land_area_km2": 24941.6,
+      "grounded_ice_area_km2": 24941.6,
+      "barren_area_km2": 0.0,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 24941.6,
+      "smb_known_land_area_km2": 24941.6,
+      "grounded_ice_share_of_land": 1.0,
+      "barren_share_of_land": 0.0
+    },
+    "N:50..55:z=2500..3000": {
+      "hexes": 5.0,
+      "total_area_km2": 62354.0,
+      "land_area_km2": 62354.0,
+      "grounded_ice_area_km2": 15980.8325651968,
+      "barren_area_km2": 46036.47324404,
+      "ice_volume_known_km3": 11823.689848882921,
+      "ice_area_with_thickness_km2": 15980.8325651968,
+      "smb_known_land_area_km2": 62354.0,
+      "grounded_ice_share_of_land": 0.2562920192,
+      "barren_share_of_land": 0.7383082599999999
+    },
+    "N:0..50": {
+      "hexes": 30.0,
+      "total_area_km2": 374123.9999999998,
+      "land_area_km2": 366589.5666471998,
+      "grounded_ice_area_km2": 27573.627535097658,
+      "barren_area_km2": 242972.524702,
+      "ice_volume_known_km3": 10576.580688463873,
+      "ice_area_with_thickness_km2": 27573.627535097658,
+      "smb_known_land_area_km2": 366589.5666471998,
+      "grounded_ice_share_of_land": 0.07521661837592365,
+      "barren_share_of_land": 0.6627917071514287
+    },
+    "N:0..50:z=500..1500": {
+      "hexes": 16.0,
+      "total_area_km2": 199532.79999999996,
+      "land_area_km2": 191998.36664719996,
+      "grounded_ice_area_km2": 11057.132881436055,
+      "barren_area_km2": 114345.11438239997,
+      "ice_volume_known_km3": 542.2452883530008,
+      "ice_area_with_thickness_km2": 11057.132881436055,
+      "smb_known_land_area_km2": 191998.36664719996,
+      "grounded_ice_share_of_land": 0.057589723675898305,
+      "barren_share_of_land": 0.5955525371343963
+    },
+    "N:0..50:z=1500..2500": {
+      "hexes": 3.0,
+      "total_area_km2": 37412.399999999994,
+      "land_area_km2": 37412.399999999994,
+      "grounded_ice_area_km2": 3960.08258672,
+      "barren_area_km2": 11408.9363216,
+      "ice_volume_known_km3": 270.6217697085316,
+      "ice_area_with_thickness_km2": 3960.08258672,
+      "smb_known_land_area_km2": 37412.399999999994,
+      "grounded_ice_share_of_land": 0.10584946666666668,
+      "barren_share_of_land": 0.3049506666666667
+    },
+    "N:0..50:z=3000..4000": {
+      "hexes": 3.0,
+      "total_area_km2": 37412.399999999994,
+      "land_area_km2": 37412.399999999994,
+      "grounded_ice_area_km2": 12507.485377301598,
+      "barren_area_km2": 20258.5901256,
+      "ice_volume_known_km3": 9763.713560799999,
+      "ice_area_with_thickness_km2": 12507.485377301598,
+      "smb_known_land_area_km2": 37412.399999999994,
+      "grounded_ice_share_of_land": 0.33431390066666666,
+      "barren_share_of_land": 0.541494
+    },
+    "N:0..50:z=2500..3000": {
+      "hexes": 1.0,
+      "total_area_km2": 12470.8,
+      "land_area_km2": 12470.8,
+      "grounded_ice_area_km2": 24.351980576,
+      "barren_area_km2": 11053.368872,
+      "ice_volume_known_km3": 6.960234384271167e-05,
+      "ice_area_with_thickness_km2": 24.351980576,
+      "smb_known_land_area_km2": 12470.8,
+      "grounded_ice_share_of_land": 0.00195272,
+      "barren_share_of_land": 0.88634
+    },
+    "N:0..50:z=-inf..500": {
+      "hexes": 3.0,
+      "total_area_km2": 37412.399999999994,
+      "land_area_km2": 37412.399999999994,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 37406.02742119999,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 37412.399999999994,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 0.9998296666666666
+    },
+    "N:0..50:z=4000..5000": {
+      "hexes": 4.0,
+      "total_area_km2": 49883.2,
+      "land_area_km2": 49883.2,
+      "grounded_ice_area_km2": 24.574709063999997,
+      "barren_area_km2": 48500.487579199995,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 24.574709063999997,
+      "smb_known_land_area_km2": 49883.2,
+      "grounded_ice_share_of_land": 0.000492645,
+      "barren_share_of_land": 0.972281
+    },
+    "S:0..50": {
+      "hexes": 315.0,
+      "total_area_km2": 3928301.999999978,
+      "land_area_km2": 3923105.829176379,
+      "grounded_ice_area_km2": 154090.0583418172,
+      "barren_area_km2": 3544428.288653427,
+      "ice_volume_known_km3": 52242.570889109644,
+      "ice_area_with_thickness_km2": 154090.0583418172,
+      "smb_known_land_area_km2": 3923105.829176379,
+      "grounded_ice_share_of_land": 0.03927756860287581,
+      "barren_share_of_land": 0.9034750636328227
+    },
+    "S:0..50:z=4000..5000": {
+      "hexes": 22.0,
+      "total_area_km2": 274357.5999999999,
+      "land_area_km2": 274357.5999999999,
+      "grounded_ice_area_km2": 66746.957523184,
+      "barren_area_km2": 201546.64090260008,
+      "ice_volume_known_km3": 30358.066817668787,
+      "ice_area_with_thickness_km2": 66746.957523184,
+      "smb_known_land_area_km2": 274357.5999999999,
+      "grounded_ice_share_of_land": 0.2432845218181819,
+      "barren_share_of_land": 0.7346129318181823
+    },
+    "S:0..50:z=3000..4000": {
+      "hexes": 87.0,
+      "total_area_km2": 1084959.6000000017,
+      "land_area_km2": 1084959.6000000017,
+      "grounded_ice_area_km2": 57464.90949838886,
+      "barren_area_km2": 998452.4788008009,
+      "ice_volume_known_km3": 21330.688968094837,
+      "ice_area_with_thickness_km2": 57464.90949838886,
+      "smb_known_land_area_km2": 1084959.6000000017,
+      "grounded_ice_share_of_land": 0.052965022382758555,
+      "barren_share_of_land": 0.9202669655172407
+    },
+    "S:0..50:z=2500..3000": {
+      "hexes": 27.0,
+      "total_area_km2": 336711.59999999986,
+      "land_area_km2": 336711.59999999986,
+      "grounded_ice_area_km2": 12765.01403301446,
+      "barren_area_km2": 308397.9455632,
+      "ice_volume_known_km3": 281.8197540650368,
+      "ice_area_with_thickness_km2": 12765.01403301446,
+      "smb_known_land_area_km2": 336711.59999999986,
+      "grounded_ice_share_of_land": 0.037910823485185735,
+      "barren_share_of_land": 0.9159112592592596
+    },
+    "S:0..50:z=1500..2500": {
+      "hexes": 53.0,
+      "total_area_km2": 660952.4000000001,
+      "land_area_km2": 660952.4000000001,
+      "grounded_ice_area_km2": 12370.006917939012,
+      "barren_area_km2": 569441.7070123999,
+      "ice_volume_known_km3": 234.00100548068005,
+      "ice_area_with_thickness_km2": 12370.006917939012,
+      "smb_known_land_area_km2": 660952.4000000001,
+      "grounded_ice_share_of_land": 0.018715427794708073,
+      "barren_share_of_land": 0.8615472264150941
+    },
+    "S:0..50:z=500..1500": {
+      "hexes": 66.0,
+      "total_area_km2": 823072.8000000007,
+      "land_area_km2": 821513.9500000007,
+      "grounded_ice_area_km2": 4742.302417822836,
+      "barren_area_km2": 734162.3561080004,
+      "ice_volume_known_km3": 37.9943438003026,
+      "ice_area_with_thickness_km2": 4742.302417822836,
+      "smb_known_land_area_km2": 821513.9500000007,
+      "grounded_ice_share_of_land": 0.005772637723099933,
+      "barren_share_of_land": 0.8936699810246677
+    },
+    "S:0..50:z=-inf..500": {
+      "hexes": 60.0,
+      "total_area_km2": 748248.0000000005,
+      "land_area_km2": 744610.6791764005,
+      "grounded_ice_area_km2": 0.8679514680670407,
+      "barren_area_km2": 732427.1602664405,
+      "ice_volume_known_km3": 3.774352911858592e-30,
+      "ice_area_with_thickness_km2": 0.8679514680670407,
+      "smb_known_land_area_km2": 744610.6791764005,
+      "grounded_ice_share_of_land": 1.1656446682003876e-06,
+      "barren_share_of_land": 0.9836377327767633
+    },
+    "S:50..55": {
+      "hexes": 393.0,
+      "total_area_km2": 4901024.399999964,
+      "land_area_km2": 4465585.669082934,
+      "grounded_ice_area_km2": 101103.83156525591,
+      "barren_area_km2": 2398935.387791625,
+      "ice_volume_known_km3": 41091.13589937919,
+      "ice_area_with_thickness_km2": 101103.83156525591,
+      "smb_known_land_area_km2": 4465585.669082934,
+      "grounded_ice_share_of_land": 0.022640665538058952,
+      "barren_share_of_land": 0.5372050981801627
+    },
+    "S:50..55:z=-inf..500": {
+      "hexes": 298.0,
+      "total_area_km2": 3716298.3999999813,
+      "land_area_km2": 3299046.2482593474,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 1515733.323640105,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 3299046.2482593474,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 0.4594459154490001
+    },
+    "S:50..55:z=500..1500": {
+      "hexes": 64.0,
+      "total_area_km2": 798131.2000000007,
+      "land_area_km2": 779944.6208236006,
+      "grounded_ice_area_km2": 644.9845185839214,
+      "barren_area_km2": 618070.494182,
+      "ice_volume_known_km3": 0.001504780581814762,
+      "ice_area_with_thickness_km2": 644.9845185839214,
+      "smb_known_land_area_km2": 779944.6208236006,
+      "grounded_ice_share_of_land": 0.0008269619423784667,
+      "barren_share_of_land": 0.7924543328849863
+    },
+    "S:50..55:z=1500..2500": {
+      "hexes": 19.0,
+      "total_area_km2": 236945.19999999992,
+      "land_area_km2": 236945.19999999992,
+      "grounded_ice_area_km2": 16709.62817780125,
+      "barren_area_km2": 199998.3599056,
+      "ice_volume_known_km3": 1835.0741106568855,
+      "ice_area_with_thickness_km2": 16709.62817780125,
+      "smb_known_land_area_km2": 236945.19999999992,
+      "grounded_ice_share_of_land": 0.07052106638075493,
+      "barren_share_of_land": 0.8440701052631582
+    },
+    "S:50..55:z=2500..3000": {
+      "hexes": 4.0,
+      "total_area_km2": 49883.2,
+      "land_area_km2": 49883.2,
+      "grounded_ice_area_km2": 22041.627697199998,
+      "barren_area_km2": 27407.575992,
+      "ice_volume_known_km3": 9124.701529418637,
+      "ice_area_with_thickness_km2": 22041.627697199998,
+      "smb_known_land_area_km2": 49883.2,
+      "grounded_ice_share_of_land": 0.44186475,
+      "barren_share_of_land": 0.549435
+    },
+    "S:50..55:z=4000..5000": {
+      "hexes": 1.0,
+      "total_area_km2": 12470.8,
+      "land_area_km2": 12470.8,
+      "grounded_ice_area_km2": 12470.8,
+      "barren_area_km2": 0.0,
+      "ice_volume_known_km3": 8834.3646032,
+      "ice_area_with_thickness_km2": 12470.8,
+      "smb_known_land_area_km2": 12470.8,
+      "grounded_ice_share_of_land": 1.0,
+      "barren_share_of_land": 0.0
+    },
+    "S:50..55:z=3000..4000": {
+      "hexes": 7.0,
+      "total_area_km2": 87295.6,
+      "land_area_km2": 87295.6,
+      "grounded_ice_area_km2": 49236.791171670746,
+      "barren_area_km2": 37725.634071919994,
+      "ice_volume_known_km3": 21296.994151323102,
+      "ice_area_with_thickness_km2": 49236.791171670746,
+      "smb_known_land_area_km2": 87295.6,
+      "grounded_ice_share_of_land": 0.5640237442857458,
+      "barren_share_of_land": 0.4321596285714285
+    },
+    "S:55..60": {
+      "hexes": 519.0,
+      "total_area_km2": 6472345.199999941,
+      "land_area_km2": 5660704.020706765,
+      "grounded_ice_area_km2": 800.9417456924959,
+      "barren_area_km2": 3127861.9660646394,
+      "ice_volume_known_km3": 0.000246356992103662,
+      "ice_area_with_thickness_km2": 800.9417456924959,
+      "smb_known_land_area_km2": 5660704.020706765,
+      "grounded_ice_share_of_land": 0.0001414915428827693,
+      "barren_share_of_land": 0.5525570590907014
+    },
+    "S:55..60:z=-inf..500": {
+      "hexes": 455.0,
+      "total_area_km2": 5674213.9999999525,
+      "land_area_km2": 4877641.712353973,
+      "grounded_ice_area_km2": 11.930142433295998,
+      "barren_area_km2": 2508895.395019442,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 11.930142433295998,
+      "smb_known_land_area_km2": 4877641.712353973,
+      "grounded_ice_share_of_land": 2.4458833052619717e-06,
+      "barren_share_of_land": 0.5143664793305692
+    },
+    "S:55..60:z=500..1500": {
+      "hexes": 58.0,
+      "total_area_km2": 723306.4000000004,
+      "land_area_km2": 708237.5083528002,
+      "grounded_ice_area_km2": 303.3019651468,
+      "barren_area_km2": 552292.1621516,
+      "ice_volume_known_km3": 3.4846623472370375e-05,
+      "ice_area_with_thickness_km2": 303.3019651468,
+      "smb_known_land_area_km2": 708237.5083528002,
+      "grounded_ice_share_of_land": 0.0004282489441320491,
+      "barren_share_of_land": 0.7798120766522326
+    },
+    "S:55..60:z=2500..3000": {
+      "hexes": 1.0,
+      "total_area_km2": 12470.8,
+      "land_area_km2": 12470.8,
+      "grounded_ice_area_km2": 370.18821551999997,
+      "barren_area_km2": 11718.424165199998,
+      "ice_volume_known_km3": 0.00021151036863129166,
+      "ice_area_with_thickness_km2": 370.18821551999997,
+      "smb_known_land_area_km2": 12470.8,
+      "grounded_ice_share_of_land": 0.0296844,
+      "barren_share_of_land": 0.9396689999999999
+    },
+    "S:55..60:z=1500..2500": {
+      "hexes": 5.0,
+      "total_area_km2": 62354.0,
+      "land_area_km2": 62354.0,
+      "grounded_ice_area_km2": 115.5214225924,
+      "barren_area_km2": 54955.9847284,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 115.5214225924,
+      "smb_known_land_area_km2": 62354.0,
+      "grounded_ice_share_of_land": 0.0018526706,
+      "barren_share_of_land": 0.8813546
+    },
+    "S:60..65": {
+      "hexes": 885.0,
+      "total_area_km2": 11036658.00000007,
+      "land_area_km2": 10385578.295882026,
+      "grounded_ice_area_km2": 80066.93179488061,
+      "barren_area_km2": 8200106.5155272465,
+      "ice_volume_known_km3": 80489.97429397154,
+      "ice_area_with_thickness_km2": 80066.93179488061,
+      "smb_known_land_area_km2": 10385578.295882026,
+      "grounded_ice_share_of_land": 0.007709434132004749,
+      "barren_share_of_land": 0.7895666742774123
+    },
+    "S:60..65:z=-inf..500": {
+      "hexes": 787.0,
+      "total_area_km2": 9814519.599999998,
+      "land_area_km2": 9180847.06252916,
+      "grounded_ice_area_km2": 38863.54135402808,
+      "barren_area_km2": 7227619.314815246,
+      "ice_volume_known_km3": 43768.04327814767,
+      "ice_area_with_thickness_km2": 38863.54135402808,
+      "smb_known_land_area_km2": 9180847.06252916,
+      "grounded_ice_share_of_land": 0.004233110636669496,
+      "barren_share_of_land": 0.7872497238641687
+    },
+    "S:60..65:z=500..1500": {
+      "hexes": 80.0,
+      "total_area_km2": 997664.0000000014,
+      "land_area_km2": 980256.8333528014,
+      "grounded_ice_area_km2": 35608.58469134222,
+      "barren_area_km2": 775289.8822528,
+      "ice_volume_known_km3": 35290.50465249071,
+      "ice_area_with_thickness_km2": 35608.58469134222,
+      "smb_known_land_area_km2": 980256.8333528014,
+      "grounded_ice_share_of_land": 0.036325770430540257,
+      "barren_share_of_land": 0.7909048484783862
+    },
+    "S:60..65:z=1500..2500": {
+      "hexes": 18.0,
+      "total_area_km2": 224474.39999999994,
+      "land_area_km2": 224474.39999999994,
+      "grounded_ice_area_km2": 5594.8057495103185,
+      "barren_area_km2": 197197.31845919997,
+      "ice_volume_known_km3": 1431.4263633331489,
+      "ice_area_with_thickness_km2": 5594.8057495103185,
+      "smb_known_land_area_km2": 224474.39999999994,
+      "grounded_ice_share_of_land": 0.024924025855555556,
+      "barren_share_of_land": 0.8784846666666668
+    },
+    "S:65..70": {
+      "hexes": 970.0,
+      "total_area_km2": 12096676.000000134,
+      "land_area_km2": 11753209.35672907,
+      "grounded_ice_area_km2": 368605.92959576746,
+      "barren_area_km2": 10265075.223920537,
+      "ice_volume_known_km3": 420559.6750172264,
+      "ice_area_with_thickness_km2": 368605.92959576746,
+      "smb_known_land_area_km2": 11753209.35672907,
+      "grounded_ice_share_of_land": 0.0313621512565612,
+      "barren_share_of_land": 0.8733848698137474
+    },
+    "S:65..70:z=-inf..500": {
+      "hexes": 826.0,
+      "total_area_km2": 10300880.800000027,
+      "land_area_km2": 9962090.706728967,
+      "grounded_ice_area_km2": 67662.73468498228,
+      "barren_area_km2": 8799975.535409298,
+      "ice_volume_known_km3": 67903.33790164886,
+      "ice_area_with_thickness_km2": 67662.73468498228,
+      "smb_known_land_area_km2": 9962090.706728967,
+      "grounded_ice_share_of_land": 0.006792021542152692,
+      "barren_share_of_land": 0.8833462567717126
+    },
+    "S:65..70:z=500..1500": {
+      "hexes": 94.0,
+      "total_area_km2": 1172255.200000002,
+      "land_area_km2": 1167578.650000002,
+      "grounded_ice_area_km2": 14594.35350014203,
+      "barren_area_km2": 1131234.4737864009,
+      "ice_volume_known_km3": 17326.119613041054,
+      "ice_area_with_thickness_km2": 14594.35350014203,
+      "smb_known_land_area_km2": 1167578.650000002,
+      "grounded_ice_share_of_land": 0.012499674861425399,
+      "barren_share_of_land": 0.968872181575433
+    },
+    "S:65..70:z=1500..2500": {
+      "hexes": 33.0,
+      "total_area_km2": 411536.3999999998,
+      "land_area_km2": 411536.3999999998,
+      "grounded_ice_area_km2": 116131.30062024348,
+      "barren_area_km2": 292367.1436996,
+      "ice_volume_known_km3": 137212.95498290498,
+      "ice_area_with_thickness_km2": 116131.30062024348,
+      "smb_known_land_area_km2": 411536.3999999998,
+      "grounded_ice_share_of_land": 0.28218962070000014,
+      "barren_share_of_land": 0.7104283939393943
+    },
+    "S:65..70:z=2500..3000": {
+      "hexes": 8.0,
+      "total_area_km2": 99766.40000000001,
+      "land_area_km2": 99766.40000000001,
+      "grounded_ice_area_km2": 62252.3505092,
+      "barren_area_km2": 37262.3887468,
+      "ice_volume_known_km3": 75757.5537331089,
+      "ice_area_with_thickness_km2": 62252.3505092,
+      "smb_known_land_area_km2": 99766.40000000001,
+      "grounded_ice_share_of_land": 0.6239811249999999,
+      "barren_share_of_land": 0.373496375
+    },
+    "S:65..70:z=3000..4000": {
+      "hexes": 9.0,
+      "total_area_km2": 112237.20000000001,
+      "land_area_km2": 112237.20000000001,
+      "grounded_ice_area_km2": 107965.19028120002,
+      "barren_area_km2": 4235.6822784,
+      "ice_volume_known_km3": 122359.70878652258,
+      "ice_area_with_thickness_km2": 107965.19028120002,
+      "smb_known_land_area_km2": 112237.20000000001,
+      "grounded_ice_share_of_land": 0.9619376666666667,
+      "barren_share_of_land": 0.037738666666666656
+    },
+    "S:70..75": {
+      "hexes": 1116.0,
+      "total_area_km2": 13917412.800000243,
+      "land_area_km2": 13662281.060730377,
+      "grounded_ice_area_km2": 559188.4974734515,
+      "barren_area_km2": 12390417.418377228,
+      "ice_volume_known_km3": 746769.9900291751,
+      "ice_area_with_thickness_km2": 559188.4974734515,
+      "smb_known_land_area_km2": 13662281.060730377,
+      "grounded_ice_share_of_land": 0.04092936567384288,
+      "barren_share_of_land": 0.9069069332785958
+    },
+    "S:70..75:z=-inf..500": {
+      "hexes": 864.0,
+      "total_area_km2": 10774771.200000055,
+      "land_area_km2": 10522757.160730198,
+      "grounded_ice_area_km2": 19218.61244679568,
+      "barren_area_km2": 9805910.733649494,
+      "ice_volume_known_km3": 13692.38077732859,
+      "ice_area_with_thickness_km2": 19218.61244679568,
+      "smb_known_land_area_km2": 10522757.160730198,
+      "grounded_ice_share_of_land": 0.0018263856281429244,
+      "barren_share_of_land": 0.931876558953969
+    },
+    "S:70..75:z=2500..3000": {
+      "hexes": 21.0,
+      "total_area_km2": 261886.7999999999,
+      "land_area_km2": 261886.7999999999,
+      "grounded_ice_area_km2": 102325.52445021001,
+      "barren_area_km2": 158675.45373719998,
+      "ice_volume_known_km3": 162489.0887328881,
+      "ice_area_with_thickness_km2": 102325.52445021001,
+      "smb_known_land_area_km2": 261886.7999999999,
+      "grounded_ice_share_of_land": 0.39072425357142876,
+      "barren_share_of_land": 0.6058932857142858
+    },
+    "S:70..75:z=1500..2500": {
+      "hexes": 46.0,
+      "total_area_km2": 573656.7999999998,
+      "land_area_km2": 573656.7999999998,
+      "grounded_ice_area_km2": 136338.5680247385,
+      "barren_area_km2": 436634.4461859998,
+      "ice_volume_known_km3": 191265.35489112546,
+      "ice_area_with_thickness_km2": 136338.5680247385,
+      "smb_known_land_area_km2": 573656.7999999998,
+      "grounded_ice_share_of_land": 0.2376657402557392,
+      "barren_share_of_land": 0.7611422826086955
+    },
+    "S:70..75:z=500..1500": {
+      "hexes": 142.0,
+      "total_area_km2": 1770853.6000000043,
+      "land_area_km2": 1767735.9000000043,
+      "grounded_ice_area_km2": 6288.514969161932,
+      "barren_area_km2": 1748228.525924803,
+      "ice_volume_known_km3": 1750.9708189989337,
+      "ice_area_with_thickness_km2": 6288.514969161932,
+      "smb_known_land_area_km2": 1767735.9000000043,
+      "grounded_ice_share_of_land": 0.0035573837523817423,
+      "barren_share_of_land": 0.9889647689594349
+    },
+    "S:70..75:z=3000..4000": {
+      "hexes": 38.0,
+      "total_area_km2": 473890.39999999973,
+      "land_area_km2": 473890.39999999973,
+      "grounded_ice_area_km2": 282671.57801611186,
+      "barren_area_km2": 191030.48291759996,
+      "ice_volume_known_km3": 377552.16228048864,
+      "ice_area_with_thickness_km2": 282671.57801611186,
+      "smb_known_land_area_km2": 473890.39999999973,
+      "grounded_ice_share_of_land": 0.5964914630389474,
+      "barren_share_of_land": 0.403111105263158
+    },
+    "S:70..75:z=4000..5000": {
+      "hexes": 3.0,
+      "total_area_km2": 37412.399999999994,
+      "land_area_km2": 37412.399999999994,
+      "grounded_ice_area_km2": 12345.694140700483,
+      "barren_area_km2": 24996.175962039997,
+      "ice_volume_known_km3": 20.03252834504604,
+      "ice_area_with_thickness_km2": 12345.694140700483,
+      "smb_known_land_area_km2": 37412.399999999994,
+      "grounded_ice_share_of_land": 0.3299893655766667,
+      "barren_share_of_land": 0.6681254333333334
+    },
+    "S:70..75:z=5000..inf": {
+      "hexes": 2.0,
+      "total_area_km2": 24941.6,
+      "land_area_km2": 24941.6,
+      "grounded_ice_area_km2": 0.00542573331,
+      "barren_area_km2": 24941.6,
+      "ice_volume_known_km3": 6.4414848429651e-12,
+      "ice_area_with_thickness_km2": 0.00542573331,
+      "smb_known_land_area_km2": 24941.6,
+      "grounded_ice_share_of_land": 2.175375e-07,
+      "barren_share_of_land": 1.0
+    },
+    "S:75..80": {
+      "hexes": 1043.0,
+      "total_area_km2": 13007044.400000188,
+      "land_area_km2": 12620189.855683604,
+      "grounded_ice_area_km2": 658405.1148327803,
+      "barren_area_km2": 11419453.456048725,
+      "ice_volume_known_km3": 553439.357198486,
+      "ice_area_with_thickness_km2": 658405.1148327803,
+      "smb_known_land_area_km2": 12620189.855683604,
+      "grounded_ice_share_of_land": 0.05217077733075959,
+      "barren_share_of_land": 0.9048559163241021
+    },
+    "S:75..80:z=-inf..500": {
+      "hexes": 712.0,
+      "total_area_km2": 8879209.599999942,
+      "land_area_km2": 8500668.914036166,
+      "grounded_ice_area_km2": 134905.39891719035,
+      "barren_area_km2": 7858737.642889815,
+      "ice_volume_known_km3": 93143.34199370418,
+      "ice_area_with_thickness_km2": 134905.39891719035,
+      "smb_known_land_area_km2": 8500668.914036166,
+      "grounded_ice_share_of_land": 0.01586997450217556,
+      "barren_share_of_land": 0.9244846167239376
+    },
+    "S:75..80:z=500..1500": {
+      "hexes": 173.0,
+      "total_area_km2": 2157448.4000000046,
+      "land_area_km2": 2149134.5416472047,
+      "grounded_ice_area_km2": 85520.93405536434,
+      "barren_area_km2": 2055950.2448521643,
+      "ice_volume_known_km3": 72950.67427074976,
+      "ice_area_with_thickness_km2": 85520.93405536434,
+      "smb_known_land_area_km2": 2149134.5416472047,
+      "grounded_ice_share_of_land": 0.0397931969349005,
+      "barren_share_of_land": 0.9566410129336904
+    },
+    "S:75..80:z=1500..2500": {
+      "hexes": 78.0,
+      "total_area_km2": 972722.4000000013,
+      "land_area_km2": 972722.4000000013,
+      "grounded_ice_area_km2": 237133.95093546208,
+      "barren_area_km2": 730719.2330761602,
+      "ice_volume_known_km3": 227597.75887998746,
+      "ice_area_with_thickness_km2": 237133.95093546208,
+      "smb_known_land_area_km2": 972722.4000000013,
+      "grounded_ice_share_of_land": 0.24378378757954147,
+      "barren_share_of_land": 0.7512104512820504
+    },
+    "S:75..80:z=2500..3000": {
+      "hexes": 29.0,
+      "total_area_km2": 361653.19999999984,
+      "land_area_km2": 361653.19999999984,
+      "grounded_ice_area_km2": 65525.923018446716,
+      "barren_area_km2": 288627.5997283999,
+      "ice_volume_known_km3": 77328.92928590324,
+      "ice_area_with_thickness_km2": 65525.923018446716,
+      "smb_known_land_area_km2": 361653.19999999984,
+      "grounded_ice_share_of_land": 0.1811844137379311,
+      "barren_share_of_land": 0.7980783793103449
+    },
+    "S:75..80:z=3000..4000": {
+      "hexes": 40.0,
+      "total_area_km2": 498831.9999999997,
+      "land_area_km2": 498831.9999999997,
+      "grounded_ice_area_km2": 116154.12717381962,
+      "barren_area_km2": 367496.8086176398,
+      "ice_volume_known_km3": 78474.76226814097,
+      "ice_area_with_thickness_km2": 116154.12717381962,
+      "smb_known_land_area_km2": 498831.9999999997,
+      "grounded_ice_share_of_land": 0.2328521970800183,
+      "barren_share_of_land": 0.7367145825000001
+    },
+    "S:75..80:z=4000..5000": {
+      "hexes": 11.0,
+      "total_area_km2": 137178.80000000002,
+      "land_area_km2": 137178.80000000002,
+      "grounded_ice_area_km2": 19164.78073249716,
+      "barren_area_km2": 117921.9268844,
+      "ice_volume_known_km3": 3943.89050000038,
+      "ice_area_with_thickness_km2": 19164.78073249716,
+      "smb_known_land_area_km2": 137178.80000000002,
+      "grounded_ice_share_of_land": 0.1397065780754545,
+      "barren_share_of_land": 0.8596220909090908
+    },
+    "S:80..85": {
+      "hexes": 1022.0,
+      "total_area_km2": 12745157.600000173,
+      "land_area_km2": 12455211.516212191,
+      "grounded_ice_area_km2": 458374.00527580816,
+      "barren_area_km2": 11633268.074354287,
+      "ice_volume_known_km3": 423426.763964205,
+      "ice_area_with_thickness_km2": 458374.00527580816,
+      "smb_known_land_area_km2": 12455211.516212191,
+      "grounded_ice_share_of_land": 0.036801784110945895,
+      "barren_share_of_land": 0.9340080703737523
+    },
+    "S:80..85:z=-inf..500": {
+      "hexes": 686.0,
+      "total_area_km2": 8554968.799999923,
+      "land_area_km2": 8272816.966211957,
+      "grounded_ice_area_km2": 9189.168909427066,
+      "barren_area_km2": 7918561.880002892,
+      "ice_volume_known_km3": 153.9961155865853,
+      "ice_area_with_thickness_km2": 9189.168909427066,
+      "smb_known_land_area_km2": 8272816.966211957,
+      "grounded_ice_share_of_land": 0.0011107666163723549,
+      "barren_share_of_land": 0.9571784208866312
+    },
+    "S:80..85:z=500..1500": {
+      "hexes": 148.0,
+      "total_area_km2": 1845678.4000000046,
+      "land_area_km2": 1837884.1500000046,
+      "grounded_ice_area_km2": 91972.85758331514,
+      "barren_area_km2": 1743802.314764004,
+      "ice_volume_known_km3": 108481.60065353804,
+      "ice_area_with_thickness_km2": 91972.85758331514,
+      "smb_known_land_area_km2": 1837884.1500000046,
+      "grounded_ice_share_of_land": 0.050042793819901496,
+      "barren_share_of_land": 0.9488097031382525
+    },
+    "S:80..85:z=1500..2500": {
+      "hexes": 91.0,
+      "total_area_km2": 1134842.800000002,
+      "land_area_km2": 1134842.800000002,
+      "grounded_ice_area_km2": 199209.5726019901,
+      "barren_area_km2": 928105.1075372008,
+      "ice_volume_known_km3": 248722.04172408307,
+      "ice_area_with_thickness_km2": 199209.5726019901,
+      "smb_known_land_area_km2": 1134842.800000002,
+      "grounded_ice_share_of_land": 0.1755393545273317,
+      "barren_share_of_land": 0.8178270219780213
+    },
+    "S:80..85:z=3000..4000": {
+      "hexes": 44.0,
+      "total_area_km2": 548715.1999999997,
+      "land_area_km2": 548715.1999999997,
+      "grounded_ice_area_km2": 82042.09390492474,
+      "barren_area_km2": 461577.7459560398,
+      "ice_volume_known_km3": 26738.05059549048,
+      "ice_area_with_thickness_km2": 82042.09390492474,
+      "smb_known_land_area_km2": 548715.1999999997,
+      "grounded_ice_share_of_land": 0.14951671450859166,
+      "barren_share_of_land": 0.8411973022727274
+    },
+    "S:80..85:z=2500..3000": {
+      "hexes": 50.0,
+      "total_area_km2": 623540.0,
+      "land_area_km2": 623540.0,
+      "grounded_ice_area_km2": 75960.31227615128,
+      "barren_area_km2": 543808.6260939998,
+      "ice_volume_known_km3": 39331.07487550685,
+      "ice_area_with_thickness_km2": 75960.31227615128,
+      "smb_known_land_area_km2": 623540.0,
+      "grounded_ice_share_of_land": 0.12182107366993501,
+      "barren_share_of_land": 0.8721310999999997
+    },
+    "S:80..85:z=4000..5000": {
+      "hexes": 3.0,
+      "total_area_km2": 37412.399999999994,
+      "land_area_km2": 37412.399999999994,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 37412.399999999994,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 37412.399999999994,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 1.0
+    },
+    "S:85..90": {
+      "hexes": 937.0,
+      "total_area_km2": 11685139.60000011,
+      "land_area_km2": 11229435.789153116,
+      "grounded_ice_area_km2": 543019.0600237631,
+      "barren_area_km2": 10526349.289868755,
+      "ice_volume_known_km3": 370521.2913951529,
+      "ice_area_with_thickness_km2": 543019.0600237631,
+      "smb_known_land_area_km2": 11229435.789153116,
+      "grounded_ice_share_of_land": 0.04835675364458499,
+      "barren_share_of_land": 0.9373889737217701
+    },
+    "S:85..90:z=-inf..500": {
+      "hexes": 607.0,
+      "total_area_km2": 7569775.599999924,
+      "land_area_km2": 7120566.993329377,
+      "grounded_ice_area_km2": 371197.9450880881,
+      "barren_area_km2": 6648493.683667469,
+      "ice_volume_known_km3": 287292.26320744905,
+      "ice_area_with_thickness_km2": 371197.9450880881,
+      "smb_known_land_area_km2": 7120566.993329377,
+      "grounded_ice_share_of_land": 0.05213039150334942,
+      "barren_share_of_land": 0.9337028483680933
+    },
+    "S:85..90:z=500..1500": {
+      "hexes": 142.0,
+      "total_area_km2": 1770853.6000000043,
+      "land_area_km2": 1765397.6250000042,
+      "grounded_ice_area_km2": 19500.584995798527,
+      "barren_area_km2": 1733291.824757604,
+      "ice_volume_known_km3": 4543.407685344689,
+      "ice_area_with_thickness_km2": 19500.584995798527,
+      "smb_known_land_area_km2": 1765397.6250000042,
+      "grounded_ice_share_of_land": 0.011046001603065757,
+      "barren_share_of_land": 0.9818138419426048
+    },
+    "S:85..90:z=1500..2500": {
+      "hexes": 67.0,
+      "total_area_km2": 835543.6000000008,
+      "land_area_km2": 834504.3708236008,
+      "grounded_ice_area_km2": 48312.464345883665,
+      "barren_area_km2": 781899.5309608005,
+      "ice_volume_known_km3": 21695.744847705828,
+      "ice_area_with_thickness_km2": 48312.464345883665,
+      "smb_known_land_area_km2": 834504.3708236008,
+      "grounded_ice_share_of_land": 0.05789360252026295,
+      "barren_share_of_land": 0.936962774909276
+    },
+    "S:85..90:z=3000..4000": {
+      "hexes": 59.0,
+      "total_area_km2": 735777.2000000004,
+      "land_area_km2": 735777.2000000004,
+      "grounded_ice_area_km2": 33656.985511732404,
+      "barren_area_km2": 675367.2231288004,
+      "ice_volume_known_km3": 21229.254337909057,
+      "ice_area_with_thickness_km2": 33656.985511732404,
+      "smb_known_land_area_km2": 735777.2000000004,
+      "grounded_ice_share_of_land": 0.045743447217082,
+      "barren_share_of_land": 0.917896372881356
+    },
+    "S:85..90:z=2500..3000": {
+      "hexes": 26.0,
+      "total_area_km2": 324240.7999999999,
+      "land_area_km2": 324240.7999999999,
+      "grounded_ice_area_km2": 45176.00634144418,
+      "barren_area_km2": 274918.6737627999,
+      "ice_volume_known_km3": 35759.952003820734,
+      "ice_area_with_thickness_km2": 45176.00634144418,
+      "smb_known_land_area_km2": 324240.7999999999,
+      "grounded_ice_share_of_land": 0.13932856796999082,
+      "barren_share_of_land": 0.8478842692307692
+    },
+    "S:85..90:z=4000..5000": {
+      "hexes": 27.0,
+      "total_area_km2": 336711.59999999986,
+      "land_area_km2": 336711.59999999986,
+      "grounded_ice_area_km2": 25175.0737408164,
+      "barren_area_km2": 301332.07757879986,
+      "ice_volume_known_km3": 0.6693129234005094,
+      "ice_area_with_thickness_km2": 25175.0737408164,
+      "smb_known_land_area_km2": 336711.59999999986,
+      "grounded_ice_share_of_land": 0.07476746788888891,
+      "barren_share_of_land": 0.8949263333333333
+    },
+    "S:85..90:z=5000..inf": {
+      "hexes": 9.0,
+      "total_area_km2": 112237.20000000001,
+      "land_area_km2": 112237.20000000001,
+      "grounded_ice_area_km2": 0.0,
+      "barren_area_km2": 111046.2760124,
+      "ice_volume_known_km3": 0.0,
+      "ice_area_with_thickness_km2": 0.0,
+      "smb_known_land_area_km2": 112237.20000000001,
+      "grounded_ice_share_of_land": 0.0,
+      "barren_share_of_land": 0.9893892222222221
+    }
+  },
+  "dominant_label_associated_area_NOT_exact_subtype_area": {
+    "unresolved": {
+      "dominant_hex_count": 5906,
+      "associated_barren_area_km2": 52188880.435307994
+    },
+    "POLAR_SILT_CLAY_BARREN": {
+      "dominant_hex_count": 1285,
+      "associated_barren_area_km2": 15763937.268955497
+    },
+    "POLAR_SAND_DESERT": {
+      "dominant_hex_count": 663,
+      "associated_barren_area_km2": 8262891.427809116
+    },
+    "COLD_CONTINENTAL_BASIN_BARREN": {
+      "dominant_hex_count": 1205,
+      "associated_barren_area_km2": 15004860.27471711
+    },
+    "POLAR_BEDROCK_DESERT": {
+      "dominant_hex_count": 129,
+      "associated_barren_area_km2": 785492.6490338001
+    },
+    "POLAR_GRAVEL_DESERT": {
+      "dominant_hex_count": 1014,
+      "associated_barren_area_km2": 11704438.841411613
+    },
+    "POLAR_ALLUVIAL_GRAVEL": {
+      "dominant_hex_count": 172,
+      "associated_barren_area_km2": 2134268.300500003
+    },
+    "mixed": {
+      "dominant_hex_count": 160,
+      "associated_barren_area_km2": 1729491.0366876007
+    },
+    "POLAR_MORAINE_DESERT": {
+      "dominant_hex_count": 117,
+      "associated_barren_area_km2": 1205976.0947974795
+    },
+    "POLAR_LACUSTRINE_SILT": {
+      "dominant_hex_count": 76,
+      "associated_barren_area_km2": 928661.2927464008
+    },
+    "POLAR_BLOCKFIELD": {
+      "dominant_hex_count": 29,
+      "associated_barren_area_km2": 218969.82629239993
+    },
+    "POLAR_SALT_DESERT": {
+      "dominant_hex_count": 517,
+      "associated_barren_area_km2": 6447403.599999941
+    },
+    "POLAR_OUTWASH_PLAIN": {
+      "dominant_hex_count": 79,
+      "associated_barren_area_km2": 892919.0658367603
+    },
+    "POLAR_DEFLATION_PAVEMENT": {
+      "dominant_hex_count": 304,
+      "associated_barren_area_km2": 3572112.644074786
+    },
+    "POLAR_CRYPTOGAM_BARREN": {
+      "dominant_hex_count": 13,
+      "associated_barren_area_km2": 154627.5193528
+    },
+    "ALPINE_COLD_TALUS_DESERT": {
+      "dominant_hex_count": 1,
+      "associated_barren_area_km2": 5803.0623056
+    }
+  },
+  "thresholds": {
+    "fraction_tolerance": 1e-06,
+    "smb_tolerance_mmwe_yr": 0.1,
+    "positive_smb_warning_mmwe_yr": 10,
+    "history_warning_years": 1000
+  },
+  "limitation": "Not a physical validation of ice dynamics; warning is not evidence of a bug. Unknown is not pass."
+}

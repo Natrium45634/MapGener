@@ -55,7 +55,7 @@ _MAX_POINTS = 8000
 #: Label drawing order (earlier wins a place) and style:
 #: (point size, bold, italic, RGB, minimum size of the feature on screen px, capitals).
 #: tabs whose regions are highlighted on hover and pinned by a click
-REGION_VIEWS = ("geomorphology", "natural_atlas")
+REGION_VIEWS = ("geomorphology", "natural_atlas", "biomes")
 _LABEL_ORDER = ("ocean", "landmass", "sea", "mountains", "desert", "ice", "lake", "river")
 #: titles of the label kinds for the «Подписи на карте» menu
 LABEL_KIND_RU = {"ocean": "Океаны", "landmass": "Материки и острова", "sea": "Моря и заливы",
@@ -140,6 +140,7 @@ class MapView(QWidget):
         self._boundary_paths: list | None = None
         self._level_cache: dict = {}  # zoom-dependent paths (points, arrows)
         self._lod_cache: dict = {}  # river lines per level of detail (kept across zooms)
+        self._zoom_key = None  # (tier, bucket) of a zoom-tiered mode (subbiomes «авто»)
         self._drag = None
         self._moved = False
         self._hover_hex = None
@@ -268,6 +269,26 @@ class MapView(QWidget):
             self._km_per_px = float(km_per_px)
             self._queue.clear()
             self._level_cache.clear()
+            key = self._zoom_state()
+            if key is not None and key[:2] != (self._zoom_key or (None, None))[:2]:
+                self._hex_rgb = None
+                self._tiles.clear()
+
+    def _zoom_state(self):
+        """``(tier, bucket, px)`` of a zoom-tiered mode, else ``None``: the hex diameter in
+        device pixels picks the drawing tier (with hysteresis); on the regional tier the
+        size bucket also matters (small areas fold into the parent colour)."""
+        spec = views.VIEWS.get(self.view_id)
+        if self.project is None or spec is None or self.mode not in spec.zoom_modes:
+            return None
+        from ..subbiomes.regions import tier_of
+
+        dpr = float(self.devicePixelRatioF()) if hasattr(self, "devicePixelRatioF") else 1.0
+        px = 2.0 * self.project.layout.spacing_km / math.sqrt(3.0) / self._km_per_px * dpr
+        prev = self._zoom_key[0] if self._zoom_key else None
+        t = tier_of(px, prev)
+        bucket = round(2.0 * math.log2(max(px, 1e-6))) if t == 1 else 0
+        return t, bucket, px
 
     # -- coordinates -------------------------------------------------------
     def _origin(self):
@@ -299,7 +320,12 @@ class MapView(QWidget):
     # -- tiles -------------------------------------------------------------
     def _ensure_colors(self):
         if self._hex_rgb is None:
-            self._hex_rgb = views.view_rgb(self.project, self.view_id, self.mode, self.overlays)
+            overlays = self.overlays
+            key = self._zoom_state()
+            self._zoom_key = key
+            if key is not None:
+                overlays = overlays | {f"lod:{key[0]}:{key[2]:.3f}"}
+            self._hex_rgb = views.view_rgb(self.project, self.view_id, self.mode, overlays)
 
     def _visible_tiles(self, ring: int = 0):
         k = self._km_per_px
@@ -613,6 +639,18 @@ class MapView(QWidget):
                 lambda c, r: int(lab[r * w + c]) + 1,
                 lambda rid: a.outline(rid - 1),
                 lambda rid: a.mask(rid - 1),
+            )
+        if self.view_id == "biomes" and self.mode in ("sub_auto", "sub_surface"):
+            # polar 2.1: the connected area of the cold-barren sub-type (display only)
+            from ..subbiomes import regions as G
+
+            comp = G.display_components(self.project, "detail")
+            w = self.project.layout.width
+            return (
+                ("biomes", id(comp)),
+                lambda c, r: int(comp[r * w + c]) + 1,
+                lambda rid: G.component_outline(self.project, rid - 1),
+                lambda rid: G.component_mask(self.project, rid - 1),
             )
         return None
 

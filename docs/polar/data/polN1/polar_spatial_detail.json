@@ -1,0 +1,1557 @@
+{
+  "status": "METRICS_ONLY",
+  "nodes": 4955,
+  "edges": 12567,
+  "groups": [
+    {
+      "nodes": 33,
+      "known_nodes": 0,
+      "parent_area_km2": 12210.95838951331,
+      "known_area_km2": 0.0,
+      "mixed_area_km2": 5658.032721509272,
+      "unknown_area_km2": 6552.925668004038,
+      "edges": 19,
+      "edge_km": 438.78620458411547,
+      "known_edges": 0,
+      "known_edge_km": 0.0,
+      "different_edges": 0,
+      "different_edge_km": 0.0,
+      "component_count": 0,
+      "associated_area_km2": 0,
+      "components_per_100000_km2": null,
+      "component_area_p10_km2": null,
+      "component_area_p50_km2": null,
+      "component_area_p90_km2": null,
+      "max_component_km2": null,
+      "single_hex_component_area_share": null,
+      "largest_component_area_share": null,
+      "largest_components": [],
+      "scope_id": "-1",
+      "parent_id": "continental_cold_desert",
+      "known_area_share": 0.0,
+      "known_edge_share": 0.0,
+      "known_edge_length_share": 0.0,
+      "different_edge_share": null,
+      "different_edge_length_share": null,
+      "different_boundary_km_per_1000_parent_km2": 0.0,
+      "by_type": {}
+    },
+    {
+      "nodes": 19,
+      "known_nodes": 19,
+      "parent_area_km2": 6668.395660759317,
+      "known_area_km2": 6668.395660759317,
+      "mixed_area_km2": 0.0,
+      "unknown_area_km2": 0.0,
+      "edges": 6,
+      "edge_km": 138.5640646055102,
+      "known_edges": 6,
+      "known_edge_km": 138.5640646055102,
+      "different_edges": 0,
+      "different_edge_km": 0.0,
+      "component_count": 13,
+      "associated_area_km2": 6668.395660759316,
+      "components_per_100000_km2": 194.949440035472,
+      "component_area_p10_km2": 184.75208545242518,
+      "component_area_p50_km2": 577.3502554245229,
+      "component_area_p90_km2": 762.1023635893682,
+      "max_component_km2": 952.6279519057534,
+      "single_hex_component_area_share": 0.5151515106477403,
+      "largest_component_area_share": 0.14285714291243476,
+      "largest_components": [
+        {
+          "canonical_hex_id": "2359",
+          "associated_area_km2": 952.6279519057534,
+          "nodes": 2
+        },
+        {
+          "canonical_hex_id": "2671",
+          "associated_area_km2": 779.4228737298224,
+          "nodes": 3
+        },
+        {
+          "canonical_hex_id": "2144",
+          "associated_area_km2": 692.8203230275511,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "640",
+          "associated_area_km2": 692.8203230275511,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "1240",
+          "associated_area_km2": 606.2178032967619,
+          "nodes": 2
+        },
+        {
+          "canonical_hex_id": "2199",
+          "associated_area_km2": 577.3502734912207,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "1853",
+          "associated_area_km2": 577.3502554245229,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "3075",
+          "associated_area_km2": 548.4827617523773,
+          "nodes": 2
+        },
+        {
+          "canonical_hex_id": "1960",
+          "associated_area_km2": 375.277673252619,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "1374",
+          "associated_area_km2": 346.4101718376029,
+          "nodes": 2
+        }
+      ],
+      "scope_id": "-1",
+      "parent_id": "polar_barren",
+      "known_area_share": 1.0,
+      "known_edge_share": 1.0,
+      "known_edge_length_share": 1.0,
+      "different_edge_share": 0.0,
+      "different_edge_length_share": 0.0,
+      "different_boundary_km_per_1000_parent_km2": 0.0,
+      "by_type": {
+        "POLAR_BEDROCK_DESERT": {
+          "component_count": 13,
+          "associated_area_km2": 6668.395660759316,
+          "components_per_100000_km2": 194.949440035472,
+          "component_area_p10_km2": 184.75208545242518,
+          "component_area_p50_km2": 577.3502554245229,
+          "component_area_p90_km2": 762.1023635893682,
+          "max_component_km2": 952.6279519057534,
+          "single_hex_component_area_share": 0.5151515106477403,
+          "largest_component_area_share": 0.14285714291243476,
+          "largest_components": [
+            {
+              "canonical_hex_id": "2359",
+              "associated_area_km2": 952.6279519057534,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "2671",
+              "associated_area_km2": 779.4228737298224,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "2144",
+              "associated_area_km2": 692.8203230275511,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "640",
+              "associated_area_km2": 692.8203230275511,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "1240",
+              "associated_area_km2": 606.2178032967619,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "2199",
+              "associated_area_km2": 577.3502734912207,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "1853",
+              "associated_area_km2": 577.3502554245229,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "3075",
+              "associated_area_km2": 548.4827617523773,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "1960",
+              "associated_area_km2": 375.277673252619,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "1374",
+              "associated_area_km2": 346.4101718376029,
+              "nodes": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodes": 39,
+      "known_nodes": 5,
+      "parent_area_km2": 52625.47798298522,
+      "known_area_km2": 6870.468330683752,
+      "mixed_area_km2": 17089.56829923572,
+      "unknown_area_km2": 28665.44135306577,
+      "edges": 18,
+      "edge_km": 415.69219381653045,
+      "known_edges": 0,
+      "known_edge_km": 0.0,
+      "different_edges": 0,
+      "different_edge_km": 0.0,
+      "component_count": 5,
+      "associated_area_km2": 6870.468330683752,
+      "components_per_100000_km2": 72.77524266678917,
+      "component_area_p10_km2": 1350.999647454231,
+      "component_area_p50_km2": 1385.6406615408432,
+      "component_area_p90_km2": 1385.6406873504116,
+      "max_component_km2": 1385.6406873504116,
+      "single_hex_component_area_share": 1.0,
+      "largest_component_area_share": 0.2016806745418055,
+      "largest_components": [
+        {
+          "canonical_hex_id": "22232",
+          "associated_area_km2": 1385.6406873504116,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "23197",
+          "associated_area_km2": 1385.6406873504116,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "20552",
+          "associated_area_km2": 1385.6406615408432,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "20794",
+          "associated_area_km2": 1385.6406460551023,
+          "nodes": 1
+        },
+        {
+          "canonical_hex_id": "18619",
+          "associated_area_km2": 1327.9056483869838,
+          "nodes": 1
+        }
+      ],
+      "scope_id": "0",
+      "parent_id": "alpine_cold_barren",
+      "known_area_share": 0.13055403188746526,
+      "known_edge_share": 0.0,
+      "known_edge_length_share": 0.0,
+      "different_edge_share": null,
+      "different_edge_length_share": null,
+      "different_boundary_km_per_1000_parent_km2": 0.0,
+      "by_type": {
+        "ALPINE_COLD_TALUS_DESERT": {
+          "component_count": 3,
+          "associated_area_km2": 4099.187023087807,
+          "components_per_100000_km2": 73.18524339346149,
+          "component_area_p10_km2": 1339.4526561796692,
+          "component_area_p50_km2": 1385.6406873504116,
+          "component_area_p90_km2": 1385.6406873504116,
+          "max_component_km2": 1385.6406873504116,
+          "single_hex_component_area_share": 1.0,
+          "largest_component_area_share": 0.3380281698654105,
+          "largest_components": [
+            {
+              "canonical_hex_id": "22232",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "23197",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "18619",
+              "associated_area_km2": 1327.9056483869838,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_OUTWASH_PLAIN": {
+          "component_count": 2,
+          "associated_area_km2": 2771.2813075959457,
+          "components_per_100000_km2": 72.16878324542868,
+          "component_area_p10_km2": 1385.6406476036764,
+          "component_area_p50_km2": 1385.6406537979728,
+          "component_area_p90_km2": 1385.640659992269,
+          "max_component_km2": 1385.6406615408432,
+          "single_hex_component_area_share": 1.0,
+          "largest_component_area_share": 0.5000000027939676,
+          "largest_components": [
+            {
+              "canonical_hex_id": "20552",
+              "associated_area_km2": 1385.6406615408432,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "20794",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodes": 707,
+      "known_nodes": 555,
+      "parent_area_km2": 978868.5151931953,
+      "known_area_km2": 768741.8834690057,
+      "mixed_area_km2": 11980.018305926385,
+      "unknown_area_km2": 198146.61341826283,
+      "edges": 1668,
+      "edge_km": 38520.80996033199,
+      "known_edges": 1285,
+      "known_edge_km": 29675.803836346888,
+      "different_edges": 227,
+      "different_edge_km": 5242.34044424182,
+      "component_count": 52,
+      "associated_area_km2": 768741.8834690033,
+      "components_per_100000_km2": 6.764299060348611,
+      "component_area_p10_km2": 1385.6406460551023,
+      "component_area_p50_km2": 4156.9219381653065,
+      "component_area_p90_km2": 35610.9646036161,
+      "max_component_km2": 146877.90848184112,
+      "single_hex_component_area_share": 0.03206909505979456,
+      "largest_component_area_share": 0.19106271121724752,
+      "largest_components": [
+        {
+          "canonical_hex_id": "1090",
+          "associated_area_km2": 146877.90848184112,
+          "nodes": 106
+        },
+        {
+          "canonical_hex_id": "5905",
+          "associated_area_km2": 95609.20457780213,
+          "nodes": 69
+        },
+        {
+          "canonical_hex_id": "6380",
+          "associated_area_km2": 87295.36070147148,
+          "nodes": 63
+        },
+        {
+          "canonical_hex_id": "5204",
+          "associated_area_km2": 83138.43876330616,
+          "nodes": 60
+        },
+        {
+          "canonical_hex_id": "5913",
+          "associated_area_km2": 48497.422611928545,
+          "nodes": 35
+        },
+        {
+          "canonical_hex_id": "6023",
+          "associated_area_km2": 36026.65679743264,
+          "nodes": 26
+        },
+        {
+          "canonical_hex_id": "6751",
+          "associated_area_km2": 31869.734859267333,
+          "nodes": 23
+        },
+        {
+          "canonical_hex_id": "5287",
+          "associated_area_km2": 24941.53162899183,
+          "nodes": 18
+        },
+        {
+          "canonical_hex_id": "123",
+          "associated_area_km2": 23555.89098293673,
+          "nodes": 17
+        },
+        {
+          "canonical_hex_id": "2053",
+          "associated_area_km2": 19398.969044771427,
+          "nodes": 14
+        }
+      ],
+      "scope_id": "0",
+      "parent_id": "continental_cold_desert",
+      "known_area_share": 0.785337225109628,
+      "known_edge_share": 0.7703836930455635,
+      "known_edge_length_share": 0.7703836930455635,
+      "different_edge_share": 0.17665369649805449,
+      "different_edge_length_share": 0.17665369649805435,
+      "different_boundary_km_per_1000_parent_km2": 5.355510329400226,
+      "by_type": {
+        "COLD_CONTINENTAL_BASIN_BARREN": {
+          "component_count": 25,
+          "associated_area_km2": 542882.4581207262,
+          "components_per_100000_km2": 4.605048408921053,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 4156.9219381653065,
+          "component_area_p90_km2": 69282.03230275516,
+          "max_component_km2": 146877.90848184112,
+          "single_hex_component_area_share": 0.02243964692429368,
+          "largest_component_area_share": 0.27055195150398176,
+          "largest_components": [
+            {
+              "canonical_hex_id": "1090",
+              "associated_area_km2": 146877.90848184112,
+              "nodes": 106
+            },
+            {
+              "canonical_hex_id": "6380",
+              "associated_area_km2": 87295.36070147148,
+              "nodes": 63
+            },
+            {
+              "canonical_hex_id": "5204",
+              "associated_area_km2": 83138.43876330616,
+              "nodes": 60
+            },
+            {
+              "canonical_hex_id": "5913",
+              "associated_area_km2": 48497.422611928545,
+              "nodes": 35
+            },
+            {
+              "canonical_hex_id": "6023",
+              "associated_area_km2": 36026.65679743264,
+              "nodes": 26
+            },
+            {
+              "canonical_hex_id": "6751",
+              "associated_area_km2": 31869.734859267333,
+              "nodes": 23
+            },
+            {
+              "canonical_hex_id": "5287",
+              "associated_area_km2": 24941.53162899183,
+              "nodes": 18
+            },
+            {
+              "canonical_hex_id": "123",
+              "associated_area_km2": 23555.89098293673,
+              "nodes": 17
+            },
+            {
+              "canonical_hex_id": "6013",
+              "associated_area_km2": 13856.406460551023,
+              "nodes": 10
+            },
+            {
+              "canonical_hex_id": "4460",
+              "associated_area_km2": 8313.843876330613,
+              "nodes": 6
+            }
+          ]
+        },
+        "POLAR_ALLUVIAL_GRAVEL": {
+          "component_count": 13,
+          "associated_area_km2": 51268.70390403878,
+          "components_per_100000_km2": 25.35659966035518,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 2771.2812921102045,
+          "component_area_p90_km2": 7759.587617908574,
+          "max_component_km2": 9699.484522385716,
+          "single_hex_component_area_share": 0.10810810810810811,
+          "largest_component_area_share": 0.1891891891891892,
+          "largest_components": [
+            {
+              "canonical_hex_id": "130",
+              "associated_area_km2": 9699.484522385716,
+              "nodes": 7
+            },
+            {
+              "canonical_hex_id": "1107",
+              "associated_area_km2": 8313.843876330613,
+              "nodes": 6
+            },
+            {
+              "canonical_hex_id": "5448",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "5900",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "7101",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "5203",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "5212",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "5657",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "8063",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "1323",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_DEFLATION_PAVEMENT": {
+          "component_count": 10,
+          "associated_area_km2": 51268.70394533409,
+          "components_per_100000_km2": 19.505076646100957,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 3464.1016151377553,
+          "component_area_p90_km2": 9422.35639317469,
+          "max_component_km2": 19398.969044771427,
+          "single_hex_component_area_share": 0.10810810882649864,
+          "largest_component_area_share": 0.3783783780736066,
+          "largest_components": [
+            {
+              "canonical_hex_id": "5527",
+              "associated_area_km2": 19398.969044771427,
+              "nodes": 14
+            },
+            {
+              "canonical_hex_id": "5283",
+              "associated_area_km2": 8313.843876330613,
+              "nodes": 6
+            },
+            {
+              "canonical_hex_id": "6641",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "4495",
+              "associated_area_km2": 4156.9219381653065,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "4965",
+              "associated_area_km2": 4156.9219381653065,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "5783",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "7960",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "5214",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "5785",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "6173",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_LACUSTRINE_SILT": {
+          "component_count": 4,
+          "associated_area_km2": 123322.01749890417,
+          "components_per_100000_km2": 3.243540838143962,
+          "component_area_p10_km2": 3048.409421321225,
+          "component_area_p50_km2": 13163.58613752347,
+          "component_area_p90_km2": 72746.13391789293,
+          "max_component_km2": 95609.20457780213,
+          "single_hex_component_area_share": 0.01123595505617977,
+          "largest_component_area_share": 0.7752808988764046,
+          "largest_components": [
+            {
+              "canonical_hex_id": "5905",
+              "associated_area_km2": 95609.20457780213,
+              "nodes": 69
+            },
+            {
+              "canonical_hex_id": "2053",
+              "associated_area_km2": 19398.969044771427,
+              "nodes": 14
+            },
+            {
+              "canonical_hex_id": "7469",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "6498",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodes": 4155,
+      "known_nodes": 3858,
+      "parent_area_km2": 5580148.142134304,
+      "known_area_km2": 5180881.560522723,
+      "mixed_area_km2": 11749.078222339469,
+      "unknown_area_km2": 387517.50338922243,
+      "edges": 10856,
+      "edge_km": 250708.58089290417,
+      "known_edges": 9565,
+      "known_edge_km": 220894.21299195176,
+      "different_edges": 2267,
+      "different_edge_km": 52354.12241011549,
+      "component_count": 438,
+      "associated_area_km2": 5180881.560523016,
+      "components_per_100000_km2": 8.454159680805043,
+      "component_area_p10_km2": 1270.1706197473834,
+      "component_area_p50_km2": 1616.580803199292,
+      "component_area_p90_km2": 11085.125264710508,
+      "max_component_km2": 1061458.4749345556,
+      "single_hex_component_area_share": 0.05415359586073559,
+      "largest_component_area_share": 0.204879895927866,
+      "largest_components": [
+        {
+          "canonical_hex_id": "100",
+          "associated_area_km2": 1061458.4749345556,
+          "nodes": 770
+        },
+        {
+          "canonical_hex_id": "1004",
+          "associated_area_km2": 729539.8080509037,
+          "nodes": 528
+        },
+        {
+          "canonical_hex_id": "10182",
+          "associated_area_km2": 547789.9397930247,
+          "nodes": 419
+        },
+        {
+          "canonical_hex_id": "4259",
+          "associated_area_km2": 213388.66047324988,
+          "nodes": 154
+        },
+        {
+          "canonical_hex_id": "4093",
+          "associated_area_km2": 142720.98741087728,
+          "nodes": 103
+        },
+        {
+          "canonical_hex_id": "10690",
+          "associated_area_km2": 130712.10386445397,
+          "nodes": 102
+        },
+        {
+          "canonical_hex_id": "3393",
+          "associated_area_km2": 94223.56506220612,
+          "nodes": 68
+        },
+        {
+          "canonical_hex_id": "10014",
+          "associated_area_km2": 88911.94286096357,
+          "nodes": 70
+        },
+        {
+          "canonical_hex_id": "1018",
+          "associated_area_km2": 80367.15858358833,
+          "nodes": 58
+        },
+        {
+          "canonical_hex_id": "1000",
+          "associated_area_km2": 61632.14254109637,
+          "nodes": 45
+        }
+      ],
+      "scope_id": "0",
+      "parent_id": "polar_barren",
+      "known_area_share": 0.9284487487712344,
+      "known_edge_share": 0.8810795873249816,
+      "known_edge_length_share": 0.8810795873249816,
+      "different_edge_share": 0.23700993204391008,
+      "different_edge_length_share": 0.23700993204391008,
+      "different_boundary_km_per_1000_parent_km2": 9.382210127147449,
+      "by_type": {
+        "POLAR_ALLUVIAL_GRAVEL": {
+          "component_count": 9,
+          "associated_area_km2": 62353.82907247957,
+          "components_per_100000_km2": 14.433756729740645,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 1385.6406460551023,
+          "component_area_p90_km2": 12747.893943706942,
+          "max_component_km2": 41569.21938165304,
+          "single_hex_component_area_share": 0.11111111111111116,
+          "largest_component_area_share": 0.6666666666666665,
+          "largest_components": [
+            {
+              "canonical_hex_id": "2779",
+              "associated_area_km2": 41569.21938165304,
+              "nodes": 30
+            },
+            {
+              "canonical_hex_id": "5891",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "7573",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "8292",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "5647",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "5650",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "6128",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "9254",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "9495",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_BEDROCK_DESERT": {
+          "component_count": 64,
+          "associated_area_km2": 475390.2214256817,
+          "components_per_100000_km2": 13.46262441159724,
+          "component_area_p10_km2": 993.0424926011285,
+          "component_area_p50_km2": 2771.2813579246035,
+          "component_area_p90_km2": 13677.42817090116,
+          "max_component_km2": 61632.14254109637,
+          "single_hex_component_area_share": 0.05896283681829363,
+          "largest_component_area_share": 0.12964537292387573,
+          "largest_components": [
+            {
+              "canonical_hex_id": "1000",
+              "associated_area_km2": 61632.14254109637,
+              "nodes": 45
+            },
+            {
+              "canonical_hex_id": "5563",
+              "associated_area_km2": 54501.86690673499,
+              "nodes": 40
+            },
+            {
+              "canonical_hex_id": "5353",
+              "associated_area_km2": 52567.742980155184,
+              "nodes": 40
+            },
+            {
+              "canonical_hex_id": "7293",
+              "associated_area_km2": 38336.05835596975,
+              "nodes": 33
+            },
+            {
+              "canonical_hex_id": "1030",
+              "associated_area_km2": 20784.610310256176,
+              "nodes": 15
+            },
+            {
+              "canonical_hex_id": "4365",
+              "associated_area_km2": 15213.17994587741,
+              "nodes": 11
+            },
+            {
+              "canonical_hex_id": "3315",
+              "associated_area_km2": 13798.671682264236,
+              "nodes": 11
+            },
+            {
+              "canonical_hex_id": "3149",
+              "associated_area_km2": 13394.52664438731,
+              "nodes": 10
+            },
+            {
+              "canonical_hex_id": "1249",
+              "associated_area_km2": 11085.12549880329,
+              "nodes": 8
+            },
+            {
+              "canonical_hex_id": "1163",
+              "associated_area_km2": 11085.125392984062,
+              "nodes": 8
+            }
+          ]
+        },
+        "POLAR_BLOCKFIELD": {
+          "component_count": 17,
+          "associated_area_km2": 30945.97504111104,
+          "components_per_100000_km2": 54.93444616760622,
+          "component_area_p10_km2": 600.4442854632523,
+          "component_area_p50_km2": 1385.6406873504116,
+          "component_area_p90_km2": 4156.921990816827,
+          "max_component_km2": 5542.562723592078,
+          "single_hex_component_area_share": 0.47014925510063016,
+          "largest_component_area_share": 0.17910447857044112,
+          "largest_components": [
+            {
+              "canonical_hex_id": "19108",
+              "associated_area_km2": 5542.562723592078,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "1609",
+              "associated_area_km2": 4156.922062051235,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "20309",
+              "associated_area_km2": 4156.921943327221,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "2863",
+              "associated_area_km2": 2540.3411981994573,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "10626",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "12613",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "17663",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "17907",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "18387",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "21516",
+              "associated_area_km2": 1385.6406770265844,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_CRYPTOGAM_BARREN": {
+          "component_count": 20,
+          "associated_area_km2": 45264.26120942558,
+          "components_per_100000_km2": 44.18496947838245,
+          "component_area_p10_km2": 1385.6406455389108,
+          "component_area_p50_km2": 1385.6406460551023,
+          "component_area_p90_km2": 5681.126648825922,
+          "max_component_km2": 6928.2032302755115,
+          "single_hex_component_area_share": 0.4489795931144426,
+          "largest_component_area_share": 0.15306122413487708,
+          "largest_components": [
+            {
+              "canonical_hex_id": "4918",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "6359",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "5881",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "7321",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "8046",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "10973",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "13613",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "1362",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "2857",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "3137",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_DEFLATION_PAVEMENT": {
+          "component_count": 11,
+          "associated_area_km2": 184290.20699900688,
+          "components_per_100000_km2": 5.968846733163242,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 5542.5626255157185,
+          "component_area_p90_km2": 8313.843876330613,
+          "max_component_km2": 142720.98741087728,
+          "single_hex_component_area_share": 0.03759398474338274,
+          "largest_component_area_share": 0.7744360904193156,
+          "largest_components": [
+            {
+              "canonical_hex_id": "4093",
+              "associated_area_km2": 142720.98741087728,
+              "nodes": 103
+            },
+            {
+              "canonical_hex_id": "4497",
+              "associated_area_km2": 8313.843876330613,
+              "nodes": 6
+            },
+            {
+              "canonical_hex_id": "6037",
+              "associated_area_km2": 6928.203354161438,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "6413",
+              "associated_area_km2": 6928.203271570821,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "5280",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "7483",
+              "associated_area_km2": 5542.5626255157185,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "4336",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "4438",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "4440",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "4578",
+              "associated_area_km2": 1385.6406460551023,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_GRAVEL_DESERT": {
+          "component_count": 66,
+          "associated_area_km2": 1271989.2649679002,
+          "components_per_100000_km2": 5.188723035462534,
+          "component_area_p10_km2": 1039.2305051889814,
+          "component_area_p50_km2": 2771.2813501817336,
+          "component_area_p90_km2": 17883.424893992044,
+          "max_component_km2": 729539.8080509037,
+          "single_hex_component_area_share": 0.025690488679848397,
+          "largest_component_area_share": 0.573542425351612,
+          "largest_components": [
+            {
+              "canonical_hex_id": "1004",
+              "associated_area_km2": 729539.8080509037,
+              "nodes": 528
+            },
+            {
+              "canonical_hex_id": "10690",
+              "associated_area_km2": 130712.10386445397,
+              "nodes": 102
+            },
+            {
+              "canonical_hex_id": "10014",
+              "associated_area_km2": 88911.94286096357,
+              "nodes": 70
+            },
+            {
+              "canonical_hex_id": "14583",
+              "associated_area_km2": 51730.58566108201,
+              "nodes": 40
+            },
+            {
+              "canonical_hex_id": "4646",
+              "associated_area_km2": 43416.74065945423,
+              "nodes": 33
+            },
+            {
+              "canonical_hex_id": "15739",
+              "associated_area_km2": 24479.652060599983,
+              "nodes": 19
+            },
+            {
+              "canonical_hex_id": "12655",
+              "associated_area_km2": 20524.802516196727,
+              "nodes": 18
+            },
+            {
+              "canonical_hex_id": "7067",
+              "associated_area_km2": 15242.047271787362,
+              "nodes": 11
+            },
+            {
+              "canonical_hex_id": "4991",
+              "associated_area_km2": 13856.406873504113,
+              "nodes": 11
+            },
+            {
+              "canonical_hex_id": "6074",
+              "associated_area_km2": 9699.484734024174,
+              "nodes": 9
+            }
+          ]
+        },
+        "POLAR_LACUSTRINE_SILT": {
+          "component_count": 23,
+          "associated_area_km2": 90413.05383529831,
+          "components_per_100000_km2": 25.438804491548467,
+          "component_area_p10_km2": 1293.2646250089272,
+          "component_area_p50_km2": 1385.6406873504116,
+          "component_area_p90_km2": 8036.7159840514305,
+          "max_component_km2": 22170.25033688163,
+          "single_hex_component_area_share": 0.20306513397985373,
+          "largest_component_area_share": 0.24521072341244274,
+          "largest_components": [
+            {
+              "canonical_hex_id": "1811",
+              "associated_area_km2": 22170.25033688163,
+              "nodes": 16
+            },
+            {
+              "canonical_hex_id": "1029",
+              "associated_area_km2": 13856.406873504113,
+              "nodes": 10
+            },
+            {
+              "canonical_hex_id": "2233",
+              "associated_area_km2": 8313.844124102468,
+              "nodes": 6
+            },
+            {
+              "canonical_hex_id": "4611",
+              "associated_area_km2": 6928.203423847273,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "1487",
+              "associated_area_km2": 5542.562749401646,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "4134",
+              "associated_area_km2": 5542.562749401646,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "2514",
+              "associated_area_km2": 4156.9219381653065,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "4129",
+              "associated_area_km2": 2771.281374700823,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "5327",
+              "associated_area_km2": 2771.281374700823,
+              "nodes": 2
+            },
+            {
+              "canonical_hex_id": "1253",
+              "associated_area_km2": 1385.6406873504116,
+              "nodes": 1
+            }
+          ]
+        },
+        "POLAR_MORAINE_DESERT": {
+          "component_count": 51,
+          "associated_area_km2": 175832.02665314559,
+          "components_per_100000_km2": 29.00495488265341,
+          "component_area_p10_km2": 923.7604582336078,
+          "component_area_p50_km2": 1385.6406873504116,
+          "component_area_p90_km2": 5542.562708106336,
+          "max_component_km2": 27712.813491493514,
+          "single_hex_component_area_share": 0.20226563768676467,
+          "largest_component_area_share": 0.15760958921414867,
+          "largest_components": [
+            {
+              "canonical_hex_id": "16975",
+              "associated_area_km2": 27712.813491493514,
+              "nodes": 20
+            },
+            {
+              "canonical_hex_id": "6115",
+              "associated_area_km2": 20784.609690826528,
+              "nodes": 15
+            },
+            {
+              "canonical_hex_id": "5627",
+              "associated_area_km2": 12701.705949701976,
+              "nodes": 12
+            },
+            {
+              "canonical_hex_id": "15741",
+              "associated_area_km2": 6928.203369647181,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "11693",
+              "associated_area_km2": 5542.562708106338,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "19350",
+              "associated_area_km2": 5542.562708106336,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "1356",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "13134",
+              "associated_area_km2": 5167.2850606632865,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "17665",
+              "associated_area_km2": 4156.922062051235,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "14109",
+              "associated_area_km2": 4156.921979460616,
+              "nodes": 3
+            }
+          ]
+        },
+        "POLAR_OUTWASH_PLAIN": {
+          "component_count": 71,
+          "associated_area_km2": 201957.12489294194,
+          "components_per_100000_km2": 35.15597681321583,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 1385.6406770265844,
+          "component_area_p90_km2": 5542.5626255157185,
+          "max_component_km2": 19398.969044771427,
+          "single_hex_component_area_share": 0.28130360299623697,
+          "largest_component_area_share": 0.09605488816032055,
+          "largest_components": [
+            {
+              "canonical_hex_id": "5161",
+              "associated_area_km2": 19398.969044771427,
+              "nodes": 14
+            },
+            {
+              "canonical_hex_id": "4195",
+              "associated_area_km2": 12470.76581449592,
+              "nodes": 9
+            },
+            {
+              "canonical_hex_id": "8739",
+              "associated_area_km2": 11085.125168440818,
+              "nodes": 8
+            },
+            {
+              "canonical_hex_id": "3219",
+              "associated_area_km2": 9699.484522385716,
+              "nodes": 7
+            },
+            {
+              "canonical_hex_id": "6846",
+              "associated_area_km2": 9699.484522385716,
+              "nodes": 7
+            },
+            {
+              "canonical_hex_id": "4191",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "5871",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "7561",
+              "associated_area_km2": 5542.5626255157185,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "16945",
+              "associated_area_km2": 4156.9219381653065,
+              "nodes": 3
+            },
+            {
+              "canonical_hex_id": "4183",
+              "associated_area_km2": 4156.9219381653065,
+              "nodes": 3
+            }
+          ]
+        },
+        "POLAR_SALT_DESERT": {
+          "component_count": 2,
+          "associated_area_km2": 59582.54811073183,
+          "components_per_100000_km2": 3.3566875929560425,
+          "component_area_p10_km2": 8175.279844761348,
+          "component_area_p50_km2": 29791.274055365917,
+          "component_area_p90_km2": 51407.26826597048,
+          "max_component_km2": 56811.266818621625,
+          "single_hex_component_area_share": 0.0,
+          "largest_component_area_share": 0.9534883723509124,
+          "largest_components": [
+            {
+              "canonical_hex_id": "5557",
+              "associated_area_km2": 56811.266818621625,
+              "nodes": 41
+            },
+            {
+              "canonical_hex_id": "5293",
+              "associated_area_km2": 2771.2812921102045,
+              "nodes": 2
+            }
+          ]
+        },
+        "POLAR_SAND_DESERT": {
+          "component_count": 32,
+          "associated_area_km2": 212003.01884643058,
+          "components_per_100000_km2": 15.094124684696098,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 2771.2812921102045,
+          "component_area_p90_km2": 11085.125168440818,
+          "max_component_km2": 47111.781965873444,
+          "single_hex_component_area_share": 0.09803921568627455,
+          "largest_component_area_share": 0.22222222222222213,
+          "largest_components": [
+            {
+              "canonical_hex_id": "1082",
+              "associated_area_km2": 47111.781965873444,
+              "nodes": 34
+            },
+            {
+              "canonical_hex_id": "3973",
+              "associated_area_km2": 31869.734859267333,
+              "nodes": 23
+            },
+            {
+              "canonical_hex_id": "6026",
+              "associated_area_km2": 26327.17227504693,
+              "nodes": 19
+            },
+            {
+              "canonical_hex_id": "3236",
+              "associated_area_km2": 11085.125168440818,
+              "nodes": 8
+            },
+            {
+              "canonical_hex_id": "7237",
+              "associated_area_km2": 11085.125168440818,
+              "nodes": 8
+            },
+            {
+              "canonical_hex_id": "3245",
+              "associated_area_km2": 9699.484522385716,
+              "nodes": 7
+            },
+            {
+              "canonical_hex_id": "7093",
+              "associated_area_km2": 8313.843876330613,
+              "nodes": 6
+            },
+            {
+              "canonical_hex_id": "3737",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "3965",
+              "associated_area_km2": 6928.2032302755115,
+              "nodes": 5
+            },
+            {
+              "canonical_hex_id": "2535",
+              "associated_area_km2": 5542.562584220409,
+              "nodes": 4
+            }
+          ]
+        },
+        "POLAR_SILT_CLAY_BARREN": {
+          "component_count": 67,
+          "associated_area_km2": 2361535.822557787,
+          "components_per_100000_km2": 2.837136720942564,
+          "component_area_p10_km2": 1385.6406460551023,
+          "component_area_p50_km2": 2771.2812921102045,
+          "component_area_p90_km2": 28728.949895925536,
+          "max_component_km2": 1061458.4749345556,
+          "single_hex_component_area_share": 0.014864435379526496,
+          "largest_component_area_share": 0.4494780323869432,
+          "largest_components": [
+            {
+              "canonical_hex_id": "100",
+              "associated_area_km2": 1061458.4749345556,
+              "nodes": 770
+            },
+            {
+              "canonical_hex_id": "10182",
+              "associated_area_km2": 547789.9397930247,
+              "nodes": 419
+            },
+            {
+              "canonical_hex_id": "4259",
+              "associated_area_km2": 213388.66047324988,
+              "nodes": 154
+            },
+            {
+              "canonical_hex_id": "3393",
+              "associated_area_km2": 94223.56506220612,
+              "nodes": 68
+            },
+            {
+              "canonical_hex_id": "1018",
+              "associated_area_km2": 80367.15858358833,
+              "nodes": 58
+            },
+            {
+              "canonical_hex_id": "5318",
+              "associated_area_km2": 52654.34564441957,
+              "nodes": 38
+            },
+            {
+              "canonical_hex_id": "7776",
+              "associated_area_km2": 30253.15442901631,
+              "nodes": 25
+            },
+            {
+              "canonical_hex_id": "300",
+              "associated_area_km2": 27712.81354053169,
+              "nodes": 20
+            },
+            {
+              "canonical_hex_id": "14105",
+              "associated_area_km2": 20784.60985600777,
+              "nodes": 16
+            },
+            {
+              "canonical_hex_id": "4749",
+              "associated_area_km2": 17551.448487057216,
+              "nodes": 13
+            }
+          ]
+        },
+        "POLAR_TALUS_DESERT": {
+          "component_count": 5,
+          "associated_area_km2": 9324.206911076062,
+          "components_per_100000_km2": 53.62386364528856,
+          "component_area_p10_km2": 900.6664194196253,
+          "component_area_p50_km2": 1270.1706197473834,
+          "component_area_p90_km2": 3423.687121415796,
+          "max_component_km2": 4820.874790749324,
+          "single_hex_component_area_share": 0.4829721351396984,
+          "largest_component_area_share": 0.5170278648603016,
+          "largest_components": [
+            {
+              "canonical_hex_id": "277",
+              "associated_area_km2": 4820.874790749324,
+              "nodes": 4
+            },
+            {
+              "canonical_hex_id": "2438",
+              "associated_area_km2": 1327.905617415502,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "7723",
+              "associated_area_km2": 1270.1706197473834,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "7725",
+              "associated_area_km2": 1212.4355523934305,
+              "nodes": 1
+            },
+            {
+              "canonical_hex_id": "7160",
+              "associated_area_km2": 692.8203307704217,
+              "nodes": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodes": 1,
+      "known_nodes": 1,
+      "parent_area_km2": 750.5553568290653,
+      "known_area_km2": 750.5553568290653,
+      "mixed_area_km2": 0.0,
+      "unknown_area_km2": 0.0,
+      "edges": 0,
+      "edge_km": 0.0,
+      "known_edges": 0,
+      "known_edge_km": 0.0,
+      "different_edges": 0,
+      "different_edge_km": 0.0,
+      "component_count": 1,
+      "associated_area_km2": 750.5553568290653,
+      "components_per_100000_km2": 133.2346762835435,
+      "component_area_p10_km2": 750.5553568290653,
+      "component_area_p50_km2": 750.5553568290653,
+      "component_area_p90_km2": 750.5553568290653,
+      "max_component_km2": 750.5553568290653,
+      "single_hex_component_area_share": 1.0,
+      "largest_component_area_share": 1.0,
+      "largest_components": [
+        {
+          "canonical_hex_id": "33",
+          "associated_area_km2": 750.5553568290653,
+          "nodes": 1
+        }
+      ],
+      "scope_id": "12",
+      "parent_id": "polar_barren",
+      "known_area_share": 1.0,
+      "known_edge_share": null,
+      "known_edge_length_share": null,
+      "different_edge_share": null,
+      "different_edge_length_share": null,
+      "different_boundary_km_per_1000_parent_km2": 0.0,
+      "by_type": {
+        "POLAR_BEDROCK_DESERT": {
+          "component_count": 1,
+          "associated_area_km2": 750.5553568290653,
+          "components_per_100000_km2": 133.2346762835435,
+          "component_area_p10_km2": 750.5553568290653,
+          "component_area_p50_km2": 750.5553568290653,
+          "component_area_p90_km2": 750.5553568290653,
+          "max_component_km2": 750.5553568290653,
+          "single_hex_component_area_share": 1.0,
+          "largest_component_area_share": 1.0,
+          "largest_components": [
+            {
+              "canonical_hex_id": "33",
+              "associated_area_km2": 750.5553568290653,
+              "nodes": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodes": 1,
+      "known_nodes": 1,
+      "parent_area_km2": 1039.2305155128088,
+      "known_area_km2": 1039.2305155128088,
+      "mixed_area_km2": 0.0,
+      "unknown_area_km2": 0.0,
+      "edges": 0,
+      "edge_km": 0.0,
+      "known_edges": 0,
+      "known_edge_km": 0.0,
+      "different_edges": 0,
+      "different_edge_km": 0.0,
+      "component_count": 1,
+      "associated_area_km2": 1039.2305155128088,
+      "components_per_100000_km2": 96.22504199720787,
+      "component_area_p10_km2": 1039.2305155128088,
+      "component_area_p50_km2": 1039.2305155128088,
+      "component_area_p90_km2": 1039.2305155128088,
+      "max_component_km2": 1039.2305155128088,
+      "single_hex_component_area_share": 1.0,
+      "largest_component_area_share": 1.0,
+      "largest_components": [
+        {
+          "canonical_hex_id": "1475",
+          "associated_area_km2": 1039.2305155128088,
+          "nodes": 1
+        }
+      ],
+      "scope_id": "7",
+      "parent_id": "polar_barren",
+      "known_area_share": 1.0,
+      "known_edge_share": null,
+      "known_edge_length_share": null,
+      "different_edge_share": null,
+      "different_edge_length_share": null,
+      "different_boundary_km_per_1000_parent_km2": 0.0,
+      "by_type": {
+        "POLAR_BEDROCK_DESERT": {
+          "component_count": 1,
+          "associated_area_km2": 1039.2305155128088,
+          "components_per_100000_km2": 96.22504199720787,
+          "component_area_p10_km2": 1039.2305155128088,
+          "component_area_p50_km2": 1039.2305155128088,
+          "component_area_p90_km2": 1039.2305155128088,
+          "max_component_km2": 1039.2305155128088,
+          "single_hex_component_area_share": 1.0,
+          "largest_component_area_share": 1.0,
+          "largest_components": [
+            {
+              "canonical_hex_id": "1475",
+              "associated_area_km2": 1039.2305155128088,
+              "nodes": 1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limitations": "Completeness attested by adapter, not verified here. Components describe display labels on supplied graph; associated area is not exact subtype area. Unknown/mixed excluded. Fragmentation is not a physical error by itself."
+}

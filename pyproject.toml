@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hexworld"
-version = "5.35.0"
+version = "5.36.0"
 description = "Procedural hexagonal geographic map generator: tectonics, continents, macro relief"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -38,6 +38,8 @@ addopts = "-m 'not slow'"
 
 [tool.ruff]
 line-length = 100
+# reference scripts of the Polar 2.1 TZ package, kept byte-for-byte as delivered
+extend-exclude = ["tools/polar"]
 target-version = "py312"
 src = ["src", "tests"]
 

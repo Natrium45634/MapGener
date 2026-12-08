@@ -76,6 +76,9 @@ class ViewSpec:
     #: The view shows one month at a time: the GUI offers a month selector and passes the
     #: choice as the overlay token ``"month:<0..11>"`` (a display choice, never a recompute).
     months: bool = False
+    #: Modes drawn by zoom tier: the map passes the on-screen hex diameter as the overlay
+    #: token ``"lod:<px>"`` and redraws when the tier changes (a display choice only).
+    zoom_modes: tuple[str, ...] = ()
 
     def availability(self, project: Project | None) -> tuple[bool, str]:
         """Whether the view can be drawn for ``project``, and why not if it cannot."""
@@ -3723,8 +3726,10 @@ def _render_biomes(project: Project, mode: str, overlays: frozenset) -> np.ndarr
         n = np.diff(off).reshape(B["realm"].shape).astype(float)
         return _finish_bio(project, _ramp_rgb(n, 1.0, 6.0), n > 0, overlays)
     if mode.startswith("sub_"):
-        from .subbiomes import views615
+        from .subbiomes import views21, views615
 
+        if mode in views21.MODE_TITLES:
+            return views21.render(project, mode, overlays)
         return views615.render(project, mode, overlays)
     raise KeyError(f"Unknown mode {mode!r} of view 'biomes'")
 
@@ -3737,12 +3742,14 @@ def _vectors_biomes(project: Project, mode: str, overlays: frozenset) -> list:
     return views615.vectors(project, mode, overlays)
 
 
-def _legend_biomes(project: Project, mode: str) -> list[LegendItem]:
+def _legend_biomes(project: Project, mode: str, overlays=frozenset()) -> list[LegendItem]:
     from .biomes.registry import BIOMES, FAMILIES
 
     if mode.startswith("sub_"):
-        from .subbiomes import views615
+        from .subbiomes import views21, views615
 
+        if mode in views21.MODE_TITLES:
+            return views21.legend(project, mode, overlays)
         return views615.legend(project, mode)
     b = project.biomes
     lo, hi = tuple(render.ramp(np.array(0.0))), tuple(render.ramp(np.array(1.0)))
@@ -4150,14 +4157,23 @@ register_view(
             Option("dominant_land", "Преобладающий биом суши"),
             Option("family", "Группы биомов"),
             Option("diversity", "Число классов в гексе"),
-            Option("sub_surface", "Подбиомы поверхности"),
+            Option("sub_auto", "Подбиомы — авто (по масштабу)"),
+            Option("sub_surface", "Подбиомы — все"),
+            Option("sub_comp", "Состав гекса (доли подтипов)"),
+            Option("sub_mod", "Модификаторы холодной пустыни"),
+            Option("sub_ice", "Поверхность ледников"),
             Option("sub_local", "Локальные экосистемы"),
             Option("sub_geo", "Геотермальные зоны"),
             Option("sub_cryo", "Мерзлота и лёд"),
         ),
-        overlays=_V50_OVERLAYS + (Option("sub_potential", "Потенциальные подтипы (пустые)"),),
+        overlays=_V50_OVERLAYS
+        + (
+            Option("hillshade", "Отмывка рельефа (подбиомы 2.1)"),
+            Option("sub_potential", "Потенциальные подтипы (пустые)"),
+        ),
         note="Потенциальная растительность по участкам рельефа; состав гекса — по щелчку. "
-        "Подбиомы 6.1.5 — производные метки поверх биомов",
+        "Подбиомы — производные метки поверх биомов; «авто» меняет детальность по масштабу",
+        zoom_modes=("sub_auto",),
         render=_render_biomes,
         legend=_legend_biomes,
         vectors=_vectors_biomes,

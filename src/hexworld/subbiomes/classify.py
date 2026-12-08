@@ -70,6 +70,10 @@ POLAR_BARREN = ("barren_polar_rock", "tundra_polar_desert_sparse")
 CONT_COLD = ("desert_temperate_cold",)
 ALPINE_COLD = ("desert_high_mountain_cold", "scree_alpine_sparse")
 LAPSE_K_PER_M = 0.0065
+WIND_STRONG_MS = 5.0  # [proxy] annual mean 10 m wind of a windswept surface
+WIND_WEAK_MS = 3.5
+DRY_P_MM = 150.0  # cold hyper-arid / dry-frozen threshold of precipitation
+TALUS_COLLUVIUM_DEG = 6.0  # hex-mean slope of colluvial slope aprons
 
 #: hydrothermal kinds of 5.1 (pipeline_v51.HYDROTHERMAL_KINDS)
 HK_SUBGLACIAL, HK_HOT_SPRING = 4, 5
@@ -301,6 +305,65 @@ PREDICATE_SOURCES = {
         "derived",
     ),
     "talus_supported": ("slope_deg, terrain_rocky_fraction, colluvium", ">= 25 deg rocky", "proxy"),
+    # -- 2.1 cryolandscape facies (proxy substrate chain over existing owners) --
+    "wind_strong": ("earth wind_surface_u/v_seasonal_ms", ">= 5 m/s true, < 3.5 false", "proxy"),
+    "deflation_pavement_supported": (
+        "coarse_fragment_frac, parent material, wind speed, precipitation_mm_yr, slope_deg",
+        "coarse >= 0.2, wind >= 5 m/s, P < 250 mm, slope < 10 deg, no river",
+        "proxy",
+    ),
+    "outwash_supported": (
+        "glacial history, river_mask / meltwater, parent material, slope_deg",
+        "meltwater channel below (paleo) ice, slope < 3 deg, alluvium or till",
+        "proxy",
+    ),
+    "alluvial_gravel_supported": (
+        "river_mask, parent material alluvium / colluvium, slope_deg",
+        "river channel, slope < 3 deg, no glacial history",
+        "proxy",
+    ),
+    "lacustrine_sediment_supported": (
+        "parent material marine_lacustrine, lake_id ring, endorheic_mask, slope_deg",
+        "lake material or basin floor, slope < 2 deg",
+        "proxy",
+    ),
+    "fine_regolith_supported": (
+        "parent material, coarse_fragment_frac, soil_depth_m",
+        "loess / weathered volcanic / lake-marine / overbank alluvium / fine sedimentary "
+        "regolith, coarse < 0.3",
+        "proxy",
+    ),
+    "polar_talus_supported": ("talus_supported + frost weathering", "slope >= 25 deg", "proxy"),
+    "dry_permafrost_supported": (
+        "permafrost_potential, precipitation_mm_yr, waterlogging_months, ground ice",
+        ">= 0.67, P < 150 mm, no waterlogging, not ice-rich",
+        "proxy",
+    ),
+    "snowpatch_supported": (
+        "cryo_snow_months, cryo_snow_max_mm, perennial snow, warmest_month_c",
+        "7-11 snow months, snow pack >= 50 mm w.e., melts out, warm > 0",
+        "proxy",
+    ),
+    "wind_scoured_supported": (
+        "wind speed, cryo_snow_max_mm, frost months",
+        "wind >= 5 m/s, snow pack < 30 mm w.e., >= 6 frost months (no drift model)",
+        "proxy",
+    ),
+    "firn_accumulation": (
+        "cryo_annual_balance_mm, cryo_firn_swe_mm",
+        "> 0 and firn >= 100 mm",
+        "derived",
+    ),
+    "crevasse_supported": (
+        "earth ice_velocity_m_yr, slope_deg",
+        ">= 100 m/yr or slope >= 8 deg",
+        "proxy",
+    ),
+    "ice_margin_mosaic_supported": (
+        "glacier_fraction, ice ring, till / rocky fraction",
+        "hex ice 0.5-0.95, ring < 0.9, till or rock supply",
+        "derived",
+    ),
 }
 
 
@@ -317,8 +380,9 @@ def _tri(true_mask, false_mask=None, shape=None):
     return out
 
 
-def neighbours(width: int, height: int) -> np.ndarray:
-    """(n, 6) neighbour flat indices of a flat-top odd-q grid (-1 outside)."""
+def neighbours(width: int, height: int, wrap_x: bool = False) -> np.ndarray:
+    """(n, 6) neighbour flat indices of a flat-top odd-q grid (-1 outside); ``wrap_x`` closes
+    the east-west seam of a whole planet (an even width keeps the odd-q parity)."""
     col, row = np.meshgrid(np.arange(width), np.arange(height))
     col, row = col.ravel(), row.ravel()
     odd = (col % 2) == 1
@@ -329,6 +393,8 @@ def neighbours(width: int, height: int) -> np.ndarray:
         dc = np.where(odd, dirs_odd[k][0], dirs_even[k][0])
         dr = np.where(odd, dirs_odd[k][1], dirs_even[k][1])
         c2, r2 = col + dc, row + dr
+        if wrap_x and width % 2 == 0:
+            c2 = c2 % width
         ok = (c2 >= 0) & (c2 < width) & (r2 >= 0) & (r2 < height)
         out[ok, k] = r2[ok] * width + c2[ok]
     return out
@@ -433,6 +499,13 @@ def gather(project) -> dict:
     ):
         c[name] = hexl(name, dtype=np.int32, fill=-1)
     c["sea_level_m"] = float(project.current_sea_level_m or 0.0)
+    c["snow_max_u"] = (
+        Uu["cryo_snow_max_mm"].astype(np.float64)
+        if "cryo_snow_max_mm" in Uu
+        else np.full(h.size, np.nan)
+    )
+    c["wind_speed_ms"] = _wind_speed(earth, n)
+    c["ice_velocity_m_yr"] = owner(earth, "ice_velocity_m_yr")
     c["sand_thickness_m"] = owner(earth, "sand_thickness_m")
     c["glacial_erosion_mm_yr"] = owner(earth, "glacial_erosion_mm_yr")
     c["hydrothermal_kind"] = owner(volc, "hydrothermal_kind", np.int32, 0)
@@ -446,9 +519,21 @@ def gather(project) -> dict:
     if t_m is not None:
         t_m = np.asarray(t_m, dtype=np.float64).reshape(12, -1)
         c["freeze_thaw_months"] = ((t_m > -10.0) & (t_m < 5.0)).sum(axis=0).astype(np.float64)
+        c["frost_months"] = (t_m < 0.0).sum(axis=0).astype(np.float64)
     else:
         c["freeze_thaw_months"] = np.full(n, np.nan)
+        c["frost_months"] = np.full(n, np.nan)
     return c
+
+
+def _wind_speed(earth, n: int) -> np.ndarray:
+    """Annual mean 10 m wind speed (m/s) of the 5.3 seasonal winds; NaN without the owner."""
+    lay = getattr(earth, "layers", None) if earth is not None else None
+    if not lay or "wind_surface_u_seasonal_ms" not in lay:
+        return np.full(n, np.nan, dtype=np.float32)
+    u = np.asarray(lay["wind_surface_u_seasonal_ms"], dtype=np.float32).reshape(-1, n)
+    v = np.asarray(lay["wind_surface_v_seasonal_ms"], dtype=np.float32).reshape(-1, n)
+    return np.sqrt(u * u + v * v).mean(axis=0)
 
 
 # -- predicates ---------------------------------------------------------------------------------
@@ -567,12 +652,15 @@ def predicates(c, realm) -> tuple[dict, dict]:
     )
     # residual frost-shattered regolith: coarse debris weathered in place on bedrock (a real
     # substrate with a cause - frost weathering - not sediment invented from the climate)
+    perma = np.nan_to_num(H["permafrost_potential"])
+    # 2.1: in a cold hyper-arid desert the regolith is shattered by thermal and salt
+    # weathering rather than by wet frost (dry valleys): the same coarse regolith, a cause
+    dry_weathering = (perma >= 0.5) & known(p_yr) & (p_yr < DRY_P_MM)
     residual = (
         pm_in(BEDROCK_PM)
         & (coarse >= 0.35)
         & (rock < SUBSTRATE_DOMINANCE)
-        & fwi_known
-        & (fwi >= FWI_FALSE)
+        & ((fwi_known & (fwi >= FWI_FALSE)) | dry_weathering)
     )
     p["gravel_cover"] = _tri(
         (pm_in(COARSE_PM) & (coarse >= 0.2)) | residual,
@@ -605,7 +693,6 @@ def predicates(c, realm) -> tuple[dict, dict]:
         (frost >= 0.5) & (slope < 10.0) & ~p_bool(p["bedrock_exposed"]) & ~no_soil,
         (frost < 0.3) | (slope >= 20.0) | no_soil,
     )
-    perma = np.nan_to_num(H["permafrost_potential"])
     p["ice_rich_ground"] = _tri(
         (perma >= 0.67) & pm_in(FINE_PM) & ((wlog >= 1) | (p_yr >= 200)), perma < 0.33
     )
@@ -721,6 +808,7 @@ def predicates(c, realm) -> tuple[dict, dict]:
     p["talus_supported"] = _tri(
         ((slope >= 25.0) & (rocky >= 0.4)) | (pm == PM["colluvium"]), (slope < 10.0) & (rocky < 0.2)
     )
+    _facies(p, c, H, h, pm_in, coarse, rock, slope, p_yr, wlog, river, perma, ice_ring, ice, land)
     if not c["has_volcanism"]:
         # no volcanism owner: every thermal predicate is unknown, never false
         for k in GEO_PREDICATES:
@@ -738,6 +826,92 @@ def predicates(c, realm) -> tuple[dict, dict]:
         "ice_wedge": (perma >= 0.67) & pm_in(FINE_PM),
     }
     return p, aux
+
+
+def _facies(p, c, H, h, pm_in, coarse, rock, slope, p_yr, wlog, river, perma, ice_ring, ice, land):
+    """2.1 cryolandscape facies and modifiers: a proxy substrate chain over existing owners
+    (geology -> regolith and sediment -> climate / snow / water -> permafrost and history).
+    Unknown inputs stay unknown; nothing here is random or a quota."""
+    from ..stages.environment import PM
+
+    known = np.isfinite
+    pm = H["parent_material_class"]
+    wind = c["wind_speed_ms"][h]
+    wind_k = known(wind)
+    p["wind_strong"] = _tri(wind >= WIND_STRONG_MS, wind_k & (wind < WIND_WEAK_MS))
+    windy = p_bool(p["wind_strong"])
+    glacial = p_bool(p["glacial_history_supported"])
+    coarse_ok = (coarse >= 0.2) & (pm_in(BEDROCK_PM) | pm_in(COARSE_PM))
+    p["deflation_pavement_supported"] = _tri(
+        coarse_ok & windy & (p_yr < 250.0) & (slope < 10.0) & ~river,
+        (wind_k & (wind < WIND_WEAK_MS)) | (known(p_yr) & (p_yr >= 400.0)) | (coarse < 0.1),
+    )
+    # meltwater below today's ice or below the former (paleo) ice margin
+    melt_route = river & (
+        (ice_ring > 0.0) | (H["lgm_ice_mask"] > 0) | (H["ice_initial_condition"] > 0)
+    )
+    loose = pm_in(("alluvium", "glacial_till"))
+    p["outwash_supported"] = _tri(
+        glacial & melt_route & loose & (slope < 3.0),
+        ~river | (slope >= 6.0) | (p["glacial_history_supported"] == F),
+    )
+    p["alluvial_gravel_supported"] = _tri(
+        river & pm_in(("alluvium", "colluvium")) & (slope < 3.0) & ~glacial,
+        ~river | (slope >= 6.0) | glacial,
+    )
+    lake_ring = ring_mean((c["lake_id"] >= 0).astype(np.float32), c["_nb"])[h] > 0.0
+    lake_bed = (pm == PM["marine_lacustrine"]) | lake_ring | (H["endorheic_mask"] > 0)
+    p["lacustrine_sediment_supported"] = _tri(
+        lake_bed & (slope < 2.0) & ~pm_in(BEDROCK_PM)
+        | ((pm == PM["marine_lacustrine"]) & (slope < 2.0)),
+        (~lake_bed & pm_in(BEDROCK_PM)) | (slope >= 5.0),
+    )
+    fine_pm = pm_in(("loess", "weathered_volcanic", "marine_lacustrine"))
+    overbank = (pm == PM["alluvium"]) & ~river
+    fine_bedrock = (pm == PM["sedimentary_bedrock"]) & (np.nan_to_num(H["soil_depth_m"]) >= 0.3)
+    p["fine_regolith_supported"] = _tri(
+        (fine_pm | overbank | fine_bedrock) & (coarse < 0.3) & (rock < SUBSTRATE_DOMINANCE),
+        (coarse >= 0.35) | (rock >= SUBSTRATE_DOMINANCE) | pm_in(("aeolian_sand", "glacial_till")),
+    )
+    frosty = (perma >= 0.5) | p_bool(p["blockfield_genesis_supported"])
+    # a hex-mean slope of a few degrees already means steep valley sides in a 25-75 km hex;
+    # colluvium of gentle ground (> 25 m/km) alone is not a talus apron
+    steep = (slope >= 25.0) & (np.nan_to_num(H["terrain_rocky_fraction"]) >= 0.4)
+    colluvial = (pm == PM["colluvium"]) & (slope >= TALUS_COLLUVIUM_DEG)
+    p["polar_talus_supported"] = _tri(
+        (steep | colluvial) & frosty, (slope < 3.0) | (perma < 0.2) | (p["talus_supported"] == F)
+    )
+    p["dry_permafrost_supported"] = _tri(
+        (perma >= 0.67) & (p_yr < DRY_P_MM) & (np.nan_to_num(wlog) == 0)
+        & ~p_bool(p["ice_rich_ground"]),
+        (perma < 0.33) | (known(p_yr) & (p_yr >= 300.0)) | (wlog >= 2),
+    )  # fmt: skip
+    sm = c["snow_months_u"]
+    smax = c["snow_max_u"]
+    warm = H["warmest_month_c"]
+    perennial = np.nan_to_num(H["perennial_snow_fraction"]) >= 0.5
+    p["snowpatch_supported"] = _tri(
+        land & (sm >= 7.0) & (sm <= 11.0) & (smax >= 50.0) & (warm > 0.0) & ~perennial,
+        ~land | (sm < 5.0) | perennial | (known(smax) & (smax < 20.0)),
+    )
+    fm = H["frost_months"]
+    p["wind_scoured_supported"] = _tri(
+        land & windy & known(smax) & (smax < 30.0) & (fm >= 6.0),
+        ~land | (wind_k & (wind < WIND_WEAK_MS)) | (smax >= 80.0) | (fm < 3.0),
+    )
+    bal = c["balance_u"]
+    p["firn_accumulation"] = _tri(ice & (bal > 0.0) & (c["firn_u"] >= 100.0), ~ice | (bal <= 0.0))
+    vel = H["ice_velocity_m_yr"]
+    p["crevasse_supported"] = _tri(
+        ice & ((np.nan_to_num(vel) >= 100.0) | (slope >= 8.0)),
+        ~ice | (known(vel) & (vel < 30.0) & (slope < 3.0)),
+    )
+    hex_ice = np.nan_to_num(H["glacier_fraction"])
+    supply = p_bool(p["till_present"]) | (np.nan_to_num(H["terrain_rocky_fraction"]) >= 0.3)
+    p["ice_margin_mosaic_supported"] = _tri(
+        ice & (hex_ice >= 0.5) & (hex_ice < 0.95) & (ice_ring < 0.9) & supply,
+        ~ice | (hex_ice >= 0.98) | (ice_ring >= 0.95),
+    )
 
 
 def p_bool(x):
@@ -785,20 +959,37 @@ def parent_gates(c, realm) -> dict:
         ),
         "any": np.full(h.size, T, dtype=np.int8),
     }
+    # 2.1 facies: any ice-free sparse cold barren parent (polar, continental, alpine)
+    cold_barren = np.isin(c["biome"], [BI[k] for k in POLAR_BARREN + CONT_COLD + ALPINE_COLD])
+    g["cold_barren"] = _tri(cold_barren & land)
     return g
 
 
 # -- classification -------------------------------------------------------------------------------
-#: exclusive surface classes, most specific first, with the substrate fraction that ranks them
+#: 2.1 genetic facies, most specific confirmed genesis first (outwash vs river vs till, then
+#: lake beds, then slope / deflation): a patch has one genesis, never two areas (§4.2)
+GENETIC_ORDER = (
+    "POLAR_OUTWASH_PLAIN",
+    "POLAR_ALLUVIAL_GRAVEL",
+    "POLAR_LACUSTRINE_SILT",
+    "POLAR_MORAINE_DESERT",
+    "POLAR_TALUS_DESERT",
+    "POLAR_DEFLATION_PAVEMENT",
+)
+#: texture classes (6.1.5), ranked by the substrate fraction that supports them; ties go to
+#: the earlier (more specific) class
 SURFACE_ORDER = (
     ("POLAR_SALT_DESERT", "salt"),
     ("POLAR_SAND_DESERT", "sand"),
     ("POLAR_BLOCKFIELD", "rock"),
     ("POLAR_BEDROCK_DESERT", "rock"),
     ("POLAR_GRAVEL_DESERT", "bare"),
+    ("POLAR_SILT_CLAY_BARREN", "bare"),
     ("COLD_CONTINENTAL_BASIN_BARREN", None),
     ("ALPINE_COLD_TALUS_DESERT", None),
 )
+#: modifiers of a surface (overlap the substrate, never an extra area)
+MODIFIERS = ("POLAR_WIND_SCOURED", "POLAR_SNOWPATCH_MOSAIC", "POLAR_DRY_PERMAFROST")
 #: regional habitats that take a unit's whole area (exclusive habitat partition)
 REGIONAL_HABITATS = ("POLAR_CRYPTOGAM_BARREN",)
 
@@ -843,6 +1034,10 @@ def classify_inputs(c: dict) -> dict:
         take = elig[i] & (frac > best + 1e-9)
         surface[take] = i + 1
         best[take] = frac[take]
+    # a confirmed genesis is more specific than a texture of the same patch (§4.2)
+    for tid in reversed(GENETIC_ORDER):
+        i = code[tid]
+        surface[elig[i]] = i + 1
     habitat = np.zeros(nU, dtype=np.uint8)
     for tid in REGIONAL_HABITATS:
         i = code[tid]

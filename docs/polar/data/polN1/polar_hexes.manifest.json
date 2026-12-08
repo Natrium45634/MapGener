@@ -1,0 +1,37 @@
+{
+  "contract": "TerraSpan polar 2.1 polar_hexes.csv",
+  "rows": 10821,
+  "selection": "land hexes with |lat| >= 50 deg, a cold-barren parent or grounded ice",
+  "grid": {
+    "width": 240,
+    "height": 160,
+    "spacing_km": 40.0,
+    "hex_area_km2": 1385.6406460551023,
+    "wrap_x": false
+  },
+  "fields": {
+    "land_fraction": "topo_dry_fraction (lakes and sea excluded)",
+    "grounded_ice_fraction": "cover_glacier_ice + cover_firn (share of the hex)",
+    "barren_fraction": "cover_bare_soil + cover_rock + cover_sand + cover_salt",
+    "elevation_m": "elevation_m above the current sea level",
+    "subbiome": "raw display label (>= 55 % of the hex land) or mixed / unresolved"
+  },
+  "notes": {
+    "clamped_fraction_hexes": 0,
+    "swi": "sum of positive monthly mean temperatures (°C·month), same months as t_warmest",
+    "sublimation": "stored by the cryosphere model (last spin-up year)",
+    "drift": "not modelled (0): the cryosphere has no wind redistribution of snow",
+    "runoff": "melt of the cryosphere model (last spin-up year), mm w.e.",
+    "smb": "cryo_annual_balance_mm = snowfall - melt - sublimation (last spin-up year)",
+    "history_years": "cryosphere spin-up length (100 yr) from an analytic seed",
+    "ice_thickness_without_ice_cover_hexes": 0,
+    "ice_thickness": "ice_thickness_m layer where the hex has glacier/firn cover; 0 elsewhere (hexes with a thickness but no ice cover are counted above, not hidden)"
+  },
+  "meta": {
+    "world": "polN1",
+    "seed": "polN1",
+    "mode": "regional",
+    "grid": "240x160 @ 40.0 km",
+    "commit": "9cdc0d0"
+  }
+}

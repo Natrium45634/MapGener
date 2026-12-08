@@ -1,4 +1,4 @@
-"""The sub-biome registry (``data/subbiomes.json``, schema 6.1.5.1) and its tri-state rules.
+"""The sub-biome registry (``data/subbiomes.json``, schema 6.1.5.2) and its tri-state rules.
 
 * 32 entries: 14 proposed by the user, 6 cold / glacier extensions, 12 geothermal. Types are
   sub-biome *tags* on axes (surface / habitat / overlay / complex), never new exclusive
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-SCHEMA = "6.1.5.1"
-RULE_VERSION = "subbiomes_rules_v1"
+SCHEMA = "6.1.5.2"
+RULE_VERSION = "subbiomes_rules_v2"
 TRUE, FALSE, UNKNOWN = np.int8(1), np.int8(0), np.int8(-1)
 INELIGIBLE, UNRESOLVED, ELIGIBLE = 0, 1, 2
 STATUS_NAMES = {INELIGIBLE: "ineligible", UNRESOLVED: "unresolved", ELIGIBLE: "eligible"}

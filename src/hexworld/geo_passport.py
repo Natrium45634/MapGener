@@ -386,6 +386,7 @@ def subbiome_rows(project, col: int, row: int) -> list[tuple[str, str]]:
         rows.append(("Класс на карте", R.by_code(disp)["name_ru"]))
     act = [r for r in recs if r["status"] == STATUS_ACTUAL]
     pot = [r for r in recs if r["status"] != STATUS_ACTUAL]
+    rows += _polar21_rows(project, h, act, parent, hex_m2, float(cat["land_area_m2"][h]))
     for r in act[:10]:
         txt = _area_text(r["area_m2"], hex_m2)
         extra = []
@@ -417,6 +418,49 @@ def subbiome_rows(project, col: int, row: int) -> list[tuple[str, str]]:
     if not act and not pot and parent > 0:
         rows.append(("Подтипы 6.1.5", "нет: условия ни одного типа каталога не выполнены"))
     return rows
+
+
+def _polar21_rows(project, h, act, parent, hex_m2, land_m2) -> list[tuple[str, str]]:
+    """Polar 2.1 hover rows of a cold-barren hex: regional / detailed label, the area of the
+    sub-type with two denominators (land of the hex, the parent biome in the hex), the
+    connected area it belongs to and the physical drivers (summer warmth, snow, ice)."""
+    from .subbiomes import regions as G
+    from .subbiomes import registry as R
+    from .subbiomes.catalog import MIXED
+
+    try:
+        s = G.stages(project)
+    except Exception:  # noqa: BLE001
+        return []
+    g = int(s["parent_group"][h])
+    if g < 0:
+        return []
+    out: list[tuple[str, str]] = []
+    group = tuple(G.PARENT_GROUPS)[g]
+    out.append(("Группа холодной пустыни (2.1)", G.GROUP_RU.get(group, group)))
+    raw, reg = int(s["raw"][h]), int(s["regional"][h])
+    if reg > 0 and reg != MIXED and reg != raw:
+        out.append(("Региональный оттенок", R.by_code(reg)["name_ru"] + " (обобщение района)"))
+    fr = project.biomes.fractions
+    a, b = int(fr["offsets"][h]), int(fr["offsets"][h + 1])
+    same = np.asarray(fr["biome"][a:b]) == parent
+    par_m2 = float(np.asarray(fr["fraction"][a:b], dtype=np.float64)[same].sum()) * hex_m2
+    lab = raw if raw > 0 and raw != MIXED else 0
+    if lab:
+        tid = R.by_code(lab)["id"]
+        area = sum(r["area_m2"] or 0.0 for r in act if r["type"] == tid)
+        if area > 0 and land_m2 > 0:
+            t2 = f" · {100 * min(area / par_m2, 1):.0f} % родительского биома" if par_m2 > 0 else ""
+            out.append(("Доля подтипа", f"{100 * area / land_m2:.0f} % суши гекса{t2}"))
+        comp = G.display_components(project, "detail")
+        if comp[h] >= 0:
+            n = int((comp == comp[h]).sum())
+            km2 = n * hex_m2 / 1e6
+            out.append(("Связная область подтипа", f"{n} гекс., ≈ {_n(km2)} км² (щелчок — контур)"))
+    drv = G.drivers(project, h)
+    if drv:
+        out.append(("Условия (2.1)", drv))
+    return out
 
 
 def _unresolved(cat, h: int, have: set) -> list[str]:

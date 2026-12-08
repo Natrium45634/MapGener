@@ -306,6 +306,7 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     cryo_unit = {k: np.zeros(U) for k in ("snow_max_mm", "firn_swe_mm", "firn_age_yr",
                                           "ice_swe_mm", "ice_thickness_m", "annual_balance_mm",
                                           "annual_melt_mm", "annual_snowfall_mm",
+                                          "annual_sublimation_mm",
                                           "ice_flux_net_mm_yr")}  # fmt: skip
     cryo_unit["snow_months"] = np.zeros(U, dtype=np.int8)
     cryo_unit["firn_density_kg_m3"] = np.full(U, np.nan)

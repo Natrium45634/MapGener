@@ -1,6 +1,6 @@
 {
-  "schema_version": "6.1.5.1",
-  "status": "provisional semantic registry; map to existing fields; no calibrated frequencies",
+  "schema_version": "6.1.5.2",
+  "status": "provisional semantic registry; map to existing fields; no calibrated frequencies; 2.1 cryolandscape facies (proxy substrate chain), no quotas",
   "truth_semantics": {
     "false_required_or_true_forbidden": "ineligible",
     "otherwise_missing": "unresolved",
@@ -28,7 +28,8 @@
     "continental_cold_desert": "Existing desert_temperate_cold or audited equivalent.",
     "alpine_cold_barren": "Existing desert_high_mountain_cold or audited equivalent.",
     "cold_environment": "Polar or alpine cryogenic environment, not latitude alone.",
-    "any": "No extra climate parent gate; required predicates remain mandatory."
+    "any": "No extra climate parent gate; required predicates remain mandatory.",
+    "cold_barren": "Ice-free sparse cold barren of any existing parent: polar barren, cold continental desert or alpine cold barren (2.1). Facies classes never change the parent biome."
   },
   "predicates": {
     "ablation_or_wind_exposure": {
@@ -462,6 +463,84 @@
       "owner_hint": "biosphere",
       "missing": "unknown",
       "note": "Evaluate from source fields and evidence per MAIN §§3–7; never default missing to true."
+    },
+    "wind_strong": {
+      "type": "tri_state",
+      "owner_hint": "earth winds",
+      "missing": "unknown",
+      "note": "[proxy] annual mean surface wind speed >= 5 m/s true, < 3.5 m/s false (seasonal 10 m winds of 5.3)."
+    },
+    "deflation_pavement_supported": {
+      "type": "tri_state",
+      "owner_hint": "environment+earth",
+      "missing": "unknown",
+      "note": "[proxy] coarse regolith at surface, strong wind, P < 250 mm/yr, gentle slope, no river: fines winnowed away."
+    },
+    "outwash_supported": {
+      "type": "tri_state",
+      "owner_hint": "hydrology+cryosphere",
+      "missing": "unknown",
+      "note": "[proxy] meltwater channel below a glacier or the former (paleo) ice margin on gentle alluvial/till ground."
+    },
+    "alluvial_gravel_supported": {
+      "type": "tri_state",
+      "owner_hint": "hydrology",
+      "missing": "unknown",
+      "note": "[proxy] river channel with coarse alluvium on gentle ground, without glacial meltwater history."
+    },
+    "lacustrine_sediment_supported": {
+      "type": "tri_state",
+      "owner_hint": "hydrology+environment",
+      "missing": "unknown",
+      "note": "[proxy] lake or marine-lacustrine material or a closed-basin floor on flat ground (exposed fine lake beds)."
+    },
+    "fine_regolith_supported": {
+      "type": "tri_state",
+      "owner_hint": "environment",
+      "missing": "unknown",
+      "note": "[proxy] fine mineral regolith from weathering or deposits (loess, weathered volcanic, lake/marine, fine bedrock regolith), no coarse cover."
+    },
+    "polar_talus_supported": {
+      "type": "tri_state",
+      "owner_hint": "terrain+environment",
+      "missing": "unknown",
+      "note": "[proxy] steep rocky slopes or colluvium with frost-weathering support (angular slope debris)."
+    },
+    "dry_permafrost_supported": {
+      "type": "tri_state",
+      "owner_hint": "environment",
+      "missing": "unknown",
+      "note": "[proxy] permafrost potential >= 0.67 with P < 150 mm/yr, no waterlogging and no ice-rich ground: dry-frozen ground."
+    },
+    "snowpatch_supported": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "[proxy] long-lying seasonal snow (7-11 snow months, a real snow pack) melting out each summer; not a perennial snowfield or glacier."
+    },
+    "wind_scoured_supported": {
+      "type": "tri_state",
+      "owner_hint": "earth+cryosphere",
+      "missing": "unknown",
+      "note": "[proxy] strong wind with a thin snow pack despite a long frost season: snow is blown off (no drift model, snow pack proxy)."
+    },
+    "firn_accumulation": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere",
+      "missing": "unknown",
+      "note": "Glacier unit with a positive annual balance and a firn pack (accumulation zone)."
+    },
+    "crevasse_supported": {
+      "type": "tri_state",
+      "owner_hint": "earth ice sheet",
+      "missing": "unknown",
+      "note": "[proxy] fast ice flow (>= 100 m/yr) or a steep glacier bed: crevassed ice."
+    },
+    "ice_margin_mosaic_supported": {
+      "type": "tri_state",
+      "owner_hint": "cryosphere+environment",
+      "missing": "unknown",
+      "note": "Glacier unit at an ice margin (hex ice 0.5-0.95, open ground around) with till or rock supply."
     }
   },
   "types": [
@@ -485,7 +564,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#92999E"
     },
     {
       "id": "POLAR_BLOCKFIELD",
@@ -507,7 +587,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#7C858E"
     },
     {
       "id": "POLAR_GRAVEL_DESERT",
@@ -529,7 +610,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#AAA9A4"
     },
     {
       "id": "POLAR_PATTERNED_GROUND",
@@ -550,7 +632,8 @@
       "geometry_required_for_map_pin": true,
       "area_policy": "overlay_not_additive",
       "implementation_note": "sorted polygons/rings or ice-wedge pathway; latter needs persistent frozen ground, water and cracking history. No blanket permafrost hard gate.",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#9C94A3"
     },
     {
       "id": "POLAR_SAND_DESERT",
@@ -573,7 +656,8 @@
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
       "implementation_note": "Sand desert may be inherited; dune tag additionally requires active transport or preserved dune evidence.",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#ADA493"
     },
     {
       "id": "POLAR_SALT_DESERT",
@@ -595,13 +679,14 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#B9B1B6"
     },
     {
       "id": "POLAR_MORAINE_DESERT",
       "name_ru": "Моренная полярная пустыня",
       "origin": "user",
-      "axis": "overlay",
+      "axis": "surface",
       "realm_any": [
         "ice_free_land"
       ],
@@ -616,8 +701,10 @@
       "scale": "local_or_regional",
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
-      "area_policy": "overlay_not_additive",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "area_policy": "partitioned_patch_area",
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "implementation_note": "2.1: an exclusive surface class (most specific glacial genesis), was an overlay in 6.1.5.1; moraine and gravel texture of one patch are one area.",
+      "color_v21": "#989087"
     },
     {
       "id": "POLAR_CRYPTOGAM_BARREN",
@@ -643,7 +730,8 @@
         "POLAR_CRYPT0GAM_BARREN"
       ],
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#959F90"
     },
     {
       "id": "POLAR_OASIS",
@@ -814,7 +902,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#A49C8B"
     },
     {
       "id": "ALPINE_COLD_TALUS_DESERT",
@@ -835,7 +924,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#84838D"
     },
     {
       "id": "POLAR_NUNATAK_PATCH",
@@ -877,7 +967,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "overlay_not_additive",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#A5ABAF"
     },
     {
       "id": "ICE_BLUE_ABLATION",
@@ -899,7 +990,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "overlay_not_additive",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#A8CEDF"
     },
     {
       "id": "ICE_CRYOCONITE_HABITAT",
@@ -925,7 +1017,8 @@
       "missing_policy": "unresolved",
       "geometry_required_for_map_pin": true,
       "area_policy": "partitioned_patch_area",
-      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "color_v21": "#93AAB5"
     },
     {
       "id": "GEO_WARM_GROUND_BARREN",
@@ -1223,6 +1316,313 @@
       "area_policy": "overlay_not_additive",
       "implementation_note": "Do not infer photosynthesis under opaque grounded ice; do not generate cavity from heat alone.",
       "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_DEFLATION_PAVEMENT",
+      "name_ru": "Дефляционная каменная мостовая",
+      "axis": "surface",
+      "required_all": [
+        "deflation_pavement_supported",
+        "sparse_cover"
+      ],
+      "color": "#8B8881",
+      "color_v21": "#8B8881",
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Residual coarse lag after the fines were blown out; proxy genesis.",
+      "display_group": "regional"
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_OUTWASH_PLAIN",
+      "name_ru": "Зандровая пустошь",
+      "axis": "surface",
+      "required_all": [
+        "outwash_supported",
+        "sparse_cover"
+      ],
+      "color": "#A4A897",
+      "color_v21": "#A4A897",
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Sorted glaciofluvial sand-gravel below a glacier or a former ice margin.",
+      "display_group": "linear"
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_ALLUVIAL_GRAVEL",
+      "name_ru": "Аллювиально-галечниковая пустошь",
+      "axis": "surface",
+      "required_all": [
+        "alluvial_gravel_supported",
+        "sparse_cover"
+      ],
+      "color": "#9AA3A8",
+      "color_v21": "#9AA3A8",
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Active or inherited river gravels with little vegetation, no glacial meltwater history.",
+      "display_group": "linear"
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [
+        "salt_crust_present"
+      ],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_LACUSTRINE_SILT",
+      "name_ru": "Ледниково-озёрная иловая пустошь",
+      "axis": "surface",
+      "required_all": [
+        "lacustrine_sediment_supported",
+        "sparse_cover"
+      ],
+      "color": "#A89F95",
+      "color_v21": "#A89F95",
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Exposed fine lake beds; never salt by itself (salt needs a salt source).",
+      "display_group": "linear"
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_TALUS_DESERT",
+      "name_ru": "Криогенно-осыпная пустыня",
+      "axis": "surface",
+      "required_all": [
+        "polar_talus_supported",
+        "sparse_cover"
+      ],
+      "color": "#84838D",
+      "color_v21": "#84838D",
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Angular slope debris on steep frost-weathered slopes.",
+      "display_group": "linear"
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "polar_barren",
+      "forbidden_any": [
+        "gravel_cover"
+      ],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_SILT_CLAY_BARREN",
+      "name_ru": "Полярная глинисто-пылеватая пустошь",
+      "axis": "surface",
+      "required_all": [
+        "fine_regolith_supported",
+        "sparse_cover"
+      ],
+      "color": "#A2998D",
+      "color_v21": "#9E9A93",
+      "area_policy": "partitioned_patch_area",
+      "implementation_note": "Thin fine mineral ground from weathering or deposits, dry or with little summer warmth.",
+      "display_group": "regional"
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_WIND_SCOURED",
+      "name_ru": "Выдуваемая полярная пустошь",
+      "axis": "overlay",
+      "required_all": [
+        "wind_scoured_supported"
+      ],
+      "color": "#85939F",
+      "color_v21": "#85939F",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Modifier: snow blown off under strong winds; compatible with any substrate."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_SNOWPATCH_MOSAIC",
+      "name_ru": "Снежниковая полярная мозаика",
+      "axis": "overlay",
+      "required_all": [
+        "snowpatch_supported"
+      ],
+      "color": "#A9AEB4",
+      "color_v21": "#A9AEB4",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Modifier: long-lying seasonal snow patches with open ground; not a glacier, not an oasis."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "ice_free_land"
+      ],
+      "parent_gate": "cold_barren",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "POLAR_DRY_PERMAFROST",
+      "name_ru": "Сухомерзлотная пустошь",
+      "axis": "overlay",
+      "required_all": [
+        "dry_permafrost_supported"
+      ],
+      "color": "#9293A5",
+      "color_v21": "#9293A5",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Modifier: dry-frozen ground with little ground ice and little liquid water; never from temperature alone."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "forbidden_any": [],
+      "scale": "regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "ICE_FIRN_FIELD",
+      "name_ru": "Фирново-снежное поле",
+      "axis": "overlay",
+      "required_all": [
+        "glacier_present",
+        "firn_accumulation"
+      ],
+      "color": "#E4ECF1",
+      "color_v21": "#E4ECF1",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Accumulation zone of a glacier."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "forbidden_any": [],
+      "scale": "regional",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "ICE_WIND_GLAZED",
+      "name_ru": "Ветровая снежная поверхность (заструги)",
+      "axis": "overlay",
+      "required_all": [
+        "glacier_present",
+        "wind_strong",
+        "firn_accumulation"
+      ],
+      "color": "#D3DFE7",
+      "color_v21": "#D3DFE7",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Wind-packed snow surface with sastrugi (sub-hex texture)."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "ICE_CREVASSE_ZONE",
+      "name_ru": "Трещиноватая ледовая зона",
+      "axis": "overlay",
+      "required_all": [
+        "glacier_present",
+        "crevasse_supported"
+      ],
+      "color": "#B7C9D5",
+      "color_v21": "#B7C9D5",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Crevassed ice of fast flow or a steep bed."
+    },
+    {
+      "origin": "terraspan_2.1",
+      "realm_any": [
+        "grounded_ice"
+      ],
+      "parent_gate": "any",
+      "forbidden_any": [],
+      "scale": "regional_or_linear",
+      "missing_policy": "unresolved",
+      "geometry_required_for_map_pin": true,
+      "visibility_note": "Display dominance only for actual eligible classes with area; complexes/overlays are not additional land area.",
+      "id": "ICE_MARGIN_MORAINE_MOSAIC",
+      "name_ru": "Краевая ледово-моренная мозаика",
+      "axis": "overlay",
+      "required_all": [
+        "glacier_present",
+        "ice_margin_mosaic_supported"
+      ],
+      "color": "#ADB5BA",
+      "color_v21": "#ADB5BA",
+      "area_policy": "overlay_not_additive",
+      "implementation_note": "Ice margin with moraine ridges and dead-ice patches."
     }
   ],
   "potential_policy": "For actual biological types, occupancy/colony/actual supply predicates must be true. Potential records use a separately declared suitability scenario and keep missing/absent actual occupancy distinct; never simply set occupied predicates to true. Habitat potential must not count in actual area totals."

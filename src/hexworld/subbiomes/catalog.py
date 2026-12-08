@@ -36,6 +36,9 @@ from .classify import (
 CACHE_ATTR = "_subbiomes"
 MIXED = 255
 STATUS_ACTUAL, STATUS_POTENTIAL = "actual", "potential"
+#: wet cryptogam barren (2.1): meltwater of the cryosphere model (mm/yr) or a moist climate
+WET_CRYPTOGAM_MELT_MM = 20.0
+WET_CRYPTOGAM_P_MM = 250.0
 
 UNIT_EXTENT_OVERLAYS = (
     "POLAR_PATTERNED_GROUND",
@@ -43,6 +46,14 @@ UNIT_EXTENT_OVERLAYS = (
     "POLAR_NUNATAK_PATCH",
     "ICE_DEBRIS_COVER",
     "ICE_BLUE_ABLATION",
+    # polar 2.1: overlapping modifiers of the cold barren and glacier surface facies
+    "POLAR_WIND_SCOURED",
+    "POLAR_SNOWPATCH_MOSAIC",
+    "POLAR_DRY_PERMAFROST",
+    "ICE_FIRN_FIELD",
+    "ICE_WIND_GLAZED",
+    "ICE_CREVASSE_ZONE",
+    "ICE_MARGIN_MORAINE_MOSAIC",
 )
 UNIT_COMPLEXES = ("POLAR_OASIS", "POLAR_PERMAFROST_LAKE_MOSAIC")
 UNKNOWN_AREA_LOCAL = (
@@ -116,6 +127,15 @@ def _build(project) -> dict:
 
     # -- partitioned surface classes and the regional habitat ---------------------------------
     disp_area = np.zeros((len(rows) + 1, n)) if n * (len(rows) + 1) < 60_000_000 else None
+    # 2.1: the cryptogam barren is wet where melt / seepage water reaches it (waterlogged
+    # months, meltwater of the cryosphere model or a moist climate), else dry; a subtype of
+    # the same record, never extra area
+    wet_u = (
+        (np.nan_to_num(c["waterlogging_months"][h]) >= 1.0)
+        | (np.nan_to_num(c["melt_u"]) >= WET_CRYPTOGAM_MELT_MM)
+        | (np.nan_to_num(c["precipitation_mm_yr"][h]) >= WET_CRYPTOGAM_P_MM)
+    )
+    crypt = code["POLAR_CRYPTOGAM_BARREN"] + 1
     for arr, axis in ((k["surface"], "surface"), (k["habitat"], "habitat")):
         for cd in np.unique(arr[arr > 0]):
             m = arr == cd
@@ -123,8 +143,17 @@ def _build(project) -> dict:
             if disp_area is not None and axis == "surface":
                 disp_area[cd] += a
             tid = rows[cd - 1]["id"]
+            wet = _hex_sum(h[m & wet_u], area_u[m & wet_u], n) if cd == crypt else None
             for hx in np.flatnonzero(a > 0):
-                add(hx, tid, a[hx], STATUS_ACTUAL, "unit_partition", geometry="polygon")
+                extra = None
+                if wet is not None:
+                    extra = {
+                        "subtype": "влажная (талые и просачивающиеся воды)"
+                        if wet[hx] >= 0.5 * a[hx]
+                        else "сухая"
+                    }
+                add(hx, tid, a[hx], STATUS_ACTUAL, "unit_partition", geometry="polygon",
+                    extra=extra)  # fmt: skip
     # the display class of a hex: a surface class, else the cryptogam habitat of the unit
     disp_unit = np.where(k["surface"] > 0, k["surface"], k["habitat"])
     lead = np.zeros(n, dtype=np.uint8)

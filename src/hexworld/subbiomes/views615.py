@@ -53,9 +53,12 @@ CRYO_TYPES = (
     "ICE_CRYOCONITE_HABITAT",
     "ICE_BLUE_ABLATION",
     "ICE_DEBRIS_COVER",
+    "ICE_MARGIN_MORAINE_MOSAIC",
+    "ICE_CREVASSE_ZONE",
     "POLAR_MORAINE_DESERT",
     "POLAR_PERMAFROST_LAKE_MOSAIC",
     "POLAR_PATTERNED_GROUND",
+    "POLAR_DRY_PERMAFROST",
 )
 #: a type is a fill in a hex only when its area is at least this share of the land of the
 #: hex; smaller (or unknown) areas are marks
@@ -142,8 +145,8 @@ def render(project, mode: str, overlays: frozenset) -> np.ndarray:
     return rgb
 
 
-def _cryo_base(project, base: np.ndarray) -> None:
-    """Glacier ice pale white-blue, permafrost (potential >= 0.5) pale lilac."""
+def glacier_cover(project) -> np.ndarray:
+    """Glacier-ice cover share of every hex, ``(N,)`` float 0..1."""
     B = project.biomes
     try:
         cov = B.layers.get("cover_glacier_ice")
@@ -154,13 +157,18 @@ def _cryo_base(project, base: np.ndarray) -> None:
         from ..biomes.registry import COVER_CLASSES
 
         gi = COVER_CLASSES.index("glacier_ice")
-        n = base.shape[0]
+        n = int(np.asarray(B.layers["dominant_biome"]).size)
         w = np.asarray(u["unit_weight_hex"], dtype=np.float64)
         hx = np.asarray(u["unit_hex"], dtype=np.int64)
         g = np.bincount(hx, w * np.asarray(u["cover_fractions"])[:, gi], minlength=n)
         tot = np.bincount(hx, w, minlength=n)
         cov = np.divide(g, tot, out=np.zeros(n), where=tot > 0)
-    cov = np.asarray(cov, dtype=np.float64).ravel()
+    return np.asarray(cov, dtype=np.float64).ravel()
+
+
+def _cryo_base(project, base: np.ndarray) -> None:
+    """Glacier ice pale white-blue, permafrost (potential >= 0.5) pale lilac."""
+    cov = glacier_cover(project)
     try:
         pf = project.layer("permafrost_potential")
     except KeyError:
