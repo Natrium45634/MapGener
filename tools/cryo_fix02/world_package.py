@@ -103,7 +103,7 @@ def maps(out, label, p, C, sup, handoff_npz):
         ("body SMB (kg/m2/yr of cell)", smb, "RdBu", "sym"),
         ("imbalance SMB + inflow - calving (kg/m2/yr)", imb, "RdBu", "sym"),
         ("ice H: 8 yr production - 2 yr reference (m)", dterr, "PuOr", "sym"),
-        ("30 yr handoff receivers (1 melt, 2 sea, 3 lake)", recv, "Set1", "cat"),
+        ("30 yr handoff receivers (1 melt, 2 sea, 3 lake)", recv, "receivers", "cat"),
         ("distance to the window edge (cells, land)", edge, "cividis_r", None),
     ]
     fig, ax = plt.subplots(2, 4, figsize=(19, 8.5))
@@ -119,9 +119,14 @@ def maps(out, label, p, C, sup, handoff_npz):
             v = float(np.nanpercentile(np.abs(im), 98)) or 1.0
             kw.update(vmin=-v, vmax=v)
         elif mode == "cat":
+            from matplotlib.colors import ListedColormap
+
+            cmap = ListedColormap(["tab:blue", "tab:red", "tab:green"])
             kw.update(vmin=0.5, vmax=3.5)
         h = a.imshow(im, cmap=cmap, interpolation="nearest", **kw)
-        fig.colorbar(h, ax=a, fraction=0.035)
+        cb = fig.colorbar(h, ax=a, fraction=0.035)
+        if mode == "cat":
+            cb.set_ticks([1, 2, 3])
         a.set_title(title, fontsize=9)
         a.set_xticks([])
         a.set_yticks([])

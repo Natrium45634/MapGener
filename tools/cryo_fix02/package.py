@@ -1186,6 +1186,14 @@ def main(fx, cal02, out, report=None):
         r["supported_mode_worlds"] = ";".join(sup)
         if Rs[r["id"]]["measured"] != r["measured"]:
             r["measured_supported_mode"] = Rs[r["id"]]["measured"]
+        if r["id"] == "R35":
+            # TZ 3.1 section 10 defines R35 on a fixed world set (4 classic worlds + holdout)
+            # with mode-independent invariants; the holdout may land in a blocked mode
+            r["status_supported_mode"] = r["status_all_worlds"]
+            r["measured_supported_mode"] = (
+                "R35 is defined on the fixed set 4 classic worlds + holdout (mode-independent "
+                "invariants); supported-mode worlds: " + ", ".join(sup)
+            )
         r["status"] = r["status_all_worlds"]
     write(
         out / "R_tests.csv",
