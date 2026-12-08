@@ -267,9 +267,13 @@ def _ice_share(ice):
 
 
 def _body_fraction(ice, n):
-    """Surface share of the cell under the ice body (any thickness)."""
+    """Perennially frozen surface share of the cell: the ice body (any thickness) plus the
+    standalone firn and perennial snow outside it when the canonical layers publish them.
+    Open water cannot share that part of the cell surface."""
     if ice is None:
         return np.zeros(n)
+    if hasattr(ice, "frozen_surface_share"):
+        return np.asarray(ice.frozen_surface_share, np.float64)
     if hasattr(ice, "f"):
         return np.clip(np.asarray(ice.f, np.float64), 0.0, 1.0)
     return (np.asarray(ice, np.float64).ravel() > 0).astype(np.float64)
@@ -320,9 +324,10 @@ def reconcile_subglacial(hydro, ice) -> dict:
             .reshape(shape)
             .astype(np.float32)
         )
-    # a lake body that stays a surface lake may still reach under the ice margin: in each
-    # cell its open share is what the body surface leaves free (<= 1 - f_body), the rest is
-    # the ice-covered part of the lake in that cell (all-cell vertical stack, N04)
+    # a lake body that stays a surface lake may still reach under the ice margin or under
+    # perennial snow / firn: in each cell its open share is what the frozen surface leaves
+    # free (<= 1 - f_body - firn - snow), the rest is the perennially ice-covered part of the
+    # lake in that cell (all-cell vertical stack, N04)
     f_full = _body_fraction(ice, frac.size)
     open_frac = np.where(cells, 0.0, np.minimum(frac, np.maximum(1.0 - f_full, 0.0)))
     covered = np.where(cells | (body < 0), 0.0, frac - open_frac)
@@ -383,5 +388,7 @@ def drivers_from_layers(L: dict, ice=None) -> dict:
         # surface lakes need an ice-free share: none where the body covers the whole hex;
         # the small lakes of a part-covered hex share only its ice-free rest (N03)
         "ice": np.zeros(n, bool) if ice is None else _ice_share(ice) >= 1.0 - 1e-9,
-        "ice_fraction": np.zeros(n) if ice is None else _ice_share(ice),
+        "ice_fraction": np.zeros(n)
+        if ice is None
+        else np.maximum(_ice_share(ice), _body_fraction(ice, n)),
     }

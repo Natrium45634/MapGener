@@ -72,6 +72,10 @@ class IceSupport:
     source: str = "cryo_unified"
     m_snow_kg: np.ndarray | None = None
     meta: dict = field(default_factory=dict)
+    #: surface shares of the cell outside the body: standalone / relic firn and perennial
+    #: snow (exclusive with ``f``; ``None`` for a legacy world)
+    firn_free_f: np.ndarray | None = None
+    snow_f: np.ndarray | None = None
 
     # -- construction --------------------------------------------------------------------
     @classmethod
@@ -93,6 +97,12 @@ class IceSupport:
                 bed_under_body_m=flat("cryo_bed_under_body_m"),
                 revision=(summary or {}).get("revision"),
                 source="cryo_unified",
+                firn_free_f=flat("cryo_standalone_firn_fraction_cell")
+                if "cryo_standalone_firn_fraction_cell" in layers
+                else None,
+                snow_f=flat("cryo_perennial_snow_fraction_cell")
+                if "cryo_perennial_snow_fraction_cell" in layers
+                else None,
             )
         key = "land_ice_thickness_m" if "land_ice_thickness_m" in layers else "ice_thickness_m"
         if key not in layers:
@@ -140,6 +150,14 @@ class IceSupport:
     def _on(self, num):
         Ab = self.body_area_m2
         return np.where(Ab > 0, num / np.maximum(Ab, 1e-30), 0.0)
+
+    @property
+    def frozen_surface_share(self):
+        """Share of the cell surface that is perennially frozen: the body, standalone / relic
+        firn and perennial snow (no open water can lie there)."""
+        z = np.zeros(self.n)
+        a = self.f + (z if self.firn_free_f is None else self.firn_free_f)
+        return np.clip(a + (z if self.snow_f is None else self.snow_f), 0.0, 1.0)
 
     @property
     def h_dense_on(self):

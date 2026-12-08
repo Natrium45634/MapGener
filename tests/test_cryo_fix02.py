@@ -471,6 +471,30 @@ def test_r28b_surface_lake_under_the_ice_margin_keeps_open_share_le_one_minus_f(
     assert np.allclose(L["lake_fraction"], [0.6, 0.6, 0.0])
 
 
+def test_r28c_open_lake_share_leaves_room_for_perennial_snow_and_firn():
+    """polN1 cell 3048 (body 0.56, perennial snow 0.44, lake 0.44): open water <= 1 - f -
+    firn - snow; the snow-covered part of the lake is perennially ice-covered."""
+    from hexworld.lakes.inventory import reconcile_subglacial
+
+    n = 2
+    lay = {"lake_id": np.array([0, 0]), "lake_level_m": np.full(n, 10.0),
+           "lake_depth_m": np.full(n, 5.0), "lake_fraction": np.array([0.44, 0.44]),
+           "lake_body_id": np.array([0, 0])}  # fmt: skip
+    hydro = SimpleNamespace(layers={k: v.copy() for k, v in lay.items()},
+                            lake_bodies=[{"id": 0}], lakes=[{"id": 0}])  # fmt: skip
+    one = np.ones(n)
+    sup = IceSupport(f=np.array([0.56, 0.0]), area_m2=one, m_dense_kg=np.array([5e5, 0.0]),
+                     m_firn_on_kg=0 * one, m_firn_free_kg=np.array([0.0, 100.0]),
+                     rho_firn=500 * one, firn_free_f=np.array([0.0, 0.2]),
+                     snow_f=np.array([0.44, 0.1]))  # fmt: skip
+    reconcile_subglacial(hydro, sup)
+    L = hydro.layers
+    assert np.allclose(L["lake_fraction"], [0.0, 0.44])
+    assert np.allclose(L["lake_ice_covered_fraction"], [0.44, 0.0])
+    surf = sup.f + sup.firn_free_f + sup.snow_f + L["lake_fraction"]
+    assert (surf <= 1.0 + 1e-6).all()
+
+
 def test_r13_spinup_ends_with_a_refined_phase_at_the_transient_step():
     kw = dict(step_years=250.0, max_years=8000.0, min_years=500.0)
     cr = _world(**kw)
