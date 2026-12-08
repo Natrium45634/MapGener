@@ -55,6 +55,8 @@ def main(work, out_zip):
         p = work / name
         if p.exists():
             files[f"corrected/{name}"] = p.read_bytes()
+    for src in sorted(Path("tools/cryo_unification").glob("*.py")):
+        files[f"scripts/{src.name}"] = src.read_bytes()
     with zipfile.ZipFile(AUDIT_ZIP) as z:
         for name in BASELINE_FROM_AUDIT:
             files[f"baseline/{name}"] = z.read(name)
