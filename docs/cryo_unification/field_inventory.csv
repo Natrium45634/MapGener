@@ -1,0 +1,43 @@
+field,owner_stage,unit,basis_area,semantics,state_or_view,status_after_fix
+cryo_ice_mass_kg,earth_v53 | biomes_v50 (one owner),kg,cell,dense ice stock (float64; restart),state,canonical
+cryo_firn_facet_kg,earth_v53 | biomes_v50,kg,facet of the cell (9 facets),firn stock per height/aspect facet (float32; restart),state,canonical
+cryo_firn_facet_span_yr,earth_v53 | biomes_v50,yr,facet,age span of the piston firn column (float32; restart),state,canonical
+cryo_firn_mass_kg,earth_v53 | biomes_v50,kg,cell,sum of facet firn,view,canonical
+cryo_firn_on_body_kg,earth_v53 | biomes_v50,kg,cell,firn lying on the ice body (accumulation facies),view,canonical
+cryo_standalone_firn_kg,earth_v53 | biomes_v50,kg,cell,firn outside the body (no glacier),view,canonical
+cryo_firn_density_kg_m3,earth_v53 | biomes_v50,kg/m3,cell,mean firn density (NaN without firn),view,canonical
+cryo_body_fraction_cell,earth_v53 | biomes_v50,1,full cell,actual ice-body area / cell area,view,canonical
+cryo_standalone_firn_fraction_cell,earth_v53 | biomes_v50,1,full cell,actual standalone firn area / cell,view,canonical
+cryo_perennial_snow_fraction_cell,earth_v53 | biomes_v50,1,full cell,perennial snow (positive bare balance facets without firn mass),view,canonical
+cryo_firn_on_glacier_fraction_cell,earth_v53 | biomes_v50,1,full cell,actual accumulation area on the body,view,canonical
+cryo_bare_ice_fraction_cell,earth_v53 | biomes_v50,1,full cell,ablation area of the body,view,canonical
+cryo_accumulation_potential_fraction,earth_v53 | biomes_v50,1,full cell,POTENTIAL: facets with positive bare balance (no reservoir needed),view (potential),canonical
+cryo_dense_ice_thickness_on_body_m,earth_v53 | biomes_v50,m,body support,dense ice volume / body area,view,canonical
+cryo_body_thickness_on_body_m,earth_v53 | biomes_v50,m,body support,dense ice + firn on body as ice equivalent / body area,view,canonical
+cryo_ice_equivalent_thickness_on_body_m,earth_v53 | biomes_v50,m i.e.,body support,ice-equivalent of ice + firn on body,view,canonical
+cryo_bed_under_body_m,earth_v53 | biomes_v50,m a.s.l.,body support,mean bed under the body (hypsometric),view,canonical
+cryo_ice_surface_elevation_m,earth_v53 | biomes_v50,m a.s.l.,body support,bed + body thickness,view,canonical
+cryo_cell_area_m2,earth_v53 | biomes_v50,m2,cell,spherical / planar cell area used by the ledger,geometry,canonical
+cryo_ice_id,earth_v53 | biomes_v50,id,cell,connected body id (rank of area),view,canonical
+cryo_ice_form,earth_v53 | biomes_v50,code,cell,0 none 1 mountain 2 cap 3 sheet 4 unknown (from the body only),view,canonical
+cryo_state_class,earth_v53 | biomes_v50,code,cell,0 none 1 accumulation_fed 2 inflow_fed_tongue 3 relic 4 standalone_firn 5 perennial_snow,view,canonical
+cryo_smb_kg_m2_yr,earth_v53 | biomes_v50,kg/m2/yr,full cell,surface mass balance of the last step (body + firn + snow),diagnostic,canonical
+cryo_body_smb_mm_yr,earth_v53 | biomes_v50,mm w.e./yr,body support,SMB of the body (NaN without body),diagnostic,canonical
+cryo_bare_*_mm_yr (5),earth_v53 | biomes_v50,mm w.e./yr,bare land,snowfall / rain / melt potential / sublimation potential / balance of a bare surface,diagnostic (potential),canonical
+cryo_flux_div_kg_m2_yr,earth_v53 | biomes_v50,kg/m2/yr,full cell,transport divergence of the last step,diagnostic,canonical
+cryo_calving_sea_kg_yr,earth_v53 | biomes_v50,kg/yr,cell,ice lost to the sea reservoir,diagnostic,canonical
+land_ice_thickness_m,earth_v53,m,full cell,v2: dense ice volume / full cell area (legacy name),legacy view,relabelled
+ice_seed_m,earth_v53,m,full cell,initial seed thickness (booked in the ledger as initial_kg),diagnostic,kept
+land_ice_smb_m_yr,earth_v53,m ice/yr,full cell,SMB / rho_ice,legacy view,derived from canonical
+ice_velocity_m_yr,earth_v53,m/yr,cell,SIA velocity of the published state,diagnostic,derived from canonical
+ice_cover (code 5),earth_v53,code,hex,grounded ice where body fraction >= 0.5 (grounded_ice_view),view,reads canonical
+ice_thickness_m,biomes_v50,m,body support,= cryo_body_thickness_on_body_m,legacy view,reads canonical
+glacier_fraction,biomes_v50,1,dry land of the hex,actual body cover / dry land,view,reads canonical
+cover_glacier_ice,biomes_v50,1,full cell,actual body cover (allocated to dry units by elevation),view,reads canonical
+cover_firn,biomes_v50,1,full cell,standalone firn cover (not glacier),view,reads canonical
+glacier_accumulation_fraction,biomes_v50,1,full cell,ACTUAL accumulation area (= cryo_firn_on_glacier_fraction_cell),view,reads canonical
+glacier_accumulation_potential_fraction,biomes_v50,1,full cell,POTENTIAL accumulation (new),view,reads canonical
+glacier_state,biomes_v50,code,cell,= cryo_state_class (new classes),view,reads canonical
+ice_form / ice_id,biomes_v50,code / id,cell,= cryo_ice_form / cryo_ice_id,view,reads canonical
+firn_swe_mm,biomes_v50,mm w.e.,full cell,firn mass / cell area,view,reads canonical
+cryo_unit_* (units),biomes_v50,various,terrain unit,allocation of the cell fractions + 2-yr seasonal snow bucket,view (allocation),reads canonical

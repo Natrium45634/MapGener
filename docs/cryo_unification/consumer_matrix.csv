@@ -1,0 +1,23 @@
+consumer,module,field_read,basis,revision_check,status_after_fix
+biome classification,pipeline_v50 / biomes/classify.py,cryo_* via cryo_stage.canonical(stages=earth),body / cell fractions,cryo_revision_used == earth revision (validate_biomes),migrated
+ice-form fallback,biomes/classify.py,ice_form,body only,-,fallback removed (D5)
+v53 ice_cover code 5,pipeline_v53,grounded_ice_view (body fraction>=0.5),body,same stage,migrated
+subglacial lakes / lake ice,pipeline_v53 + lakes/inventory.reconcile_subglacial,grounded_ice_view,body,same stage,migrated
+morphodynamics frozen sand,pipeline_v53,grounded_ice_view,body,same stage,migrated
+glacial erosion,pipeline_v53,velocity x body thickness x body fraction,body,same stage,migrated
+isostasy / sea level,pipeline_v53 (earth.icesheet),land_ice_thickness_m = ice volume / cell area (load),cell mean,same stage,migrated (applied_to_relief stays false)
+ice shelves,pipeline_v53 (earth.shelves),land_ice_thickness_m + cryo_calving_sea_kg_yr (inflow),cell mean + calving flux,same stage,migrated (calving booked once)
+geomorphology,pipeline_v54,cryo_stage.grounded_ice(project),body,canonical revision,migrated
+volcanism subglacial,pipeline_v51,cryo_stage.grounded_ice(project),body,canonical revision,migrated (quality cryo_unified_body)
+minerals accessibility,minerals/stage._ice_thickness,canonical + grounded_ice_view (legacy fallback),body,canonical revision,migrated
+atlas glaciers,atlas/build.glaciers,biomes ice_id + ice_thickness_m,body ids + body thickness,via biomes revision,consistent (U53)
+wonders ice,wonders/detect.detect_ice,biomes ice_form + ice_thickness_m,body,via biomes revision,consistent (U53)
+polar 2.1 diagnostics,subbiomes/polar_diag,cover_glacier_ice (body only) + ice_thickness_m,body,schema check (legacy keeps old rule),migrated (U54)
+sub-biomes,subbiomes/classify,cryo_unit_* (snow months / melt / balance / firn / snowfall),unit allocation,via biomes revision,reads canonical
+civ adapter,civ/adapter,earth land_ice_thickness_m,cell mean (labelled v2),same project,unchanged (name kept; semantics labelled)
+hex panel,hex_report + project.hex_info,body fraction / body thickness / cell mean / body SMB / velocity,both labelled,-,migrated (legacy branch labelled)
+map views,views.py,state classes / legend with status residual revision,-,-,migrated
+CLI,cli.py,owner / revision / status / body area / residual,-,-,migrated
+validation,stages/validate.validate_biomes,schema / residual / status / revision / forms,-,stale revision = error; legacy = warning,migrated (U47 U48)
+genlog,genlog.py,ice_thickness_m,body,-,unchanged reader (body thickness)
+world_tools,world_tools.py,biomes ice_thickness_m,body,-,unchanged reader

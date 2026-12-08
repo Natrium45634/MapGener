@@ -107,9 +107,9 @@ def test_I01_exports_pass_the_tz_auditors(world, tmp_path):
     if rows:
         rep = _tool("polar_audit").audit(rows)
         bad = {k for k in rep["counts"] if k.startswith("error:")}
-        # the only accepted hard error is the documented source mismatch (facet glacier cover
-        # of accumulation areas without modelled ice mass), never a broken fraction or SMB
-        assert bad <= {"error:ice_thickness_inconsistent"}, rep["counts"]
+        # CRYO-FIX-01: grounded ice is the body of the one cryosphere; no hard error is
+        # accepted any more (the old ice_thickness_inconsistent mismatch is gone, U54)
+        assert not bad, rep["counts"]
     funnel = list(csv.reader(open(tmp_path / "subbiome_gate_funnel.csv", encoding="utf-8")))
     for r in funnel[1:]:
         steps = [float(x) for x in r[3:8]]  # a funnel only narrows

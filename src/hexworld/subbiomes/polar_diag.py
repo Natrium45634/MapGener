@@ -82,7 +82,13 @@ def hex_table(project) -> tuple[dict, dict]:
     n = lay.width * lay.height
     L = lambda k: _layer(project, k, n)  # noqa: E731
     land = np.clip(L("topo_dry_fraction"), 0, 1)
-    ice = np.clip(L("cover_glacier_ice") + L("cover_firn"), 0, 1)
+    summ = getattr(project.biomes, "summary", {}) or {}
+    cryo = summ.get("cryosphere") or {}
+    unified = cryo.get("schema") is not None
+    # CRYO-FIX-01: grounded ice is the glacier body; standalone firn holds no ice (U54).
+    # A world from before the unification keeps its old definition (glacier ice + firn).
+    ice = L("cover_glacier_ice") if unified else L("cover_glacier_ice") + L("cover_firn")
+    ice = np.clip(ice, 0, 1)
     barren = np.clip(
         L("cover_bare_soil") + L("cover_rock") + L("cover_sand") + L("cover_salt"), 0, 1
     )
@@ -119,9 +125,13 @@ def hex_table(project) -> tuple[dict, dict]:
     notes["drift"] = "not modelled (0): the cryosphere has no wind redistribution of snow"
     notes["runoff"] = "melt of the cryosphere model (last spin-up year), mm w.e."
     notes["smb"] = "cryo_annual_balance_mm = snowfall - melt - sublimation (last spin-up year)"
-    summ = getattr(project.biomes, "summary", {}) or {}
-    years = float((summ.get("cryosphere") or {}).get("spinup_years", np.nan))
+    years = float(cryo.get("years", cryo.get("spinup_years", np.nan)))
     notes["history_years"] = f"cryosphere spin-up length ({years:g} yr) from an analytic seed"
+    notes["grounded_ice"] = (
+        "cover_glacier_ice = body of the unified cryosphere (standalone firn excluded)"
+        if unified
+        else "legacy_inconsistent: cover_glacier_ice + cover_firn of the old kernel"
+    )
     s = G.stages(project)
     raw = s["raw"]
     names = {i + 1: t["id"] for i, t in enumerate(R.types())}
@@ -155,8 +165,8 @@ def hex_table(project) -> tuple[dict, dict]:
     }
     notes["ice_thickness_without_ice_cover_hexes"] = int(out["_ice_h_without_cover"].sum())
     notes["ice_thickness"] = (
-        "ice_thickness_m layer where the hex has glacier/firn cover; 0 elsewhere (hexes with a "
-        "thickness but no ice cover are counted above, not hidden)"
+        "ice_thickness_m layer (ice-body thickness) where the hex has glacier cover; 0 "
+        "elsewhere (hexes with a thickness but no ice cover are counted above, not hidden)"
     )
     return out, notes
 
