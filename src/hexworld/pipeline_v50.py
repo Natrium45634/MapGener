@@ -1106,10 +1106,27 @@ def _hex_neighbours(layout):
     return nbr
 
 
+def _reconcile_own_lakes(config, project, layers):
+    """Earth off (CRYO-FIX-02 N05): the biome stage owns the canonical cryosphere, so the
+    hydrology lakes are reconciled with it here, as the Earth stage does when it owns the
+    ice (subglacial bodies, open share <= the ice-free surface, small lakes). Idempotent;
+    ``None`` when the Earth stage owns the ice (it reconciled already)."""
+    from .cryo import stage as cryo_stage
+    from .cryo.support import IceSupport
+    from .pipeline_v53 import _reconcile_lakes
+
+    if "cryo_body_fraction_cell" not in layers or getattr(project, "hydro", None) is None:
+        return None
+    if cryo_stage.canonical(project, stages=("earth",))[0] is not None:
+        return None
+    return _reconcile_lakes(config, project, IceSupport.from_layers(layers))
+
+
 def run_v50(config, geometry, project, old_keys: dict, old_cache: dict, report):
     keys = biome_stage_keys(config, upstream_keys(project))
     if old_keys.get("v50_biomes") == keys["v50_biomes"] and "v50_biomes" in old_cache:
         data = old_cache["v50_biomes"]
+        _reconcile_own_lakes(config, project, data.layers)  # a fresh hydrology, reused ice
         return data, {"v50_biomes": data}, ["v50_biomes"]
     report("v50_biomes", 0.998)
     from .progress import sub_report
@@ -1122,6 +1139,9 @@ def run_v50(config, geometry, project, old_keys: dict, old_cache: dict, report):
     if s["input_quality"] == "coarse_hex_fallback":
         warnings.append("v5.0: no v4.7 terrain units - biomes from one coarse unit per hex "
                         "(coarse_hex_fallback)")  # fmt: skip
+    lakes = _reconcile_own_lakes(config, project, res["layers"])
+    if lakes is not None:
+        s["lakes_reconciled_with_own_cryosphere"] = lakes
     data = BiomeData(layers=res["layers"], units=res["units"], fractions=res["fractions"],
                      summary=s, provenance=res["provenance"], stage_keys=keys,
                      warnings=warnings, timings=res["timings"])  # fmt: skip

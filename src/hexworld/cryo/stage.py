@@ -147,6 +147,16 @@ def lapse_k_per_m(config) -> float:
     return 0.0065 if v is None else float(v) / 1000.0
 
 
+def handoff_gate(status: str, solver: dict, edge: dict) -> list[str]:
+    """Reasons that keep the flux handoff from the water cycle (empty = ready): the spin-up
+    did not reach its equilibrium (not the present epoch), the transport is not valid, or the
+    body lies at the edge of a cropped window (no external reservoir, N08)."""
+    return [r for r, bad in (
+        ("spinup_not_converged", status != "CONVERGED"),
+        ("transport_not_valid", not solver.get("transport_valid", False)),
+        ("boundary_sensitive_window", bool(edge.get("boundary_sensitive")))) if bad]  # fmt: skip
+
+
 def run(config, project, owner: str, progress=None):
     """Spin the canonical cryosphere up; returns ``(layers, summary, kernel, result)``."""
     geom, forcing, nbr, invalid = build(config, project)
@@ -199,13 +209,10 @@ def run(config, project, owner: str, progress=None):
 
     ho, ho_cells = HO.handoff(cr, res.state, res.state.revision)
     edge = edge_meta(cr, v["body_area_m2"])
-    # a boundary-sensitive window has no external reservoir: its fluxes are not handed on
-    ho["ready_for_water_coupling"] = (
-        bool(solver["transport_valid"]) and not edge["boundary_sensitive"]
-    )
-    ho["gate_reasons"] = [r for r, bad in (
-        ("transport_not_valid", not solver["transport_valid"]),
-        ("boundary_sensitive_window", edge["boundary_sensitive"])) if bad]  # fmt: skip
+    # a boundary-sensitive window has no external reservoir and a state that did not reach
+    # its equilibrium is not the present epoch: their fluxes are not handed on (TZ 3.1 0.1)
+    ho["gate_reasons"] = handoff_gate(res.status, solver, edge)
+    ho["ready_for_water_coupling"] = not ho["gate_reasons"]
     y = float(ho_cells["years"])
     k = ho_cells["kg"]
     layers["cryo_handoff_accumulation_kg_yr"] = g(k["accumulation"] / y)

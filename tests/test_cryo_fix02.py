@@ -434,6 +434,18 @@ def test_r32_window_edge_distance_share_and_gate():
         assert CS.edge_meta(cr, inner)["boundary_sensitive"] is False
 
 
+def test_r32b_handoff_gate_blocks_unconverged_and_edge_bound_states():
+    ok = {"transport_valid": True}
+    assert CS.handoff_gate("CONVERGED", ok, {"boundary_sensitive": False}) == []
+    assert CS.handoff_gate("MAX_YEARS_NOT_CONVERGED", ok, {"boundary_sensitive": False}) == [
+        "spinup_not_converged"
+    ]
+    assert CS.handoff_gate("CONVERGED", {"transport_valid": False}, {}) == ["transport_not_valid"]
+    assert CS.handoff_gate("CONVERGED", ok, {"boundary_sensitive": True}) == [
+        "boundary_sensitive_window"
+    ]
+
+
 # -- N10 lapse -----------------------------------------------------------------------------
 def test_r33_config_lapse_is_used_and_propagates():
     cfg = SimpleNamespace(climate=SimpleNamespace(lapse_rate_c_per_km=8.0))
