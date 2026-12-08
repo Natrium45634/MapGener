@@ -78,7 +78,11 @@ VARIANTS = {
 
 def run_variant(cr, st0, name):
     base = cr.p
-    cr.p = VARIANTS[name](base)
+    if name.startswith("cap") and name[3:].isdigit():
+        y = float(name[3:])
+        cr.p = replace(base, max_years=y, min_years=min(base.min_years, y))
+    else:
+        cr.p = VARIANTS[name](base)
     try:
         t = time.perf_counter()
         res = cr.spinup(copy.deepcopy(st0))
