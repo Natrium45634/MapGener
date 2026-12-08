@@ -29,6 +29,7 @@ from hexworld.cryo.smb import RHO_ICE  # noqa: E402
 OUT: Path
 SN: B.Snapshot
 COMMIT = ""
+WORLD = ""
 
 
 def rss_mb():
@@ -51,11 +52,22 @@ def write(section, rows, name="experiments"):
 
 
 def base_row(run_id, varied, value, dt, duration, forcing_mode, status, runtime, baseline):
-    return dict(run_id=run_id, seed="polN1", input_hash=SN.input_hash(), commit=COMMIT,
-                varied_parameter=varied, value=value, dt=dt, duration=duration,
-                forcing_mode=forcing_mode, boundary="closed window; sea = absorbing calving",
-                status=status, runtime_s=round(runtime, 1), peak_RSS_mb=rss_mb(),
-                baseline_run_id=baseline)  # fmt: skip
+    return dict(
+        run_id=run_id,
+        seed=WORLD,
+        input_hash=SN.input_hash(),
+        commit=COMMIT,
+        varied_parameter=varied,
+        value=value,
+        dt=dt,
+        duration=duration,
+        forcing_mode=forcing_mode,
+        boundary="closed window; sea = absorbing calving",
+        status=status,
+        runtime_s=round(runtime, 1),
+        peak_RSS_mb=rss_mb(),
+        baseline_run_id=baseline,
+    )
 
 
 def spin(cr, st0=None, probe=False):
@@ -83,8 +95,17 @@ def sec_dt():
     for step in (250.0, 125.0, 62.5):
         cr = SN.kernel(step_years=step)
         res, rt, pic = spin(cr, probe=True)
-        r = base_row(f"dt_spin_{step:g}", "step_years", step, step, res.state.time_yr,
-                     "fixed forcing", res.status, rt, "dt_spin_250")  # fmt: skip
+        r = base_row(
+            f"dt_spin_{step:g}",
+            "step_years",
+            step,
+            step,
+            res.state.time_yr,
+            "fixed forcing",
+            res.status,
+            rt,
+            "dt_spin_250",
+        )
         r.update(row_metrics(cr, res.state))
         r.update({"picard_" + k: v for k, v in pic.items()})
         r["flow_substeps"] = res.ledger.get("flow_substeps")
@@ -104,9 +125,17 @@ def sec_dt():
         t = time.perf_counter()
         st, led, tr = B.run_span(cr, pub, 2000.0, record_every=500.0)
         rt = time.perf_counter() - t
-        r = base_row(f"dt_cont_{step:g}", "step_years", step, step, 2000.0,
-                     "fixed forcing, from published state", "TRANSIENT_VALID", rt,
-                     "dt_cont_250")  # fmt: skip
+        r = base_row(
+            f"dt_cont_{step:g}",
+            "step_years",
+            step,
+            step,
+            2000.0,
+            "fixed forcing, from published state",
+            "TRANSIENT_VALID",
+            rt,
+            "dt_cont_250",
+        )
         r.update(row_metrics(cr, st))
         r["calving_sea_kg_yr"] = led["calving_sea_kg"] / 2000.0
         r["relative_residual"] = led["relative_residual"]
@@ -130,8 +159,17 @@ def sec_starts():
         cr = SN.kernel(init_mode=mode)
         st0 = cr.initial_state(mode)
         res, rt, _ = spin(cr, st0)
-        r = base_row(f"start_{mode}", "init_mode", mode, cr.p.step_years, res.state.time_yr,
-                     "fixed forcing", res.status, rt, "start_analytic_steady_seed")  # fmt: skip
+        r = base_row(
+            f"start_{mode}",
+            "init_mode",
+            mode,
+            cr.p.step_years,
+            res.state.time_yr,
+            "fixed forcing",
+            res.status,
+            rt,
+            "start_analytic_steady_seed",
+        )
         r["seed_kg"] = st0.seed_kg
         r.update(row_metrics(cr, res.state))
         r["relative_residual"] = res.ledger["relative_residual"]
@@ -167,9 +205,17 @@ def sec_equil():
                 res, rt, _ = spin(cr)
         else:
             res, rt, _ = spin(cr)
-        r = base_row(f"equil_{varied}_{value}", varied, value, cr.p.step_years,
-                     res.state.time_yr, "fixed forcing (perturbed)", res.status, rt,
-                     "equil_baseline_None")  # fmt: skip
+        r = base_row(
+            f"equil_{varied}_{value}",
+            varied,
+            value,
+            cr.p.step_years,
+            res.state.time_yr,
+            "fixed forcing (perturbed)",
+            res.status,
+            rt,
+            "equil_baseline_None",
+        )
         r.update(row_metrics(cr, res.state))
         r["relative_residual"] = res.ledger["relative_residual"]
         r["calving_sea_share_of_snowfall"] = res.ledger["calving_sea_kg"] / max(
@@ -278,8 +324,17 @@ def sec_transient():
         finally:
             for cm in reversed(stack):
                 cm.__exit__(None, None, None)
-        r = base_row(f"tr_{varied}_{v:g}", varied, v, cr.p.step_years, 2000.0,
-                     "perturbed from published", "TRANSIENT_VALID", rt, "tr_baseline")  # fmt: skip
+        r = base_row(
+            f"tr_{varied}_{v:g}",
+            varied,
+            v,
+            cr.p.step_years,
+            2000.0,
+            "perturbed from published",
+            "TRANSIENT_VALID",
+            rt,
+            "tr_baseline",
+        )
         for yr in (100, 500, 2000):
             x = next(z for z in tr if round(z["year"] - pub.time_yr) == yr)
             b = base[yr]
@@ -303,8 +358,10 @@ def sec_transient():
             (crw.bare["e_left"] < b0["e_left"] - 1e-9).any(axis=0).sum()
         )
         mono[f"melt_decrease_cells_dT{dT:g}"] = int(
-            ((crw.bare["snow_melt"] + crw.bare["e_left"])
-             < (b0["snow_melt"] + b0["e_left"]) - 1e-9).any(axis=0).sum())  # fmt: skip
+            ((crw.bare["snow_melt"] + crw.bare["e_left"]) < (b0["snow_melt"] + b0["e_left"]) - 1e-9)
+            .any(axis=0)
+            .sum()
+        )
     crp = SN.kernel(forcing=SN.forcing_variant(p_scale=1.5))
     mono["snowfall_decrease_cells_P1.5"] = int(
         (crp.bare["snowfall"] < b0["snowfall"] - 1e-9).any(axis=0).sum()
@@ -340,22 +397,37 @@ def sec_deglac():
         M.close_ledger(led, st)
         rt = time.perf_counter() - t
         warm = [x for x in tr if x["phase"] == "warm"]
-        r = base_row(f"deglac_dT{dT:g}", "dT_step", dT, SN.params.step_years, 6000.0,
-                     "step warming 3 kyr then baseline 3 kyr", "TRANSIENT_VALID", rt,
-                     "published")  # fmt: skip
+        r = base_row(
+            f"deglac_dT{dT:g}",
+            "dT_step",
+            dT,
+            SN.params.step_years,
+            6000.0,
+            "step warming 3 kyr then baseline 3 kyr",
+            "TRANSIENT_VALID",
+            rt,
+            "published",
+        )
         m0 = float(pub.ice_kg.sum())
-        r.update(ice_start_kg=m0, ice_after_100yr_rel=warm[0]["ice_kg"] / m0,
-                 ice_after_1000yr_rel=warm[9]["ice_kg"] / m0,
-                 ice_after_3000yr_rel=warm[-1]["ice_kg"] / m0,
-                 area_after_3000yr_rel=warm[-1]["area_km2"] / B.metrics(SN.cr, pub)["area_km2"],
-                 ice_after_return_rel=tr[-1]["ice_kg"] / m0,
-                 max_cell_loss_per_100yr=max_cell_loss,
-                 relative_residual=led["relative_residual"])  # fmt: skip
+        r.update(
+            ice_start_kg=m0,
+            ice_after_100yr_rel=warm[0]["ice_kg"] / m0,
+            ice_after_1000yr_rel=warm[9]["ice_kg"] / m0,
+            ice_after_3000yr_rel=warm[-1]["ice_kg"] / m0,
+            area_after_3000yr_rel=warm[-1]["area_km2"] / B.metrics(SN.cr, pub)["area_km2"],
+            ice_after_return_rel=tr[-1]["ice_kg"] / m0,
+            max_cell_loss_per_100yr=max_cell_loss,
+            relative_residual=led["relative_residual"],
+        )
         rows.append(r)
         for x in tr:
             traj.append(dict(run_id=r["run_id"], **x))
-        print(r["run_id"], r["ice_after_1000yr_rel"], r["ice_after_3000yr_rel"],
-              r["max_cell_loss_per_100yr"])  # fmt: skip
+        print(
+            r["run_id"],
+            r["ice_after_1000yr_rel"],
+            r["ice_after_3000yr_rel"],
+            r["max_cell_loss_per_100yr"],
+        )
     write("deglac", rows)
     write("deglac", traj, "traj")
 
@@ -420,9 +492,17 @@ def sec_coast():
     for name, k in (("absorbing", cr), ("closed_coast", cr_c)):
         t = time.perf_counter()
         st2, led2, tr = B.run_span(k, pub, 2000.0, record_every=500.0)
-        r = base_row(f"coast_{name}", "coast_boundary", name, k.p.step_years, 2000.0,
-                     "fixed forcing from published", "TRANSIENT_VALID",
-                     time.perf_counter() - t, "coast_absorbing")  # fmt: skip
+        r = base_row(
+            f"coast_{name}",
+            "coast_boundary",
+            name,
+            k.p.step_years,
+            2000.0,
+            "fixed forcing from published",
+            "TRANSIENT_VALID",
+            time.perf_counter() - t,
+            "coast_absorbing",
+        )
         r.update(row_metrics(k, st2))
         r["calving_sea_kg_yr"] = led2["calving_sea_kg"] / 2000.0
         r["relative_residual"] = led2["relative_residual"]
@@ -456,8 +536,17 @@ def sec_misc():
         checkpoints[int(yrs)] = dict(
             c, max_cell_dh_m=float(dh.max()), p99_cell_dh_m=float(np.percentile(dh[h0 > 0], 99))
         )
-    r = base_row("continue_5000", "years_after_converged", 5000, cr.p.step_years, 5000.0,
-                 "fixed forcing from published", "TRANSIENT_VALID", rt, "published")  # fmt: skip
+    r = base_row(
+        "continue_5000",
+        "years_after_converged",
+        5000,
+        cr.p.step_years,
+        5000.0,
+        "fixed forcing from published",
+        "TRANSIENT_VALID",
+        rt,
+        "published",
+    )
     for k, v in checkpoints.items():
         for kk, vv in v.items():
             r[f"{k}yr_{kk}"] = vv
@@ -469,36 +558,164 @@ def sec_misc():
     cr.run(a, 1000.0)
     b = pub.copy()
     cr.run(b, 500.0)
-    b = M.CryoState(b.ice_kg.copy(), b.firn_kg.astype(np.float32).astype(float),
-                    b.span_yr.astype(np.float32).astype(float), b.time_yr, b.revision)  # fmt: skip
+    b = M.CryoState(
+        b.ice_kg.copy(),
+        b.firn_kg.astype(np.float32).astype(float),
+        b.span_yr.astype(np.float32).astype(float),
+        b.time_yr,
+        b.revision,
+    )
     cr.run(b, 500.0)
-    rows.append(dict(base_row("restart_split", "restart", "500+500 via float32 firn",
-                              cr.p.step_years, 1000.0, "fixed", "TRANSIENT_VALID", 0.0,
-                              "continuous_1000"),
-                     ice_max_rel_diff=float(np.abs(a.ice_kg - b.ice_kg).max()
-                                            / max(a.ice_kg.max(), 1.0)),
-                     firn_max_rel_diff=float(np.abs(a.firn_kg - b.firn_kg).max()
-                                             / max(a.firn_kg.max(), 1.0))))  # fmt: skip
+    rows.append(
+        dict(
+            base_row(
+                "restart_split",
+                "restart",
+                "500+500 via float32 firn",
+                cr.p.step_years,
+                1000.0,
+                "fixed",
+                "TRANSIENT_VALID",
+                0.0,
+                "continuous_1000",
+            ),
+            ice_max_rel_diff=float(np.abs(a.ice_kg - b.ice_kg).max() / max(a.ice_kg.max(), 1.0)),
+            firn_max_rel_diff=float(
+                np.abs(a.firn_kg - b.firn_kg).max() / max(a.firn_kg.max(), 1.0)
+            ),
+        )
+    )
     # time budget: a graceful stop with an explicit status and a closed ledger
     crb = SN.kernel(time_budget_s=3.0)
     t = time.perf_counter()
     res = crb.spinup(crb.initial_state())
-    rows.append(dict(base_row("budget_stop_3s", "time_budget_s", 3.0, crb.p.step_years,
-                              res.state.time_yr, "fixed", res.status, time.perf_counter() - t,
-                              ""), relative_residual=res.ledger["relative_residual"]))  # fmt: skip
+    rows.append(
+        dict(
+            base_row(
+                "budget_stop_3s",
+                "time_budget_s",
+                3.0,
+                crb.p.step_years,
+                res.state.time_yr,
+                "fixed",
+                res.status,
+                time.perf_counter() - t,
+                "",
+            ),
+            relative_residual=res.ledger["relative_residual"],
+        )
+    )
     print("budget", res.status, res.state.time_yr, res.ledger["relative_residual"])
     write("misc", rows)
     write("misc", traj, "traj")
 
 
+# -- window edge: closed (production) vs an absorbing outer ring (counterfactual) ----------
+def sec_edge():
+    from dataclasses import replace
+
+    rows = []
+    pub = SN.published
+    Hh, W = SN.shape
+    r, c = np.divmod(np.arange(SN.cr.n), W)
+    ring = (r == 0) | (r == Hh - 1) | (c == 0) | (c == W - 1)
+    f0 = SN.forcing
+    fe = replace(f0, land=f0.land & ~ring, ocean=f0.ocean | ring)
+    cr_e = SN.kernel(forcing=fe)
+    st_pub = pub.copy()
+    st_pub.ice_kg = np.where(ring, 0.0, st_pub.ice_kg)  # the ring is water now
+    st_pub.firn_kg = np.where(ring[None], 0.0, st_pub.firn_kg)
+    for name, k, st0 in (("closed", SN.cr, pub), ("absorbing_ring", cr_e, st_pub)):
+        t = time.perf_counter()
+        st2, led2, _tr = B.run_span(k, st0, 2000.0, record_every=500.0)
+        rr = base_row(
+            f"edge_{name}_2000",
+            "window_edge",
+            name,
+            k.p.step_years,
+            2000.0,
+            "fixed forcing from published",
+            "TRANSIENT_VALID",
+            time.perf_counter() - t,
+            "edge_closed_2000",
+        )
+        rr.update(row_metrics(k, st2))
+        rr["calving_sea_kg_yr"] = led2["calving_sea_kg"] / 2000.0
+        rr["relative_residual"] = led2["relative_residual"]
+        rr.update({"vs_closed_" + x: y for x, y in B.compare(SN.cr, pub, st2).items()})
+        rows.append(rr)
+        print(rr["run_id"], rr["ice_kg"], rr["area_km2"], flush=True)
+    for name, k in (("closed", SN.cr), ("absorbing_ring", cr_e)):
+        res, rt, _ = spin(k)
+        rr = base_row(
+            f"edge_{name}_equil",
+            "window_edge",
+            name,
+            k.p.step_years,
+            res.state.time_yr,
+            "fixed forcing",
+            res.status,
+            rt,
+            "edge_closed_equil",
+        )
+        rr.update(row_metrics(k, res.state))
+        rr["relative_residual"] = res.ledger["relative_residual"]
+        rows.append(rr)
+        print(rr["run_id"], rr["status"], rr["year"], rr["ice_kg"], rr["area_km2"], flush=True)
+    write("edge", rows)
+
+
+# -- Picard: does the accepted step depend on the iteration count (CAL18)? ----------------
+def sec_picard():
+    rows = []
+    pub = SN.published
+    ref = None
+    for step in (250.0, 62.5):
+        for it in (6, 20, 60):
+            k = SN.kernel(step_years=step, picard=it)
+            pr = B.PicardProbe()
+            t = time.perf_counter()
+            with pr.active():
+                st2, led2, _tr = B.run_span(k, pub, 1000.0)
+            rr = base_row(
+                f"picard_{it}_dt{step:g}",
+                "picard_iterations",
+                it,
+                step,
+                1000.0,
+                "fixed forcing from published",
+                "TRANSIENT_VALID",
+                time.perf_counter() - t,
+                "picard_60_dt62.5",
+            )
+            rr.update(row_metrics(k, st2))
+            rr.update({"picard_" + x: y for x, y in pr.summary().items()})
+            rr["calving_sea_kg_yr"] = led2["calving_sea_kg"] / 1000.0
+            rr["relative_residual"] = led2["relative_residual"]
+            rr["_state"] = st2
+            rows.append(rr)
+            print(
+                rr["run_id"],
+                rr["area_km2"],
+                rr["picard_picard_converged_share"],
+                rr["picard_p95_picard_change_m"],
+                flush=True,
+            )
+    ref = next(r for r in rows if r["run_id"] == "picard_60_dt62.5")["_state"]
+    for r in rows:
+        r.update({"vs_ref_" + x: y for x, y in B.compare(SN.cr, ref, r.pop("_state")).items()})
+    write("picard", rows)
+
+
 def main(pkl, out, sections):
-    global OUT, SN, COMMIT
+    global OUT, SN, COMMIT, WORLD
     import subprocess
 
     OUT = Path(out)
     OUT.mkdir(parents=True, exist_ok=True)
     COMMIT = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     SN = B.Snapshot(pkl)
+    WORLD = Path(pkl).stem
     for s in sections:
         t = time.perf_counter()
         try:

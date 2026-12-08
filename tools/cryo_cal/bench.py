@@ -61,8 +61,19 @@ class Snapshot:
     def input_hash(self) -> str:
         h = hashlib.sha1()
         f = self.forcing
-        for a in (f.t_m, f.p_m, f.sub_m, f.sigma_m, f.z_m, f.land, f.ocean, f.lake,
-                  self.geom.area_m2, self.geom.i, self.geom.j):  # fmt: skip
+        for a in (
+            f.t_m,
+            f.p_m,
+            f.sub_m,
+            f.sigma_m,
+            f.z_m,
+            f.land,
+            f.ocean,
+            f.lake,
+            self.geom.area_m2,
+            self.geom.i,
+            self.geom.j,
+        ):
             h.update(np.ascontiguousarray(a).tobytes())
         return h.hexdigest()[:16]
 
@@ -70,15 +81,24 @@ class Snapshot:
         f, g = self.forcing, self.geom
         np.savez_compressed(
             path,
-            t_m=f.t_m.astype(np.float32), p_m=f.p_m.astype(np.float32),
-            sub_m=f.sub_m.astype(np.float32), lat_deg=f.lat_deg.astype(np.float32),
-            sigma_m=f.sigma_m.astype(np.float32), z_m=f.z_m.astype(np.float32),
-            land=f.land, ocean=f.ocean, lake=f.lake, edges_i=g.i.astype(np.int32),
-            edges_j=g.j.astype(np.int32), length_m=g.length_m.astype(np.float32),
-            face_m=g.face_m.astype(np.float32), area_m2=g.area_m2,
-            ice_kg=self.published.ice_kg, firn_kg=self.published.firn_kg.astype(np.float32),
+            t_m=f.t_m.astype(np.float32),
+            p_m=f.p_m.astype(np.float32),
+            sub_m=f.sub_m.astype(np.float32),
+            lat_deg=f.lat_deg.astype(np.float32),
+            sigma_m=f.sigma_m.astype(np.float32),
+            z_m=f.z_m.astype(np.float32),
+            land=f.land,
+            ocean=f.ocean,
+            lake=f.lake,
+            edges_i=g.i.astype(np.int32),
+            edges_j=g.j.astype(np.int32),
+            length_m=g.length_m.astype(np.float32),
+            face_m=g.face_m.astype(np.float32),
+            area_m2=g.area_m2,
+            ice_kg=self.published.ice_kg,
+            firn_kg=self.published.firn_kg.astype(np.float32),
             span_yr=self.published.span_yr.astype(np.float32),
-        )  # fmt: skip
+        )
 
 
 @contextlib.contextmanager
@@ -191,8 +211,9 @@ def compare(cr, a, b):
     jacc = float((A * np.minimum(fa, fb)).sum() / max((A * np.maximum(fa, fb)).sum(), 1e-30))
     ma, mb = a.ice_kg.sum(), b.ice_kg.sum()
     aa, ab = (fa * A).sum(), (fb * A).sum()
-    l1 = float((wA * np.abs(Ha - Hb))[union].sum() / max((wA * np.maximum(Ha, Hb))[union].sum(),
-                                                         1e-30))  # fmt: skip
+    l1 = float(
+        (wA * np.abs(Ha - Hb))[union].sum() / max((wA * np.maximum(Ha, Hb))[union].sum(), 1e-30)
+    )
     return {
         "rel_mass_diff": float(abs(ma - mb) / max(ma, mb, 1.0)),
         "rel_area_diff": float(abs(aa - ab) / max(aa, ab, 1.0)),
@@ -217,5 +238,20 @@ def facet_firn_area(cr, st):
     return out
 
 
-__all__ = ["Snapshot", "patched", "glen_a", "PicardProbe", "run_span", "metrics", "compare",
-           "facet_firn_area", "V", "S", "T", "M", "CS", "RHO_ICE", "RHO_W"]  # fmt: skip
+__all__ = [
+    "Snapshot",
+    "patched",
+    "glen_a",
+    "PicardProbe",
+    "run_span",
+    "metrics",
+    "compare",
+    "facet_firn_area",
+    "V",
+    "S",
+    "T",
+    "M",
+    "CS",
+    "RHO_ICE",
+    "RHO_W",
+]

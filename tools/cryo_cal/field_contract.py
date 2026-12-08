@@ -1,0 +1,272 @@
+"""CRYO-CAL-02: the field contract of the published cryosphere (read from the code of the
+audited revision: hexworld/cryo/{stage,views,model,transport,smb}.py, pipeline_v53/v50/v51/
+v54, minerals/stage.py). One row per field: owner, unit, area and thickness basis, where it is
+written and read, and the contract issue found by the audit (empty = none found).
+
+Usage: python tools/cryo_cal/field_contract.py OUT_CSV
+"""
+
+from __future__ import annotations
+
+import csv
+import sys
+
+COLS = (
+    "field",
+    "owner",
+    "unit",
+    "area_basis",
+    "thickness_basis",
+    "written_in",
+    "read_by",
+    "epoch",
+    "issue",
+    "evidence",
+)
+ROWS = [
+    (
+        "cryo_ice_mass_kg",
+        "earth_v53 (or biomes_v50 without earth)",
+        "kg",
+        "cell",
+        "-",
+        "cryo/stage.run",
+        "restore (restart), v50 views, census",
+        "published state (time_yr)",
+        "",
+        "CAL01, CAL04",
+    ),
+    (
+        "cryo_firn_facet_kg / cryo_firn_facet_span_yr",
+        "same",
+        "kg / yr",
+        "9 facets x cell",
+        "-",
+        "cryo/stage.run",
+        "restore",
+        "published state",
+        "float32 on disk: restart within 3e-7 (ice) / 9e-9 (firn) relative",
+        "CAL12",
+    ),
+    (
+        "cryo_body_fraction_cell",
+        "same",
+        "1",
+        "full cell",
+        "-",
+        "views.derive",
+        "v50 cover, glacier_fraction, ice_id/forms, v53 erosion weight, grounded_ice_view",
+        "published state",
+        "P0 approximation (V-A + burial) of the footprint",
+        "CAL05, CAL30",
+    ),
+    (
+        "cryo_body_thickness_on_body_m (H_geom)",
+        "same",
+        "m",
+        "body support f*A",
+        "geometric: dense ice + firn on the body at its density",
+        "views.derive",
+        "biomes ice_thickness_m, grounded_ice_view (masks), v53 h_mean, erosion",
+        "published state",
+        "includes firn volume; transport uses dense ice only (s = zb + h/f)",
+        "CAL05b",
+    ),
+    (
+        "cryo_dense_ice_thickness_on_body_m",
+        "same",
+        "m",
+        "body support",
+        "dense ice only",
+        "views.derive",
+        "diagnostics",
+        "published state",
+        "",
+        "CAL05",
+    ),
+    (
+        "cryo_ice_equivalent_thickness_on_body_m",
+        "same",
+        "m ice eq.",
+        "body support",
+        "(ice + firn mass) / 917",
+        "views.derive",
+        "diagnostics",
+        "published state",
+        "",
+        "CAL05/06",
+    ),
+    (
+        "land_ice_thickness_m (legacy v2)",
+        "earth_v53",
+        "m",
+        "full cell",
+        "dense ice volume / cell area (firn excluded)",
+        "cryo/stage.run",
+        "isostasy, sea-level equivalent, shelves, land_surface_with_ice, GUI thickness",
+        "published state",
+        "load / SLE omit the firn mass (polN1: 3.2 % of the ice mass)",
+        "CAL05b, CAL06",
+    ),
+    (
+        "cryo_ice_surface_elevation_m",
+        "same",
+        "m a.s.l.",
+        "body",
+        "bed_under_body + H_geom",
+        "views.derive",
+        "display, catalog",
+        "published state",
+        "datum differs: SMB uses bed + 0.722*H_dense (isostatically compensated rise), flow "
+        "uses bed + H_dense, v53 land_surface_with_ice uses bed + deflection + cell-mean h",
+        "CAL05b",
+    ),
+    (
+        "cryo_accumulation_potential_fraction",
+        "same",
+        "1",
+        "full cell",
+        "-",
+        "views.derive",
+        "display, census",
+        "climatology (bare surface)",
+        "independent of the stock (correct)",
+        "CAL09",
+    ),
+    (
+        "cryo_standalone_firn_fraction_cell / cryo_perennial_snow_fraction_cell",
+        "same",
+        "1",
+        "full cell",
+        "-",
+        "views.derive",
+        "v50 cover firn / snow_perennial, polar realm",
+        "published state",
+        "area only where the bare facet still accumulates (surviving > 0): relic firn mass "
+        "has no area (polN1: 23 cells)",
+        "CAL08",
+    ),
+    (
+        "cryo_state_class",
+        "same",
+        "class",
+        "cell",
+        "-",
+        "views.derive",
+        "v50 glacier_state",
+        "published state + one-step diagnostics",
+        "",
+        "CAL35",
+    ),
+    (
+        "cryo_ice_form / cryo_ice_id",
+        "same",
+        "class / id",
+        "cell",
+        "-",
+        "views.bodies_of",
+        "biomes ice_form/ice_id, atlas",
+        "published state",
+        "",
+        "CAL35",
+    ),
+    (
+        "cryo_smb_kg_m2_yr, cryo_body_*_mm_yr",
+        "same",
+        "kg m-2 yr-1 / mm w.e. yr-1",
+        "cell / body",
+        "-",
+        "cryo/stage.run",
+        "display",
+        "instantaneous last step",
+        "rates of the last spin-up step (dt up to 250 yr), not a climatological mean",
+        "CAL40",
+    ),
+    (
+        "cryo_calving_sea_kg_yr",
+        "same",
+        "kg/yr",
+        "ocean receiver cell",
+        "-",
+        "cryo/stage.run (last step)",
+        "v53 shelves inflow (m3/yr)",
+        "last step",
+        "depends on the step length (1 yr: 4.9e14, 250 yr: 1.1e15 kg/yr on polN1); booked at "
+        "the receiver",
+        "CAL31, CAL40",
+    ),
+    (
+        "cryo_bare_*_mm_yr",
+        "same",
+        "mm w.e./yr",
+        "land of the cell",
+        "-",
+        "cryo/stage.run",
+        "display",
+        "climatology",
+        "",
+        "CAL23",
+    ),
+    (
+        "ice_velocity_m_yr (legacy)",
+        "earth_v53",
+        "m/yr",
+        "cell",
+        "body",
+        "stage.velocity",
+        "v53 erosion, display",
+        "last step",
+        "",
+        "",
+    ),
+    (
+        "ledger (summary)",
+        "same",
+        "kg",
+        "world",
+        "-",
+        "model.spinup / close_ledger",
+        "census, water handoff",
+        "whole spin-up (history)",
+        "spin-up totals are history, not current fluxes (do not hand to GWC as rates)",
+        "CAL04, CAL40",
+    ),
+    (
+        "grounded_ice_view (derived)",
+        "cryo/stage",
+        "m",
+        "cell",
+        "H_geom where f >= 0.5",
+        "-",
+        "v53 cover 5 / subglacial lakes / frozen sand (>10 m), v54 glacier hydrology "
+        "(>1 m), v51 volcano-ice, minerals",
+        "published state",
+        "bodies with f < 0.5 invisible: polN1 914 body cells, 1.6 % of the body area, 2 bodies "
+        "entirely",
+        "CAL36",
+    ),
+    (
+        "lake cells (kernel)",
+        "cryo/stage.build",
+        "-",
+        "-",
+        "-",
+        "build: lake = zeros",
+        "transport receivers",
+        "-",
+        "lakes are land in the kernel: calving_lake always 0; ice over lake cells (polN1 6, "
+        "cell 6077 under 1442 m)",
+        "CAL31, CAL38",
+    ),
+]
+
+
+def main(out):
+    with open(out, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(COLS)
+        w.writerows(ROWS)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

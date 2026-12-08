@@ -22,34 +22,51 @@ WORLDS = {
     "polN1": dict(seed="polN1", width=240, height=160, latitude_layout="north_hemisphere"),
     # cold continental: a high-latitude window, colder and drier than the default climate
     "calCold": dict(
-        seed="calCold1", width=200, height=150, latitude_layout="custom",
-        latitude_center_deg=72.0, temperature_offset_c=-2.0, precipitation_scale=0.8,
+        seed="calCold1",
+        width=200,
+        height=150,
+        latitude_layout="custom",
+        latitude_center_deg=72.0,
+        temperature_offset_c=-2.0,
+        precipitation_scale=0.8,
     ),
     # wet maritime mountains: mid-high latitudes, wetter
     "calWet": dict(
-        seed="calWet1", width=200, height=150, latitude_layout="custom",
-        latitude_center_deg=58.0, precipitation_scale=1.5,
+        seed="calWet1",
+        width=200,
+        height=150,
+        latitude_layout="custom",
+        latitude_center_deg=58.0,
+        precipitation_scale=1.5,
     ),
     # temperate / warm control
     "calWarm": dict(
-        seed="calWarm1", width=200, height=150, latitude_layout="custom",
+        seed="calWarm1",
+        width=200,
+        height=150,
+        latitude_layout="custom",
         latitude_center_deg=38.0,
     ),
-}  # fmt: skip
+}
 
 
 def config(name: str) -> Config:
     w = dict(WORLDS[name])
-    c = Config(seed=w.pop("seed"), width=w.pop("width"), height=w.pop("height"),
-               hex_spacing_km=40.0)  # fmt: skip
+    c = Config(
+        seed=w.pop("seed"), width=w.pop("width"), height=w.pop("height"), hex_spacing_km=40.0
+    )
     return replace(c, climate=replace(c.climate, **w))
 
 
 def main(name, out):
-    base = name.replace("_noearth", "")
+    base = name.replace("_noearth", "").replace("_nobio", "")
     c = config(base)
-    if name.endswith("_noearth"):
+    if "_noearth" in name:
         c = replace(c, earth=replace(c.earth, enabled=False))
+        if name.endswith("_nobio"):
+            # with earth off, biosphere (v55) fails on the missing marine_benthic_zone
+            # (KeyError, CRYO-CAL-02 finding); this variant switches it off as well
+            c = replace(c, biosphere=replace(c.biosphere, enabled=False))
     t = time.time()
     p = generate(c)
     dt = time.time() - t
