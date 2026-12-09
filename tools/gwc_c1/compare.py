@@ -242,6 +242,16 @@ def ledger_rows(run, info):
                 },
                 "tolerance_m3": tol,
                 "residual_ok": abs(per["mass_residual_m3"]) <= tol,
+                # the year as stored (float32 layer), checked against rtol 1e-6 (TZ §7.1);
+                # absent in runs made before this diagnostic existed
+                "stored_dtype": per.get("stored_dtype"),
+                "stored_m3": per.get("stored_m3"),
+                "stored_residual_rel": per.get("stored_residual_rel"),
+                "stored_ok": (
+                    abs(per["stored_residual_rel"]) <= per["stored_rtol"]
+                    if "stored_residual_rel" in per
+                    else None
+                ),
                 "note": "final v4 network climate (the erosion loop calls are not stored)",
             }
         )

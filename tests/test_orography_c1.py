@@ -338,6 +338,10 @@ def test_two_modes_in_one_process_and_the_hex_climate_ledger():
     area = layout.hex_area_km2 * 1e6
     p_c = float(c1["precipitation_mm_yr"][land].astype(np.float64).sum()) * area
     assert p_c * 1e-3 == pytest.approx(y["input_m3"], rel=1e-5)  # float32 layer
+    # the stored (float32) year is checked separately against rtol 1e-6 (TZ §7.1)
+    assert y["stored_dtype"] == "float32" and y["stored_rtol"] == 1e-6
+    assert abs(y["stored_residual_rel"]) <= 1e-6
+    assert y["stored_m3"] == pytest.approx(p_c * 1e-3, rel=1e-12)
     assert np.array_equal(c1["precipitation_mm_yr"][sea], a1["precipitation_mm_yr"][sea])
     assert y["legacy_artificial_gain_m3"] == pytest.approx(y["raw_m3"] - y["input_m3"])
     # the windward slope still gets wetter than the lee (the signal is kept)

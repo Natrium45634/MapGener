@@ -964,7 +964,14 @@ def hex_climate(
         "max_abs_residual_mm_yr": float(np.abs(resid).max()) if lp.size else 0.0,
     }
     if conservative:
-        layers.orography = oro_mod.combine(oro_periods, orography, layout)
+        layers.orography = oro_mod.combine(
+            oro_periods,
+            orography,
+            layout,
+            stored_mm=layers["precipitation_mm_yr"],
+            land=~sea,
+            lat_deg=lat if orography.planet else None,
+        )
     return layers
 
 

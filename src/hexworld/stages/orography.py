@@ -442,9 +442,18 @@ def redistribute(p0_mm, praw_mm, land, layout, *, sigma_km, radius_km, wind_u, w
     return p1.reshape(shape), diag
 
 
-def combine(periods: list[dict], spec: OrographySpec, layout) -> dict:
+#: TZ GWC-C1 §7.1: the year as stored (float32 layer) must keep the volume within this
+STORED_RTOL = 1e-6
+
+
+def combine(
+    periods: list[dict], spec: OrographySpec, layout, *, stored_mm=None, land=None, lat_deg=None
+) -> dict:
     """Diagnostics of a whole year from its periods (sums; the residual of the year is the
-    sum of the period residuals, its relative value over the year's throughput)."""
+    sum of the period residuals, its relative value over the year's throughput).
+
+    ``stored_mm`` (the annual layer as saved, e.g. float32) with ``land`` adds the volume of
+    the stored year and its residual against the year's input: rounding of storage only."""
     keys = (
         "input_m3",
         "raw_m3",
@@ -471,6 +480,17 @@ def combine(periods: list[dict], spec: OrographySpec, layout) -> dict:
     year["mass_residual_rel"] = year["mass_residual_m3"] / thr if thr > 0 else 0.0
     year["max_period_residual_rel"] = max(abs(p["mass_residual_rel"]) for p in periods)
     year["work_memory_mib"] = peak
+    if stored_mm is not None and land is not None:
+        area = cell_area_m2(layout, lat_deg, spec.planet)
+        flat = np.asarray(land, dtype=bool).ravel()
+        stored = np.asarray(stored_mm).ravel()[flat].astype(np.float64)
+        year["stored_dtype"] = str(np.asarray(stored_mm).dtype)
+        year["stored_m3"] = _fsum(stored * area[flat] * 1e-3)
+        res = year["stored_m3"] - year["input_m3"]
+        res += year["boundary_out_m3"] - year["boundary_in_m3"]
+        year["stored_residual_m3"] = res
+        year["stored_residual_rel"] = res / thr if thr > 0 else 0.0
+        year["stored_rtol"] = STORED_RTOL
     return {
         "schema": SCHEMA,
         "orography_mode": spec.mode,
