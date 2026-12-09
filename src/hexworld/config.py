@@ -607,6 +607,9 @@ class MineralParams:
     include_p1: bool = True
     #: technology profile for the usability estimates (ground truth unchanged)
     technology_profile: str = "none_ground_truth"
+    #: host model of the gates (audit of five worlds, MC02-A): ``mc02a`` - graphite and
+    #: evaporite gates on their host settings; ``legacy`` - the gates of HexWorld 1.40
+    host_model: str = "mc02a"
 
 
 BIO_MODES = ("POTENTIAL", "REALIZED_BASELINE", "DYNAMIC")
@@ -818,6 +821,8 @@ class Config:
             raise ConfigError("minerals.max_depth_m must be within [500, 20000] m")
         if mp.technology_profile not in TECHNOLOGY_PROFILES:
             raise ConfigError(f"minerals.technology_profile must be one of {TECHNOLOGY_PROFILES}")
+        if mp.host_model not in ("legacy", "mc02a"):
+            raise ConfigError("minerals.host_model: legacy or mc02a")
         bp = self.biosphere
         if bp.mode not in BIO_MODES:
             raise ConfigError(f"biosphere.mode must be one of {BIO_MODES}")
@@ -1135,6 +1140,9 @@ class Config:
         if "plates" in data and "ridge_segment_km" not in data["plates"]:
             # saved before the ridge segments (HexWorld 1.25): the smooth borders of that time
             data["plates"] = {**data["plates"], "ridge_segment_km": 0.0}
+        if "minerals" in data and "host_model" not in data["minerals"]:
+            # saved before the MC02-A host model (HexWorld 1.41): the gates of that time
+            data["minerals"] = {**data["minerals"], "host_model": "legacy"}
         if "earth" in data and "ice_spinup" not in data["earth"]:
             # saved before the fast ice spin-up (HexWorld 1.39): the full spin-up of that time
             data["earth"] = {**data["earth"], "ice_spinup": "full"}

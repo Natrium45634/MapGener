@@ -190,6 +190,26 @@ LAM_CALIBRATED = {
 }
 RULES = {k: replace(r, lam_ref=LAM_CALIBRATED.get(k, r.lam_ref)) for k, r in RULES.items()}
 
+#: host models (MC02-A of the five-worlds audit): ``legacy`` keeps the gates above;
+#: ``mc02a`` replaces the graphite and evaporite gates by their host settings (the
+#: intensities stay the provisional classes: only the single-hex double-lithology defect
+#: of the old gates is removed, no calibration to a target count)
+HOST_MODELS = ("legacy", "mc02a")
+_MC02A = {
+    "GRAPHITE": R(("graphite_host",), (("ancient_crust", 0.5),), RARE, age="any"),
+    "EVAPORITE": R(("evaporite_basin",), (("arid", 0.5),), MODERATE),
+}
+
+
+def rules_for(host_model: str = "legacy") -> dict:
+    """The gate rules of a host model."""
+    if host_model == "legacy":
+        return RULES
+    if host_model == "mc02a":
+        return {**RULES, **{k: replace(r, lam_ref=RULES[k].lam_ref) for k, r in _MC02A.items()}}
+    raise ValueError(f"unknown mineral host model {host_model!r}")
+
+
 #: 1.27: tract channel of the object-anchored arc types in exhumed older arcs (granitoids of
 #: an arc setting without an active volcano nearby); the intensity is calibrated on the
 #: known Earth deposits (see ``calibration.EARTH_DEPOSITS``)

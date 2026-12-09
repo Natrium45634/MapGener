@@ -35,6 +35,7 @@ FEATURES_RU = {
     "clastic_permeable": "проницаемые обломочные толщи",
     "reduced_facies": "восстановительные фации (чёрные сланцы, угленосные)",
     "evaporitic": "эвапоритовые / красноцветные толщи",
+    "evaporite_basin": "эвапоритовый бассейн (соленосные толщи, аридный бассейн)",
     "organic_burial": "захоронённое органическое вещество",
     "ultramafic": "ультрамафиты",
     "ophiolite": "офиолиты",
@@ -46,6 +47,7 @@ FEATURES_RU = {
     "igneous_rock": "магматические породы",
     "sedimentary_rock": "осадочные породы",
     "metamorphic": "метаморфические породы / орогены",
+    "graphite_host": "вмещающие породы графита (метаосадки, метаморфизованный уголь)",
     "volcanic_rock": "вулканиты",
     "arc": "магматическая дуга над субдукцией",
     "magmatic_activity": "магматическая система рядом (вулкан ≤ 60 км)",
@@ -90,6 +92,22 @@ def _near(mask: np.ndarray, shape, spacing_km: float, radius_km: float = NEAR_KM
     it = max(1, int(math.ceil(radius_km / max(spacing_km, 1e-6) - 0.5)))
     m2 = np.asarray(mask, dtype=bool).reshape(shape)
     return ndimage.binary_dilation(m2, iterations=it).ravel()
+
+
+def any_of(*terms) -> np.ndarray:
+    """Union of feature conjunctions with the gate semantics. Per conjunction: 0 if any
+    input is 0, NaN if any is NaN (missing), else 1; the union is 1 if any term is 1, NaN
+    if no term is 1 and some term is NaN, else 0 (a missing input never decides)."""
+    vals = []
+    for term in terms:
+        st = np.stack([np.asarray(t, np.float64) for t in term])
+        absent = np.any(st == 0.0, axis=0)
+        missing = np.any(np.isnan(st), axis=0)
+        vals.append(np.where(absent, 0.0, np.where(missing, np.nan, 1.0)))
+    v = np.stack(vals)
+    one = np.any(v == 1.0, axis=0)
+    nan = np.any(np.isnan(v), axis=0)
+    return np.where(one, 1.0, np.where(nan, np.nan, 0.0))
 
 
 def _f(mask, missing=None) -> np.ndarray:
@@ -206,6 +224,16 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
              "black_shale", "coal_measures"), unknown_lith)  # fmt: skip
     meta = lith("metamorphic_schist", "granite_gneiss", "greenstone_belt") | ctx.orogen
     F["metamorphic"] = _f(meta, unknown_lith)
+    # MC-01 (host model mc02a): graphite hosts of three settings in one gate - flake graphite
+    # of high-grade metasediments (schist and paragneiss belts of shields and orogens: Sri
+    # Lanka, Madagascar, Grenville, Mozambique belt), amorphous graphite of metamorphosed
+    # coal and black shale in orogens; the old gate (orogen AND coal/black shale) needed two
+    # lithologies in one hex and held only where coal lay inside an orogen
+    F["graphite_host"] = _f(
+        (lith("metamorphic_schist", "granite_gneiss") & ~ocean)
+        | (lith("black_shale", "coal_measures") & meta),
+        unknown_lith,
+    )
     F["volcanic_rock"] = _f(lith("arc_volcanic", "basaltic_volcanic"), unknown_lith)
     F["arc"] = _f(ctx.arc_side | lith("arc_volcanic"))
     # magmatism from the volcanic systems of 5.1 (missing stage: unresolved, not false)
@@ -317,6 +345,15 @@ def build_features(ctx, climate=None, hydro=None) -> dict:
         F["aquatic_basin"] = _f(
             np.asarray(hydro["lake"], bool) | ctx.shelf | np.asarray(hydro["endorheic"], bool)
         )
+    # MC-02 (host model mc02a): evaporite basins - salt-bearing strata, restricted marine
+    # basins of arid belts (Zechstein, Permian Basin, Precaspian) and closed continental
+    # basins of arid climates (playa salts); the present climate is the proxy of the
+    # palaeoclimate (no palaeoclimate field yet): a proxy, flagged as such in the report
+    F["evaporite_basin"] = any_of(
+        (F["evaporitic"],),
+        (F["sedimentary_basin"], F["marine_facies"], F["arid"]),
+        (F["closed_basin"], F["arid"], F["sedimentary_basin"]),
+    )
     F["copper_body"] = np.full(ctx.n, np.nan)  # set by the plan from primary Cu bodies
     missing = set(FEATURES_RU) - set(F)
     if missing:

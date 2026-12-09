@@ -1,0 +1,406 @@
+[
+ {
+  "world": "topo00",
+  "host": "legacy",
+  "land_Mkm2": 14.59,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1151
+ },
+ {
+  "world": "topo00",
+  "host": "mc02a",
+  "land_Mkm2": 14.59,
+  "GRAPHITE": {
+   "systems": 4,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "graphite": 3890000.0
+   },
+   "top_lot_share": 0.76
+  },
+  "EVAPORITE": {
+   "systems": 4,
+   "shallow_lt300m": 1,
+   "mass_t": {
+    "salt": 8090000000.0,
+    "potash": 43100000.0,
+    "gypsum": 607000000.0
+   },
+   "top_lot_share": 0.569
+  },
+  "total_systems": 1159
+ },
+ {
+  "world": "topo01",
+  "host": "legacy",
+  "land_Mkm2": 10.62,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1503
+ },
+ {
+  "world": "topo01",
+  "host": "mc02a",
+  "land_Mkm2": 10.62,
+  "GRAPHITE": {
+   "systems": 3,
+   "shallow_lt300m": 1,
+   "mass_t": {
+    "graphite": 4510000.0
+   },
+   "top_lot_share": 0.622
+  },
+  "EVAPORITE": {
+   "systems": 4,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "salt": 38000000000.0,
+    "potash": 469000000.0,
+    "gypsum": 1630000000.0
+   },
+   "top_lot_share": 0.511
+  },
+  "total_systems": 1510
+ },
+ {
+  "world": "topo02",
+  "host": "legacy",
+  "land_Mkm2": 0.36,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 591
+ },
+ {
+  "world": "topo02",
+  "host": "mc02a",
+  "land_Mkm2": 0.36,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 591
+ },
+ {
+  "world": "topo03",
+  "host": "legacy",
+  "land_Mkm2": 19.41,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1644
+ },
+ {
+  "world": "topo03",
+  "host": "mc02a",
+  "land_Mkm2": 19.41,
+  "GRAPHITE": {
+   "systems": 4,
+   "shallow_lt300m": 1,
+   "mass_t": {
+    "graphite": 2510000.0
+   },
+   "top_lot_share": 0.502
+  },
+  "EVAPORITE": {
+   "systems": 20,
+   "shallow_lt300m": 2,
+   "mass_t": {
+    "salt": 122000000000.0,
+    "potash": 1510000000.0,
+    "gypsum": 5850000000.0
+   },
+   "top_lot_share": 0.386
+  },
+  "total_systems": 1668
+ },
+ {
+  "world": "topo04",
+  "host": "legacy",
+  "land_Mkm2": 9.99,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 2,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "salt": 1510000000.0,
+    "potash": 6760000.0,
+    "gypsum": 96100000.0
+   },
+   "top_lot_share": 0.742
+  },
+  "total_systems": 1694
+ },
+ {
+  "world": "topo04",
+  "host": "mc02a",
+  "land_Mkm2": 9.99,
+  "GRAPHITE": {
+   "systems": 1,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "graphite": 4100000.0
+   },
+   "top_lot_share": 1.0
+  },
+  "EVAPORITE": {
+   "systems": 4,
+   "shallow_lt300m": 1,
+   "mass_t": {
+    "salt": 9070000000.0,
+    "potash": 74900000.0,
+    "gypsum": 968000000.0
+   },
+   "top_lot_share": 0.633
+  },
+  "total_systems": 1697
+ },
+ {
+  "world": "topo05",
+  "host": "legacy",
+  "land_Mkm2": 4.55,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 2,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "salt": 3500000000.0,
+    "potash": 7590000.0,
+    "gypsum": 175000000.0
+   },
+   "top_lot_share": 0.896
+  },
+  "total_systems": 753
+ },
+ {
+  "world": "topo05",
+  "host": "mc02a",
+  "land_Mkm2": 4.55,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 1,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "salt": 3130000000.0,
+    "potash": 6360000.0,
+    "gypsum": 162000000.0
+   },
+   "top_lot_share": 1.0
+  },
+  "total_systems": 752
+ },
+ {
+  "world": "topo06",
+  "host": "legacy",
+  "land_Mkm2": 8.11,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1344
+ },
+ {
+  "world": "topo06",
+  "host": "mc02a",
+  "land_Mkm2": 8.11,
+  "GRAPHITE": {
+   "systems": 2,
+   "shallow_lt300m": 1,
+   "mass_t": {
+    "graphite": 3780000.0
+   },
+   "top_lot_share": 0.866
+  },
+  "EVAPORITE": {
+   "systems": 2,
+   "shallow_lt300m": 1,
+   "mass_t": {
+    "salt": 6970000000.0,
+    "potash": 128000000.0,
+    "gypsum": 444000000.0
+   },
+   "top_lot_share": 0.688
+  },
+  "total_systems": 1348
+ },
+ {
+  "world": "topo07",
+  "host": "legacy",
+  "land_Mkm2": 8.93,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1122
+ },
+ {
+  "world": "topo07",
+  "host": "mc02a",
+  "land_Mkm2": 8.93,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1122
+ },
+ {
+  "world": "topo08",
+  "host": "legacy",
+  "land_Mkm2": 8.82,
+  "GRAPHITE": {
+   "systems": 2,
+   "shallow_lt300m": 0,
+   "mass_t": {
+    "graphite": 209000.0
+   },
+   "top_lot_share": 0.749
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1452
+ },
+ {
+  "world": "topo08",
+  "host": "mc02a",
+  "land_Mkm2": 8.82,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 1450
+ },
+ {
+  "world": "topo09",
+  "host": "legacy",
+  "land_Mkm2": 0.33,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 446
+ },
+ {
+  "world": "topo09",
+  "host": "mc02a",
+  "land_Mkm2": 0.33,
+  "GRAPHITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "EVAPORITE": {
+   "systems": 0,
+   "shallow_lt300m": 0,
+   "mass_t": {},
+   "top_lot_share": null
+  },
+  "total_systems": 446
+ }
+]

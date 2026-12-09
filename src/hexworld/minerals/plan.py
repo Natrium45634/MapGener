@@ -135,8 +135,9 @@ def structural_strike(ctx) -> tuple[np.ndarray, np.ndarray]:
 class PlanContext:
     """Everything the planner reads, flat arrays (n,)."""
 
-    def __init__(self, ctx, features, layout, history_ma: float):
+    def __init__(self, ctx, features, layout, history_ma: float, rules=None):
         self.ctx = ctx
+        self.rules = RULES if rules is None else rules
         self.F = features
         self.layout = layout
         self.history_ma = history_ma
@@ -156,7 +157,7 @@ def build_plan(pc: PlanContext, models=None, lambda_scale: float = 1.0) -> Miner
     ctx, F = pc.ctx, pc.F
     cat = load()
     plan = MineralPlan(seed=ctx.seed)
-    mids = sorted(models or RULES)
+    mids = sorted(models or pc.rules)
     for mid in mids:
         if (mid in FLUID_MODELS and mid != "AQUIFER") or mid in (
             "PLACER_RIVER",
@@ -389,7 +390,7 @@ def _counts(plan) -> dict:
 
 def _plan_model(plan, pc, cat, mid, lambda_scale):
     F = pc.F
-    rule = RULES[mid]
+    rule = pc.rules[mid]
     eligible, unresolved, S = evaluate(rule, F)
     plan.unresolved[mid] = int(unresolved.sum())
     if unresolved.any():  # which inputs are missing there (MIN-11)

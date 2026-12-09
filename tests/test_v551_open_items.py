@@ -12,7 +12,7 @@ from hexworld.minerals import bodies as B
 from hexworld.minerals import secondary551 as sec
 from hexworld.minerals import structure as st
 from hexworld.minerals.features import FEATURES_RU
-from hexworld.minerals.gates import RULES, evaluate
+from hexworld.minerals.gates import RULES, evaluate, rules_for
 from hexworld.minerals.ledger import ResourceLedger
 from hexworld.minerals.plan import MineralPlan
 
@@ -149,10 +149,11 @@ def test_t17_systems_sit_on_eligible_hosts(hist_project):
     ctx = context_from_project(hist_project)
     F = features_from_project(hist_project, ctx)
     p = hist_project.minerals.plan
-    tract_models = {m for m, r in RULES.items() if r.anchor in ("tract", "regional")}
+    rules = rules_for(hist_project.config.minerals.host_model)
+    tract_models = {m for m, r in rules.items() if r.anchor in ("tract", "regional")}
     for s in p.systems:
         if s["model_id"] in tract_models and s["provenance"] != "routed_from_eroded_bodies":
-            ok, _u, _s = evaluate(RULES[s["model_id"]], F)
+            ok, _u, _s = evaluate(rules[s["model_id"]], F)
             assert ok[s["hex"]], (s["model_id"], s["hex"])
 
 

@@ -45,7 +45,10 @@ class MineralData:
 
 def stage_keys(config, project) -> dict:
     up = project.resources.stage_keys.get("v52_resources", "") if project.resources else ""
-    doc = {"v": ALGORITHM_VERSION, "up": up, "p": asdict(config.minerals)}
+    params = asdict(config.minerals)
+    if params.get("host_model") == "legacy":
+        params.pop("host_model")  # keys of projects saved before the setting stay the same
+    doc = {"v": ALGORITHM_VERSION, "up": up, "p": params}
     h = hashlib.sha256(json.dumps(doc, sort_keys=True).encode())
     return {"v551_minerals": h.hexdigest()[:24]}
 
@@ -58,7 +61,10 @@ def run_minerals(config, project, report=lambda f: None) -> MineralData:
     t0 = time.perf_counter()
     ctx = context_from_project(project)
     F = features_from_project(project, ctx)
-    pc = PlanContext(ctx, F, project.layout, float(project.hist.duration_ma))
+    from .gates import rules_for
+
+    host = getattr(config.minerals, "host_model", "legacy")
+    pc = PlanContext(ctx, F, project.layout, float(project.hist.duration_ma), rules_for(host))
     report(0.2)
     plan = build_plan(pc, lambda_scale=config.minerals.lambda_scale)
     # deeper than the modelled window: out of the active inventory with its bodies and lots
@@ -113,6 +119,9 @@ def run_minerals(config, project, report=lambda f: None) -> MineralData:
         provenance={"algorithm_version": ALGORITHM_VERSION, "schema_version": SCHEMA_VERSION,
                     "geology": "5.2 GeoContext adapter (lithology inferred)",
                     "calibration_status": "provisional",
+                    "host_model": host,
+                    "proxies": (["evaporite_basin: present climate as palaeoclimate"]
+                                if host == "mc02a" else []),
                     "unknown_inputs": list(ctx.unknown_fields)},
         timings={"plan": round(t1 - t0, 3), "placers": round(t2 - t1, 3),
                  "fluids": round(t3 - t2, 3), "total": round(time.perf_counter() - t0, 3)},
