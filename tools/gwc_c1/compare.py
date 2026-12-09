@@ -203,6 +203,58 @@ def field_rows(pa, pb, both, label):
     return rows
 
 
+LAKE_BANDS = ((-1e9, 500.0), (500.0, 1500.0), (1500.0, 3000.0), (3000.0, 1e9))
+
+
+def _q(x, qs=(10, 50, 90)):
+    return [float(v) for v in np.percentile(x, qs)] if x.size else [None] * len(qs)
+
+
+def distribution_rows(pa, pb, both, label):
+    """§6.3 quantiles and the rest: P, runoff, elevation and slope quantiles on the common
+    land; flow receivers kept (watershed stability); lakes by elevation band; firn and
+    perennial snow."""
+    rows = []
+    for cont, key, name in (
+        ("hydro", "precipitation_mm_yr", "осадки, мм/год"),
+        ("hydro", "runoff_mm_yr", "сток v4, мм/год"),
+        ("env", "local_runoff_annual_mm", "сток v45, мм/год"),
+        ("hydro", "elevation_m", "высота, м"),
+        ("hydro", "slope_m_per_km", "уклон, м/км"),
+        ("biomes", "firn_swe_mm", "фирн, мм в.э."),
+        ("biomes", "cover_snow_perennial", "многолетний снег, доля"),
+    ):
+        a, b = IC.layer(pa, cont, key), IC.layer(pb, cont, key)
+        if a is None or b is None or a.size != both.size:
+            continue
+        a, b = a.reshape(both.shape), b.reshape(both.shape)
+        m = both & np.isfinite(a) & np.isfinite(b)
+        qa, qb = _q(a[m]), _q(b[m])
+        rows.append({**label, "metric": name, "mean_A": float(a[m].mean()),
+                     "mean_V": float(b[m].mean()), "p10_A": qa[0], "p10_V": qb[0],
+                     "p50_A": qa[1], "p50_V": qb[1], "p90_A": qa[2], "p90_V": qb[2]})  # fmt: skip
+    ra = IC.layer(pa, "hydro", "flow_receiver")
+    rb = IC.layer(pb, "hydro", "flow_receiver")
+    if ra is not None and rb is not None and ra.size == both.size:
+        same = (ra.reshape(both.shape) == rb.reshape(both.shape))[both]
+        rows.append({**label, "metric": "тот же сток-получатель (водоразделы), доля суши",
+                     "mean_A": 1.0, "mean_V": float(same.mean())})  # fmt: skip
+    za = np.asarray(pa.hydro.layers["elevation_m"], float)
+    zb = np.asarray(pb.hydro.layers["elevation_m"], float)
+    fa = np.asarray(pa.hydro.layers["lake_fraction_total"], float)
+    fb = np.asarray(pb.hydro.layers["lake_fraction_total"], float)
+    la, lb = IC.land_of(pa), IC.land_of(pb)
+    for lo, hi in LAKE_BANDS:
+        ba_ = la & (za >= lo) & (za < hi)
+        bb_ = lb & (zb >= lo) & (zb < hi)
+        rows.append({**label, "metric": f"озёра {max(lo, 0):.0f}–{min(hi, 9e3):.0f} м: "
+                     "площадь озёр, доля суши пояса",
+                     "mean_A": float(fa[ba_].mean()) if ba_.any() else None,
+                     "mean_V": float(fb[bb_].mean()) if bb_.any() else None,
+                     "band_hexes_A": int(ba_.sum()), "band_hexes_V": int(bb_.sum())})  # fmt: skip
+    return rows
+
+
 def ledger_rows(run, info):
     oro = info.get("orography")
     if not oro:
@@ -340,6 +392,7 @@ def main(runs_dir, out_dir):
     (out / "maps").mkdir(parents=True, exist_ok=True)
     (out / "configs").mkdir(exist_ok=True)
     summary, fields, shares, trans, ledger, perf = [], [], [], [], [], []
+    dists = []
     for run, (info, _) in runs.items():
         (out / "configs" / f"{run.replace(':', '_')}.json").write_text(
             json.dumps(info["config"], indent=1, default=str)
@@ -355,6 +408,7 @@ def main(runs_dir, out_dir):
         row, both, ba, bb = compare_pair(pa, pb, ia, ib)
         summary.append({**label, **row})
         fields += field_rows(pa, pb, both, label)
+        dists += distribution_rows(pa, pb, both, label)
         la, lb = IC.land_of(pa), IC.land_of(pb)
         for kind, xa, xb, namef in (
             ("biome", ba, bb, IC.biome_name),
@@ -414,6 +468,7 @@ def main(runs_dir, out_dir):
     IC.write(out / "biome_transitions.csv", trans, ["world", "variant", "options"])
     IC.write(out / "water_ledger.csv", ledger, ["run", "period"])
     IC.write(out / "perf.csv", perf, ["world", "variant", "options"])
+    IC.write(out / "distributions.csv", dists, ["world", "variant", "options"])
     slim = {
         r: {k: v for k, v in i.items() if k not in ("config", "orography")}
         for r, (i, _) in runs.items()
