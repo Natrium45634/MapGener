@@ -3,161 +3,789 @@
  "notes": "Twelve invented sound archetypes (TZ Toponymy 2.0 §5.2). Internal ids only: not real languages or peoples. Phonemes are tokens of phonemes.json; a cluster is written with spaces ('s k'). A world draws a subset and derives profiles from them (seeded variation).",
  "archetypes": {
   "compact": {
-   "consonants": {"t": 5, "k": 5, "n": 4, "r": 4, "s": 4, "d": 3, "kh": 3, "m": 3, "l": 3, "g": 2, "v": 2, "sh": 1, "p": 2, "b": 1, "h": 1},
-   "vowels": {"a": 5, "e": 4, "u": 3, "o": 3, "i": 2},
-   "onsets": {"": 1},
-   "codas": {"r": 5, "n": 5, "t": 4, "s": 3, "k": 3, "kh": 2, "l": 3, "m": 2, "d": 1, "kh t": 1, "r t": 1, "n d": 1},
-   "patterns": {"CVC": 6, "CV": 2, "VC": 2},
-   "syllables": {"1": 5, "2": 4, "3": 1},
-   "max_onset": 1, "max_coda": 2,
+   "consonants": {
+    "t": 5,
+    "k": 5,
+    "n": 4,
+    "r": 4,
+    "s": 4,
+    "d": 3,
+    "kh": 3,
+    "m": 3,
+    "l": 3,
+    "g": 2,
+    "v": 2,
+    "sh": 1,
+    "p": 2,
+    "b": 1,
+    "h": 1
+   },
+   "vowels": {
+    "a": 5,
+    "e": 4,
+    "u": 3,
+    "o": 3,
+    "i": 2
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 5,
+    "n": 5,
+    "t": 4,
+    "s": 3,
+    "k": 3,
+    "kh": 2,
+    "l": 3,
+    "m": 2,
+    "d": 1,
+    "kh t": 1,
+    "r t": 1,
+    "n d": 1
+   },
+   "patterns": {
+    "CVC": 6,
+    "CV": 2,
+    "VC": 2
+   },
+   "syllables": {
+    "1": 5,
+    "2": 4,
+    "3": 1
+   },
+   "max_onset": 1,
+   "max_coda": 2,
    "harmony": null,
-   "forbid": ["h h", "kh kh"],
-   "prefixes": [], "suffixes": ["a r", "e t", "u n"],
-   "model_bias": {"bare_root": 1.6, "polysyllabic_root": 0.5, "root_suffix": 0.8}
+   "forbid": [
+    "h h",
+    "kh kh"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "a r",
+    "e t",
+    "u n"
+   ],
+   "model_bias": {
+    "bare_root": 1.6,
+    "polysyllabic_root": 0.5,
+    "root_suffix": 0.8
+   }
   },
   "open_vocalic": {
-   "consonants": {"l": 5, "n": 4, "m": 4, "r": 3, "v": 3, "t": 2, "k": 2, "s": 2, "h": 1, "j": 2, "p": 1},
-   "vowels": {"a": 6, "o": 4, "e": 4, "i": 4, "u": 3, "ia": 1, "ua": 1, "ai": 1, "au": 1},
-   "onsets": {"": 1},
-   "codas": {"n": 1},
-   "patterns": {"CV": 8, "V": 3, "CVV": 2, "CVC": 1},
-   "syllables": {"2": 3, "3": 5, "4": 2},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "l": 5,
+    "n": 4,
+    "m": 4,
+    "r": 3,
+    "v": 3,
+    "t": 2,
+    "k": 2,
+    "s": 2,
+    "h": 1,
+    "j": 2,
+    "p": 1
+   },
+   "vowels": {
+    "a": 6,
+    "o": 4,
+    "e": 4,
+    "i": 4,
+    "u": 3,
+    "ia": 1,
+    "ua": 1,
+    "ai": 1,
+    "au": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "n": 1
+   },
+   "patterns": {
+    "CV": 8,
+    "V": 3,
+    "CVV": 2,
+    "CVC": 1
+   },
+   "syllables": {
+    "2": 3,
+    "3": 5,
+    "4": 2
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
-   "forbid": ["j i", "j e"],
-   "prefixes": [], "suffixes": ["a", "e a", "u a"],
-   "model_bias": {"polysyllabic_root": 1.8, "bare_root": 0.5, "hyphen_compound": 0.4}
+   "forbid": [
+    "j i",
+    "j e"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "a",
+    "e a",
+    "u a"
+   ],
+   "model_bias": {
+    "polysyllabic_root": 1.8,
+    "bare_root": 0.5,
+    "hyphen_compound": 0.4
+   }
   },
   "clustered": {
-   "consonants": {"s": 4, "k": 4, "t": 4, "r": 5, "l": 4, "g": 3, "v": 3, "d": 3, "n": 3, "b": 2, "f": 2, "th": 1, "kh": 2, "m": 2},
-   "vowels": {"e": 5, "a": 4, "o": 3, "i": 2, "u": 2},
-   "onsets": {"": 4, "s k": 2, "s t": 2, "g r": 2, "k r": 1, "t r": 1, "b r": 1, "d r": 1, "v r": 1, "s v": 1, "f r": 1, "s l": 1},
-   "codas": {"r": 3, "l": 3, "n": 2, "s": 2, "l d": 2, "s t": 2, "r t": 1, "r n": 1, "l t": 1, "n d": 1, "k": 1, "r d": 1, "l k": 1},
-   "patterns": {"CVC": 6, "CCVC": 3, "CV": 1, "CVCC": 2},
-   "syllables": {"1": 5, "2": 4, "3": 1},
-   "max_onset": 2, "max_coda": 2,
+   "consonants": {
+    "s": 4,
+    "k": 4,
+    "t": 4,
+    "r": 5,
+    "l": 4,
+    "g": 3,
+    "v": 3,
+    "d": 3,
+    "n": 3,
+    "b": 2,
+    "f": 2,
+    "th": 1,
+    "kh": 2,
+    "m": 2
+   },
+   "vowels": {
+    "e": 5,
+    "a": 4,
+    "o": 3,
+    "i": 2,
+    "u": 2
+   },
+   "onsets": {
+    "": 4,
+    "s k": 2,
+    "s t": 2,
+    "g r": 2,
+    "k r": 1,
+    "t r": 1,
+    "b r": 1,
+    "d r": 1,
+    "v r": 1,
+    "s v": 1,
+    "f r": 1,
+    "s l": 1
+   },
+   "codas": {
+    "r": 3,
+    "l": 3,
+    "n": 2,
+    "s": 2,
+    "l d": 2,
+    "s t": 2,
+    "r t": 1,
+    "r n": 1,
+    "l t": 1,
+    "n d": 1,
+    "k": 1,
+    "r d": 1,
+    "l k": 1
+   },
+   "patterns": {
+    "CVC": 6,
+    "CCVC": 3,
+    "CV": 1,
+    "CVCC": 2
+   },
+   "syllables": {
+    "1": 5,
+    "2": 4,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
    "harmony": null,
-   "forbid": ["s s"],
-   "prefixes": [], "suffixes": ["e r", "a l", "i r"],
-   "model_bias": {"bare_root": 1.4, "fused_compound": 1.2}
+   "forbid": [
+    "s s"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "e r",
+    "a l",
+    "i r"
+   ],
+   "model_bias": {
+    "bare_root": 1.4,
+    "fused_compound": 1.2
+   }
   },
   "sibilant": {
-   "consonants": {"sh": 5, "s": 4, "z": 3, "zh": 2, "ch": 2, "ts": 1, "v": 3, "r": 4, "n": 3, "m": 2, "t": 2, "k": 2, "d": 2, "l": 2, "j": 1},
-   "vowels": {"a": 6, "e": 3, "i": 4, "u": 2, "o": 2},
-   "onsets": {"": 1},
-   "codas": {"sh": 4, "r": 3, "n": 3, "s": 2, "z": 1, "t": 1},
-   "patterns": {"CV": 5, "CVC": 4, "V": 2, "VC": 1},
-   "syllables": {"1": 2, "2": 5, "3": 3},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "sh": 5,
+    "s": 4,
+    "z": 3,
+    "zh": 2,
+    "ch": 2,
+    "ts": 1,
+    "v": 3,
+    "r": 4,
+    "n": 3,
+    "m": 2,
+    "t": 2,
+    "k": 2,
+    "d": 2,
+    "l": 2,
+    "j": 1
+   },
+   "vowels": {
+    "a": 6,
+    "e": 3,
+    "i": 4,
+    "u": 2,
+    "o": 2
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "sh": 4,
+    "r": 3,
+    "n": 3,
+    "s": 2,
+    "z": 1,
+    "t": 1
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 4,
+    "V": 2,
+    "VC": 1
+   },
+   "syllables": {
+    "1": 2,
+    "2": 5,
+    "3": 3
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
-   "forbid": ["sh sh", "zh zh", "s sh", "z zh", "ch sh"],
-   "prefixes": [], "suffixes": ["a sh", "i r", "e sh"],
-   "model_bias": {"root_suffix": 1.3}
+   "forbid": [
+    "sh sh",
+    "zh zh",
+    "s sh",
+    "z zh",
+    "ch sh"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "a sh",
+    "i r",
+    "e sh"
+   ],
+   "model_bias": {
+    "root_suffix": 1.3
+   }
   },
   "liquid": {
-   "consonants": {"l": 6, "r": 5, "n": 4, "m": 3, "v": 3, "t": 2, "d": 2, "s": 2, "k": 1, "j": 1},
-   "vowels": {"e": 5, "a": 5, "o": 3, "i": 4, "u": 2, "ia": 1},
-   "onsets": {"": 1},
-   "codas": {"r": 4, "l": 4, "n": 4, "s": 1},
-   "patterns": {"CV": 6, "CVC": 4, "V": 2},
-   "syllables": {"2": 5, "3": 4, "4": 1},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "l": 6,
+    "r": 5,
+    "n": 4,
+    "m": 3,
+    "v": 3,
+    "t": 2,
+    "d": 2,
+    "s": 2,
+    "k": 1,
+    "j": 1
+   },
+   "vowels": {
+    "e": 5,
+    "a": 5,
+    "o": 3,
+    "i": 4,
+    "u": 2,
+    "ia": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 4,
+    "l": 4,
+    "n": 4,
+    "s": 1
+   },
+   "patterns": {
+    "CV": 6,
+    "CVC": 4,
+    "V": 2
+   },
+   "syllables": {
+    "2": 5,
+    "3": 4,
+    "4": 1
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
-   "forbid": ["l l", "r r", "r l", "l r"],
-   "prefixes": [], "suffixes": ["i a n", "e l", "a r"],
-   "model_bias": {"polysyllabic_root": 1.4, "root_suffix": 1.2}
+   "forbid": [
+    "l l",
+    "r r",
+    "r l",
+    "l r"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "i a n",
+    "e l",
+    "a r"
+   ],
+   "model_bias": {
+    "polysyllabic_root": 1.4,
+    "root_suffix": 1.2
+   }
   },
   "nasal": {
-   "consonants": {"n": 6, "m": 5, "ng": 3, "d": 3, "g": 3, "b": 2, "t": 2, "k": 2, "w": 2, "l": 2, "j": 1, "s": 1},
-   "vowels": {"a": 6, "u": 5, "o": 4, "e": 2, "i": 2},
-   "onsets": {"": 4, "m b": 1, "n d": 1, "n g": 1},
-   "codas": {"n": 6, "m": 3, "ng": 3},
-   "patterns": {"CV": 6, "CVC": 4, "V": 2},
-   "syllables": {"1": 2, "2": 5, "3": 3},
-   "max_onset": 2, "max_coda": 1,
+   "consonants": {
+    "n": 6,
+    "m": 5,
+    "ng": 3,
+    "d": 3,
+    "g": 3,
+    "b": 2,
+    "t": 2,
+    "k": 2,
+    "w": 2,
+    "l": 2,
+    "j": 1,
+    "s": 1
+   },
+   "vowels": {
+    "a": 6,
+    "u": 5,
+    "o": 4,
+    "e": 2,
+    "i": 2
+   },
+   "onsets": {
+    "": 4,
+    "m b": 1,
+    "n d": 1,
+    "n g": 1
+   },
+   "codas": {
+    "n": 6,
+    "m": 3,
+    "ng": 3
+   },
+   "patterns": {
+    "CV": 6,
+    "CVC": 4,
+    "V": 2
+   },
+   "syllables": {
+    "1": 2,
+    "2": 5,
+    "3": 3
+   },
+   "max_onset": 2,
+   "max_coda": 1,
    "harmony": null,
-   "forbid": ["ng ng", "m m", "n n"],
-   "prefixes": ["u", "a"], "suffixes": ["a n", "u ng", "o m"],
-   "model_bias": {"prefix_root": 1.2}
+   "forbid": [
+    "ng ng",
+    "m m",
+    "n n"
+   ],
+   "prefixes": [
+    "u",
+    "a"
+   ],
+   "suffixes": [
+    "a n",
+    "u ng",
+    "o m"
+   ],
+   "model_bias": {
+    "prefix_root": 1.2
+   }
   },
   "vowel_harmonic": {
-   "consonants": {"t": 4, "k": 4, "r": 4, "l": 4, "s": 3, "m": 3, "n": 3, "b": 2, "g": 2, "ch": 2, "d": 2, "j": 1, "sh": 1},
-   "vowels": {"a": 4, "o": 3, "u": 4, "y": 2, "e": 4, "i": 3},
-   "onsets": {"": 1},
-   "codas": {"n": 4, "r": 3, "l": 3, "k": 2, "t": 2, "m": 2, "s": 1},
-   "patterns": {"CVC": 5, "CV": 4, "VC": 1},
-   "syllables": {"2": 6, "3": 3, "1": 1},
-   "max_onset": 1, "max_coda": 1,
-   "harmony": {"front": ["e", "i"], "back": ["a", "o", "u", "y"]},
+   "consonants": {
+    "t": 4,
+    "k": 4,
+    "r": 4,
+    "l": 4,
+    "s": 3,
+    "m": 3,
+    "n": 3,
+    "b": 2,
+    "g": 2,
+    "ch": 2,
+    "d": 2,
+    "j": 1,
+    "sh": 1
+   },
+   "vowels": {
+    "a": 4,
+    "o": 3,
+    "u": 6,
+    "e": 4,
+    "i": 3
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "n": 4,
+    "r": 3,
+    "l": 3,
+    "k": 2,
+    "t": 2,
+    "m": 2,
+    "s": 1
+   },
+   "patterns": {
+    "CVC": 5,
+    "CV": 4,
+    "VC": 1
+   },
+   "syllables": {
+    "2": 6,
+    "3": 3,
+    "1": 1
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": {
+    "front": [
+     "e",
+     "i"
+    ],
+    "back": [
+     "a",
+     "o",
+     "u"
+    ]
+   },
    "forbid": [],
-   "prefixes": [], "suffixes": ["u n", "e m", "a k"],
-   "model_bias": {"root_suffix": 1.4}
+   "prefixes": [],
+   "suffixes": [
+    "u n",
+    "e m",
+    "a k"
+   ],
+   "model_bias": {
+    "root_suffix": 1.4
+   }
   },
   "root_pattern": {
-   "consonants": {"d": 4, "r": 5, "k": 4, "t": 3, "s": 3, "l": 3, "m": 3, "n": 3, "b": 2, "h": 2, "z": 2, "f": 1, "kh": 2},
-   "vowels": {"a": 6, "e": 3, "i": 3, "o": 3, "u": 3},
-   "onsets": {"": 1},
-   "codas": {"r": 3, "k": 3, "d": 2, "m": 2, "n": 2, "t": 2, "s": 1},
-   "patterns": {"CV": 5, "CVC": 5},
-   "syllables": {"2": 7, "3": 3},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "d": 4,
+    "r": 5,
+    "k": 4,
+    "t": 3,
+    "s": 3,
+    "l": 3,
+    "m": 3,
+    "n": 3,
+    "b": 2,
+    "h": 2,
+    "z": 2,
+    "f": 1,
+    "kh": 2
+   },
+   "vowels": {
+    "a": 6,
+    "e": 3,
+    "i": 3,
+    "o": 3,
+    "u": 3
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 3,
+    "k": 3,
+    "d": 2,
+    "m": 2,
+    "n": 2,
+    "t": 2,
+    "s": 1
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 5
+   },
+   "syllables": {
+    "2": 7,
+    "3": 3
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
    "forbid": [],
-   "prefixes": [], "suffixes": [],
-   "vowel_templates": [["a", "a"], ["e", "i"], ["u", "o"], ["a", "i"], ["i", "a"], ["o", "e"]],
-   "model_bias": {"root_pattern": 2.2}
+   "prefixes": [],
+   "suffixes": [],
+   "vowel_templates": [
+    [
+     "a",
+     "a"
+    ],
+    [
+     "e",
+     "i"
+    ],
+    [
+     "u",
+     "o"
+    ],
+    [
+     "a",
+     "i"
+    ],
+    [
+     "i",
+     "a"
+    ],
+    [
+     "o",
+     "e"
+    ]
+   ],
+   "model_bias": {
+    "root_pattern": 2.2
+   }
   },
   "prefixing": {
-   "consonants": {"t": 4, "r": 4, "n": 4, "v": 3, "l": 3, "m": 3, "k": 3, "s": 2, "d": 2, "h": 1, "b": 1},
-   "vowels": {"a": 5, "e": 4, "i": 3, "o": 3, "u": 2},
-   "onsets": {"": 1},
-   "codas": {"r": 4, "n": 3, "l": 3, "s": 1},
-   "patterns": {"CV": 4, "CVC": 5, "V": 1},
-   "syllables": {"1": 3, "2": 5, "3": 2},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "t": 4,
+    "r": 4,
+    "n": 4,
+    "v": 3,
+    "l": 3,
+    "m": 3,
+    "k": 3,
+    "s": 2,
+    "d": 2,
+    "h": 1,
+    "b": 1
+   },
+   "vowels": {
+    "a": 5,
+    "e": 4,
+    "i": 3,
+    "o": 3,
+    "u": 2
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 4,
+    "n": 3,
+    "l": 3,
+    "s": 1
+   },
+   "patterns": {
+    "CV": 4,
+    "CVC": 5,
+    "V": 1
+   },
+   "syllables": {
+    "1": 3,
+    "2": 5,
+    "3": 2
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
    "forbid": [],
-   "prefixes": ["a n", "o", "i", "e r", "u m"], "suffixes": [],
-   "model_bias": {"prefix_root": 2.4, "root_suffix": 0.4}
+   "prefixes": [
+    "a n",
+    "o",
+    "i",
+    "e r",
+    "u m"
+   ],
+   "suffixes": [],
+   "model_bias": {
+    "prefix_root": 2.4,
+    "root_suffix": 0.4
+   }
   },
   "suffixing": {
-   "consonants": {"k": 4, "t": 4, "r": 4, "n": 4, "v": 3, "s": 3, "l": 3, "m": 2, "d": 2, "sh": 2, "g": 1, "b": 1},
-   "vowels": {"e": 5, "a": 5, "o": 3, "u": 3, "i": 3},
-   "onsets": {"": 1},
-   "codas": {"r": 3, "n": 3, "t": 2, "sh": 2, "s": 1, "l": 2},
-   "patterns": {"CVC": 5, "CV": 5},
-   "syllables": {"1": 4, "2": 5, "3": 1},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "k": 4,
+    "t": 4,
+    "r": 4,
+    "n": 4,
+    "v": 3,
+    "s": 3,
+    "l": 3,
+    "m": 2,
+    "d": 2,
+    "sh": 2,
+    "g": 1,
+    "b": 1
+   },
+   "vowels": {
+    "e": 5,
+    "a": 5,
+    "o": 3,
+    "u": 3,
+    "i": 3
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 3,
+    "n": 3,
+    "t": 2,
+    "sh": 2,
+    "s": 1,
+    "l": 2
+   },
+   "patterns": {
+    "CVC": 5,
+    "CV": 5
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
    "forbid": [],
-   "prefixes": [], "suffixes": ["a t", "u sh", "o", "e n", "i a", "a v"],
-   "model_bias": {"root_suffix": 2.4}
+   "prefixes": [],
+   "suffixes": [
+    "a t",
+    "u sh",
+    "o",
+    "e n",
+    "i a",
+    "a v"
+   ],
+   "model_bias": {
+    "root_suffix": 2.4
+   }
   },
   "compound": {
-   "consonants": {"t": 4, "r": 4, "v": 3, "l": 3, "n": 4, "k": 3, "d": 3, "m": 3, "s": 2, "g": 2, "b": 1, "h": 1},
-   "vowels": {"a": 5, "e": 4, "o": 3, "i": 2, "u": 2, "ei": 1},
-   "onsets": {"": 1},
-   "codas": {"r": 4, "l": 4, "n": 3, "d": 2, "t": 2, "s": 1},
-   "patterns": {"CVC": 7, "CV": 2, "VC": 1},
-   "syllables": {"1": 7, "2": 3},
-   "max_onset": 1, "max_coda": 1,
+   "consonants": {
+    "t": 4,
+    "r": 4,
+    "v": 3,
+    "l": 3,
+    "n": 4,
+    "k": 3,
+    "d": 3,
+    "m": 3,
+    "s": 2,
+    "g": 2,
+    "b": 1,
+    "h": 1
+   },
+   "vowels": {
+    "a": 5,
+    "e": 4,
+    "o": 3,
+    "i": 2,
+    "u": 2,
+    "ei": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 4,
+    "l": 4,
+    "n": 3,
+    "d": 2,
+    "t": 2,
+    "s": 1
+   },
+   "patterns": {
+    "CVC": 7,
+    "CV": 2,
+    "VC": 1
+   },
+   "syllables": {
+    "1": 7,
+    "2": 3
+   },
+   "max_onset": 1,
+   "max_coda": 1,
    "harmony": null,
    "forbid": [],
-   "prefixes": [], "suffixes": [],
-   "model_bias": {"fused_compound": 1.8, "hyphen_compound": 1.6, "spaced_compound": 1.6, "bare_root": 0.6}
+   "prefixes": [],
+   "suffixes": [],
+   "model_bias": {
+    "fused_compound": 1.8,
+    "hyphen_compound": 1.6,
+    "spaced_compound": 1.6,
+    "bare_root": 0.6
+   }
   },
   "archaic": {
-   "consonants": {"m": 3, "s": 3, "t": 3, "k": 2, "r": 3, "n": 3, "sh": 2, "h": 2, "d": 2, "b": 1, "l": 2},
-   "vowels": {"o": 4, "a": 4, "u": 3, "i": 3, "e": 2, "aa": 2, "oo": 1},
-   "onsets": {"": 1},
-   "codas": {"m": 3, "r": 4, "sh": 2, "n": 3, "t": 2, "k": 1, "m m": 1, "s": 1},
-   "patterns": {"VC": 4, "CVC": 4, "CVVC": 2, "V": 1},
-   "syllables": {"1": 6, "2": 3, "3": 1},
-   "max_onset": 1, "max_coda": 2,
+   "consonants": {
+    "m": 3,
+    "s": 3,
+    "t": 3,
+    "k": 2,
+    "r": 3,
+    "n": 3,
+    "sh": 2,
+    "h": 2,
+    "d": 2,
+    "b": 1,
+    "l": 2
+   },
+   "vowels": {
+    "o": 4,
+    "a": 4,
+    "u": 3,
+    "i": 3,
+    "e": 2,
+    "aa": 2,
+    "oo": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "m": 3,
+    "r": 4,
+    "sh": 2,
+    "n": 3,
+    "t": 2,
+    "k": 1,
+    "m m": 1,
+    "s": 1
+   },
+   "patterns": {
+    "VC": 4,
+    "CVC": 4,
+    "CVVC": 2,
+    "V": 1
+   },
+   "syllables": {
+    "1": 6,
+    "2": 3,
+    "3": 1
+   },
+   "max_onset": 1,
+   "max_coda": 2,
    "harmony": null,
    "forbid": [],
-   "prefixes": [], "suffixes": ["u r", "a t"],
-   "model_bias": {"opaque_ancient": 2.0, "bare_root": 1.5}
+   "prefixes": [],
+   "suffixes": [
+    "u r",
+    "a t"
+   ],
+   "model_bias": {
+    "opaque_ancient": 2.0,
+    "bare_root": 1.5
+   }
   }
  }
 }

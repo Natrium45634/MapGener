@@ -1,0 +1,389 @@
+{
+ "schema": "toponymy-v2-generics/1",
+ "notes": "Generic terms of feature types (TZ §14): Russian noun with grammatical gender, short map form, English noun and its position. 'category' selects the start weights of origin-model groups (TZ §9 table; engineering start values, not statistics of real toponymy). 'macro' types need world-unique proper names.",
+ "category_weights": {
+  "continent": {
+   "independent": 55,
+   "morph": 20,
+   "compound": 15,
+   "descriptor": 8,
+   "relational": 2
+  },
+  "ocean_sea": {
+   "independent": 30,
+   "morph": 12,
+   "compound": 18,
+   "descriptor": 30,
+   "relational": 10
+  },
+  "river": {
+   "independent": 48,
+   "morph": 20,
+   "compound": 17,
+   "descriptor": 10,
+   "relational": 5
+  },
+  "tributary": {
+   "independent": 40,
+   "morph": 15,
+   "compound": 15,
+   "descriptor": 10,
+   "relational": 20
+  },
+  "lake": {
+   "independent": 35,
+   "morph": 15,
+   "compound": 15,
+   "descriptor": 25,
+   "relational": 10
+  },
+  "ridge": {
+   "independent": 25,
+   "morph": 15,
+   "compound": 25,
+   "descriptor": 25,
+   "relational": 10
+  },
+  "bay_strait": {
+   "independent": 25,
+   "morph": 10,
+   "compound": 15,
+   "descriptor": 25,
+   "relational": 25
+  },
+  "region": {
+   "independent": 25,
+   "morph": 15,
+   "compound": 20,
+   "descriptor": 25,
+   "relational": 15
+  },
+  "island": {
+   "independent": 45,
+   "morph": 20,
+   "compound": 20,
+   "descriptor": 8,
+   "relational": 7
+  },
+  "glacier": {
+   "independent": 30,
+   "morph": 15,
+   "compound": 15,
+   "descriptor": 25,
+   "relational": 15
+  },
+  "derived": {
+   "independent": 0,
+   "morph": 0,
+   "compound": 0,
+   "descriptor": 0,
+   "relational": 100
+  }
+ },
+ "types": {
+  "continent": {
+   "ru": "материк",
+   "gender": "m",
+   "en": "",
+   "en_pos": "none",
+   "category": "continent",
+   "macro": true,
+   "label": "landmass",
+   "sem": "land"
+  },
+  "island": {
+   "ru": "остров",
+   "gender": "m",
+   "en": "Island",
+   "en_pos": "after",
+   "category": "island",
+   "macro": true,
+   "label": "landmass",
+   "sem": "island"
+  },
+  "archipelago": {
+   "ru": "архипелаг",
+   "gender": "m",
+   "en": "Archipelago",
+   "en_pos": "after",
+   "category": "island",
+   "macro": false,
+   "sem": "island"
+  },
+  "ocean": {
+   "ru": "океан",
+   "gender": "m",
+   "en": "Ocean",
+   "en_pos": "after",
+   "category": "ocean_sea",
+   "macro": true,
+   "ru_pos": "after",
+   "label": "ocean",
+   "sem": "ocean"
+  },
+  "sea": {
+   "ru": "море",
+   "gender": "n",
+   "en": "Sea",
+   "en_pos": "after",
+   "category": "ocean_sea",
+   "macro": true,
+   "label": "sea",
+   "sem": "sea"
+  },
+  "lake": {
+   "ru": "озеро",
+   "short": "оз.",
+   "gender": "n",
+   "en": "Lake",
+   "en_pos": "before",
+   "category": "lake",
+   "macro": false,
+   "label": "lake",
+   "sem": "lake"
+  },
+  "river": {
+   "ru": "река",
+   "short": "р.",
+   "gender": "f",
+   "en": "River",
+   "en_pos": "after",
+   "category": "river",
+   "macro": false,
+   "label": "river",
+   "sem": "river"
+  },
+  "tributary": {
+   "ru": "река",
+   "short": "р.",
+   "gender": "f",
+   "en": "River",
+   "en_pos": "after",
+   "category": "tributary",
+   "macro": false,
+   "label": "river",
+   "sem": "river"
+  },
+  "basin": {
+   "ru": "бассейн",
+   "gender": "m",
+   "en": "Basin",
+   "en_pos": "after",
+   "category": "derived",
+   "macro": false,
+   "sem": "valley"
+  },
+  "mountain_system": {
+   "ru": "горы",
+   "gender": "pl",
+   "en": "Mountains",
+   "en_pos": "after",
+   "category": "ridge",
+   "macro": false,
+   "label": "mountains",
+   "sem": "mountain"
+  },
+  "desert": {
+   "ru": "пустыня",
+   "gender": "f",
+   "en": "Desert",
+   "en_pos": "after",
+   "category": "region",
+   "macro": false,
+   "label": "desert",
+   "sem": "sand"
+  },
+  "region": {
+   "ru": "край",
+   "gender": "m",
+   "en": "",
+   "en_pos": "none",
+   "category": "region",
+   "macro": false,
+   "sem": "land"
+  },
+  "glacier": {
+   "ru": "ледник",
+   "gender": "m",
+   "en": "Glacier",
+   "en_pos": "after",
+   "category": "glacier",
+   "macro": false,
+   "label": "ice",
+   "sem": "glacier"
+  }
+ },
+ "region_terms": {
+  "равнина": {
+   "gender": "f",
+   "en": "Plain"
+  },
+  "низменность": {
+   "gender": "f",
+   "en": "Lowland"
+  },
+  "возвышенная равнина": {
+   "gender": "f",
+   "en": "Upland Plain",
+   "compound": true
+  },
+  "возвышенность": {
+   "gender": "f",
+   "en": "Upland"
+  },
+  "плато": {
+   "gender": "n",
+   "en": "Plateau"
+  },
+  "нагорье": {
+   "gender": "n",
+   "en": "Highlands"
+  },
+  "горы": {
+   "gender": "pl",
+   "en": "Mountains"
+  },
+  "предгорья": {
+   "gender": "pl",
+   "en": "Foothills"
+  },
+  "котловина": {
+   "gender": "f",
+   "en": "Basin"
+  },
+  "долина": {
+   "gender": "f",
+   "en": "Valley"
+  },
+  "уступ": {
+   "gender": "m",
+   "en": "Scarp"
+  },
+  "приморская низменность": {
+   "gender": "f",
+   "en": "Coastal Lowland",
+   "compound": true
+  },
+  "ледниковое плато": {
+   "gender": "n",
+   "en": "Ice Plateau",
+   "compound": true
+  },
+  "край": {
+   "gender": "m",
+   "en": "Land"
+  },
+  "неопределённый район": {
+   "gender": "m",
+   "en": "District",
+   "compound": true
+  },
+  "горная система": {
+   "gender": "f",
+   "en": "Mountains",
+   "compound": true
+  }
+ },
+ "mixed_heads": {
+  "ocean_sea": [
+   {
+    "ru": "Пучина",
+    "gender": "f",
+    "en": "Deep of",
+    "sem": "depth"
+   },
+   {
+    "ru": "Воды",
+    "gender": "pl",
+    "en": "Waters of",
+    "sem": "water"
+   }
+  ],
+  "lake": [
+   {
+    "ru": "Зеркало",
+    "gender": "n",
+    "en": "Mirror of",
+    "sem": "mirror"
+   },
+   {
+    "ru": "Чаша",
+    "gender": "f",
+    "en": "Bowl of",
+    "sem": "bowl"
+   }
+  ],
+  "ridge": [
+   {
+    "ru": "Зубья",
+    "gender": "pl",
+    "en": "Teeth of",
+    "sem": "tooth"
+   },
+   {
+    "ru": "Хребет",
+    "gender": "m",
+    "en": "Spine of",
+    "sem": "ridge"
+   },
+   {
+    "ru": "Стена",
+    "gender": "f",
+    "en": "Wall of",
+    "sem": "border"
+   }
+  ],
+  "region": [
+   {
+    "ru": "Земли",
+    "gender": "pl",
+    "en": "Lands of",
+    "sem": "land"
+   },
+   {
+    "ru": "Поля",
+    "gender": "pl",
+    "en": "Fields of",
+    "sem": "field"
+   },
+   {
+    "ru": "Край",
+    "gender": "m",
+    "en": "Reach of",
+    "sem": "end"
+   }
+  ],
+  "island": [
+   {
+    "ru": "Щит",
+    "gender": "m",
+    "en": "Shield of",
+    "sem": "shield"
+   }
+  ],
+  "glacier": [
+   {
+    "ru": "Венец",
+    "gender": "m",
+    "en": "Crown of",
+    "sem": "crown"
+   }
+  ],
+  "continent": [
+   {
+    "ru": "Земля",
+    "gender": "f",
+    "en": "Land of",
+    "sem": "land"
+   }
+  ],
+  "bay_strait": [
+   {
+    "ru": "Врата",
+    "gender": "pl",
+    "en": "Gates of",
+    "sem": "gate"
+   }
+  ]
+ }
+}
