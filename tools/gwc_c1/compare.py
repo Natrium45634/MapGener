@@ -40,7 +40,7 @@ import impact_compare as IC  # noqa: E402
 from hexworld.biomes.registry import BIOMES  # noqa: E402
 
 ORIGINAL = ("calWarm", "polN1", "w300x200")
-MAP_WORLDS = ("calWarm", "polN1", "w300x200", "w500x300", "w1000x800")
+MAP_WORLDS = ("calWarm", "polN1", "w300x200", "w500x300", "w1000x800", "polN2", "calWarm2")
 THRESH = {  # TZ 7.2: for investigation only, nothing is tuned to them
     "dP_land_rel": 0.10,
     "runoff_rel": 0.20,
