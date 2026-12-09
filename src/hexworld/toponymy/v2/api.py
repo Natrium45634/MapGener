@@ -215,8 +215,8 @@ def _province_summary(eng) -> dict:
 
 
 def _invalidate(project):
-    for attr in ("_place_labels", "_wonder_catalog", "_place_cache", "_atlas_cache",
-                 "_basin_river_names"):  # fmt: skip
+    for attr in ("_place_labels", "_place_labels_legacy", "_wonder_catalog", "_place_cache",
+                 "_atlas_cache", "_basin_river_names", "_toponymy_v2_index"):  # fmt: skip
         if hasattr(project, attr):
             try:
                 delattr(project, attr)
@@ -250,6 +250,8 @@ def rename(project, fid: str, text: str, en: str | None = None) -> dict:
         r["label_ru"] = text
         r["short_name"] = text
         r["proper_ru"] = text
+        r["proper_display_ru"] = text
+        r["phrase_ru"] = None
         r["source"] = "user_supplied"
         r["locked"] = True
         r["origin_model"] = None
@@ -283,6 +285,7 @@ def restore_alias(project, fid: str, i: int = -1) -> dict:
         r["display_names"] = {"ru": name, "en": r["display_names"].get("en", name)}
         r["label_ru"] = name
         r["short_name"] = name
+        r["proper_display_ru"] = name
         r["source"] = "user_supplied"
         r["locked"] = True
         reg["history"].append({"op": "restore_alias", "feature_id": fid, "old": old, "new": name})
@@ -300,20 +303,46 @@ def set_active(project, active: bool) -> None:
     _invalidate(project)
 
 
+def _index(project, reg) -> dict:
+    """``{"label": {(kind, ref): record}, "river": {river id: record}}``, cached on the
+    project (never in the registry: it is saved as JSON)."""
+    key = id(reg.get("records"))
+    cached = getattr(project, "_toponymy_v2_index", None)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    lab_idx, riv_idx = {}, {}
+    for r in reg["records"].values():
+        lab = r.get("label")
+        if lab:
+            lab_idx[(lab[0], int(lab[1]))] = r
+        if r.get("river_id") is not None:
+            riv_idx[int(r["river_id"])] = r
+    out = {"label": lab_idx, "river": riv_idx}
+    try:
+        project._toponymy_v2_index = (key, out)
+    except AttributeError:
+        pass
+    return out
+
+
 def record_for_label(project, kind: str, ref: int) -> dict | None:
     """v2 record of a legacy map label (``place_labels`` kind and ref), if v2 is active."""
     reg = registry(project)
     if not reg or not reg.get("active"):
         return None
-    idx = reg.get("_label_index")
-    if idx is None:
-        idx = {}
-        for r in reg["records"].values():
-            lab = r.get("label")
-            if lab:
-                idx[(lab[0], int(lab[1]))] = r
-        reg["_label_index"] = idx
-    return idx.get((kind, int(ref)))
+    return _index(project, reg)["label"].get((kind, int(ref)))
+
+
+def river_names(project) -> dict:
+    """``{hydrography river id: name}`` of the active registry (empty when v2 is off)."""
+    reg = registry(project)
+    if not reg or not reg.get("active"):
+        return {}
+    out = {}
+    for rid, r in _index(project, reg)["river"].items():
+        if not r.get("fallback_unresolved"):
+            out[rid] = r.get("proper_display_ru") or r["display_names"]["ru"]
+    return out
 
 
 def record_for_feature(project, fid: str) -> dict | None:
@@ -324,4 +353,5 @@ def record_for_feature(project, fid: str) -> dict | None:
 
 
 __all__ = ["generate", "rename", "lock", "unlock", "restore_alias", "set_active",
-           "registry", "is_active", "record_for_label", "record_for_feature"]  # fmt: skip
+           "registry", "is_active", "record_for_label", "record_for_feature",
+           "river_names"]  # fmt: skip

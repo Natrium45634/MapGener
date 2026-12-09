@@ -558,6 +558,15 @@ class MainWindow(QMainWindow):
         labels_menu.addSeparator()
         labels_menu.addAction("Показать все", self._labels_all_on)
         labels_menu.addAction("Скрыть все", self._labels_all_off)
+        names2 = view.addMenu("Названия 2.0 (новый генератор)")
+        act(names2, "Создать названия 2.0 (с предпросмотром)…", lambda: self._names2_generate(),
+            None, "Имена всех объектов новым генератором; данные мира не меняются")  # fmt: skip
+        act(names2, "Новый вариант названий…", lambda: self._names2_generate(new_seed=True),
+            None, "Другой ключ имён: меняются все незакреплённые имена")  # fmt: skip
+        act(names2, "Показывать названия 2.0 / прежние", self._names2_toggle, None,
+            "Переключить карту между новыми и прежними именами (ничего не удаляется)")  # fmt: skip
+        act(names2, "Экспорт названий 2.0…", self._names2_export, None,
+            "JSONL, CSV, профили языков, провинции и сводка метрик")  # fmt: skip
         view.addSeparator()
         act(view, "Шрифт крупнее (весь интерфейс)", lambda: self.zoom_ui(1), "Ctrl+=")
         act(view, "Шрифт мельче (весь интерфейс)", lambda: self.zoom_ui(-1), "Ctrl+-")
@@ -622,6 +631,94 @@ class MainWindow(QMainWindow):
     def _toggle_names(self):
         self.view.show_names = self.names_action.isChecked()
         self.view.update()
+
+    # -- Toponymy 2.0 ------------------------------------------------------------------------
+    def _names2_ready(self) -> bool:
+        if self.project is None or getattr(self.project, "hydro", None) is None:
+            QMessageBox.information(self, "Названия 2.0", "Сначала создайте или откройте мир.")
+            return False
+        return True
+
+    def _names2_refresh(self, message: str) -> None:
+        from ..toponymy.v2.api import _invalidate
+
+        _invalidate(self.project)
+        if hasattr(self.project, "_hydrography"):
+            hg = self.project._hydrography[1]
+            from ..hydrography.model import _v2_river_names
+
+            hg.v2_names = _v2_river_names(self.project)
+        self.view.update()
+        self._show_info()
+        self.statusBar().showMessage(message)
+
+    def _names2_generate(self, new_seed: bool = False):
+        if not self._names2_ready():
+            return
+        import secrets
+
+        from ..toponymy.v2 import api
+        from ..toponymy.v2.export import summary
+
+        cfg, scope = {}, "missing"
+        if new_seed:
+            cfg, scope = {"name_seed": secrets.token_hex(8)}, "all_unlocked"
+        QGuiApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            res = api.generate(self.project, cfg, scope=scope, preview=True)
+        finally:
+            QGuiApplication.restoreOverrideCursor()
+        diff = res["diff"]
+        verdict = summary(res["registry"])["verdict"]
+        bad = [k for k, v in verdict.items() if str(v).startswith("fail")]
+        lines = "\n".join(f"{b or '—'} → {a}" for _f, b, a in diff[:25])
+        more = f"\n… и ещё {len(diff) - 25}" if len(diff) > 25 else ""
+        check = "все проверки качества пройдены" if not bad else "не пройдены: " + ", ".join(bad)
+        box = QMessageBox(self)
+        box.setWindowTitle("Названия 2.0: предпросмотр")
+        box.setText(
+            f"Объектов: {len(res['registry']['records'])}, изменится имён: {len(diff)}; "
+            f"{check}.\n\n{lines}{more}\n\nПрименить? Прежние имена сохраняются как "
+            "варианты, вернуть их можно пунктом «Показывать названия 2.0 / прежние»."
+        )
+        box.setStandardButtons(QMessageBox.StandardButton.Apply | QMessageBox.StandardButton.Cancel)
+        if box.exec() != QMessageBox.StandardButton.Apply:
+            return
+        QGuiApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            api.generate(self.project, cfg, scope=scope)
+        finally:
+            QGuiApplication.restoreOverrideCursor()
+        self._names2_refresh(
+            f"Названия 2.0 применены: изменено {len(diff)} (сохраните мир, чтобы они остались)"
+        )
+
+    def _names2_toggle(self):
+        if not self._names2_ready():
+            return
+        from ..toponymy.v2 import api
+
+        if api.registry(self.project) is None:
+            self._names2_generate()
+            return
+        on = not api.is_active(self.project)
+        api.set_active(self.project, on)
+        self._names2_refresh("Показаны названия 2.0" if on else "Показаны прежние названия")
+
+    def _names2_export(self):
+        if not self._names2_ready():
+            return
+        from ..toponymy.v2.export import export as export_v2
+
+        folder = QFileDialog.getExistingDirectory(self, "Папка для экспорта названий 2.0")
+        if not folder:
+            return
+        try:
+            files = export_v2(self.project, folder)
+        except ValueError:
+            QMessageBox.information(self, "Названия 2.0", "Сначала создайте названия 2.0.")
+            return
+        self.statusBar().showMessage(f"Названия 2.0 экспортированы: {', '.join(files)}")
 
     def show_help(self):
         QMessageBox.information(

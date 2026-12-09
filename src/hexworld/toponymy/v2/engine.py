@@ -343,6 +343,7 @@ class Engine:
             "proper_ru": c.proper_ru,
             "proper_en": c.proper_en,
             "phrase_ru": c.phrase_ru,
+            "proper_display_ru": render.cap(c.phrase_ru) if c.phrase_ru else c.proper_ru,
             "display_names": {"ru": d["ru"], "en": d["en"]},
             "label_ru": d["label_ru"],
             "short_name": d["short"],
@@ -374,6 +375,7 @@ class Engine:
             "config_hash": config_hash(self.cfg),
             "fallback_level": level,
             "label": list(ctx["label"]) if ctx.get("label") else None,
+            "river_id": ctx.get("river_id"),
             "legacy_name": ctx.get("legacy_name"),
             "attempt": c.attempt,
             "score": c.score,
@@ -419,6 +421,7 @@ class Engine:
             "prng_version": PRNG_VERSION, "config_hash": config_hash(self.cfg),
             "fallback_level": 2, "fallback_unresolved": True,
             "label": list(ctx["label"]) if ctx.get("label") else None,
+            "river_id": ctx.get("river_id"),
             "legacy_name": ctx.get("legacy_name"), "attempt": -1, "score": 0.0,
         }  # fmt: skip
         self.records[fid] = rec

@@ -231,9 +231,17 @@ class Hydrography:
                 out.add((cells[-1], int(self.reach_cells_of(rec["next_reach"])[0])))
         return out
 
-    def display_name(self, river: int) -> str | None:
+    def display_name(self, river: int, legacy: bool = False) -> str | None:
+        """Name of a river: a manual rename, else the Toponymy 2.0 name (when active and
+        ``legacy`` is false), else the name of the 6.1.2 river identity."""
         r = self.rivers[river]
-        return self.overrides.get(r["key"], r["name"])
+        if r["key"] in self.overrides:
+            return self.overrides[r["key"]]
+        if not legacy:
+            v2 = getattr(self, "v2_names", None)
+            if v2 and river in v2:
+                return v2[river]
+        return r["name"]
 
 
 # -- builder ---------------------------------------------------------------------------------
@@ -868,6 +876,7 @@ def get_hydrography(project) -> Hydrography | None:
     if cached is not None and cached[0] == key:
         hg = cached[1]
         hg.overrides = dict(getattr(project.hydro, "river_name_overrides", {}) or {})
+        hg.v2_names = _v2_river_names(project)
         return hg
     hg = build_hydrography(inputs_from_project(project))
     saved = getattr(project.hydro, "hydrography_saved_version", None)
@@ -883,8 +892,18 @@ def get_hydrography(project) -> Hydrography | None:
     from .geometry import build_geometry
 
     build_geometry(hg, project.layout)
+    hg.v2_names = _v2_river_names(project)
     try:
         project._hydrography = (key, hg)
     except Exception:  # noqa: BLE001
         pass
     return hg
+
+
+def _v2_river_names(project) -> dict:
+    """``{river id: name}`` of the Toponymy 2.0 registry when it is active (else empty)."""
+    try:
+        from ..toponymy.v2.api import river_names
+    except ImportError:  # pragma: no cover
+        return {}
+    return river_names(project)

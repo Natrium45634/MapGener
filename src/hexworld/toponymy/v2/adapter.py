@@ -119,7 +119,7 @@ def collect(project, atlas=None) -> list[dict]:
             "scheme": f.scheme,
             "anchor_hex": tuple(int(x) for x in f.anchor) if f.anchor else None,
             "xy_km": xy(f),
-            "legacy_name": f.name,
+            "legacy_name": (f.info or {}).get("legacy_name") or f.name,
             "label": label,
             "metrics": _flat(f),
         }
@@ -271,7 +271,9 @@ def collect(project, atlas=None) -> list[dict]:
     try:
         from ...names import place_labels
 
-        labels = [lab for lab in place_labels(project) if lab.kind in ("desert", "ice")]
+        labels = [
+            lab for lab in place_labels(project, legacy=True) if lab.kind in ("desert", "ice")
+        ]
     except Exception:  # noqa: BLE001 - labels need biomes; a world without them has none
         labels = []
     mt_lab = a.schemes.get("mountain")

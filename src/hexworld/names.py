@@ -8,6 +8,7 @@ project — the names are derived on demand and cached on the project object.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import numpy as np
@@ -44,9 +45,15 @@ class Label:
     angle: float = 0.0
     #: Larger first among labels of one kind (rivers: mean discharge).
     priority: float = 0.0
+    #: Map title of the Toponymy 2.0 registry (generic term included), when v2 is active.
+    display_ru: str | None = None
+    #: English / Latin form of a v2 name (exports), when v2 is active.
+    name_en: str | None = None
 
     @property
     def title_ru(self) -> str:
+        if self.display_ru:
+            return self.display_ru
         return f"{_PREFIX_RU[self.kind]}{ru(self.name)}{_SUFFIX_RU[self.kind]}"
 
 
@@ -68,8 +75,16 @@ _LETTERS = dict(
 )
 
 
+_CYR = re.compile("[\u0400-\u04ff]")
+
+
 def ru(name: str) -> str:
-    """Latin fantasy name in Cyrillic: «Pelomund» → «Пеломунд»."""
+    """Latin fantasy name in Cyrillic: «Pelomund» → «Пеломунд».
+
+    A name already in Cyrillic (a Toponymy 2.0 name, «бассейн реки Анир») is returned as is;
+    legacy names are Latin only, so their transliteration is unchanged."""
+    if _CYR.search(str(name)):
+        return str(name)
     out = []
     for word in str(name).split(" "):
         if word.isdigit():
@@ -110,12 +125,16 @@ def make_names(seed: str, kind: str, count: int) -> list[str]:
     return out
 
 
-def place_labels(project) -> list[Label]:
-    """Every named feature of the window, cached on the project."""
-    cached = getattr(project, "_place_labels", None)
+def place_labels(project, legacy: bool = False) -> list[Label]:
+    """Every named feature of the window, cached on the project.
+
+    With Toponymy 2.0 active the names and map titles come from its registry; ``legacy``
+    gives the names of the legacy generator (the v2 adapter reads them as the old names)."""
+    attr = "_place_labels_legacy" if legacy else "_place_labels"
+    cached = getattr(project, attr, None)
     if cached is not None:
         return cached
-    labels = _build(project)
+    labels = _build(project, legacy)
     # names chosen in the name registry (6.1.3: manual renames, applied regenerations)
     from .toponymy.registry import label_override
 
@@ -124,8 +143,17 @@ def place_labels(project) -> list[Label]:
             name = label_override(project, lab.kind, lab.ref)
             if name:
                 lab.name = name
+    if not legacy:
+        from .toponymy.v2.api import record_for_label
+
+        for lab in labels:
+            rec = record_for_label(project, lab.kind, lab.ref)
+            if rec and not rec.get("fallback_unresolved"):
+                lab.name = rec.get("proper_display_ru") or rec["display_names"]["ru"]
+                lab.display_ru = rec.get("label_ru") or rec["display_names"]["ru"]
+                lab.name_en = rec["display_names"].get("en")
     try:
-        project._place_labels = labels
+        setattr(project, attr, labels)
     except AttributeError:
         pass
     return labels
@@ -139,7 +167,7 @@ def feature_names(project) -> dict:
     return out
 
 
-def _build(project) -> list[Label]:
+def _build(project, legacy: bool = False) -> list[Label]:
     p = project
     seed = p.config.seed
     lay = p.layout
@@ -189,7 +217,7 @@ def _build(project) -> list[Label]:
             if m.any():
                 labels.append(Label("lake", name, float(cx[m].mean()), float(cy[m].mean()),
                                     float(lk["area_km2"]) ** 0.5, int(lk["id"])))  # fmt: skip
-        labels += _rivers(seed, p)
+        labels += _rivers(seed, p, legacy)
 
     # -- deserts and glaciers (v5.0) --------------------------------------------------------------
     bio = getattr(p, "biomes", None)
@@ -254,7 +282,7 @@ def _open_water(seed, dist, cx, cy, spacing_km) -> list[Label]:
     return out
 
 
-def _rivers(seed, p) -> list[Label]:
+def _rivers(seed, p, legacy: bool = False) -> list[Label]:
     """Every named river of the hydrography (TZ 6.1.2 §7.2): the label lies along a smooth
     part of the main stem, readable left to right; long rivers repeat it at a fixed
     distance, shown only when that stretch is long enough on screen."""
@@ -265,7 +293,7 @@ def _rivers(seed, p) -> list[Label]:
         return []
     out = []
     for r in hg.rivers:
-        name = hg.display_name(r["id"])
+        name = hg.display_name(r["id"], legacy=legacy)
         if not name:
             continue
         xs = np.concatenate([hg.reaches[k]["xs"] for k in r["trunk"]])

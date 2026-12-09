@@ -1034,6 +1034,46 @@ def cmd_glaciers_export(args) -> int:
     return 0
 
 
+def cmd_names2(args) -> int:
+    """Toponymy 2.0 on a saved world: names only, the world data are never changed."""
+    from .toponymy import registry as treg
+    from .toponymy.v2 import api
+    from .toponymy.v2.export import export as export_v2
+    from .toponymy.v2.export import summary
+
+    project = load_project(args.project)
+    treg.load(project, args.project)
+    changed = False
+    if args.generate or args.regenerate:
+        cfg = {"name_seed": args.name_seed} if args.name_seed else {}
+        scope = "all_unlocked" if args.regenerate else "missing"
+        res = api.generate(project, cfg, scope=scope, preview=args.preview)
+        for fid, before, after in res["diff"][:40]:
+            print(f"{fid}: {before or '-'} -> {after}")
+        if len(res["diff"]) > 40:
+            print(f"... {len(res['diff']) - 40} more")
+        s = summary(res["registry"])
+        print(json.dumps({"objects": s["objects"], "verdict": s["verdict"]}, ensure_ascii=False))
+        changed = not args.preview
+    if args.disable or args.enable:
+        if api.registry(project) is None:
+            print("no v2 names in this world: run with --generate first")
+            return 1
+        api.set_active(project, bool(args.enable))
+        changed = True
+    if changed:
+        path = treg.save(project, args.project)
+        print(f"names saved: {path}")
+    if args.export:
+        try:
+            files = export_v2(project, args.export)
+        except ValueError as exc:
+            print(f"names not exported: {exc}")
+            return 1
+        print(f"names exported to {args.export}: {', '.join(files)}")
+    return 0
+
+
 def _bio_or_fail(project):
     b = getattr(project, "biosphere", None)
     if b is None:
@@ -1613,6 +1653,16 @@ def build_parser() -> argparse.ArgumentParser:
     ge.add_argument("project")
     ge.add_argument("out", help="output folder")
     ge.set_defaults(func=cmd_glaciers_export)
+    tn = sub.add_parser("names2", help="Toponymy 2.0: generate, preview, switch, export names")
+    tn.add_argument("project")
+    tn.add_argument("--generate", action="store_true", help="name the objects without v2 names")
+    tn.add_argument("--regenerate", action="store_true", help="new names for unlocked objects")
+    tn.add_argument("--name-seed", help="name seed (default: derived from the world seed)")
+    tn.add_argument("--preview", action="store_true", help="show the changes, save nothing")
+    tn.add_argument("--disable", action="store_true", help="show the legacy names again")
+    tn.add_argument("--enable", action="store_true", help="show the v2 names again")
+    tn.add_argument("--export", metavar="DIR", help="JSONL/CSV/profiles/provinces/summary")
+    tn.set_defaults(func=cmd_names2)
     bg = sub.add_parser("bio-generate", help="TZ 5.5: add the biosphere to a saved world (copy)")
     bg.add_argument("project")
     bg.add_argument("--out", help="folder of the derived copy (never the source)")

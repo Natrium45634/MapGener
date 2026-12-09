@@ -1782,6 +1782,27 @@ def refresh_minerals(atlas, project) -> None:
     atlas.__dict__.pop("_issues", None)
 
 
+def _apply_v2_names(project, feats) -> None:
+    """Toponymy 2.0 names (when active) on the features it named, by stable feature id.
+
+    The name before is kept in ``info["legacy_name"]`` and in the aliases."""
+    try:
+        from ..toponymy.v2.api import record_for_feature
+    except ImportError:  # pragma: no cover
+        return
+    for f in feats:
+        rec = record_for_feature(project, f.fid)
+        if not rec or rec.get("fallback_unresolved"):
+            continue
+        new = rec["display_names"]["ru"]
+        if new and new != f.name:
+            f.info = dict(f.info or {}, legacy_name=f.name)
+            if f.name and f.name not in f.aliases:
+                f.aliases = list(f.aliases) + [f.name]
+            f.name = new
+            f.named = True
+
+
 def build_atlas(project, report=None, landscape="cached", wonders: bool = True) -> NaturalAtlas:
     """Build the natural atlas of the project's current snapshot (read-only)."""
     if project is None or getattr(project, "hydro", None) is None:
@@ -1819,6 +1840,7 @@ def build_atlas(project, report=None, landscape="cached", wonders: bool = True) 
     b.points_located()
     b.lakes_located()
     b.landmass_composition()
+    _apply_v2_names(project, b.features)
     after = primary_hashes(project)
     lay = project.layout
     feats = b.features
