@@ -133,7 +133,7 @@ def run(out):
         import matplotlib.pyplot as plt
 
         fig, axs = plt.subplots(len(panels), 3, figsize=(13, 3.2 * len(panels)))
-        for i, (name, zh, pa, pc, land) in enumerate(panels):
+        for i, (name, _zh, pa, pc, land) in enumerate(panels):
             vmax = float(np.percentile(np.r_[pa[land], pc[land]], 99)) if land.any() else 1
             axs[i, 0].imshow(np.where(land, pa, np.nan), vmin=0, vmax=vmax, cmap="YlGnBu")
             axs[i, 0].set_title(f"{name}: legacy, мм/год")
