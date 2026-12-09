@@ -29,7 +29,7 @@ MOUNTAINS_ALGORITHM_VERSION = "mountains-3"
 CLIMATE_ALGORITHM_VERSION = "climate-4"
 HYDRO_ALGORITHM_VERSION = "hydro-7"
 #: TG2 terrain engine (package tg2, the default since 1.23), only in the keys of its worlds.
-TG2_ALGORITHM_VERSION = "tg2-m3-5"
+TG2_ALGORITHM_VERSION = "tg2-m3-6"
 ENV_ALGORITHM_VERSION = "environment-1"
 #: v4.6 geomorphology: sea floor, basins, water connectivity, massif graphs.
 TERRAIN_ALGORITHM_VERSION = "terrain-5"

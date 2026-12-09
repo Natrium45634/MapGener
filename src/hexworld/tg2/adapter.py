@@ -106,6 +106,7 @@ def evolve_tg2(
     active_yr = params.duration_ma * 1e6 if params.enabled else 0.0
     active_steps = params.steps if active_yr > 0 else 0
     sed0 = np.maximum(np.asarray(sediment0, np.float64).ravel(), 0.0)
+    edge_outlet = valid_edge_outlets(graph, z, sea, sea_level_m, edge_outlet)
     res = EN.run(
         z - sea_level_m,
         layout,
@@ -200,6 +201,21 @@ def evolve_tg2(
         "steps": steps_log,
         "dt_years": dt_active,
     }
+
+
+def valid_edge_outlets(graph, z, sea, sea_level_m, edge_outlet=None):
+    """Border hexes through which a river may leave the window (TG-01, audit of five worlds).
+
+    An exit carries a river out of the window, so its ground is at or above the sea
+    surface. A land border hex below it (a tectonic basin cut by the window edge, not the
+    world ocean) is no exit: as one, no depression fill reached it, and the TG2 edge rule
+    lifted only its valley floor to the sea surface while its interfluves stayed ~1 km
+    below, a one-hex pit along the map edge (topo04/topo06, world #5). Without the exit
+    the hex belongs to the depression of its neighbours: it is filled or holds a lake by
+    the same rules. Returns a bool per hex."""
+    z = np.asarray(z, np.float64).ravel()
+    base = graph.border if edge_outlet is None else graph.border & np.asarray(edge_outlet, bool)
+    return base & ((z > float(sea_level_m)) | np.asarray(sea, bool).ravel())
 
 
 def drained_depressions_filled(z_mean, z_valley, z_ridge, sea, graph, edge_outlet=None):
