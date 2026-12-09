@@ -25,6 +25,7 @@ import numpy as np
 from ..geomorph.surface_water import flood as ocean_flood
 from ..stages.climate import SECONDS_PER_YEAR, hex_climate
 from ..stages.landscape import _uplift_reach
+from ..stages.orography import spec_from_config
 from . import engine as EN
 from . import erosion as E
 
@@ -73,9 +74,10 @@ def evolve_tg2(
         sea = z <= sea_level_m
     else:
         sea = ocean_flood(z <= sea_level_m, ocean_sources, graph.nbr)
+    oro = spec_from_config(config)
     clim = hex_climate(
         config.climate, world_climate, layout, z.reshape(shape), sea_level_m,
-        ocean=sea.reshape(shape),
+        ocean=sea.reshape(shape), orography=oro,
     )  # fmt: skip
     runoff = np.maximum(np.asarray(clim["runoff_mm_yr"], np.float64).ravel(), 0.0)
     inflow = None
@@ -90,8 +92,9 @@ def evolve_tg2(
             return runoff
         zz = np.where(sea, z, state.z_mean + sea_level_m).reshape(shape)
         c = hex_climate(
-            config.climate, world_climate, layout, zz, sea_level_m, ocean=sea.reshape(shape)
-        )
+            config.climate, world_climate, layout, zz, sea_level_m, ocean=sea.reshape(shape),
+            orography=oro,
+        )  # fmt: skip
         r = np.maximum(np.asarray(c["runoff_mm_yr"], np.float64).ravel(), 0.0)
         return r if inflow is None else r + inflow
 

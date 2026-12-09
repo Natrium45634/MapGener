@@ -771,6 +771,8 @@ class ClimateLayers(dict):
     #: the four seasons behind the annual layers (DJF, MAM, JJA, SON), (4, rows, cols):
     #: "t" degC, "p" and "pet" mm per season; not stored as layers
     seasons: dict = {}
+    #: GWC-C1 diagnostics of the conservative orography (None in the legacy mode)
+    orography: dict | None = None
 
 
 def hex_climate(
@@ -781,8 +783,15 @@ def hex_climate(
     sea_level_m: float,
     lake_mask: np.ndarray | None = None,
     ocean: np.ndarray | None = None,
+    orography=None,
 ) -> dict:
     """Climate layers on the hex grid of the window for the given surface.
+
+    ``orography`` (:class:`~hexworld.stages.orography.OrographySpec`, default legacy)
+    chooses the hex-scale windward / leeward correction of the precipitation: the legacy
+    slope factor, or the conservative redistribution of GWC-C1 (``stages/orography.py``)
+    which moves only existing water between land hexes and reports its ledger in the
+    ``orography`` attribute of the result.
 
     Four seasons (DJF, MAM, JJA, SON; northern summer is JJA) of temperature, precipitation
     and PET; the annual layers are their sums or means. Land hexes run a snow / soil /
@@ -818,6 +827,30 @@ def hex_climate(
         p = p_world * np.clip(1.0 + RATES["hex_orographic"] * np.tanh(anomaly / 0.004), 0.4, 1.6)
         return np.where(sea, p_world, p)
 
+    oro_periods = []
+    conservative = orography is not None and orography.conservative
+    if conservative:
+        from . import orography as oro_mod
+
+        legacy_orographic = orographic
+
+        def orographic(p_world, u, v, share=0.25):  # noqa: F811 - the conservative mode
+            p1, diag = oro_mod.redistribute(
+                p_world,
+                legacy_orographic(p_world, u, v),
+                ~sea,
+                layout,
+                sigma_km=orography.sigma_km,
+                radius_km=orography.radius_km,
+                wind_u=u,
+                wind_v=v,
+                lat_deg=lat if orography.planet else None,
+                planet=orography.planet,
+                period_share=share,
+            )
+            oro_periods.append(diag)
+            return p1
+
     if n_season:
         t_s = np.stack([season_temperature(t, amp, lat, s) for s in range(4)])
         p_s = np.stack(
@@ -837,6 +870,7 @@ def hex_climate(
             np.maximum(_bilinear(world.precipitation, g, hx, hy), 0.0),
             _bilinear(world.wind_u, g, hx, hy),
             _bilinear(world.wind_v, g, hx, hy),
+            *([1.0] if conservative else []),
         )
         t_s = np.stack([t] * 4)
         p_s = np.stack([p1 / 4.0] * 4)
@@ -929,6 +963,8 @@ def hex_climate(
         "storage_change_mm_yr": float(bal["storage_change"].mean()) if lp.size else None,
         "max_abs_residual_mm_yr": float(np.abs(resid).max()) if lp.size else 0.0,
     }
+    if conservative:
+        layers.orography = oro_mod.combine(oro_periods, orography, layout)
     return layers
 
 

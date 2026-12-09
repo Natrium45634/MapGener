@@ -30,6 +30,7 @@ from ..geomorph.surface_water import flood as ocean_flood
 from ..mountains.backend import limit_elevation
 from .climate import SECONDS_PER_YEAR, hex_climate
 from .hydrology import Graph, hydrology, routing_choice
+from .orography import spec_from_config
 
 _SHELF_FILL_DEPTH_M = 30.0
 
@@ -185,6 +186,7 @@ def evolve(
                 z.reshape(grid_shape),
                 sea_level_m,
                 ocean=sea.reshape(grid_shape),
+                orography=spec_from_config(config),
             )
         hyd = hydrology(
             z,

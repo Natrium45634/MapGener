@@ -165,7 +165,12 @@ def seasonal_inputs(config, project) -> dict:
     z = hydro.layers["elevation_m"].astype(np.float64)
     # the lakes of the hydrology (the Earth stage may later take the subglacial ones off)
     lakes = hydro.layers.get("lake_id_hydrology", hydro.layers["lake_id"]) >= 0
-    return hex_climate(config.climate, wc, project.layout, z, hydro.sea_level_m, lakes).seasons
+    from .stages.orography import spec_from_config
+
+    return hex_climate(
+        config.climate, wc, project.layout, z, hydro.sea_level_m, lakes,
+        orography=spec_from_config(config),
+    ).seasons  # fmt: skip
 
 
 def _atmosphere_world(config, project):

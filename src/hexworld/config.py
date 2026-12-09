@@ -34,6 +34,8 @@ MOUNTAIN_STYLES = (
 )
 ROUTING_MODES = ("stochastic", "steepest")
 EDGE_OUTLET_MODES = ("world", "all")
+#: GWC-C1 / HYD-C03: hex-scale orographic correction of the precipitation
+OROGRAPHY_MODES = ("legacy", "conservative_v1")
 CLIMATE_PROFILES = ("earthlike", "dry", "wet")
 LATITUDE_LAYOUTS = (
     "custom", "pole_to_pole", "north_hemisphere", "south_hemisphere", "planet",
@@ -283,6 +285,14 @@ class HydrologyParams:
     external_inflow: bool = True
     #: Transmission losses of channels in dry climates (0 = off); see stages/hydrology.py.
     channel_loss: float = 20.0
+    #: Hex-scale windward/leeward correction of the precipitation (GWC-C1, Experimental):
+    #: "legacy" multiplies by the slope factor (creates/destroys water, the default),
+    #: "conservative_v1" moves existing water from leeward land cells to windward ones
+    #: within ``orography_radius_km`` (Gaussian kernel ``orography_sigma_km``), the land's
+    #: water of every season is kept. See stages/orography.py.
+    orography_mode: str = "legacy"
+    orography_sigma_km: float = 120.0
+    orography_radius_km: float = 360.0
 
 
 @dataclass(frozen=True)
@@ -857,6 +867,15 @@ class Config:
             raise ConfigError("hydrology.river_min_system_hexes must be a positive integer")
         if not 0.0 <= hy.min_lake_depth_m <= 500.0:
             raise ConfigError("hydrology.min_lake_depth_m must be within [0, 500]")
+        if hy.orography_mode not in OROGRAPHY_MODES:
+            raise ConfigError(f"hydrology.orography_mode must be one of {OROGRAPHY_MODES}")
+        for name, lo, hi in (("orography_sigma_km", 5.0, 2000.0),
+                             ("orography_radius_km", 5.0, 6000.0)):  # fmt: skip
+            val = getattr(hy, name)
+            if isinstance(val, bool) or not isinstance(val, (int, float)) or not lo <= val <= hi:
+                raise ConfigError(f"hydrology.{name} must be a number within [{lo:g}, {hi:g}]")
+        if hy.orography_radius_km < hy.orography_sigma_km:
+            raise ConfigError("hydrology.orography_radius_km must be >= orography_sigma_km")
         er = self.erosion
         if not 0.0 <= er.duration_ma <= 50.0:
             raise ConfigError("erosion.duration_ma must be within [0, 50]")

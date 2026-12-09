@@ -315,9 +315,12 @@ def generate_climate(project: Project, config: Config | None = None):
         latitude,
         earth=cfg.earth,
     )
+    from .stages.orography import spec_from_config
+
     return wc, hex_climate(
-        cfg.climate, wc, project.layout, hist.layers["elevation_m"], hist.sea_level_m
-    )
+        cfg.climate, wc, project.layout, hist.layers["elevation_m"], hist.sea_level_m,
+        orography=spec_from_config(cfg),
+    )  # fmt: skip
 
 
 def build_hydrology(

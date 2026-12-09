@@ -50,6 +50,8 @@ from .stages.hydrology import (
     routing_choice,
 )
 from .stages.landscape import evolve
+from .stages.orography import ALGORITHM_VERSION as OROGRAPHY_ALGORITHM_VERSION
+from .stages.orography import spec_from_config
 from .stages.sea import label_mask
 from .version import (
     CLIMATE_ALGORITHM_VERSION,
@@ -108,6 +110,14 @@ def v4_stage_keys(config, hist_keys: dict, sea_level_m: float) -> dict:
         ),
     )
     hydro = asdict(config.hydrology)
+    # GWC-C1 orography: only when chosen, so the keys of the legacy worlds stay
+    oro_keys = ("orography_mode", "orography_sigma_km", "orography_radius_km")
+    if hydro.get("orography_mode", "legacy") == "legacy":
+        for k in oro_keys:
+            hydro.pop(k, None)
+    else:
+        hydro["orography_algorithm"] = OROGRAPHY_ALGORITHM_VERSION
+        hydro["orography_planet"] = config.mode == "planet"
     threshold = tuple(
         hydro.pop(k)
         for k in (
@@ -366,7 +376,10 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
     if net is None:
         sea = ocean_final.ravel()
         area = layout.hex_area_km2 * 1e6
-        clim = hex_climate(config.climate, wc, layout, z, sea_level, ocean=ocean_final)
+        oro = spec_from_config(config)
+        clim = hex_climate(
+            config.climate, wc, layout, z, sea_level, ocean=ocean_final, orography=oro
+        )
         glacial = None
         if subhex:
             # the rock basins of the last glacial maximum (TZ Mountain lakes section 7):
@@ -394,7 +407,10 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         )
         # open water: recompute the climate fields of lake hexes with lakes as water
         lakes_mask = (hyd["lake_id"] >= 0).reshape(shape)
-        clim = hex_climate(config.climate, wc, layout, z, sea_level, lakes_mask, ocean=ocean_final)
+        clim = hex_climate(
+            config.climate, wc, layout, z, sea_level, lakes_mask, ocean=ocean_final,
+            orography=oro,
+        )  # fmt: skip
         slope = _slope(z, layout)
         river, strahler, segments, mouths = river_network(
             hyd,
@@ -562,6 +578,8 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
         "v3_land_fraction_viewport": float(hist.layers["land_mask"].mean()),
         "world_climate": wc.balance,
         "water_balance": getattr(clim, "balance", {}),
+        # GWC-C1: the ledger of the conservative orography (absent in the legacy mode)
+        **({"orography": clim.orography} if getattr(clim, "orography", None) is not None else {}),
         "erosion_duration_ma": config.erosion.duration_ma if config.erosion.enabled else 0.0,
         "erosion_steps": len(evo["steps"]),
         "coasts": coast_summary,

@@ -23,6 +23,7 @@ from .config import (
     EDGE_OUTLET_MODES,
     HISTORY_PROFILES,
     MOUNTAIN_STYLES,
+    OROGRAPHY_MODES,
     PRESETS,
     ROUTING_MODES,
     Config,
@@ -183,6 +184,9 @@ def _apply_v4_args(args, data: dict) -> None:
             ("river_system_hexes", "river_min_system_hexes"),
             ("routing", "routing"),
             ("edge_outlets", "edge_outlets"),
+            ("orography_mode", "orography_mode"),
+            ("orography_sigma_km", "orography_sigma_km"),
+            ("orography_radius_km", "orography_radius_km"),
         ),
         "erosion": (
             ("erosion_ma", "duration_ma"),
@@ -225,6 +229,14 @@ def _add_v4_options(parser) -> None:
         choices=EDGE_OUTLET_MODES,
         help="window edges drain out only where the world drainage leaves (world) or all",
     )
+    parser.add_argument(
+        "--orography-mode",
+        choices=OROGRAPHY_MODES,
+        help="hex-scale windward/leeward precipitation: legacy (default) or the "
+        "experimental water-conserving conservative_v1 (GWC-C1)",
+    )
+    parser.add_argument("--orography-sigma-km", type=float, help="conservative_v1 kernel sigma")
+    parser.add_argument("--orography-radius-km", type=float, help="conservative_v1 radius")
     parser.add_argument("--erosion-ma", type=float, help="duration of v4 landscape evolution, Ma")
     parser.add_argument("--erosion-steps", type=int, help="coupled climate-erosion steps")
     parser.add_argument("--stream-power-k", type=float, help="stream-power coefficient K")
