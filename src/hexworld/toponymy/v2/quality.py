@@ -43,45 +43,63 @@ def safe_text(s: str) -> bool:
 
 
 def dl(a: str, b: str, cap: int = 3) -> int:
-    """Damerau-Levenshtein distance (optimal string alignment), capped at ``cap``."""
+    """Damerau-Levenshtein distance (optimal string alignment), capped at ``cap``.
+
+    Only the diagonal band ``|i - j| < cap`` is computed (cells outside it are >= ``cap``),
+    and the scan stops as soon as a whole row reaches ``cap``."""
     if a == b:
         return 0
     la, lb = len(a), len(b)
     if abs(la - lb) >= cap:
         return cap
+    big = cap
     prev2 = None
-    prev = list(range(lb + 1))
+    prev = [j if j < cap else big for j in range(lb + 1)]
     for i in range(1, la + 1):
-        cur = [i] + [0] * lb
-        lo = cap
-        for j in range(1, lb + 1):
-            c = 0 if a[i - 1] == b[j - 1] else 1
-            v = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c)
-            if (
-                prev2 is not None
-                and i > 1
-                and j > 1
-                and a[i - 1] == b[j - 2]
-                and a[i - 2] == b[j - 1]
-            ):
-                v = min(v, prev2[j - 2] + 1)
+        lo_j = max(1, i - cap + 1)
+        hi_j = min(lb, i + cap - 1)
+        cur = [big] * (lb + 1)
+        if i < cap:
+            cur[0] = i
+        ai = a[i - 1]
+        lo = cur[0]
+        for j in range(lo_j, hi_j + 1):
+            v = prev[j - 1] + (ai != b[j - 1])
+            t = prev[j] + 1
+            if t < v:
+                v = t
+            t = cur[j - 1] + 1
+            if t < v:
+                v = t
+            if prev2 is not None and j > 1 and ai == b[j - 2] and a[i - 2] == b[j - 1]:
+                t = prev2[j - 2] + 1
+                if t < v:
+                    v = t
+            if v > big:
+                v = big
             cur[j] = v
-            lo = min(lo, v)
+            if v < lo:
+                lo = v
         if lo >= cap:
             return cap
         prev2, prev = prev, cur
     return min(prev[lb], cap)
 
 
+def allowed_edits(m: int) -> int:
+    """Edits that still make two independent names of length ``m`` (longer key) a risky
+    pair: TZ §11.1 start thresholds (1 edit, or 20 % of the length), capped at 3."""
+    return min(3, max(1, (m * 2) // 10))
+
+
 def near(a: str, b: str) -> bool:
     """Risky pair of independent names (TZ §11.1 start thresholds; keys of ``loose``)."""
     if a == b:
         return True
-    m = max(len(a), len(b))
     if min(len(a), len(b)) < 5:
         return False  # short names: exact checks and local rules only
-    d = dl(a, b, 3)
-    return d <= 1 or d / m <= 0.20
+    k = allowed_edits(max(len(a), len(b)))
+    return dl(a, b, k + 1) <= k
 
 
 def _dels(k: str, depth: int) -> set:
@@ -98,27 +116,28 @@ def _dels(k: str, depth: int) -> set:
 
 
 class SimilarityIndex:
-    """Symmetric-delete index: every pair within distance 1 (2 for keys of >= 10 letters)
-    shares a deletion key. ``candidates`` returns a superset; callers confirm with
-    :func:`near`. Exact keys are kept in a separate map, so an overfull bucket never hides
+    """Symmetric-delete index: two keys within :func:`allowed_edits` of the longer one share
+    a deletion key (each key is stored with ``allowed_edits(len)`` deletions).
+    ``candidates`` returns a superset; callers confirm with :func:`near`.
+    Exact keys are kept in a separate map, so an overfull bucket never hides
     an exact collision (TZ E08)."""
 
-    LONG = 10
     BUCKET_CAP = 4096
 
-    def __init__(self):
+    def __init__(self, bucket_cap: int | None = BUCKET_CAP):
+        self.bucket_cap = bucket_cap
         self.exact: dict = {}
         self.keys: dict = defaultdict(list)
         self.overflow = 0
 
     def _keys(self, k):
-        return _dels(k, 2 if len(k) >= self.LONG else 1)
+        return _dels(k, allowed_edits(len(k)))
 
     def add(self, k: str, item) -> None:
         self.exact.setdefault(k, item)
         for d in self._keys(k):
             b = self.keys[d]
-            if len(b) < self.BUCKET_CAP:
+            if self.bucket_cap is None or len(b) < self.bucket_cap:
                 b.append((k, item))
             else:
                 self.overflow += 1
@@ -133,6 +152,17 @@ class SimilarityIndex:
                 if k2 not in seen:
                     seen.add(k2)
                     out.append((k2, item))
+        return out
+
+    def candidates_all(self, k: str) -> list:
+        """Every stored ``(key, item)`` sharing a deletion key with ``k`` (items of equal
+        keys are all returned)."""
+        seen, out = set(), []
+        for d in self._keys(k):
+            for pair in self.keys.get(d, ()):
+                if id(pair) not in seen:
+                    seen.add(id(pair))
+                    out.append(pair)
         return out
 
     def near_items(self, k: str) -> list:

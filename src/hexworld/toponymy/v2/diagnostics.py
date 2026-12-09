@@ -6,12 +6,13 @@ derived names; groups below the sample size of a threshold are reported as
 
 from __future__ import annotations
 
+import hashlib
 import math
 import statistics
 from collections import Counter
 
 from .families import MODELS
-from .quality import dl, loose, near, safe_text
+from .quality import SimilarityIndex, dl, loose, near, safe_text
 
 #: origin models counted for independent names (relational ones are derived by definition)
 INDEPENDENT_MODELS = [m for m, g in MODELS.items() if g != "relational"]
@@ -95,7 +96,52 @@ def _share(counter: Counter, n: int):
     return (counter.most_common(1)[0][1] / n) if n and counter else 0.0
 
 
-def metrics(rows: list, brute_limit: int = 6000) -> dict:
+def _risky_pair(a: str, b: str, ra: dict, rb: dict) -> bool:
+    if a == b or near(a, b):
+        return True
+    return (
+        min(len(a), len(b)) < 5
+        and ra["feature_type"] == rb["feature_type"]
+        and ra["province"] == rb["province"] >= 0
+        and dl(a, b, 2) <= 1
+    )
+
+
+def _risky_brute(pk_list: list) -> set:
+    risky = set()
+    for i in range(len(pk_list)):
+        a, ra = pk_list[i]
+        for j in range(i + 1, len(pk_list)):
+            b, rb = pk_list[j]
+            if abs(len(a) - len(b)) <= 3 and _risky_pair(a, b, ra, rb):
+                risky.add(i)
+                risky.add(j)
+    return risky
+
+
+def _risky_indexed(pk_list: list) -> set:
+    idx = SimilarityIndex(bucket_cap=None)
+    for i, (k, _r) in enumerate(pk_list):
+        idx.add(k, i)
+    risky = set()
+    for i, (a, ra) in enumerate(pk_list):
+        for b, j in idx.candidates_all(a):
+            if j > i and _risky_pair(a, b, ra, pk_list[j][1]):
+                risky.add(i)
+                risky.add(j)
+    return risky
+
+
+def _fixed_subset(pk_list: list, n: int) -> list:
+    """Deterministic subset (by key hash), independent of generation order."""
+    order = sorted(
+        range(len(pk_list)),
+        key=lambda i: hashlib.sha256(pk_list[i][1]["feature_id"].encode()).digest(),
+    )
+    return [pk_list[i] for i in sorted(order[:n])]
+
+
+def metrics(rows: list, brute_limit: int = 2000) -> dict:
     """§16 metrics of a name set (rows of :func:`rows_from_v2` / :func:`rows_from_legacy`)."""
     n = len(rows)
     indep = [r for r in rows if not r["derived"]]
@@ -130,27 +176,16 @@ def metrics(rows: list, brute_limit: int = 6000) -> dict:
     m["start3_top_share"] = round(_share(starts, len(long_keys)), 4)
     m["start2_unique"] = len(Counter(k[:2] for k in keys if len(k) >= 2))
     m["ending2_unique"] = len(Counter(k[-2:] for k in keys if len(k) >= 2))
-    # near pairs among independent proper names (brute force: an independent check)
+    # near pairs among independent proper names: the similarity index over all names, and
+    # an independent brute-force check on a fixed subset (it must agree with the index)
     pk_list = [(loose(r["proper"]), r) for r in named]
-    risky = set()
-    if len(pk_list) <= brute_limit:
-        for i in range(len(pk_list)):
-            a = pk_list[i][0]
-            for j in range(i + 1, len(pk_list)):
-                b = pk_list[j][0]
-                if abs(len(a) - len(b)) > 2:
-                    continue
-                if a == b or near(a, b) or (
-                    min(len(a), len(b)) < 5
-                    and pk_list[i][1]["feature_type"] == pk_list[j][1]["feature_type"]
-                    and pk_list[i][1]["province"] == pk_list[j][1]["province"] >= 0
-                    and dl(a, b, 2) <= 1
-                ):  # fmt: skip
-                    risky.add(i)
-                    risky.add(j)
-        m["near_pair_objects_share"] = round(len(risky) / max(len(pk_list), 1), 4)
-    else:
-        m["near_pair_objects_share"] = "not_computed_large_sample"
+    risky = _risky_indexed(pk_list)
+    m["near_pair_objects_share"] = round(len(risky) / max(len(pk_list), 1), 4)
+    sub = pk_list if len(pk_list) <= brute_limit else _fixed_subset(pk_list, brute_limit)
+    brute = _risky_brute(sub)
+    via_index = _risky_indexed(sub)
+    m["near_check_brute_n"] = len(sub)
+    m["near_check_index_misses"] = len(brute - via_index)
     # lengths
     syl = Counter(min(r["nsyl"], 5) for r in named if r["nsyl"])
     m["syllable_bins"] = {str(k): v for k, v in sorted(syl.items())}

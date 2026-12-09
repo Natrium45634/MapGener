@@ -235,3 +235,51 @@ def test_f09_invalid_settings_are_rejected():
         normalise_config({"naming_engine": "v2", "preserve_locked_names": False})
     with pytest.raises(ConfigError):
         normalise_config({"naming_engine": "v2", "regionality": 2.0})
+
+
+def _osa(a, b):
+    d = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            d[i][j] = min(
+                d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] != b[j - 1])
+            )
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[-1][-1]
+
+
+def test_banded_dl_matches_full_osa():
+    import random
+
+    rnd = random.Random(7)
+    for _ in range(3000):
+        a = "".join(rnd.choice("абвг") for _ in range(rnd.randint(0, 11)))
+        b = "".join(rnd.choice("абвг") for _ in range(rnd.randint(0, 11)))
+        for cap in (1, 2, 3, 4):
+            assert quality.dl(a, b, cap) == min(_osa(a, b), cap)
+
+
+def test_near_long_names_and_index_agree_with_brute():
+    assert not quality.near("абвгдежзиклмноп", "понмлкизжедгвба")  # 15 letters, far apart
+    assert quality.near("абвгдежзиклмноп", "абвгдежзиклмнпо")  # one transposition
+    import random
+
+    from hexworld.toponymy.v2 import diagnostics as D
+
+    rnd = random.Random(11)
+    base = [
+        "".join(rnd.choice("аеиокрлмнст") for _ in range(rnd.randint(3, 16))) for _ in range(60)
+    ]
+    keys = []
+    for w in base:
+        keys.append(w)
+        v = list(w)
+        for _ in range(rnd.randint(1, 3)):
+            v[rnd.randrange(len(v))] = rnd.choice("аеиокрлмнст")
+        keys.append("".join(v))
+    pk = [
+        (k, {"feature_type": "lake", "province": i % 3, "feature_id": str(i)})
+        for i, k in enumerate(keys)
+    ]
+    assert D._risky_indexed(pk) == D._risky_brute(pk)

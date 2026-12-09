@@ -7,6 +7,7 @@ spelling variant is never counted as another model."""
 
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass, field
 
@@ -77,6 +78,22 @@ class Candidate:
         return sum(1 for w in self.words for t in w if is_vowel(t))
 
 
+@functools.lru_cache(maxsize=256)
+def _semantics_for(feature_type: str, need_adj: bool) -> tuple:
+    """Semantic entries usable for a feature type, in registry order (static data)."""
+    cats = CAT_OF_TYPE.get(feature_type, ())
+    out = []
+    for sid, s in semantics().items():
+        st = s["status"]
+        if st in ("opaque", "relational"):
+            continue
+        if need_adj and "ru_adj" not in s:
+            continue
+        if s["cats"] == "*" or any(c in s["cats"] for c in cats):
+            out.append((sid, st, s))
+    return tuple(out)
+
+
 class Job:
     """One feature being named: profile, lexicon, context, the shared engine state."""
 
@@ -91,19 +108,21 @@ class Job:
     # -- meanings -------------------------------------------------------------------------
     def meaning(self, allow_verified=True, need_adj=False):
         """A semantic id for the name and its status/evidence (or ``None`` for opaque)."""
+        pools = self.__dict__.setdefault("_pools", {})
+        pk = (allow_verified, need_adj)
+        if pk not in pools:
+            pools[pk] = self._meaning_pool(allow_verified, need_adj)
+        pool = pools[pk]
+        if not pool:
+            return None
+        return self.rnd.weighted(pool)
+
+    def _meaning_pool(self, allow_verified, need_adj):
+        """The weighted pool of meanings for this feature (fixed for the job)."""
         sw = self.eng.cfg["semantic_weight"]
         ft = self.ctx["feature_type"]
-        cats = CAT_OF_TYPE.get(ft, ())
         pool = []
-        for sid, s in semantics().items():
-            st = s["status"]
-            if st in ("opaque", "relational"):
-                continue
-            if need_adj and "ru_adj" not in s:
-                continue
-            ok_cat = s["cats"] == "*" or any(c in s["cats"] for c in cats)
-            if not ok_cat:
-                continue
+        for sid, st, s in _semantics_for(ft, need_adj):
             if st == "verified":
                 if not allow_verified or sw <= 0:
                     continue
@@ -117,9 +136,7 @@ class Job:
                 pool.append(((sid, "generic", None), 0.35))
         if not need_adj:
             pool.append(((None, "opaque", None), 2.0 * (1.0 - 0.5 * sw) * max(len(pool), 1) / 12))
-        if not pool:
-            return None
-        return self.rnd.weighted(pool)
+        return pool
 
     def root_for(self, sem):
         if sem is None:
