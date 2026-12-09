@@ -1,0 +1,2298 @@
+{
+ "schema": "toponymy-v2-semantics/1",
+ "notes": "Semantic ids of roots (TZ Toponymy 2.0 §7). status: generic (neutral meaning, no claim about the place), verified (a property of the feature: used only with evidence from the world data), relational (needs a referent object), symbolic (conditional poetic meaning, never a claim), opaque (no meaning). 'evidence' names the predicate of toponymy/v2/evidence.py.",
+ "semantics": [
+  {
+   "id": "water",
+   "group": "water",
+   "ru": "вода",
+   "en": "water",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "flow",
+   "group": "water",
+   "ru": "течение",
+   "en": "flow",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "current",
+   "group": "water",
+   "ru": "поток",
+   "en": "stream",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "spring",
+   "group": "water",
+   "ru": "родник",
+   "en": "spring",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "source",
+   "group": "water",
+   "ru": "исток",
+   "en": "source",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "confluence",
+   "group": "water",
+   "ru": "слияние",
+   "en": "confluence",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "mouth",
+   "group": "water",
+   "ru": "устье",
+   "en": "mouth",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "ford",
+   "group": "water",
+   "ru": "брод",
+   "en": "ford",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "rapids",
+   "group": "water",
+   "ru": "порог",
+   "en": "rapids",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "pool",
+   "group": "water",
+   "ru": "омут",
+   "en": "pool",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "rain",
+   "group": "water",
+   "ru": "дождь",
+   "en": "rain",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "wave",
+   "group": "water",
+   "ru": "волна",
+   "en": "wave",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "foam",
+   "group": "water",
+   "ru": "пена",
+   "en": "foam",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "tide",
+   "group": "water",
+   "ru": "прилив",
+   "en": "tide",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "depth",
+   "group": "water",
+   "ru": "глубина",
+   "en": "depth",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "mirror",
+   "group": "water",
+   "ru": "зеркало",
+   "en": "mirror",
+   "status": "generic",
+   "cats": [
+    "river",
+    "lake",
+    "sea",
+    "ocean",
+    "bay",
+    "strait",
+    "region"
+   ]
+  },
+  {
+   "id": "river",
+   "group": "waterbody",
+   "ru": "река",
+   "en": "river",
+   "status": "generic",
+   "cats": [
+    "river"
+   ]
+  },
+  {
+   "id": "sea",
+   "group": "waterbody",
+   "ru": "море",
+   "en": "sea",
+   "status": "generic",
+   "cats": [
+    "sea",
+    "bay",
+    "strait"
+   ]
+  },
+  {
+   "id": "lake",
+   "group": "waterbody",
+   "ru": "озеро",
+   "en": "lake",
+   "status": "generic",
+   "cats": [
+    "lake"
+   ]
+  },
+  {
+   "id": "bay",
+   "group": "waterbody",
+   "ru": "залив",
+   "en": "bay",
+   "status": "generic",
+   "cats": [
+    "bay",
+    "sea"
+   ]
+  },
+  {
+   "id": "strait",
+   "group": "waterbody",
+   "ru": "пролив",
+   "en": "strait",
+   "status": "generic",
+   "cats": [
+    "strait"
+   ]
+  },
+  {
+   "id": "ocean",
+   "group": "waterbody",
+   "ru": "океан",
+   "en": "ocean",
+   "status": "generic",
+   "cats": [
+    "ocean"
+   ]
+  },
+  {
+   "id": "marsh",
+   "group": "waterbody",
+   "ru": "топь",
+   "en": "marsh",
+   "status": "generic",
+   "cats": [
+    "region",
+    "plain",
+    "lake"
+   ]
+  },
+  {
+   "id": "mountain",
+   "group": "relief",
+   "ru": "гора",
+   "en": "mountain",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "stone",
+   "group": "relief",
+   "ru": "камень",
+   "en": "stone",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "rock",
+   "group": "relief",
+   "ru": "скала",
+   "en": "rock",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "ridge",
+   "group": "relief",
+   "ru": "гребень",
+   "en": "ridge",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "peak",
+   "group": "relief",
+   "ru": "вершина",
+   "en": "peak",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "slope",
+   "group": "relief",
+   "ru": "склон",
+   "en": "slope",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "pass",
+   "group": "relief",
+   "ru": "перевал",
+   "en": "pass",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "cliff",
+   "group": "relief",
+   "ru": "утёс",
+   "en": "cliff",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "crag",
+   "group": "relief",
+   "ru": "кряж",
+   "en": "crag",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "summit_top",
+   "group": "relief",
+   "ru": "макушка",
+   "en": "top",
+   "status": "generic",
+   "cats": [
+    "mountains",
+    "summit",
+    "volcano",
+    "highland",
+    "landmass",
+    "region"
+   ]
+  },
+  {
+   "id": "valley",
+   "group": "relief",
+   "ru": "долина",
+   "en": "valley",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "plain",
+   "group": "relief",
+   "ru": "равнина",
+   "en": "plain",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "lowland",
+   "group": "relief",
+   "ru": "низина",
+   "en": "lowland",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "hollow",
+   "group": "relief",
+   "ru": "лощина",
+   "en": "hollow",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "field",
+   "group": "relief",
+   "ru": "поле",
+   "en": "field",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "steppe_land",
+   "group": "relief",
+   "ru": "степь",
+   "en": "steppe",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "meadow",
+   "group": "relief",
+   "ru": "луг",
+   "en": "meadow",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "hill",
+   "group": "relief",
+   "ru": "холм",
+   "en": "hill",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "terrace",
+   "group": "relief",
+   "ru": "уступ",
+   "en": "terrace",
+   "status": "generic",
+   "cats": [
+    "landmass",
+    "region",
+    "plain",
+    "desert",
+    "highland",
+    "river",
+    "lake"
+   ]
+  },
+  {
+   "id": "island",
+   "group": "land",
+   "ru": "остров",
+   "en": "island",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "shore",
+   "group": "land",
+   "ru": "берег",
+   "en": "shore",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "cape",
+   "group": "land",
+   "ru": "мыс",
+   "en": "cape",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "isthmus",
+   "group": "land",
+   "ru": "перешеек",
+   "en": "isthmus",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "land",
+   "group": "land",
+   "ru": "земля",
+   "en": "land",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "earth",
+   "group": "land",
+   "ru": "почва",
+   "en": "earth",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "harbor",
+   "group": "land",
+   "ru": "гавань",
+   "en": "haven",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "sand_spit",
+   "group": "land",
+   "ru": "коса",
+   "en": "spit",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "rockreef",
+   "group": "land",
+   "ru": "риф",
+   "en": "reef",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "dune",
+   "group": "land",
+   "ru": "дюна",
+   "en": "dune",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "sky",
+   "group": "sky",
+   "ru": "небо",
+   "en": "sky",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "sun",
+   "group": "sky",
+   "ru": "солнце",
+   "en": "sun",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "moon",
+   "group": "sky",
+   "ru": "луна",
+   "en": "moon",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "star",
+   "group": "sky",
+   "ru": "звезда",
+   "en": "star",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "dawn",
+   "group": "sky",
+   "ru": "рассвет",
+   "en": "dawn",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "dusk",
+   "group": "sky",
+   "ru": "сумерки",
+   "en": "dusk",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "thunder",
+   "group": "sky",
+   "ru": "гром",
+   "en": "thunder",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "cloud",
+   "group": "sky",
+   "ru": "облако",
+   "en": "cloud",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "light",
+   "group": "sky",
+   "ru": "свет",
+   "en": "light",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "shadow",
+   "group": "sky",
+   "ru": "тень",
+   "en": "shadow",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "echo",
+   "group": "sky",
+   "ru": "эхо",
+   "en": "echo",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "song",
+   "group": "sky",
+   "ru": "песня",
+   "en": "song",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "silence",
+   "group": "sky",
+   "ru": "тишина",
+   "en": "silence",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "dream",
+   "group": "sky",
+   "ru": "сон",
+   "en": "dream",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "wind",
+   "group": "sky",
+   "ru": "ветер",
+   "en": "wind",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "fog",
+   "group": "sky",
+   "ru": "туман",
+   "en": "fog",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "north",
+   "group": "direction",
+   "ru": "север",
+   "en": "north",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Северный",
+    "f": "Северная",
+    "n": "Северное",
+    "pl": "Северные"
+   },
+   "en_adj": "North"
+  },
+  {
+   "id": "south",
+   "group": "direction",
+   "ru": "юг",
+   "en": "south",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Южный",
+    "f": "Южная",
+    "n": "Южное",
+    "pl": "Южные"
+   },
+   "en_adj": "South"
+  },
+  {
+   "id": "east",
+   "group": "direction",
+   "ru": "восток",
+   "en": "east",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Восточный",
+    "f": "Восточная",
+    "n": "Восточное",
+    "pl": "Восточные"
+   },
+   "en_adj": "East"
+  },
+  {
+   "id": "west",
+   "group": "direction",
+   "ru": "запад",
+   "en": "west",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Западный",
+    "f": "Западная",
+    "n": "Западное",
+    "pl": "Западные"
+   },
+   "en_adj": "West"
+  },
+  {
+   "id": "upper",
+   "group": "direction",
+   "ru": "верх",
+   "en": "upper",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Верхний",
+    "f": "Верхняя",
+    "n": "Верхнее",
+    "pl": "Верхние"
+   },
+   "en_adj": "Upper"
+  },
+  {
+   "id": "lower",
+   "group": "direction",
+   "ru": "низ",
+   "en": "lower",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Нижний",
+    "f": "Нижняя",
+    "n": "Нижнее",
+    "pl": "Нижние"
+   },
+   "en_adj": "Lower"
+  },
+  {
+   "id": "middle",
+   "group": "direction",
+   "ru": "середина",
+   "en": "middle",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Средний",
+    "f": "Средняя",
+    "n": "Среднее",
+    "pl": "Средние"
+   },
+   "en_adj": "Middle"
+  },
+  {
+   "id": "outer",
+   "group": "direction",
+   "ru": "внешний",
+   "en": "outer",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Внешний",
+    "f": "Внешняя",
+    "n": "Внешнее",
+    "pl": "Внешние"
+   },
+   "en_adj": "Outer"
+  },
+  {
+   "id": "inner",
+   "group": "direction",
+   "ru": "внутренний",
+   "en": "inner",
+   "status": "relational",
+   "cats": "*",
+   "ru_adj": {
+    "m": "Внутренний",
+    "f": "Внутренняя",
+    "n": "Внутреннее",
+    "pl": "Внутренние"
+   },
+   "en_adj": "Inner"
+  },
+  {
+   "id": "big",
+   "group": "size_shape",
+   "ru": "большой",
+   "en": "great",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "large",
+   "ru_adj": {
+    "m": "Большой",
+    "f": "Большая",
+    "n": "Большое",
+    "pl": "Большие"
+   },
+   "en_adj": "Great"
+  },
+  {
+   "id": "small",
+   "group": "size_shape",
+   "ru": "малый",
+   "en": "little",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "small",
+   "ru_adj": {
+    "m": "Малый",
+    "f": "Малая",
+    "n": "Малое",
+    "pl": "Малые"
+   },
+   "en_adj": "Little"
+  },
+  {
+   "id": "long",
+   "group": "size_shape",
+   "ru": "длинный",
+   "en": "long",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "long",
+   "ru_adj": {
+    "m": "Длинный",
+    "f": "Длинная",
+    "n": "Длинное",
+    "pl": "Длинные"
+   },
+   "en_adj": "Long"
+  },
+  {
+   "id": "narrow",
+   "group": "size_shape",
+   "ru": "узкий",
+   "en": "narrow",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "narrow",
+   "ru_adj": {
+    "m": "Узкий",
+    "f": "Узкая",
+    "n": "Узкое",
+    "pl": "Узкие"
+   },
+   "en_adj": "Narrow"
+  },
+  {
+   "id": "wide",
+   "group": "size_shape",
+   "ru": "широкий",
+   "en": "wide",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "wide",
+   "ru_adj": {
+    "m": "Широкий",
+    "f": "Широкая",
+    "n": "Широкое",
+    "pl": "Широкие"
+   },
+   "en_adj": "Wide"
+  },
+  {
+   "id": "high",
+   "group": "size_shape",
+   "ru": "высокий",
+   "en": "high",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "high",
+   "ru_adj": {
+    "m": "Высокий",
+    "f": "Высокая",
+    "n": "Высокое",
+    "pl": "Высокие"
+   },
+   "en_adj": "High"
+  },
+  {
+   "id": "low",
+   "group": "size_shape",
+   "ru": "низкий",
+   "en": "low",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "low",
+   "ru_adj": {
+    "m": "Низкий",
+    "f": "Низкая",
+    "n": "Низкое",
+    "pl": "Низкие"
+   },
+   "en_adj": "Low"
+  },
+  {
+   "id": "deep",
+   "group": "size_shape",
+   "ru": "глубокий",
+   "en": "deep",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "deep",
+   "ru_adj": {
+    "m": "Глубокий",
+    "f": "Глубокая",
+    "n": "Глубокое",
+    "pl": "Глубокие"
+   },
+   "en_adj": "Deep"
+  },
+  {
+   "id": "shallow",
+   "group": "size_shape",
+   "ru": "мелкий",
+   "en": "shallow",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "shallow",
+   "ru_adj": {
+    "m": "Мелкий",
+    "f": "Мелкая",
+    "n": "Мелкое",
+    "pl": "Мелкие"
+   },
+   "en_adj": "Shallow"
+  },
+  {
+   "id": "steep",
+   "group": "size_shape",
+   "ru": "крутой",
+   "en": "steep",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "steep",
+   "ru_adj": {
+    "m": "Крутой",
+    "f": "Крутая",
+    "n": "Крутое",
+    "pl": "Крутые"
+   },
+   "en_adj": "Steep"
+  },
+  {
+   "id": "flat",
+   "group": "size_shape",
+   "ru": "плоский",
+   "en": "flat",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "flat",
+   "ru_adj": {
+    "m": "Плоский",
+    "f": "Плоская",
+    "n": "Плоское",
+    "pl": "Плоские"
+   },
+   "en_adj": "Flat"
+  },
+  {
+   "id": "forked",
+   "group": "size_shape",
+   "ru": "раздвоенный",
+   "en": "forked",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "forked",
+   "ru_adj": {
+    "m": "Раздвоенный",
+    "f": "Раздвоенная",
+    "n": "Раздвоенное",
+    "pl": "Раздвоенные"
+   },
+   "en_adj": "Forked"
+  },
+  {
+   "id": "arched",
+   "group": "size_shape",
+   "ru": "дугообразный",
+   "en": "bowed",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "arched"
+  },
+  {
+   "id": "ring",
+   "group": "size_shape",
+   "ru": "кольцевой",
+   "en": "ring",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "ring"
+  },
+  {
+   "id": "lonely",
+   "group": "size_shape",
+   "ru": "одинокий",
+   "en": "lone",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "isolated",
+   "ru_adj": {
+    "m": "Одинокий",
+    "f": "Одинокая",
+    "n": "Одинокое",
+    "pl": "Одинокие"
+   },
+   "en_adj": "Lone"
+  },
+  {
+   "id": "many",
+   "group": "size_shape",
+   "ru": "многий",
+   "en": "many",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "many"
+  },
+  {
+   "id": "white",
+   "group": "colour",
+   "ru": "белый",
+   "en": "white",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "snowy",
+   "ru_adj": {
+    "m": "Белый",
+    "f": "Белая",
+    "n": "Белое",
+    "pl": "Белые"
+   },
+   "en_adj": "White"
+  },
+  {
+   "id": "dark",
+   "group": "colour",
+   "ru": "тёмный",
+   "en": "dark",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "forest_dense",
+   "ru_adj": {
+    "m": "Тёмный",
+    "f": "Тёмная",
+    "n": "Тёмное",
+    "pl": "Тёмные"
+   },
+   "en_adj": "Dark"
+  },
+  {
+   "id": "red",
+   "group": "colour",
+   "ru": "красный",
+   "en": "red",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "red_rock",
+   "ru_adj": {
+    "m": "Красный",
+    "f": "Красная",
+    "n": "Красное",
+    "pl": "Красные"
+   },
+   "en_adj": "Red"
+  },
+  {
+   "id": "grey",
+   "group": "colour",
+   "ru": "серый",
+   "en": "grey",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "bare_rock",
+   "ru_adj": {
+    "m": "Серый",
+    "f": "Серая",
+    "n": "Серое",
+    "pl": "Серые"
+   },
+   "en_adj": "Grey"
+  },
+  {
+   "id": "green",
+   "group": "colour",
+   "ru": "зелёный",
+   "en": "green",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "green",
+   "ru_adj": {
+    "m": "Зелёный",
+    "f": "Зелёная",
+    "n": "Зелёное",
+    "pl": "Зелёные"
+   },
+   "en_adj": "Green"
+  },
+  {
+   "id": "yellow",
+   "group": "colour",
+   "ru": "жёлтый",
+   "en": "yellow",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "sandy",
+   "ru_adj": {
+    "m": "Жёлтый",
+    "f": "Жёлтая",
+    "n": "Жёлтое",
+    "pl": "Жёлтые"
+   },
+   "en_adj": "Yellow"
+  },
+  {
+   "id": "blue",
+   "group": "colour",
+   "ru": "синий",
+   "en": "blue",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "deep",
+   "ru_adj": {
+    "m": "Синий",
+    "f": "Синяя",
+    "n": "Синее",
+    "pl": "Синие"
+   },
+   "en_adj": "Blue"
+  },
+  {
+   "id": "black",
+   "group": "colour",
+   "ru": "чёрный",
+   "en": "black",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "basalt",
+   "ru_adj": {
+    "m": "Чёрный",
+    "f": "Чёрная",
+    "n": "Чёрное",
+    "pl": "Чёрные"
+   },
+   "en_adj": "Black"
+  },
+  {
+   "id": "snow",
+   "group": "cover",
+   "ru": "снег",
+   "en": "snow",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "snowy",
+   "ru_adj": {
+    "m": "Снежный",
+    "f": "Снежная",
+    "n": "Снежное",
+    "pl": "Снежные"
+   },
+   "en_adj": "Snowy"
+  },
+  {
+   "id": "ice",
+   "group": "cover",
+   "ru": "лёд",
+   "en": "ice",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "icy",
+   "ru_adj": {
+    "m": "Ледяной",
+    "f": "Ледяная",
+    "n": "Ледяное",
+    "pl": "Ледяные"
+   },
+   "en_adj": "Ice"
+  },
+  {
+   "id": "cold",
+   "group": "cover",
+   "ru": "холод",
+   "en": "cold",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "cold",
+   "ru_adj": {
+    "m": "Холодный",
+    "f": "Холодная",
+    "n": "Холодное",
+    "pl": "Холодные"
+   },
+   "en_adj": "Cold"
+  },
+  {
+   "id": "warm",
+   "group": "cover",
+   "ru": "тепло",
+   "en": "warm",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "warm",
+   "ru_adj": {
+    "m": "Тёплый",
+    "f": "Тёплая",
+    "n": "Тёплое",
+    "pl": "Тёплые"
+   },
+   "en_adj": "Warm"
+  },
+  {
+   "id": "dry",
+   "group": "cover",
+   "ru": "сушь",
+   "en": "dry",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "dry",
+   "ru_adj": {
+    "m": "Сухой",
+    "f": "Сухая",
+    "n": "Сухое",
+    "pl": "Сухие"
+   },
+   "en_adj": "Dry"
+  },
+  {
+   "id": "wet",
+   "group": "cover",
+   "ru": "сырость",
+   "en": "wet",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "wet",
+   "ru_adj": {
+    "m": "Влажный",
+    "f": "Влажная",
+    "n": "Влажное",
+    "pl": "Влажные"
+   },
+   "en_adj": "Wet"
+  },
+  {
+   "id": "forest",
+   "group": "cover",
+   "ru": "лес",
+   "en": "forest",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "forest",
+   "ru_adj": {
+    "m": "Лесной",
+    "f": "Лесная",
+    "n": "Лесное",
+    "pl": "Лесные"
+   },
+   "en_adj": "Forest"
+  },
+  {
+   "id": "grass",
+   "group": "cover",
+   "ru": "трава",
+   "en": "grass",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "grass",
+   "ru_adj": {
+    "m": "Травяной",
+    "f": "Травяная",
+    "n": "Травяное",
+    "pl": "Травяные"
+   },
+   "en_adj": "Grass"
+  },
+  {
+   "id": "swamp",
+   "group": "cover",
+   "ru": "болото",
+   "en": "swamp",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "wet",
+   "ru_adj": {
+    "m": "Болотный",
+    "f": "Болотная",
+    "n": "Болотное",
+    "pl": "Болотные"
+   },
+   "en_adj": "Marsh"
+  },
+  {
+   "id": "sand",
+   "group": "cover",
+   "ru": "песок",
+   "en": "sand",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "sandy",
+   "ru_adj": {
+    "m": "Песчаный",
+    "f": "Песчаная",
+    "n": "Песчаное",
+    "pl": "Песчаные"
+   },
+   "en_adj": "Sand"
+  },
+  {
+   "id": "salt",
+   "group": "cover",
+   "ru": "соль",
+   "en": "salt",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "salty",
+   "ru_adj": {
+    "m": "Солёный",
+    "f": "Солёная",
+    "n": "Солёное",
+    "pl": "Солёные"
+   },
+   "en_adj": "Salt"
+  },
+  {
+   "id": "fire",
+   "group": "cover",
+   "ru": "огонь",
+   "en": "fire",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "volcanic_active",
+   "ru_adj": {
+    "m": "Огненный",
+    "f": "Огненная",
+    "n": "Огненное",
+    "pl": "Огненные"
+   },
+   "en_adj": "Fire"
+  },
+  {
+   "id": "ash",
+   "group": "cover",
+   "ru": "пепел",
+   "en": "ash",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "volcanic",
+   "ru_adj": {
+    "m": "Пепельный",
+    "f": "Пепельная",
+    "n": "Пепельное",
+    "pl": "Пепельные"
+   },
+   "en_adj": "Ash"
+  },
+  {
+   "id": "volcano",
+   "group": "cover",
+   "ru": "вулкан",
+   "en": "volcano",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "volcanic"
+  },
+  {
+   "id": "hot_spring",
+   "group": "cover",
+   "ru": "горячий ключ",
+   "en": "hot spring",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "geothermal",
+   "ru_adj": {
+    "m": "Горячий",
+    "f": "Горячая",
+    "n": "Горячее",
+    "pl": "Горячие"
+   },
+   "en_adj": "Hot"
+  },
+  {
+   "id": "tundra",
+   "group": "cover",
+   "ru": "тундра",
+   "en": "tundra",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "tundra"
+  },
+  {
+   "id": "taiga",
+   "group": "cover",
+   "ru": "тайга",
+   "en": "taiga",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "boreal"
+  },
+  {
+   "id": "pine",
+   "group": "cover",
+   "ru": "сосна",
+   "en": "pine",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "boreal",
+   "ru_adj": {
+    "m": "Сосновый",
+    "f": "Сосновая",
+    "n": "Сосновое",
+    "pl": "Сосновые"
+   },
+   "en_adj": "Pine"
+  },
+  {
+   "id": "birch",
+   "group": "cover",
+   "ru": "берёза",
+   "en": "birch",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "boreal"
+  },
+  {
+   "id": "palm",
+   "group": "cover",
+   "ru": "пальма",
+   "en": "palm",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "tropical"
+  },
+  {
+   "id": "reed",
+   "group": "cover",
+   "ru": "тростник",
+   "en": "reed",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "wet"
+  },
+  {
+   "id": "moss",
+   "group": "cover",
+   "ru": "мох",
+   "en": "moss",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "tundra"
+  },
+  {
+   "id": "clay",
+   "group": "cover",
+   "ru": "глина",
+   "en": "clay",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "clay"
+  },
+  {
+   "id": "iron",
+   "group": "cover",
+   "ru": "железо",
+   "en": "iron",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "iron_ore"
+  },
+  {
+   "id": "copper",
+   "group": "cover",
+   "ru": "медь",
+   "en": "copper",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "copper_ore"
+  },
+  {
+   "id": "gold",
+   "group": "cover",
+   "ru": "золото",
+   "en": "gold",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "gold_ore"
+  },
+  {
+   "id": "silver",
+   "group": "cover",
+   "ru": "серебро",
+   "en": "silver",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "silver_ore"
+  },
+  {
+   "id": "coal",
+   "group": "cover",
+   "ru": "уголь",
+   "en": "coal",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "coal"
+  },
+  {
+   "id": "glacier",
+   "group": "cover",
+   "ru": "ледник",
+   "en": "glacier",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "icy"
+  },
+  {
+   "id": "permafrost",
+   "group": "cover",
+   "ru": "мерзлота",
+   "en": "frost",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "permafrost"
+  },
+  {
+   "id": "windy",
+   "group": "cover",
+   "ru": "ветреный",
+   "en": "windy",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "windy",
+   "ru_adj": {
+    "m": "Ветреный",
+    "f": "Ветреная",
+    "n": "Ветреное",
+    "pl": "Ветреные"
+   },
+   "en_adj": "Windy"
+  },
+  {
+   "id": "calm",
+   "group": "cover",
+   "ru": "тихий",
+   "en": "calm",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "calm"
+  },
+  {
+   "id": "sunny",
+   "group": "cover",
+   "ru": "солнечный",
+   "en": "sunny",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "sunny"
+  },
+  {
+   "id": "rainy",
+   "group": "cover",
+   "ru": "дождливый",
+   "en": "rainy",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "rainy",
+   "ru_adj": {
+    "m": "Дождливый",
+    "f": "Дождливая",
+    "n": "Дождливое",
+    "pl": "Дождливые"
+   },
+   "en_adj": "Rainy"
+  },
+  {
+   "id": "stormy",
+   "group": "cover",
+   "ru": "бурный",
+   "en": "stormy",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "stormy",
+   "ru_adj": {
+    "m": "Бурный",
+    "f": "Бурная",
+    "n": "Бурное",
+    "pl": "Бурные"
+   },
+   "en_adj": "Stormy"
+  },
+  {
+   "id": "frozen",
+   "group": "cover",
+   "ru": "мёрзлый",
+   "en": "frozen",
+   "status": "verified",
+   "cats": "*",
+   "evidence": "frozen_sea",
+   "ru_adj": {
+    "m": "Мёрзлый",
+    "f": "Мёрзлая",
+    "n": "Мёрзлое",
+    "pl": "Мёрзлые"
+   },
+   "en_adj": "Frozen"
+  },
+  {
+   "id": "border",
+   "group": "misc",
+   "ru": "граница",
+   "en": "border",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "gate",
+   "group": "misc",
+   "ru": "ворота",
+   "en": "gate",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "path",
+   "group": "misc",
+   "ru": "путь",
+   "en": "way",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "crossing",
+   "group": "misc",
+   "ru": "переправа",
+   "en": "crossing",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "old",
+   "group": "misc",
+   "ru": "старый",
+   "en": "old",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "new",
+   "group": "misc",
+   "ru": "новый",
+   "en": "new",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "ancient",
+   "group": "misc",
+   "ru": "древний",
+   "en": "ancient",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "first",
+   "group": "misc",
+   "ru": "первый",
+   "en": "first",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "end",
+   "group": "misc",
+   "ru": "край",
+   "en": "end",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "edge",
+   "group": "misc",
+   "ru": "кромка",
+   "en": "edge",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "heart",
+   "group": "misc",
+   "ru": "сердце",
+   "en": "heart",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "crown",
+   "group": "misc",
+   "ru": "венец",
+   "en": "crown",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "horn",
+   "group": "misc",
+   "ru": "рог",
+   "en": "horn",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "tooth",
+   "group": "misc",
+   "ru": "зуб",
+   "en": "tooth",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "shield",
+   "group": "misc",
+   "ru": "щит",
+   "en": "shield",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "bowl",
+   "group": "misc",
+   "ru": "чаша",
+   "en": "bowl",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "eye",
+   "group": "misc",
+   "ru": "око",
+   "en": "eye",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "mother",
+   "group": "misc",
+   "ru": "мать",
+   "en": "mother",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "father",
+   "group": "misc",
+   "ru": "отец",
+   "en": "father",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "brother",
+   "group": "misc",
+   "ru": "брат",
+   "en": "brother",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "sister",
+   "group": "misc",
+   "ru": "сестра",
+   "en": "sister",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "twin",
+   "group": "misc",
+   "ru": "близнец",
+   "en": "twin",
+   "status": "relational",
+   "cats": "*"
+  },
+  {
+   "id": "home",
+   "group": "misc",
+   "ru": "дом",
+   "en": "home",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "hearth",
+   "group": "misc",
+   "ru": "очаг",
+   "en": "hearth",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "bird",
+   "group": "misc",
+   "ru": "птица",
+   "en": "bird",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "eagle",
+   "group": "misc",
+   "ru": "орёл",
+   "en": "eagle",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "wolf",
+   "group": "misc",
+   "ru": "волк",
+   "en": "wolf",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "bear",
+   "group": "misc",
+   "ru": "медведь",
+   "en": "bear",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "horse",
+   "group": "misc",
+   "ru": "конь",
+   "en": "horse",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "deer",
+   "group": "misc",
+   "ru": "олень",
+   "en": "deer",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "fish",
+   "group": "misc",
+   "ru": "рыба",
+   "en": "fish",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "seal",
+   "group": "misc",
+   "ru": "тюлень",
+   "en": "seal",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "whale",
+   "group": "misc",
+   "ru": "кит",
+   "en": "whale",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "snake",
+   "group": "misc",
+   "ru": "змея",
+   "en": "snake",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "bull",
+   "group": "misc",
+   "ru": "бык",
+   "en": "bull",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "tree",
+   "group": "misc",
+   "ru": "дерево",
+   "en": "tree",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "root",
+   "group": "misc",
+   "ru": "корень",
+   "en": "root",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "flower",
+   "group": "misc",
+   "ru": "цветок",
+   "en": "flower",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "berry",
+   "group": "misc",
+   "ru": "ягода",
+   "en": "berry",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "honey",
+   "group": "misc",
+   "ru": "мёд",
+   "en": "honey",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "bread",
+   "group": "misc",
+   "ru": "хлеб",
+   "en": "bread",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "salt_word",
+   "group": "misc",
+   "ru": "соль-слово",
+   "en": "salt",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "king",
+   "group": "misc",
+   "ru": "владыка",
+   "en": "lord",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "guardian",
+   "group": "misc",
+   "ru": "страж",
+   "en": "guardian",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "wanderer",
+   "group": "misc",
+   "ru": "странник",
+   "en": "wanderer",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "spirit",
+   "group": "misc",
+   "ru": "дух",
+   "en": "spirit",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "holy",
+   "group": "misc",
+   "ru": "священный",
+   "en": "holy",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "silent",
+   "group": "misc",
+   "ru": "безмолвный",
+   "en": "silent",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "hidden",
+   "group": "misc",
+   "ru": "скрытый",
+   "en": "hidden",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "bright",
+   "group": "misc",
+   "ru": "яркий",
+   "en": "bright",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "pure",
+   "group": "misc",
+   "ru": "чистый",
+   "en": "clear",
+   "status": "symbolic",
+   "cats": "*"
+  },
+  {
+   "id": "swift",
+   "group": "misc",
+   "ru": "быстрый",
+   "en": "swift",
+   "status": "verified",
+   "cats": "*"
+  },
+  {
+   "id": "slow",
+   "group": "misc",
+   "ru": "медленный",
+   "en": "slow",
+   "status": "verified",
+   "cats": "*"
+  },
+  {
+   "id": "bend",
+   "group": "misc",
+   "ru": "излучина",
+   "en": "bend",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "knee",
+   "group": "misc",
+   "ru": "колено",
+   "en": "knee",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "fork",
+   "group": "misc",
+   "ru": "развилка",
+   "en": "fork",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "tongue",
+   "group": "misc",
+   "ru": "язык",
+   "en": "tongue",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "neck",
+   "group": "misc",
+   "ru": "горло",
+   "en": "neck",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "back",
+   "group": "misc",
+   "ru": "хребет-спина",
+   "en": "back",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "head",
+   "group": "misc",
+   "ru": "глава",
+   "en": "head",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "foot",
+   "group": "misc",
+   "ru": "подножие",
+   "en": "foot",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "lip",
+   "group": "misc",
+   "ru": "губа",
+   "en": "lip",
+   "status": "generic",
+   "cats": "*"
+  },
+  {
+   "id": "opaque",
+   "group": "opaque",
+   "ru": "—",
+   "en": "—",
+   "status": "opaque",
+   "cats": "*"
+  }
+ ]
+}
