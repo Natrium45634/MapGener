@@ -53,7 +53,7 @@ def test_layout_in_the_world_code_and_old_codes_unchanged():
     belts = replace(cfg, climate=replace(cfg.climate, latitude_layout="pole_to_pole"))
     back, _t = wt.parse_world_code(wt.world_code(belts))
     assert back.climate.latitude_layout == "pole_to_pole" and back == belts
-    # new codes are stored against dictionary 3 (the 1.39 defaults): a default world is its seed
+    # new codes are stored against dictionary 4 (the 1.41 defaults): a default world is its seed
     assert wt._canonical(cfg, "v50") == b'{"d":{"seed":"Belt1"}}'
     # against dictionary 1 (5.8.0 defaults) every setting added later costs its key; the
     # 5.5.1 and 5.5 stages, the 6.1.1 relief model, the 1.23 terrain engine and the 1.25

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -29,7 +30,7 @@ def _custom():
 def test_code_restores_every_setting_and_is_short():
     cfg = _custom()
     code = wt.world_code(cfg, "v4")
-    # dictionary 2 (1.25 defaults): only the changed settings are stored
+    # dictionary 4 (1.41 defaults): only the changed settings are stored
     assert code.startswith("HW2-") and len(code) < 140
     back, through = wt.parse_world_code(code)
     assert back == cfg and through == "v4"
@@ -49,11 +50,12 @@ def test_code_does_not_depend_on_this_builds_defaults(monkeypatch):
 
 
 def test_frozen_dictionary_never_changes():
-    from hexworld._world_code_dict import DICT_1, DICT_2, DICT_3
+    from hexworld._world_code_dict import DICT_1, DICT_2, DICT_3, DICT_4
 
     assert hashlib.sha256(DICT_1.encode()).hexdigest()[:16] == "b551c8c58d9e401f"
     assert hashlib.sha256(DICT_2.encode()).hexdigest()[:16] == "ffd08d2cd6f0d73e"
     assert hashlib.sha256(DICT_3.encode()).hexdigest()[:16] == "ca4a1bf6f4cc6570"
+    assert hashlib.sha256(DICT_4.encode()).hexdigest()[:16] == "9b18811cad2d6faa"
 
 
 #: made by 1.25 with dictionary 1 before dictionary 2 existed (as every code of 1.8-1.24)
@@ -63,25 +65,43 @@ OLD_DICT1_CODE = (
 )
 
 
-def test_dictionary_1_codes_still_decode_and_new_codes_use_dictionary_3():
+def _old_world(cfg: Config) -> Config:
+    """The same settings as a code made before 1.39 reads them: the full ice spin-up and
+    the legacy mineral host model of its time (the world does not change)."""
+    full = wt.full_ice_config(cfg)
+    return replace(full, minerals=replace(full.minerals, host_model="legacy"))
+
+
+def test_dictionary_1_codes_still_decode_and_new_codes_use_dictionary_4():
     cfg = Config(seed="Ab12", width=300, height=200)
     back, _t = wt.parse_world_code(OLD_DICT1_CODE)
-    # an old code keeps the full ice spin-up of its time (the world does not change)
-    assert back == wt.full_ice_config(cfg)
+    assert back == _old_world(cfg)
     code = wt.world_code(cfg)
     assert code != OLD_DICT1_CODE and len(code) < len(OLD_DICT1_CODE)
     assert wt.parse_world_code(code)[0] == cfg
     assert wt.parse_world_code(wt.world_code(back))[0] == back
     # a 1.24 code without the 1.25 keys reads them as off (the world does not change)
-    d1 = wt._encode(wt.full_ice_config(cfg), "v50", 1)
-    assert d1 == OLD_DICT1_CODE
+    # (dictionary 1 has no minerals section: re-encoding it now spells out host_model
+    # "legacy", the old code without it decodes to the same settings)
+    d1 = wt._encode(_old_world(cfg), "v50", 1)
+    assert wt.parse_world_code(d1)[0] == _old_world(cfg)
 
 
 def test_dictionary_2_codes_keep_the_full_ice_spinup():
     cfg = Config(seed="Ab12", width=300, height=200)
-    old = wt._encode(wt.full_ice_config(cfg), "v50", 2)  # a 1.25-1.38 code of this world
+    old = wt._encode(_old_world(cfg), "v50", 2)  # a 1.25-1.38 code of this world
     assert wt.parse_world_code(old)[0].earth.ice_spinup == "full"
     assert wt.parse_world_code(wt.world_code(cfg))[0].earth.ice_spinup == "fast"
+
+
+def test_dictionary_3_codes_keep_the_legacy_host_model():
+    cfg = Config(seed="Ab12", width=300, height=200)
+    legacy = replace(cfg, minerals=replace(cfg.minerals, host_model="legacy"))
+    old = wt._encode(legacy, "v50", 3)  # a 1.39-1.40 code of this world
+    assert wt.parse_world_code(old)[0] == legacy
+    assert wt.parse_world_code(wt.world_code(cfg))[0].minerals.host_model == "mc02a"
+    # a default world costs only its seed against dictionary 4
+    assert wt._canonical(Config(seed="Ab12"), "v50") == b'{"d":{"seed":"Ab12"}}'
 
 
 def test_damaged_or_foreign_codes_are_rejected():
