@@ -54,6 +54,8 @@ def _nsyl(proper):
 def rows_from_v2(records: dict) -> list:
     out = []
     for fid, r in sorted(records.items()):
+        if r.get("source") == "representation":
+            continue  # the same object as ``representation_of``: not a name of its own
         proper = r.get("proper_ru") or ""
         if not r.get("words") and r.get("phrase_ru") and not r.get("derived_from_feature_id"):
             proper = ""  # pure description: no invented proper name

@@ -42,6 +42,7 @@ GROUPS = (
     ("atmosphere", "Атмосфера и сезоны"),
     ("resources", "Плодородие и недра"),
     ("nature", "Природа: растения и животные (5.5)"),
+    ("names", "Географические названия"),
     ("technical", "Технические"),
 )
 
@@ -67,6 +68,31 @@ class Param:
 def _p(path, label, group, kind, lo=0.0, hi=1.0, rand=None, dec=2, choices=(), auto=False,
        log=False, unit="", help="", tech=False):  # fmt: skip
     return Param(path, label, group, kind, lo, hi, rand, dec, choices, auto, log, unit, help, tech)
+
+
+#: naming.engine values and their titles
+NAMING_ENGINE_TITLES = (
+    ("legacy", "прежний"),
+    ("v2", "2.0 — языковые семьи"),
+    ("v2.1", "2.1 — стили и словарь терминов"),
+)
+#: naming.distribution values ("manual" needs a family map and is set through the API)
+NAMING_DISTRIBUTION_TITLES = (
+    ("regional_hybrid", "по областям (смешанно)"),
+    ("continental", "по материкам"),
+    ("single_family", "одна семья на весь мир"),
+    ("global_mixed", "вперемешку по всему миру"),
+)
+
+
+def _naming_style_titles() -> tuple:
+    from .toponymy.v2 import styles
+
+    return tuple((m["style_id"], m["name_ru"].lower()) for m in styles.list_styles())
+
+
+#: naming.style values of the shipped Toponymy 2.1 style packs
+NAMING_STYLE_TITLES = _naming_style_titles()
 
 
 #: climate.latitude_layout values and their titles (the settings dialog and the main window)
@@ -2426,6 +2452,107 @@ PARAMS: tuple[Param, ...] = (
         choices=(("static_equilibrium", "равновесное состояние"),),
         tech=True,
     ),
+    # --- geographic names (Toponymy 2.1 §10.1): made after the physical world, never read
+    # by it; a change here costs nothing in the world code when left at the defaults
+    _p(
+        "naming.engine",
+        "Генератор названий",
+        "names",
+        "choice",
+        choices=NAMING_ENGINE_TITLES,
+        tech=True,
+        help="«Прежний» — названия прошлых версий. «2.0» и «2.1» — языковые семьи и "
+        "провинции; в 2.1 есть стили, единый словарь терминов и проверка RU/EN-дублей.",
+    ),
+    _p(
+        "naming.style",
+        "Стиль названий (2.1)",
+        "names",
+        "choice",
+        choices=NAMING_STYLE_TITLES,
+        tech=True,
+        help="Звучание и строение имён. Стиль — не народ: в мире нет поселений и "
+        "истории. Работает только с генератором 2.1.",
+    ),
+    _p(
+        "naming.distribution",
+        "Распределение языков",
+        "names",
+        "choice",
+        choices=NAMING_DISTRIBUTION_TITLES,
+        tech=True,
+        help="Как языковые семьи делят карту: по областям, по материкам, одна на весь мир "
+        "или вперемешку.",
+    ),
+    _p(
+        "naming.name_seed",
+        "Сид названий",
+        "names",
+        "text",
+        help="Пусто — от сида мира. Смена сида меняет только названия, не рельеф.",
+    ),
+    _p(
+        "naming.language_seed",
+        "Сид языковой географии (2.1)",
+        "names",
+        "text",
+        tech=True,
+        help="Пусто — от сида мира. Задаёт, где какая семья; сид названий при этом "
+        "меняет сами имена, не трогая границы языков.",
+    ),
+    _p(
+        "naming.style_intensity",
+        "Выраженность стиля (2.1)",
+        "names",
+        "float",
+        0.0,
+        1.0,
+        tech=True,
+        help="Чем выше, тем чаще стилевые черты: символические сочетания, длина корней.",
+    ),
+    _p(
+        "naming.allow_symbolic",
+        "Символические названия (2.1)",
+        "names",
+        "bool",
+        tech=True,
+        help="Сочетания вроде «Долина Звёздной Росы» из словаря стиля. Выключено — нет.",
+    ),
+    _p(
+        "naming.relation_density",
+        "Производные названия (2.1)",
+        "names",
+        "choice",
+        choices=(
+            ("sparse", "редко"),
+            ("balanced", "умеренно"),
+            ("rich", "часто"),
+        ),
+        tech=True,
+        help="Как часто имя берётся от соседнего объекта («Келарская возвышенность» "
+        "у реки Келар). Бассейны и главные острова — всегда.",
+    ),
+    _p(
+        "naming.terrain_affinity",
+        "Смешанный стиль: привязка к местности",
+        "names",
+        "bool",
+        tech=True,
+        help="Мягкий вес: дворфские имена чаще у гор, эльфийские — в лесах, орочьи — в "
+        "степях. Это условность стиля, а не модель народов; выключено — без привязки.",
+    ),
+    _p(
+        "naming.mix_classic", "Смешанный стиль: классика", "names", "float", 0.0, 1.0, tech=True
+    ),  # fmt: skip
+    _p(
+        "naming.mix_elven", "Смешанный стиль: эльфийский", "names", "float", 0.0, 1.0, tech=True
+    ),  # fmt: skip
+    _p(
+        "naming.mix_dwarven", "Смешанный стиль: дворфский", "names", "float", 0.0, 1.0, tech=True
+    ),  # fmt: skip
+    _p(
+        "naming.mix_orcish", "Смешанный стиль: орочий", "names", "float", 0.0, 1.0, tech=True
+    ),  # fmt: skip
 )
 _BY_PATH = {p.path: p for p in PARAMS}
 

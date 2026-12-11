@@ -1,0 +1,453 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "orcish",
+ "version": "1.0.0",
+ "kind": "pure",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Орочий",
+ "name_en": "Orcish",
+ "description_ru": "Ритмичные, энергичные формы, тяжёлые согласные, короткие и сложные корни, но читаемые.",
+ "description_en": "Rhythmic, energetic forms, heavy consonants, short and compound roots, still readable.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "length": {
+  "continent": [
+   4,
+   10
+  ],
+  "ocean": [
+   4,
+   10
+  ],
+  "sea": [
+   4,
+   9
+  ],
+  "mountain_system": [
+   4,
+   10
+  ],
+  "river": [
+   3,
+   8
+  ],
+  "tributary": [
+   3,
+   7
+  ],
+  "lake": [
+   3,
+   8
+  ],
+  "island": [
+   3,
+   8
+  ],
+  "region": [
+   4,
+   10
+  ],
+  "glacier": [
+   4,
+   10
+  ],
+  "desert": [
+   4,
+   10
+  ]
+ },
+ "syllables": {
+  "continent": [
+   2,
+   3
+  ],
+  "ocean": [
+   2,
+   3
+  ],
+  "sea": [
+   1,
+   2
+  ],
+  "island": [
+   1,
+   2
+  ],
+  "river": [
+   1,
+   2
+  ],
+  "tributary": [
+   1,
+   2
+  ],
+  "lake": [
+   1,
+   2
+  ],
+  "mountain_system": [
+   1,
+   3
+  ],
+  "desert": [
+   2,
+   3
+  ],
+  "region": [
+   2,
+   3
+  ],
+  "glacier": [
+   1,
+   2
+  ],
+  "archipelago": [
+   2,
+   3
+  ]
+ },
+ "model_bias": {
+  "hyphen_compound": 1.7,
+  "bare_root": 1.4,
+  "fused_compound": 1.2,
+  "polysyllabic_root": 0.4,
+  "root_pattern": 0.2,
+  "prefix_root": 0.6
+ },
+ "terrain_affinity": {
+  "steppe": 2.0,
+  "mountain": 1.2,
+  "forest": 0.6
+ },
+ "archetypes": {
+  "steppe": {
+   "consonants": {
+    "g": 5,
+    "r": 5,
+    "k": 4,
+    "z": 3,
+    "sh": 3,
+    "kh": 4,
+    "t": 3,
+    "d": 3,
+    "m": 2,
+    "n": 3,
+    "b": 3
+   },
+   "vowels": {
+    "a": 6,
+    "u": 5,
+    "o": 3,
+    "i": 2,
+    "e": 1
+   },
+   "onsets": {
+    "": 5,
+    "g r": 2,
+    "k r": 2,
+    "d r": 1
+   },
+   "codas": {
+    "k": 4,
+    "g": 3,
+    "r": 4,
+    "z": 3,
+    "sh": 2,
+    "kh": 2,
+    "t": 2,
+    "r g": 2,
+    "r z": 1
+   },
+   "patterns": {
+    "CVC": 7,
+    "CV": 2,
+    "CCVC": 2,
+    "CVCC": 1
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [
+    "kh kh",
+    "g g"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "a k",
+    "u g",
+    "o sh",
+    "a r"
+   ],
+   "model_bias": {}
+  },
+  "crag": {
+   "consonants": {
+    "d": 4,
+    "r": 5,
+    "k": 4,
+    "g": 4,
+    "t": 3,
+    "b": 3,
+    "z": 3,
+    "m": 3,
+    "n": 3,
+    "sh": 2,
+    "h": 2,
+    "ch": 2
+   },
+   "vowels": {
+    "u": 6,
+    "a": 5,
+    "o": 3,
+    "e": 1,
+    "i": 1
+   },
+   "onsets": {
+    "": 5,
+    "d r": 2,
+    "b r": 1,
+    "g r": 1
+   },
+   "codas": {
+    "r": 4,
+    "k": 3,
+    "t": 3,
+    "d": 2,
+    "m": 2,
+    "r k": 2,
+    "n d": 1
+   },
+   "patterns": {
+    "CVC": 6,
+    "CV": 3,
+    "CCVC": 2
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "u r",
+    "a t",
+    "o g"
+   ],
+   "model_bias": {}
+  },
+  "drum": {
+   "consonants": {
+    "g": 4,
+    "r": 4,
+    "sh": 4,
+    "n": 3,
+    "t": 3,
+    "kh": 3,
+    "z": 2,
+    "m": 2,
+    "b": 2,
+    "v": 2,
+    "d": 2
+   },
+   "vowels": {
+    "a": 5,
+    "u": 4,
+    "o": 4,
+    "i": 2
+   },
+   "onsets": {
+    "": 5,
+    "g r": 1,
+    "sh r": 1
+   },
+   "codas": {
+    "sh": 3,
+    "r": 3,
+    "n": 3,
+    "g": 3,
+    "kh": 2,
+    "r sh": 1
+   },
+   "patterns": {
+    "CVC": 6,
+    "CV": 3,
+    "VC": 1,
+    "CCVC": 1
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "a sh",
+    "u n",
+    "o r"
+   ],
+   "model_bias": {}
+  }
+ },
+ "symbolic": {
+  "share": [
+   0.05,
+   0.15
+  ],
+  "types": [
+   "sea",
+   "ocean",
+   "lake",
+   "mountain_system",
+   "region",
+   "desert",
+   "glacier",
+   "island"
+  ],
+  "nouns": [
+   {
+    "id": "fangs",
+    "gen": "Клыков",
+    "gender": "pl",
+    "en": "Fangs",
+    "article": true
+   },
+   {
+    "id": "thunderstone",
+    "gen": "Громового Камня",
+    "gender": "m",
+    "en": "Thunderstone",
+    "article": false
+   },
+   {
+    "id": "wind",
+    "gen": "Ветра",
+    "gender": "m",
+    "en": "Wind",
+    "article": true
+   },
+   {
+    "id": "stride",
+    "gen": "Поступи",
+    "gender": "f",
+    "en": "Stride",
+    "article": true
+   },
+   {
+    "id": "drums",
+    "gen": "Барабанов",
+    "gender": "pl",
+    "en": "Drums",
+    "article": true
+   },
+   {
+    "id": "horns",
+    "gen": "Рогов",
+    "gender": "pl",
+    "en": "Horns",
+    "article": true
+   },
+   {
+    "id": "roar",
+    "gen": "Рёва",
+    "gender": "m",
+    "en": "Roar",
+    "article": true
+   }
+  ],
+  "adjectives": [
+   {
+    "id": "broken",
+    "nom": {
+     "m": "Сломанный",
+     "f": "Сломанная",
+     "n": "Сломанное",
+     "pl": "Сломанные"
+    },
+    "gen": {
+     "m": "Сломанного",
+     "f": "Сломанной",
+     "n": "Сломанного",
+     "pl": "Сломанных"
+    },
+    "en": "Broken"
+   },
+   {
+    "id": "howling",
+    "nom": {
+     "m": "Воющий",
+     "f": "Воющая",
+     "n": "Воющее",
+     "pl": "Воющие"
+    },
+    "gen": {
+     "m": "Воющего",
+     "f": "Воющей",
+     "n": "Воющего",
+     "pl": "Воющих"
+    },
+    "en": "Howling"
+   },
+   {
+    "id": "heavy",
+    "nom": {
+     "m": "Тяжёлый",
+     "f": "Тяжёлая",
+     "n": "Тяжёлое",
+     "pl": "Тяжёлые"
+    },
+    "gen": {
+     "m": "Тяжёлого",
+     "f": "Тяжёлой",
+     "n": "Тяжёлого",
+     "pl": "Тяжёлых"
+    },
+    "en": "Heavy"
+   },
+   {
+    "id": "thunder",
+    "nom": {
+     "m": "Громовой",
+     "f": "Громовая",
+     "n": "Громовое",
+     "pl": "Громовые"
+    },
+    "gen": {
+     "m": "Громового",
+     "f": "Громовой",
+     "n": "Громового",
+     "pl": "Громовых"
+    },
+    "en": "Thunder"
+   },
+   {
+    "id": "wild",
+    "nom": {
+     "m": "Дикий",
+     "f": "Дикая",
+     "n": "Дикое",
+     "pl": "Дикие"
+    },
+    "gen": {
+     "m": "Дикого",
+     "f": "Дикой",
+     "n": "Дикого",
+     "pl": "Диких"
+    },
+    "en": "Wild"
+   }
+  ]
+ }
+}

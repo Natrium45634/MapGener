@@ -302,6 +302,8 @@ def collect(project, atlas=None) -> list[dict]:
             ctx["anchor_feature"] = anchor["feature_id"]
             ctx["anchor_relation"] = "located_in"
         out.append(ctx)
+    _representations(a, by_idx)
+    _tephra(project, a, out)
     for c in out:
         m = c["metrics"]
         size = m.get("area_km2") or m.get("discharge_m3s") or m.get("length_km") or 0.0
@@ -311,3 +313,76 @@ def collect(project, atlas=None) -> list[dict]:
             c["feature_id"],
         )
     return out
+
+
+#: Jaccard of hexes above which a G2 region and its G1 parent are one physical area
+REPRESENTATION_JACCARD = 0.9
+
+
+def _representations(atlas, by_idx) -> None:
+    """A G2 landform region that covers the same hexes as its G1 parent (``parent_of``,
+    Jaccard >= 0.9) is one physical object on two levels: ``representation_of`` (TZ 2.1
+    §3.1). Overlap alone, or the same name, never links two objects."""
+    g1, g2 = atlas.schemes.get("g1"), atlas.schemes.get("g2")
+    links = [(r["a"], r["b"]) for r in atlas.relations if r["rel"] == "parent_of"]
+    if g1 is None or g2 is None or not links:
+        return
+    g1 = np.asarray(g1).ravel().astype(np.int64)
+    g2 = np.asarray(g2).ravel().astype(np.int64)
+    n1 = np.bincount(g1[g1 >= 0]) if (g1 >= 0).any() else np.zeros(0, np.int64)
+    n2 = np.bincount(g2[g2 >= 0]) if (g2 >= 0).any() else np.zeros(0, np.int64)
+    ok = (g1 >= 0) & (g2 >= 0)
+    M = int(g2.max()) + 1 if g2.size else 1
+    keys, cnt = np.unique(g1[ok] * M + g2[ok], return_counts=True)
+    inter = dict(zip(keys.tolist(), cnt.tolist(), strict=True))
+    for pa, ch in links:
+        cp, cc = by_idx.get(pa), by_idx.get(ch)
+        if not (cp and cc and cp["feature_type"] == "region" and cc["feature_type"] == "region"):
+            continue
+        if cp.get("scheme") != "g1" or cc.get("scheme") != "g2":
+            continue
+        if pa >= n1.size or ch >= n2.size:
+            continue
+        i = inter.get(pa * M + ch, 0)
+        u = int(n1[pa]) + int(n2[ch]) - i
+        if u > 0 and i / u >= REPRESENTATION_JACCARD:
+            cc["representation_of"] = cp["feature_id"]
+            cc["representation_jaccard"] = round(i / u, 4)
+
+
+def _tephra(project, atlas, out) -> None:
+    """Share of each object's hexes under >= 1 cm of tephra (``tephra_frac``) and the hex
+    count it is taken over; ``None`` when the world has no tephra layer (unknown, not 0)."""
+    from .evidence import TEPHRA_MIN_M
+
+    try:
+        from ...data_export import _layer
+
+        t = _layer(project, "tephra_thickness_m")
+    except Exception:  # noqa: BLE001 - a world without volcanism has no layer
+        t = None
+    if t is None:
+        return
+    hit_mask = np.nan_to_num(np.asarray(t, np.float64).ravel(), nan=0.0) >= TEPHRA_MIN_M
+    by_scheme: dict = {}
+    for c in out:
+        if c.get("scheme") and c.get("atlas_idx") is not None:
+            by_scheme.setdefault(c["scheme"], []).append(c)
+    for scheme, cs in by_scheme.items():
+        lab = atlas.schemes.get(scheme)
+        if lab is None:
+            continue
+        lab = np.asarray(lab).ravel().astype(np.int64)
+        if lab.size != hit_mask.size:
+            continue
+        v = lab >= 0
+        if not v.any():
+            continue
+        n = int(lab.max()) + 1
+        tot = np.bincount(lab[v], minlength=n)
+        hit = np.bincount(lab[v & hit_mask], minlength=n)
+        for c in cs:
+            i = c["atlas_idx"]
+            if 0 <= i < n and tot[i] > 0:
+                c["metrics"]["tephra_frac"] = float(hit[i] / tot[i])
+                c["metrics"]["tephra_cells"] = int(tot[i])

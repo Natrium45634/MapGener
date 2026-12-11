@@ -1,0 +1,45 @@
+{
+  "schema": "toponymy-v2-terms/1",
+  "notes": "Typed geographic dictionary of Toponymy 2.1 (TZ 2.1 §3.2, §4). One entry per feature type and per landform-region term of the geomorphology layers G1/G2. ru: nominative; ru_gen: genitive; gender m/f/n/pl; short: approved map abbreviation (or the full term); en: English head; en_pos: before/after the proper name; compound: a multi-word term (no relative adjective is built on it); adj_ok: a relative adjective of the proper name may precede the term («Келарская возвышенность»); tautology: semantic ids an adjective may not repeat with this term («Низкая низменность»); conflict: semantic ids incompatible with the type («Сухое озеро» is not a conflict, «Болотистая пустыня» is). Types not present in the TSG model are not listed; an unknown region term is shown with the neutral entry 'район' and a diagnostic.",
+  "types": {
+    "continent": {"ru": "материк", "ru_gen": "материка", "gender": "m", "short": "материк", "en": "Continent", "en_pos": "after", "adj_ok": false, "tautology": ["land"], "conflict": []},
+    "island": {"ru": "остров", "ru_gen": "острова", "gender": "m", "short": "о.", "en": "Island", "en_pos": "after", "adj_ok": true, "tautology": ["island"], "conflict": []},
+    "archipelago": {"ru": "архипелаг", "ru_gen": "архипелага", "gender": "m", "short": "арх.", "en": "Archipelago", "en_pos": "after", "adj_ok": true, "tautology": ["island", "many"], "conflict": []},
+    "ocean": {"ru": "океан", "ru_gen": "океана", "gender": "m", "short": "океан", "en": "Ocean", "en_pos": "after", "adj_ok": true, "tautology": ["ocean", "sea", "water"], "conflict": ["dry", "sand", "dune", "forest", "grass", "swamp", "reed"]},
+    "sea": {"ru": "море", "ru_gen": "моря", "gender": "n", "short": "море", "en": "Sea", "en_pos": "after", "adj_ok": true, "tautology": ["sea", "water", "ocean"], "conflict": ["dry", "sand", "dune", "forest", "grass", "swamp", "reed"]},
+    "lake": {"ru": "озеро", "ru_gen": "озера", "gender": "n", "short": "оз.", "en": "Lake", "en_pos": "before", "adj_ok": true, "tautology": ["lake", "water", "pool"], "conflict": ["dry", "dune"]},
+    "river": {"ru": "река", "ru_gen": "реки", "gender": "f", "short": "р.", "en": "River", "en_pos": "after", "adj_ok": false, "tautology": ["river", "flow", "water"], "conflict": ["dry", "dune"]},
+    "tributary": {"ru": "река", "ru_gen": "реки", "gender": "f", "short": "р.", "en": "River", "en_pos": "after", "adj_ok": false, "tautology": ["river", "flow", "water"], "conflict": ["dry", "dune"]},
+    "basin": {"ru": "бассейн", "ru_gen": "бассейна", "gender": "m", "short": "басс.", "en": "Basin", "en_pos": "after", "adj_ok": false, "tautology": [], "conflict": []},
+    "mountain_system": {"ru": "горы", "ru_gen": "гор", "gender": "pl", "short": "горы", "en": "Mountains", "en_pos": "after", "adj_ok": true, "tautology": ["mountain", "ridge", "peak", "high"], "conflict": ["low", "swamp", "reed"]},
+    "desert": {"ru": "пустыня", "ru_gen": "пустыни", "gender": "f", "short": "пуст.", "en": "Desert", "en_pos": "after", "adj_ok": true, "tautology": ["dry", "sand"], "conflict": ["wet", "swamp", "reed", "rainy", "water", "forest", "palm"]},
+    "glacier": {"ru": "ледник", "ru_gen": "ледника", "gender": "m", "short": "ледн.", "en": "Glacier", "en_pos": "after", "adj_ok": true, "tautology": ["glacier", "ice", "snow"], "conflict": ["warm", "palm", "dry", "swamp", "reed", "grass", "forest"]},
+    "region": {"ru": "район", "ru_gen": "района", "gender": "m", "short": "район", "en": "District", "en_pos": "after", "adj_ok": true, "tautology": [], "conflict": [], "neutral": true}
+  },
+  "region_terms": {
+    "равнина": {"ru_gen": "равнины", "gender": "f", "en": "Plain", "adj_ok": true, "tautology": ["flat", "field"], "conflict": []},
+    "низменность": {"ru_gen": "низменности", "gender": "f", "en": "Lowland", "adj_ok": true, "tautology": ["low", "depth"], "conflict": ["high", "peak", "summit_top", "glacier"]},
+    "возвышенная равнина": {"ru_gen": "возвышенной равнины", "gender": "f", "en": "Upland Plain", "compound": true, "adj_ok": false, "tautology": ["high", "flat"], "conflict": ["low"]},
+    "возвышенность": {"ru_gen": "возвышенности", "gender": "f", "en": "Upland", "adj_ok": true, "tautology": ["high", "hill"], "conflict": ["low", "depth"]},
+    "плато": {"ru_gen": "плато", "gender": "n", "en": "Plateau", "adj_ok": true, "tautology": ["flat"], "conflict": ["low", "depth"]},
+    "плоскогорье": {"ru_gen": "плоскогорья", "gender": "n", "en": "Tableland", "adj_ok": true, "tautology": ["flat", "high"], "conflict": ["low", "depth"]},
+    "нагорье": {"ru_gen": "нагорья", "gender": "n", "en": "Highlands", "adj_ok": true, "tautology": ["high", "mountain"], "conflict": ["low", "depth"]},
+    "горы": {"ru_gen": "гор", "gender": "pl", "en": "Mountains", "adj_ok": true, "tautology": ["mountain", "high", "peak", "ridge"], "conflict": ["low", "depth", "swamp", "reed"]},
+    "горная система": {"ru_gen": "горной системы", "gender": "f", "en": "Mountain System", "compound": true, "adj_ok": false, "tautology": ["mountain", "high", "ridge"], "conflict": ["low", "depth", "swamp", "reed"]},
+    "предгорья": {"ru_gen": "предгорий", "gender": "pl", "en": "Foothills", "adj_ok": true, "tautology": ["foot", "hill"], "conflict": ["depth"]},
+    "котловина": {"ru_gen": "котловины", "gender": "f", "en": "Basin", "adj_ok": true, "tautology": ["bowl", "hollow", "depth", "low"], "conflict": ["high", "peak", "summit_top"]},
+    "долина": {"ru_gen": "долины", "gender": "f", "en": "Valley", "adj_ok": true, "tautology": ["valley", "low"], "conflict": ["peak", "summit_top"]},
+    "уступ": {"ru_gen": "уступа", "gender": "m", "en": "Escarpment", "adj_ok": true, "tautology": ["terrace", "steep"], "conflict": []},
+    "приморская низменность": {"ru_gen": "приморской низменности", "gender": "f", "en": "Coastal Lowland", "compound": true, "adj_ok": false, "tautology": ["low", "sea"], "conflict": ["high", "peak", "glacier"]},
+    "ледниковое плато": {"ru_gen": "ледникового плато", "gender": "n", "en": "Ice Plateau", "compound": true, "adj_ok": true, "tautology": ["ice", "glacier", "snow", "flat", "cold"], "conflict": ["warm", "palm", "swamp", "reed", "grass", "forest", "dry"]},
+    "ледниковый щит": {"ru_gen": "ледникового щита", "gender": "m", "en": "Ice Sheet", "compound": true, "adj_ok": true, "tautology": ["ice", "glacier", "snow", "shield", "cold"], "conflict": ["warm", "palm", "swamp", "reed", "grass", "forest", "dry"]},
+    "край": {"ru_gen": "края", "gender": "m", "en": "Land", "adj_ok": true, "tautology": ["land"], "conflict": [], "note": "MIXED relief region (geomorphology G1/G2 kind MIXED)"},
+    "неопределённый район": {"ru_gen": "неопределённого района", "gender": "m", "en": "Undetermined District", "compound": true, "adj_ok": false, "tautology": [], "conflict": [], "note": "UNRESOLVED geomorphology class"}
+  },
+  "directions": {
+    "north": {"prefix_ru": "Северо", "adj_ru": {"m": "Северный", "f": "Северная", "n": "Северное", "pl": "Северные"}, "en": "North"},
+    "south": {"prefix_ru": "Южно", "adj_ru": {"m": "Южный", "f": "Южная", "n": "Южное", "pl": "Южные"}, "en": "South"},
+    "west": {"prefix_ru": "Западно", "adj_ru": {"m": "Западный", "f": "Западная", "n": "Западное", "pl": "Западные"}, "en": "West"},
+    "east": {"prefix_ru": "Восточно", "adj_ru": {"m": "Восточный", "f": "Восточная", "n": "Восточное", "pl": "Восточные"}, "en": "East"}
+  }
+}

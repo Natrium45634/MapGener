@@ -109,6 +109,17 @@ def release_reuse_cache(project) -> None:
     gc.collect()
 
 
+def _with_names(project):
+    """Geographic names chosen in the world settings (Toponymy 2.0/2.1; legacy: none).
+
+    Runs in the worker thread after the physical world; a failure keeps the legacy names
+    and is reported in the status bar."""
+    from ..toponymy.v2.api import apply_world_naming
+
+    project._naming_status = apply_world_naming(project)
+    return project
+
+
 class Worker(QThread):
     progress = Signal(str, float)
     succeeded = Signal(object)
@@ -558,14 +569,17 @@ class MainWindow(QMainWindow):
         labels_menu.addSeparator()
         labels_menu.addAction("Показать все", self._labels_all_on)
         labels_menu.addAction("Скрыть все", self._labels_all_off)
-        names2 = view.addMenu("Названия 2.0 (новый генератор)")
-        act(names2, "Создать названия 2.0 (с предпросмотром)…", lambda: self._names2_generate(),
+        names2 = view.addMenu("Географические названия")
+        act(names2, "Создать названия (с предпросмотром)…", lambda: self._names2_generate(),
             None, "Имена всех объектов новым генератором; данные мира не меняются")  # fmt: skip
+        act(names2, "Стиль и генератор названий…", self._names_style_dialog, None,
+            "Сменить стиль (2.1), распределение языков или сид; изменения видны до "
+            "применения")  # fmt: skip
         act(names2, "Новый вариант названий…", lambda: self._names2_generate(new_seed=True),
             None, "Другой ключ имён: меняются все незакреплённые имена")  # fmt: skip
-        act(names2, "Показывать названия 2.0 / прежние", self._names2_toggle, None,
+        act(names2, "Показывать новые / прежние названия", self._names2_toggle, None,
             "Переключить карту между новыми и прежними именами (ничего не удаляется)")  # fmt: skip
-        act(names2, "Экспорт названий 2.0…", self._names2_export, None,
+        act(names2, "Экспорт названий…", self._names2_export, None,
             "JSONL, CSV, профили языков, провинции и сводка метрик")  # fmt: skip
         view.addSeparator()
         act(view, "Шрифт крупнее (весь интерфейс)", lambda: self.zoom_ui(1), "Ctrl+=")
@@ -652,7 +666,8 @@ class MainWindow(QMainWindow):
         self._show_info()
         self.statusBar().showMessage(message)
 
-    def _names2_generate(self, new_seed: bool = False):
+    def _names2_generate(self, new_seed: bool = False, cfg: dict | None = None,
+                         scope: str | None = None):  # fmt: skip
         if not self._names2_ready():
             return
         import secrets
@@ -660,12 +675,25 @@ class MainWindow(QMainWindow):
         from ..toponymy.v2 import api
         from ..toponymy.v2.export import summary
 
-        cfg, scope = {}, "missing"
+        if cfg is None:  # the generator chosen in the world settings (legacy there: 2.0)
+            nm = getattr(self.project.config, "naming", None)
+            cfg = dict((nm.engine_config() if nm is not None else None) or {})
+            reg = api.registry(self.project)
+            if reg is not None and not new_seed:  # keep the displayed snapshot's engine
+                cfg = {"naming_engine": api.engine_of(reg)}
+        scope = scope or "missing"
         if new_seed:
-            cfg, scope = {"name_seed": secrets.token_hex(8)}, "all_unlocked"
+            cfg, scope = {**cfg, "name_seed": secrets.token_hex(8)}, "all_unlocked"
         QGuiApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
             res = api.generate(self.project, cfg, scope=scope, preview=True)
+        except api.NamingExhausted as exc:
+            QMessageBox.warning(self, "Географические названия",
+                                f"Названия не созданы, ничего не изменено:\n{exc}")  # fmt: skip
+            return
+        except ValueError as exc:
+            QMessageBox.warning(self, "Географические названия", str(exc))
+            return
         finally:
             QGuiApplication.restoreOverrideCursor()
         diff = res["diff"]
@@ -675,11 +703,11 @@ class MainWindow(QMainWindow):
         more = f"\n… и ещё {len(diff) - 25}" if len(diff) > 25 else ""
         check = "все проверки качества пройдены" if not bad else "не пройдены: " + ", ".join(bad)
         box = QMessageBox(self)
-        box.setWindowTitle("Названия 2.0: предпросмотр")
+        box.setWindowTitle("Географические названия: предпросмотр")
         box.setText(
             f"Объектов: {len(res['registry']['records'])}, изменится имён: {len(diff)}; "
             f"{check}.\n\n{lines}{more}\n\nПрименить? Прежние имена сохраняются как "
-            "варианты, вернуть их можно пунктом «Показывать названия 2.0 / прежние»."
+            "варианты, вернуть их можно пунктом «Показывать новые / прежние названия»."
         )
         box.setStandardButtons(QMessageBox.StandardButton.Apply | QMessageBox.StandardButton.Cancel)
         if box.exec() != QMessageBox.StandardButton.Apply:
@@ -690,8 +718,92 @@ class MainWindow(QMainWindow):
         finally:
             QGuiApplication.restoreOverrideCursor()
         self._names2_refresh(
-            f"Названия 2.0 применены: изменено {len(diff)} (сохраните мир, чтобы они остались)"
+            f"Названия применены: изменено {len(diff)} (сохраните мир, чтобы они остались)"
         )
+
+    def _names_style_dialog(self):
+        """Engine, style, distribution and seed of the names of the open world, with
+        example names of the chosen style; the change is previewed before it is applied."""
+        if not self._names2_ready():
+            return
+        from PySide6.QtWidgets import (
+            QComboBox,
+            QDialog,
+            QDialogButtonBox,
+            QFormLayout,
+            QLabel,
+            QLineEdit,
+            QVBoxLayout,
+        )
+
+        from ..settings_schema import (
+            NAMING_DISTRIBUTION_TITLES,
+            NAMING_ENGINE_TITLES,
+            NAMING_STYLE_TITLES,
+        )
+        from ..toponymy.v2 import api
+
+        reg = api.registry(self.project)
+        rcfg = (reg or {}).get("config") or {}
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Стиль и генератор названий")
+        lay = QVBoxLayout(dlg)
+        form = QFormLayout()
+        engine = QComboBox()
+        for v, t in NAMING_ENGINE_TITLES:
+            if v != "legacy":
+                engine.addItem(t, v)
+        engine.setCurrentIndex(max(0, engine.findData(api.engine_of(reg) if reg else "v2.1")))
+        style = QComboBox()
+        for v, t in NAMING_STYLE_TITLES:
+            style.addItem(t, v)
+        style.setCurrentIndex(max(0, style.findData(rcfg.get("style_id") or "realistic")))
+        dist = QComboBox()
+        for v, t in NAMING_DISTRIBUTION_TITLES:
+            dist.addItem(t, v)
+        dist.setCurrentIndex(max(0, dist.findData(rcfg.get("naming_mode") or "regional_hybrid")))
+        seed = QLineEdit((reg or {}).get("name_seed") or "")
+        seed.setPlaceholderText("пусто — от сида мира")
+        form.addRow("Генератор", engine)
+        form.addRow("Стиль (2.1)", style)
+        form.addRow("Распределение языков", dist)
+        form.addRow("Сид названий", seed)
+        lay.addLayout(form)
+        sample = QLabel()
+        sample.setWordWrap(True)
+        lay.addWidget(sample)
+
+        def update_sample():
+            v21 = engine.currentData() == "v2.1"
+            style.setEnabled(v21)
+            if not v21:
+                sample.setText("Примеры есть только у 2.1 (у 2.0 один стиль).")
+                return
+            try:
+                ex = api.preview_style({"style_id": style.currentData()}, demo_seed="demo")
+            except Exception as exc:  # noqa: BLE001 - shown in the dialog
+                sample.setText(f"Ошибка стиля: {exc}")
+                return
+            sample.setText("Примеры стиля (демонстрационный сид, не имена этого мира):\n"
+                           + ", ".join(x["ru"] for x in ex))  # fmt: skip
+
+        engine.currentIndexChanged.connect(update_sample)
+        style.currentIndexChanged.connect(update_sample)
+        update_sample()
+        bb = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        bb.button(QDialogButtonBox.StandardButton.Ok).setText("Предпросмотр…")
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        lay.addWidget(bb)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        cfg = {"naming_engine": engine.currentData(), "naming_mode": dist.currentData(),
+               "name_seed": seed.text().strip() or None}  # fmt: skip
+        if cfg["naming_engine"] == "v2.1":
+            cfg["style_id"] = style.currentData()
+        self._names2_generate(cfg=cfg, scope="all_unlocked")
 
     def _names2_toggle(self):
         if not self._names2_ready():
@@ -1920,8 +2032,8 @@ class MainWindow(QMainWindow):
             self._write_generation_log(project, rec, through)
 
         self._run(
-            lambda progress: generate(
-                config, progress=rec.wrap(progress), reuse=previous, through=through
+            lambda progress: _with_names(
+                generate(config, progress=rec.wrap(progress), reuse=previous, through=through)
             ),
             done,
             through=through,
@@ -1949,8 +2061,8 @@ class MainWindow(QMainWindow):
             self._write_generation_log(project, rec, through)
 
         self._run(
-            lambda progress: generate(
-                config, progress=rec.wrap(progress), reuse=previous, through=through
+            lambda progress: _with_names(
+                generate(config, progress=rec.wrap(progress), reuse=previous, through=through)
             ),
             done,
             through=through,
@@ -2481,6 +2593,10 @@ class MainWindow(QMainWindow):
             extra = "; геоистория ещё не сгенерирована"
         elif project.hist is not None and project.hydro is None:
             extra = "; климат и реки (v4) ещё не рассчитаны"
+        nm = getattr(project, "_naming_status", None)
+        if nm:
+            extra += ("; названия: ошибка, оставлены прежние" if "error" in nm
+                      else f"; названия {nm['engine']}: {nm['objects']}")  # fmt: skip
         self.statusBar().showMessage(f"{message}: {state}{timing}{extra}")
         if not ok:
             errors = list(project.validation.get("errors", []))

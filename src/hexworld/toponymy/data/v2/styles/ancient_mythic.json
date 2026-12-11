@@ -1,0 +1,478 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "ancient_mythic",
+ "version": "1.0.0",
+ "kind": "pure",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Древний мифологический",
+ "name_en": "Ancient mythic",
+ "description_ru": "Архаичные и ритуальные формы, небесные и космогонические образы; без вымышленной истории.",
+ "description_en": "Archaic and ritual forms, celestial and cosmogonic imagery; no invented history.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "syllables": {
+  "continent": [
+   3,
+   4
+  ],
+  "ocean": [
+   3,
+   4
+  ],
+  "sea": [
+   2,
+   3
+  ],
+  "mountain_system": [
+   2,
+   4
+  ],
+  "region": [
+   3,
+   4
+  ],
+  "river": [
+   2,
+   3
+  ]
+ },
+ "length": {
+  "continent": [
+   6,
+   13
+  ],
+  "ocean": [
+   6,
+   12
+  ]
+ },
+ "model_bias": {
+  "opaque_ancient": 2.2,
+  "polysyllabic_root": 1.4,
+  "native_descriptor": 1.3,
+  "hyphen_compound": 0.6,
+  "root_pattern": 0.8
+ },
+ "archetypes": {
+  "solar": {
+   "consonants": {
+    "s": 4,
+    "r": 5,
+    "n": 4,
+    "m": 4,
+    "h": 3,
+    "t": 3,
+    "k": 3,
+    "sh": 2,
+    "d": 2,
+    "b": 2,
+    "z": 2,
+    "l": 2
+   },
+   "vowels": {
+    "a": 7,
+    "u": 4,
+    "e": 3,
+    "i": 3,
+    "o": 2,
+    "aa": 2,
+    "ee": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 3,
+    "m": 3,
+    "t": 3,
+    "n": 3,
+    "sh": 2,
+    "s": 1,
+    "r t": 1
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 5,
+    "V": 2,
+    "CVV": 1
+   },
+   "syllables": {
+    "2": 3,
+    "3": 6,
+    "4": 1
+   },
+   "max_onset": 1,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "e t",
+    "i m",
+    "u r",
+    "a sh"
+   ],
+   "model_bias": {},
+   "vowel_templates": [
+    [
+     "a",
+     "a"
+    ],
+    [
+     "a",
+     "e"
+    ],
+    [
+     "u",
+     "a"
+    ],
+    [
+     "i",
+     "a"
+    ]
+   ]
+  },
+  "stellar": {
+   "consonants": {
+    "n": 4,
+    "m": 4,
+    "r": 4,
+    "l": 3,
+    "s": 3,
+    "h": 3,
+    "t": 3,
+    "d": 2,
+    "k": 2,
+    "z": 2,
+    "b": 1,
+    "v": 2
+   },
+   "vowels": {
+    "a": 6,
+    "i": 4,
+    "e": 3,
+    "u": 3,
+    "o": 2,
+    "aa": 1,
+    "ia": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "n": 3,
+    "r": 3,
+    "t": 2,
+    "m": 2,
+    "s": 2
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 4,
+    "V": 2
+   },
+   "syllables": {
+    "2": 3,
+    "3": 6,
+    "4": 1
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "a t",
+    "e r",
+    "i n a"
+   ],
+   "model_bias": {}
+  },
+  "earth": {
+   "consonants": {
+    "k": 3,
+    "g": 3,
+    "r": 4,
+    "m": 4,
+    "n": 4,
+    "t": 3,
+    "d": 3,
+    "h": 2,
+    "s": 2,
+    "sh": 2,
+    "l": 2,
+    "b": 2
+   },
+   "vowels": {
+    "u": 5,
+    "a": 5,
+    "o": 4,
+    "e": 2,
+    "i": 2,
+    "oo": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "n": 3,
+    "m": 3,
+    "r": 3,
+    "k": 2,
+    "t": 2
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 5,
+    "V": 1
+   },
+   "syllables": {
+    "2": 3,
+    "3": 6,
+    "4": 1
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "u n",
+    "o m",
+    "a r a"
+   ],
+   "model_bias": {}
+  }
+ },
+ "symbolic": {
+  "share": [
+   0.15,
+   0.25
+  ],
+  "types": [
+   "sea",
+   "ocean",
+   "lake",
+   "mountain_system",
+   "region",
+   "desert",
+   "glacier",
+   "island"
+  ],
+  "nouns": [
+   {
+    "id": "heavens",
+    "gen": "Небес",
+    "gender": "pl",
+    "en": "Heavens",
+    "article": true
+   },
+   {
+    "id": "waters",
+    "gen": "Вод",
+    "gender": "pl",
+    "en": "Waters",
+    "article": true,
+    "types": [
+     "sea",
+     "ocean",
+     "lake",
+     "region"
+    ]
+   },
+   {
+    "id": "night",
+    "gen": "Ночи",
+    "gender": "f",
+    "en": "Night",
+    "article": true
+   },
+   {
+    "id": "fire",
+    "gen": "Огня",
+    "gender": "m",
+    "en": "Fire",
+    "article": true,
+    "types": [
+     "mountain_system",
+     "region",
+     "desert",
+     "island"
+    ]
+   },
+   {
+    "id": "path",
+    "gen": "Пути",
+    "gender": "m",
+    "en": "Path",
+    "article": true
+   },
+   {
+    "id": "creation",
+    "gen": "Сотворения",
+    "gender": "n",
+    "en": "Creation",
+    "article": false
+   },
+   {
+    "id": "wheel",
+    "gen": "Колеса",
+    "gender": "n",
+    "en": "Wheel",
+    "article": true
+   },
+   {
+    "id": "gates",
+    "gen": "Врат",
+    "gender": "pl",
+    "en": "Gates",
+    "article": true
+   },
+   {
+    "id": "return",
+    "gen": "Возвращения",
+    "gender": "n",
+    "en": "Return",
+    "article": true
+   },
+   {
+    "id": "mother",
+    "gen": "Матери",
+    "gender": "f",
+    "en": "Mother",
+    "article": true
+   },
+   {
+    "id": "dawn",
+    "gen": "Зари",
+    "gender": "f",
+    "en": "Dawn",
+    "article": true
+   },
+   {
+    "id": "sun",
+    "gen": "Солнца",
+    "gender": "n",
+    "en": "Sun",
+    "article": true,
+    "avoid": [
+     "cold"
+    ]
+   }
+  ],
+  "adjectives": [
+   {
+    "id": "first",
+    "nom": {
+     "m": "Первый",
+     "f": "Первая",
+     "n": "Первое",
+     "pl": "Первые"
+    },
+    "gen": {
+     "m": "Первого",
+     "f": "Первой",
+     "n": "Первого",
+     "pl": "Первых"
+    },
+    "en": "First"
+   },
+   {
+    "id": "primordial",
+    "nom": {
+     "m": "Изначальный",
+     "f": "Изначальная",
+     "n": "Изначальное",
+     "pl": "Изначальные"
+    },
+    "gen": {
+     "m": "Изначального",
+     "f": "Изначальной",
+     "n": "Изначального",
+     "pl": "Изначальных"
+    },
+    "en": "Primordial"
+   },
+   {
+    "id": "heavenly",
+    "nom": {
+     "m": "Небесный",
+     "f": "Небесная",
+     "n": "Небесное",
+     "pl": "Небесные"
+    },
+    "gen": {
+     "m": "Небесного",
+     "f": "Небесной",
+     "n": "Небесного",
+     "pl": "Небесных"
+    },
+    "en": "Heavenly"
+   },
+   {
+    "id": "star",
+    "nom": {
+     "m": "Звёздный",
+     "f": "Звёздная",
+     "n": "Звёздное",
+     "pl": "Звёздные"
+    },
+    "gen": {
+     "m": "Звёздного",
+     "f": "Звёздной",
+     "n": "Звёздного",
+     "pl": "Звёздных"
+    },
+    "en": "Star"
+   },
+   {
+    "id": "eternal",
+    "nom": {
+     "m": "Вечный",
+     "f": "Вечная",
+     "n": "Вечное",
+     "pl": "Вечные"
+    },
+    "gen": {
+     "m": "Вечного",
+     "f": "Вечной",
+     "n": "Вечного",
+     "pl": "Вечных"
+    },
+    "en": "Eternal"
+   },
+   {
+    "id": "great",
+    "nom": {
+     "m": "Великий",
+     "f": "Великая",
+     "n": "Великое",
+     "pl": "Великие"
+    },
+    "gen": {
+     "m": "Великого",
+     "f": "Великой",
+     "n": "Великого",
+     "pl": "Великих"
+    },
+    "en": "Great"
+   },
+   {
+    "id": "sacred",
+    "nom": {
+     "m": "Священный",
+     "f": "Священная",
+     "n": "Священное",
+     "pl": "Священные"
+    },
+    "gen": {
+     "m": "Священного",
+     "f": "Священной",
+     "n": "Священного",
+     "pl": "Священных"
+    },
+    "en": "Sacred"
+   }
+  ]
+ }
+}

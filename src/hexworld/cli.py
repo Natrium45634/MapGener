@@ -440,8 +440,11 @@ def cmd_generate(args) -> int:
     elif code_through is not None:
         through = code_through
     project = generate(config, progress=progress, through=through)
+    names = _apply_naming(project)
     elapsed = time.perf_counter() - t0
     print(_summary(project))
+    if names is not None:
+        print(f"names           {names}")
     peak = _peak_memory_mb()
     memory = f"{peak:.0f} MB" if peak is not None else "n/a"
     print(f"time            {elapsed:.2f} s   peak memory {memory}")
@@ -455,6 +458,18 @@ def cmd_generate(args) -> int:
             for image in _render_all_views(project, Path(out)):
                 print(f"image           {image}")
     return 0 if _all_ok(project) else 2
+
+
+def _apply_naming(project):
+    """Geographic names of the world settings (``naming`` section; legacy: nothing to do)."""
+    from .toponymy.v2.api import apply_world_naming
+
+    res = apply_world_naming(project)
+    if res is None:
+        return None
+    if "error" in res:
+        return f"{res['engine']} failed, legacy names kept: {res['error']}"
+    return f"{res['engine']}: {res['objects']} objects"
 
 
 def _all_ok(project) -> bool:
@@ -1041,13 +1056,36 @@ def cmd_names2(args) -> int:
     from .toponymy.v2.export import export as export_v2
     from .toponymy.v2.export import summary
 
+    if getattr(args, "list_styles", False):
+        for m in api.list_styles():
+            print(f"{m['style_id']:16s} {m['version']:6s} {m['name_ru']} — {m['description_ru']}")
+        return 0
+    if not args.project:
+        print("names2: a project folder is needed")
+        return 2
     project = load_project(args.project)
     treg.load(project, args.project)
     changed = False
     if args.generate or args.regenerate:
         cfg = {"name_seed": args.name_seed} if args.name_seed else {}
+        if args.engine:
+            cfg["naming_engine"] = args.engine
+        if args.style:
+            cfg["style_id"] = args.style
+        if args.distribution:
+            cfg["naming_mode"] = args.distribution
+        if args.language_seed:
+            cfg["language_seed"] = args.language_seed
+        problems = api.validate_config(cfg)
+        if problems:
+            print("invalid naming settings: " + "; ".join(problems))
+            return 2
         scope = "all_unlocked" if args.regenerate else "missing"
-        res = api.generate(project, cfg, scope=scope, preview=args.preview)
+        try:
+            res = api.generate(project, cfg, scope=scope, preview=args.preview)
+        except api.NamingExhausted as exc:
+            print(f"names not generated (nothing changed): {exc}")
+            return 3
         for fid, before, after in res["diff"][:40]:
             print(f"{fid}: {before or '-'} -> {after}")
         if len(res["diff"]) > 40:
@@ -1059,7 +1097,7 @@ def cmd_names2(args) -> int:
         if api.registry(project) is None:
             print("no v2 names in this world: run with --generate first")
             return 1
-        api.set_active(project, bool(args.enable))
+        api.set_active(project, bool(args.enable), engine=args.engine)
         changed = True
     if changed:
         path = treg.save(project, args.project)
@@ -1653,8 +1691,15 @@ def build_parser() -> argparse.ArgumentParser:
     ge.add_argument("project")
     ge.add_argument("out", help="output folder")
     ge.set_defaults(func=cmd_glaciers_export)
-    tn = sub.add_parser("names2", help="Toponymy 2.0: generate, preview, switch, export names")
-    tn.add_argument("project")
+    tn = sub.add_parser("names2", help="Toponymy 2.0/2.1: generate, preview, switch, export")
+    tn.add_argument("project", nargs="?")
+    tn.add_argument("--engine", choices=("v2", "v2.1"), default=None,
+                    help="naming engine (default: v2; v2.1 has style packs)")  # fmt: skip
+    tn.add_argument("--style", help="2.1 style pack (realistic, elven, dwarven, ...)")
+    tn.add_argument("--distribution", help="regional_hybrid | continental | single_family | "
+                    "global_mixed")  # fmt: skip
+    tn.add_argument("--language-seed", help="2.1: seed of the language geography")
+    tn.add_argument("--list-styles", action="store_true", help="print the style packs and exit")
     tn.add_argument("--generate", action="store_true", help="name the objects without v2 names")
     tn.add_argument("--regenerate", action="store_true", help="new names for unlocked objects")
     tn.add_argument("--name-seed", help="name seed (default: derived from the world seed)")

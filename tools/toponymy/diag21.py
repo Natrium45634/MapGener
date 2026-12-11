@@ -86,10 +86,13 @@ def world(path: str, cfg: dict) -> tuple[dict, list]:
         for fid, x in recs.items():
             groups[loose(fld(x))].append(fid)
         n_extra = 0
+        n_rep = 0
         for k, fids in sorted(groups.items()):
             if len(fids) < 2 or not k:
                 continue
-            n_extra += len(fids) - 1
+            reps_k = sum(1 for f in fids if recs[f].get("representation_of") in fids)
+            n_rep += reps_k
+            n_extra += len(fids) - 1 - reps_k
             for i in range(len(fids)):
                 for j in range(i + 1, len(fids)):
                     a, b = fids[i], fids[j]
@@ -99,7 +102,12 @@ def world(path: str, cfg: dict) -> tuple[dict, list]:
                     if fa is not None and fb is not None:
                         rel, jac = relation(cells.get(fa.idx, set()), cells.get(fb.idx, set()))
                         linked = (fa.idx, fb.idx) in parent or (fb.idx, fa.idx) in parent
+                    rep = (
+                        recs[a].get("representation_of") == b
+                        or recs[b].get("representation_of") == a
+                    )
                     rows.append({"world": name, "field": lang, "key": k, "a": a, "b": b,
+                                 "representation": rep,
                                  "a_type": recs[a]["feature_type"],
                                  "b_type": recs[b]["feature_type"],
                                  "a_kind": fa.kind if fa else None,
@@ -110,7 +118,8 @@ def world(path: str, cfg: dict) -> tuple[dict, list]:
                                  "b_en": recs[b]["display_names"]["en"],
                                  "spatial": rel, "jaccard": round(jac, 3),
                                  "parent_of": linked})  # fmt: skip
-        out[f"collisions_{lang}_extra"] = n_extra
+        out[f"collisions_{lang}_extra"] = n_extra  # different objects, one name
+        out[f"representations_{lang}"] = n_rep  # one object on two layers (explicit alias)
     # same-area representations among all geomorph/mountain objects (not only colliding)
     reps = Counter()
     gm = [f for f in feats if f.kind in ("gm_g1", "gm_g2", "mountain_system") and f.fid in recs]
@@ -138,6 +147,9 @@ def world(path: str, cfg: dict) -> tuple[dict, list]:
     out["verified_by_semantic"] = {f"{k[0]}|{k[1]}": n for k, n in out["verified_by_semantic"]
                                    .items()}  # fmt: skip
     # independent counts under both filters
+    # representations (one physical object on two geomorph levels) are not names of their own
+    recs = {f: x for f, x in recs.items() if x.get("source") != "representation"}
+    out["records_without_representations"] = len(recs)
     indep = [x for x in recs.values() if not x.get("derived_from_feature_id")]
     phrases = [x for x in indep if not x.get("words") and x.get("phrase_ru")]
     adj_only = [x for x in indep if not x.get("words") and not x.get("phrase_ru")]
@@ -161,7 +173,8 @@ def world(path: str, cfg: dict) -> tuple[dict, list]:
     out["hydronyms_independent"] = len(hyd)
     out["hydronyms_two_letters"] = sum(1 for x in hyd if len(loose(x["proper_ru"] or "")) <= 2)
     # generic EN heads of regions and tautologies
-    generic_heads = ("Region", "Land", "District")
+    # «Land» is the dictionary head of a MIXED relief region (край), not a generic fallback
+    generic_heads = ("Region", "District")
     out["region_generic_en"] = [
         x["display_names"]["ru"] + " | " + x["display_names"]["en"]
         for x in recs.values()

@@ -652,6 +652,68 @@ class ResourceParams:
 
 
 @dataclass(frozen=True)
+class NamingParams:
+    """Geographic names of the world (Toponymy 2.1 §10.1): naming engine, style pack,
+    spatial distribution of language families and the seeds of names and languages.
+
+    The physical world never reads this section: names are made after it, from the finished
+    geography. ``legacy`` keeps the names of the previous releases (the default until the
+    owner accepts 2.1)."""
+
+    #: ``legacy`` | ``v2`` (Toponymy 2.0) | ``v2.1`` (Toponymy 2.1 with style packs)
+    engine: str = "legacy"
+    #: style pack of Toponymy 2.1 (``realistic``, ``elven``, ...); unused by other engines
+    style: str = "realistic"
+    #: regional_hybrid | continental | single_family | global_mixed | manual
+    distribution: str = "regional_hybrid"
+    #: seed of the names ("" derives it from the world seed)
+    name_seed: str = ""
+    #: seed of the language geography of 2.1: families and provinces ("" derives it)
+    language_seed: str = ""
+    #: how strongly the style shows (0..1, 2.1)
+    style_intensity: float = 0.65
+    #: share of the symbolic phrases of the pack (False: none)
+    allow_symbolic: bool = True
+    #: budget of derived names: sparse | balanced | rich (2.1)
+    relation_density: str = "balanced"
+    #: mixed fantasy style: components lean softly to their terrain (dwarven near mountains,
+    #: elven in forests, orcish in steppes); conventional, switchable off
+    terrain_affinity: bool = True
+    #: weights of the components of the mixed fantasy style (0 switches one off)
+    mix_classic: float = 0.40
+    mix_elven: float = 0.25
+    mix_dwarven: float = 0.20
+    mix_orcish: float = 0.15
+
+    def engine_config(self) -> dict | None:
+        """Settings of :func:`hexworld.toponymy.v2.api.generate` (``None`` for legacy)."""
+        if self.engine == "legacy":
+            return None
+        out = {"naming_engine": self.engine, "naming_mode": self.distribution,
+               "name_seed": self.name_seed or None}  # fmt: skip
+        if self.engine == "v2.1":
+            out.update(style_id=self.style, language_seed=self.language_seed or None,
+                       style_intensity=float(self.style_intensity),
+                       allow_symbolic=bool(self.allow_symbolic),
+                       relation_density=self.relation_density,
+                       terrain_affinity=bool(self.terrain_affinity))  # fmt: skip
+            from .toponymy.v2 import styles
+
+            try:
+                kind = styles.get(self.style)["kind"]
+            except styles.StyleError:
+                kind = None  # reported by the engine's own validation
+            if kind == "mixed":
+                out["mixture_weights"] = {
+                    "fantasy_classic": float(self.mix_classic),
+                    "elven": float(self.mix_elven),
+                    "dwarven": float(self.mix_dwarven),
+                    "orcish": float(self.mix_orcish),
+                }
+        return out
+
+
+@dataclass(frozen=True)
 class AtmosphereParams:
     """v5.4 atmosphere: monthly circulation normals, moisture transport, ITCZ, monsoons,
     storm climatology and an optional weather year (TZ 5.4).
@@ -738,9 +800,21 @@ class Config:
     resources: ResourceParams = field(default_factory=ResourceParams)
     minerals: MineralParams = field(default_factory=MineralParams)
     biosphere: BiosphereParams = field(default_factory=BiosphereParams)
+    naming: NamingParams = field(default_factory=NamingParams)
 
     def __post_init__(self):
         validate_seed(self.seed)
+        nm = self.naming
+        if nm.engine not in ("legacy", "v2", "v2.1"):
+            raise ConfigError("naming.engine must be legacy, v2 or v2.1")
+        if nm.engine != "legacy":  # checked before a long generation (TZ 2.1 §10.1)
+            from .toponymy.v2.engine import ConfigError as NamingConfigError
+            from .toponymy.v2.engine import normalise_config
+
+            try:
+                normalise_config(nm.engine_config())
+            except NamingConfigError as e:
+                raise ConfigError(f"naming: {e}") from e
         for name in ("width", "height"):
             v = getattr(self, name)
             if not isinstance(v, int) or isinstance(v, bool) or not 2 <= v <= 8192:
@@ -1117,6 +1191,7 @@ class Config:
             "resources": ResourceParams,
             "minerals": MineralParams,
             "biosphere": BiosphereParams,
+            "naming": NamingParams,
         }
         known = {f.name for f in fields(cls)}
         unknown = set(data) - known

@@ -1,0 +1,45 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "realistic",
+ "version": "1.0.0",
+ "kind": "pure",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Реалистический",
+ "name_en": "Realistic",
+ "description_ru": "Разные естественно звучащие условные языки, ограниченная символика, географическая логика.",
+ "description_en": "Several natural-sounding conventional languages, little symbolism, geographic logic.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "archetype_refs": [
+  "compact",
+  "open_vocalic",
+  "clustered",
+  "sibilant",
+  "liquid",
+  "nasal",
+  "vowel_harmonic",
+  "root_pattern",
+  "prefixing",
+  "suffixing",
+  "compound",
+  "archaic"
+ ],
+ "symbolic": {
+  "share": [
+   0.0,
+   0.05
+  ],
+  "types": [
+   "sea",
+   "ocean",
+   "lake",
+   "mountain_system",
+   "region",
+   "desert",
+   "glacier",
+   "island"
+  ],
+  "nouns": [],
+  "adjectives": []
+ }
+}

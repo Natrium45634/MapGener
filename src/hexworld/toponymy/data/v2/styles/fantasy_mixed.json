@@ -1,0 +1,35 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "fantasy_mixed",
+ "version": "1.0.0",
+ "kind": "mixed",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Смешанное фэнтези",
+ "name_en": "Mixed fantasy",
+ "description_ru": "Региональные группы разных пакетов с прозрачными весами; нейтральные и переходные зоны.",
+ "description_en": "Regional groups of several packs with transparent weights; neutral and transition zones.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "components": {
+  "fantasy_classic": 0.4,
+  "elven": 0.25,
+  "dwarven": 0.2,
+  "orcish": 0.15
+ },
+ "neutral_component": "fantasy_classic",
+ "terrain_affinity": {
+  "_note": "soft weights of the component of a province by its dominant terrain (TZ 2.1 §8); conventional associations, no population model; 1 = neutral",
+  "fantasy_classic": {},
+  "elven": {
+   "forest": 2.5
+  },
+  "dwarven": {
+   "mountain": 3.0,
+   "foothill": 1.5
+  },
+  "orcish": {
+   "steppe": 2.5,
+   "foothill": 1.5
+  }
+ }
+}

@@ -773,7 +773,16 @@ def save_project(project: Project, path: str | Path, overwrite: bool = True) -> 
         )
         if nothing_new:
             stored_config = json.loads((path / "config.json").read_text(encoding="utf-8"))
-            if stored_config == project.config.to_dict() or project.geo is None:
+            now = project.config.to_dict()
+            # the naming section (Toponymy 2.1) never touches the world data: a world saved
+            # before it existed, or one whose names were restyled, only rewrites config.json
+            if {k: v for k, v in stored_config.items() if k != "naming"} == {
+                k: v for k, v in now.items() if k != "naming"
+            } and project.geo is not None:
+                if stored_config.get("naming", now["naming"]) != now["naming"]:
+                    _write_json(path / "config.json", now)
+                stored_config = now
+            if stored_config == now or project.geo is None:
                 _save_toponymy(project, path)
                 return path  # nothing new to store
         old_schema = existing.get("schema_version", "")

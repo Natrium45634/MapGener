@@ -1,0 +1,473 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "fantasy_classic",
+ "version": "1.0.0",
+ "kind": "pure",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Классическое фэнтези",
+ "name_en": "Classic fantasy",
+ "description_ru": "Выразительные имена материков и хребтов, сочетание нативных и поэтических имён.",
+ "description_en": "Expressive names of continents and ranges, native and poetic names together.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "syllables": {
+  "continent": [
+   3,
+   4
+  ],
+  "ocean": [
+   2,
+   4
+  ],
+  "sea": [
+   2,
+   3
+  ],
+  "mountain_system": [
+   2,
+   4
+  ],
+  "region": [
+   2,
+   4
+  ],
+  "river": [
+   2,
+   3
+  ]
+ },
+ "length": {
+  "continent": [
+   6,
+   13
+  ],
+  "mountain_system": [
+   5,
+   12
+  ]
+ },
+ "model_bias": {
+  "polysyllabic_root": 1.3,
+  "fused_compound": 1.3,
+  "spaced_compound": 1.2,
+  "bare_root": 0.8,
+  "root_pattern": 0.3
+ },
+ "archetypes": {
+  "heroic": {
+   "consonants": {
+    "l": 4,
+    "r": 5,
+    "n": 4,
+    "d": 3,
+    "v": 3,
+    "m": 3,
+    "t": 3,
+    "s": 3,
+    "th": 2,
+    "g": 2,
+    "k": 2,
+    "b": 1
+   },
+   "vowels": {
+    "a": 5,
+    "e": 5,
+    "o": 4,
+    "i": 4,
+    "u": 1,
+    "ai": 1
+   },
+   "onsets": {
+    "": 5,
+    "d r": 1,
+    "t r": 1,
+    "g r": 1
+   },
+   "codas": {
+    "r": 4,
+    "n": 4,
+    "l": 3,
+    "s": 2,
+    "th": 1,
+    "r n": 1,
+    "l d": 1
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 5,
+    "V": 1,
+    "CCVC": 1
+   },
+   "syllables": {
+    "2": 4,
+    "3": 5,
+    "4": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "a r",
+    "e n",
+    "o r a",
+    "a l i s"
+   ],
+   "model_bias": {
+    "polysyllabic_root": 1.3
+   }
+  },
+  "realm": {
+   "consonants": {
+    "r": 5,
+    "n": 4,
+    "m": 3,
+    "d": 3,
+    "g": 3,
+    "v": 3,
+    "l": 4,
+    "s": 3,
+    "t": 2,
+    "k": 2,
+    "f": 1,
+    "h": 1
+   },
+   "vowels": {
+    "a": 6,
+    "e": 4,
+    "o": 4,
+    "i": 3,
+    "u": 2
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 4,
+    "n": 4,
+    "l": 3,
+    "d": 2,
+    "m": 2,
+    "n d": 1,
+    "r d": 1
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 5,
+    "V": 1
+   },
+   "syllables": {
+    "2": 5,
+    "3": 4,
+    "4": 1
+   },
+   "max_onset": 1,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "a r d",
+    "o n",
+    "e r a",
+    "i s"
+   ],
+   "model_bias": {
+    "fused_compound": 1.4
+   }
+  },
+  "elder": {
+   "consonants": {
+    "k": 3,
+    "th": 3,
+    "l": 4,
+    "r": 4,
+    "m": 3,
+    "n": 4,
+    "s": 4,
+    "v": 2,
+    "d": 3,
+    "b": 2,
+    "g": 2,
+    "h": 1
+   },
+   "vowels": {
+    "a": 5,
+    "e": 4,
+    "o": 4,
+    "i": 4,
+    "u": 2,
+    "au": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "n": 4,
+    "r": 3,
+    "s": 3,
+    "th": 2,
+    "l": 3,
+    "m": 2
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 5,
+    "V": 1
+   },
+   "syllables": {
+    "2": 4,
+    "3": 5,
+    "4": 1
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "i a",
+    "a s",
+    "e th",
+    "u m"
+   ],
+   "model_bias": {
+    "spaced_compound": 1.3
+   }
+  }
+ },
+ "symbolic": {
+  "share": [
+   0.1,
+   0.2
+  ],
+  "types": [
+   "sea",
+   "ocean",
+   "lake",
+   "mountain_system",
+   "region",
+   "desert",
+   "glacier",
+   "island"
+  ],
+  "nouns": [
+   {
+    "id": "dawn",
+    "gen": "Зари",
+    "gender": "f",
+    "en": "Dawn",
+    "article": true
+   },
+   {
+    "id": "star",
+    "gen": "Звезды",
+    "gender": "f",
+    "en": "Star",
+    "article": true
+   },
+   {
+    "id": "gates",
+    "gen": "Врат",
+    "gender": "pl",
+    "en": "Gates",
+    "article": true
+   },
+   {
+    "id": "winds",
+    "gen": "Ветров",
+    "gender": "pl",
+    "en": "Winds",
+    "article": true
+   },
+   {
+    "id": "moonlight",
+    "gen": "Лунного Света",
+    "gender": "m",
+    "en": "Moonlight",
+    "article": false
+   },
+   {
+    "id": "sunset",
+    "gen": "Заката",
+    "gender": "m",
+    "en": "Sunset",
+    "article": true
+   },
+   {
+    "id": "wanderings",
+    "gen": "Странствий",
+    "gender": "pl",
+    "en": "Wanderings",
+    "article": false
+   },
+   {
+    "id": "shore",
+    "gen": "Берега",
+    "gender": "m",
+    "en": "Shore",
+    "article": true,
+    "types": [
+     "sea",
+     "ocean",
+     "lake",
+     "region"
+    ]
+   },
+   {
+    "id": "stones",
+    "gen": "Камней",
+    "gender": "pl",
+    "en": "Stones",
+    "article": true,
+    "types": [
+     "mountain_system",
+     "region",
+     "desert",
+     "island"
+    ]
+   },
+   {
+    "id": "heights",
+    "gen": "Высот",
+    "gender": "pl",
+    "en": "Heights",
+    "article": true,
+    "types": [
+     "mountain_system",
+     "glacier",
+     "region"
+    ]
+   },
+   {
+    "id": "songs",
+    "gen": "Песен",
+    "gender": "pl",
+    "en": "Songs",
+    "article": true
+   },
+   {
+    "id": "hope",
+    "gen": "Надежды",
+    "gender": "f",
+    "en": "Hope",
+    "article": false
+   }
+  ],
+  "adjectives": [
+   {
+    "id": "eternal",
+    "nom": {
+     "m": "Вечный",
+     "f": "Вечная",
+     "n": "Вечное",
+     "pl": "Вечные"
+    },
+    "gen": {
+     "m": "Вечного",
+     "f": "Вечной",
+     "n": "Вечного",
+     "pl": "Вечных"
+    },
+    "en": "Eternal"
+   },
+   {
+    "id": "silver",
+    "nom": {
+     "m": "Серебряный",
+     "f": "Серебряная",
+     "n": "Серебряное",
+     "pl": "Серебряные"
+    },
+    "gen": {
+     "m": "Серебряного",
+     "f": "Серебряной",
+     "n": "Серебряного",
+     "pl": "Серебряных"
+    },
+    "en": "Silver"
+   },
+   {
+    "id": "golden",
+    "nom": {
+     "m": "Золотой",
+     "f": "Золотая",
+     "n": "Золотое",
+     "pl": "Золотые"
+    },
+    "gen": {
+     "m": "Золотого",
+     "f": "Золотой",
+     "n": "Золотого",
+     "pl": "Золотых"
+    },
+    "en": "Golden"
+   },
+   {
+    "id": "morning",
+    "nom": {
+     "m": "Утренний",
+     "f": "Утренняя",
+     "n": "Утреннее",
+     "pl": "Утренние"
+    },
+    "gen": {
+     "m": "Утреннего",
+     "f": "Утренней",
+     "n": "Утреннего",
+     "pl": "Утренних"
+    },
+    "en": "Morning"
+   },
+   {
+    "id": "singing",
+    "nom": {
+     "m": "Поющий",
+     "f": "Поющая",
+     "n": "Поющее",
+     "pl": "Поющие"
+    },
+    "gen": {
+     "m": "Поющего",
+     "f": "Поющей",
+     "n": "Поющего",
+     "pl": "Поющих"
+    },
+    "en": "Singing"
+   },
+   {
+    "id": "last",
+    "nom": {
+     "m": "Последний",
+     "f": "Последняя",
+     "n": "Последнее",
+     "pl": "Последние"
+    },
+    "gen": {
+     "m": "Последнего",
+     "f": "Последней",
+     "n": "Последнего",
+     "pl": "Последних"
+    },
+    "en": "Last"
+   },
+   {
+    "id": "high",
+    "nom": {
+     "m": "Высокий",
+     "f": "Высокая",
+     "n": "Высокое",
+     "pl": "Высокие"
+    },
+    "gen": {
+     "m": "Высокого",
+     "f": "Высокой",
+     "n": "Высокого",
+     "pl": "Высоких"
+    },
+    "en": "High"
+   }
+  ]
+ }
+}

@@ -102,6 +102,31 @@ def validate_generics(g: dict) -> None:
               f"category_weights.{c}")  # fmt: skip
 
 
+def validate_terms(t: dict) -> None:
+    """Typed geographic dictionary of Toponymy 2.1 (``terms.json``)."""
+    _need(t.get("schema", "").startswith("toponymy-v2-terms/"), "terms.schema")
+    for k, e in t["types"].items():
+        w = f"terms.types.{k}"
+        for f in ("ru", "ru_gen", "short", "en"):
+            _need(isinstance(e.get(f), str) and e[f], f"{w}.{f}")
+        _need(e.get("gender") in ("m", "f", "n", "pl"), f"{w}.gender")
+        _need(e.get("en_pos") in ("before", "after"), f"{w}.en_pos")
+    for k, e in t["region_terms"].items():
+        w = f"terms.region_terms.{k}"
+        _need(isinstance(e.get("ru_gen"), str) and isinstance(e.get("en"), str) and e["en"],
+              f"{w}: ru_gen/en")  # fmt: skip
+        _need(e.get("gender") in ("m", "f", "n", "pl"), f"{w}.gender")
+    for k, e in t["directions"].items():
+        _need(set(e.get("adj_ru", {})) == {"m", "f", "n", "pl"}, f"terms.directions.{k}")
+
+
+@functools.lru_cache(maxsize=1)
+def terms() -> dict:
+    t = _read("terms.json")
+    validate_terms(t)
+    return t
+
+
 def _read(name):
     return json.loads((DIR / name).read_text(encoding="utf-8"))
 

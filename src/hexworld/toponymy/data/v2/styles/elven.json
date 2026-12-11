@@ -1,0 +1,495 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "elven",
+ "version": "1.0.0",
+ "kind": "pure",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Эльфийский",
+ "name_en": "Elven",
+ "description_ru": "Плавные гласные, сонорные, мягкие стечения, протяжённые формы, природные и небесные образы.",
+ "description_en": "Flowing vowels and sonorants, soft clusters, long forms, nature and sky imagery.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "length": {
+  "continent": [
+   6,
+   14
+  ],
+  "ocean": [
+   6,
+   13
+  ],
+  "sea": [
+   5,
+   12
+  ],
+  "mountain_system": [
+   5,
+   13
+  ],
+  "river": [
+   5,
+   11
+  ],
+  "tributary": [
+   3,
+   9
+  ],
+  "lake": [
+   4,
+   11
+  ],
+  "island": [
+   4,
+   11
+  ],
+  "region": [
+   5,
+   13
+  ],
+  "glacier": [
+   5,
+   13
+  ],
+  "desert": [
+   5,
+   13
+  ]
+ },
+ "syllables": {
+  "continent": [
+   3,
+   5
+  ],
+  "ocean": [
+   3,
+   4
+  ],
+  "sea": [
+   3,
+   4
+  ],
+  "island": [
+   2,
+   3
+  ],
+  "river": [
+   2,
+   4
+  ],
+  "tributary": [
+   2,
+   3
+  ],
+  "lake": [
+   2,
+   3
+  ],
+  "mountain_system": [
+   3,
+   4
+  ],
+  "desert": [
+   3,
+   4
+  ],
+  "region": [
+   3,
+   4
+  ],
+  "glacier": [
+   3,
+   4
+  ],
+  "archipelago": [
+   3,
+   4
+  ]
+ },
+ "model_bias": {
+  "polysyllabic_root": 1.8,
+  "root_suffix": 1.3,
+  "fused_compound": 1.2,
+  "bare_root": 0.5,
+  "root_pattern": 0.2,
+  "hyphen_compound": 0.4,
+  "prefix_root": 0.8
+ },
+ "terrain_affinity": {
+  "forest": 2.2,
+  "mountain": 0.8,
+  "steppe": 0.7
+ },
+ "archetypes": {
+  "sylvan": {
+   "consonants": {
+    "l": 6,
+    "r": 4,
+    "n": 5,
+    "m": 3,
+    "v": 3,
+    "th": 2,
+    "s": 3,
+    "d": 2,
+    "f": 1,
+    "j": 1
+   },
+   "vowels": {
+    "e": 5,
+    "i": 5,
+    "a": 5,
+    "o": 2,
+    "ia": 2,
+    "ai": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "l": 4,
+    "n": 4,
+    "r": 3,
+    "s": 2,
+    "th": 1
+   },
+   "patterns": {
+    "CV": 6,
+    "CVC": 3,
+    "V": 2,
+    "CVV": 1
+   },
+   "syllables": {
+    "2": 3,
+    "3": 5,
+    "4": 2
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": null,
+   "forbid": [
+    "l r",
+    "r l",
+    "n m",
+    "m n"
+   ],
+   "prefixes": [
+    "a l",
+    "e l"
+   ],
+   "suffixes": [
+    "e l a",
+    "i r a",
+    "a n e",
+    "e n i"
+   ],
+   "model_bias": {}
+  },
+  "lunar": {
+   "consonants": {
+    "n": 5,
+    "l": 5,
+    "m": 4,
+    "r": 3,
+    "s": 3,
+    "v": 2,
+    "th": 2,
+    "h": 1,
+    "d": 1
+   },
+   "vowels": {
+    "a": 5,
+    "e": 4,
+    "i": 4,
+    "o": 3,
+    "u": 1,
+    "ai": 1,
+    "ia": 1
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "n": 4,
+    "l": 3,
+    "r": 2,
+    "s": 2
+   },
+   "patterns": {
+    "CV": 6,
+    "CVC": 3,
+    "V": 1
+   },
+   "syllables": {
+    "2": 3,
+    "3": 5,
+    "4": 2
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": null,
+   "forbid": [
+    "l r",
+    "r l"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "a l i",
+    "e n a",
+    "o l e"
+   ],
+   "model_bias": {}
+  },
+  "brook": {
+   "consonants": {
+    "r": 5,
+    "l": 5,
+    "n": 4,
+    "v": 3,
+    "m": 2,
+    "s": 2,
+    "f": 2,
+    "th": 2,
+    "w": 1,
+    "d": 1,
+    "g": 1
+   },
+   "vowels": {
+    "i": 5,
+    "e": 5,
+    "a": 4,
+    "o": 2,
+    "ee": 1,
+    "ia": 2
+   },
+   "onsets": {
+    "": 1
+   },
+   "codas": {
+    "r": 3,
+    "n": 3,
+    "l": 3,
+    "th": 1
+   },
+   "patterns": {
+    "CV": 5,
+    "CVC": 4,
+    "V": 2,
+    "CVV": 1
+   },
+   "syllables": {
+    "2": 3,
+    "3": 5,
+    "4": 2
+   },
+   "max_onset": 1,
+   "max_coda": 1,
+   "harmony": null,
+   "forbid": [
+    "l r",
+    "r l"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "i a",
+    "e r e",
+    "a v e"
+   ],
+   "model_bias": {}
+  }
+ },
+ "symbolic": {
+  "share": [
+   0.1,
+   0.2
+  ],
+  "types": [
+   "sea",
+   "ocean",
+   "lake",
+   "mountain_system",
+   "region",
+   "desert",
+   "glacier",
+   "island"
+  ],
+  "nouns": [
+   {
+    "id": "starlight",
+    "gen": "Звёздного Света",
+    "gender": "m",
+    "en": "Starlight",
+    "article": false
+   },
+   {
+    "id": "dew",
+    "gen": "Росы",
+    "gender": "f",
+    "en": "Dew",
+    "article": true
+   },
+   {
+    "id": "leaves",
+    "gen": "Листвы",
+    "gender": "f",
+    "en": "Leaves",
+    "article": true
+   },
+   {
+    "id": "song",
+    "gen": "Песни",
+    "gender": "f",
+    "en": "Song",
+    "article": true
+   },
+   {
+    "id": "light",
+    "gen": "Света",
+    "gender": "m",
+    "en": "Light",
+    "article": true
+   },
+   {
+    "id": "willows",
+    "gen": "Ив",
+    "gender": "pl",
+    "en": "Willows",
+    "article": true,
+    "types": [
+     "lake",
+     "region",
+     "island"
+    ],
+    "avoid": [
+     "dry",
+     "cold"
+    ]
+   },
+   {
+    "id": "moon",
+    "gen": "Луны",
+    "gender": "f",
+    "en": "Moon",
+    "article": true
+   },
+   {
+    "id": "dreams",
+    "gen": "Снов",
+    "gender": "pl",
+    "en": "Dreams",
+    "article": false
+   },
+   {
+    "id": "mists",
+    "gen": "Туманов",
+    "gender": "pl",
+    "en": "Mists",
+    "article": true
+   },
+   {
+    "id": "stars",
+    "gen": "Звёзд",
+    "gender": "pl",
+    "en": "Stars",
+    "article": true
+   }
+  ],
+  "adjectives": [
+   {
+    "id": "evening",
+    "nom": {
+     "m": "Вечерний",
+     "f": "Вечерняя",
+     "n": "Вечернее",
+     "pl": "Вечерние"
+    },
+    "gen": {
+     "m": "Вечернего",
+     "f": "Вечерней",
+     "n": "Вечернего",
+     "pl": "Вечерних"
+    },
+    "en": "Evening"
+   },
+   {
+    "id": "silver",
+    "nom": {
+     "m": "Серебряный",
+     "f": "Серебряная",
+     "n": "Серебряное",
+     "pl": "Серебряные"
+    },
+    "gen": {
+     "m": "Серебряного",
+     "f": "Серебряной",
+     "n": "Серебряного",
+     "pl": "Серебряных"
+    },
+    "en": "Silver"
+   },
+   {
+    "id": "quiet",
+    "nom": {
+     "m": "Тихий",
+     "f": "Тихая",
+     "n": "Тихое",
+     "pl": "Тихие"
+    },
+    "gen": {
+     "m": "Тихого",
+     "f": "Тихой",
+     "n": "Тихого",
+     "pl": "Тихих"
+    },
+    "en": "Quiet"
+   },
+   {
+    "id": "first",
+    "nom": {
+     "m": "Первый",
+     "f": "Первая",
+     "n": "Первое",
+     "pl": "Первые"
+    },
+    "gen": {
+     "m": "Первого",
+     "f": "Первой",
+     "n": "Первого",
+     "pl": "Первых"
+    },
+    "en": "First"
+   },
+   {
+    "id": "whispering",
+    "nom": {
+     "m": "Шепчущий",
+     "f": "Шепчущая",
+     "n": "Шепчущее",
+     "pl": "Шепчущие"
+    },
+    "gen": {
+     "m": "Шепчущего",
+     "f": "Шепчущей",
+     "n": "Шепчущего",
+     "pl": "Шепчущих"
+    },
+    "en": "Whispering"
+   },
+   {
+    "id": "distant",
+    "nom": {
+     "m": "Далёкий",
+     "f": "Далёкая",
+     "n": "Далёкое",
+     "pl": "Далёкие"
+    },
+    "gen": {
+     "m": "Далёкого",
+     "f": "Далёкой",
+     "n": "Далёкого",
+     "pl": "Далёких"
+    },
+    "en": "Distant"
+   }
+  ]
+ }
+}

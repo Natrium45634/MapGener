@@ -291,6 +291,7 @@
     "ru": "Хребет",
     "gender": "m",
     "en": "Spine of",
+    "en_v21": "{name} Range",
     "sem": "ridge"
    }
   ]

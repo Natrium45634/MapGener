@@ -98,9 +98,17 @@ def _neighbours(c, cw, ch, wrap):
 
 def build(land: np.ndarray, elev, width: int, height: int, profiles: list, name_seed: str,
           mode: str = "regional_hybrid", regionality: float = 0.65, wrap: bool = False,
-          landmass: np.ndarray | None = None) -> Provinces:  # fmt: skip
-    """Provinces for the given profiles (``profiles``: list of (profile_id, family_id))."""
+          landmass: np.ndarray | None = None, terrain: np.ndarray | None = None,
+          affinity: dict | None = None) -> Provinces:  # fmt: skip
+    """Provinces for the given profiles (``profiles``: list of (profile_id, family_id)).
+
+    ``terrain`` (class index per hex) with ``affinity`` ({profile_id: {class: weight}})
+    makes the profile of a centre lean to its terrain (mixed styles, TZ 2.1 §8): a soft
+    weight, never a rule; without them the result is that of Toponymy 2.0."""
     block, cw, ch, share, relief = _coarse(land, elev, width, height)
+    tclass = None
+    if terrain is not None and affinity:
+        tclass = _coarse_terrain(terrain, land, width, height, block, cw, ch)
     n = cw * ch
     is_land = share >= 0.2
     # coastal sea within COAST_REACH steps of land (BFS on the coarse grid)
@@ -155,13 +163,35 @@ def build(land: np.ndarray, elev, width: int, height: int, profiles: list, name_
     prof_ids = [p for p, _ in profiles]
     fam_of = dict(profiles)
     unused = list(prof_ids)
-    cprof: list = []
     lm = None
     if mode == "continental" and landmass is not None:
         lm = _coarse_landmass(landmass, width, height, block, cw, ch)
     fam_of_lm: dict = {}
     fams = list(dict.fromkeys(fam_of.values()))
-    for i, c in enumerate(centres):
+    order = list(range(len(centres)))
+    strong: set = set()
+    if tclass is not None:
+        from .styles import TERRAIN_CLASSES
+
+        # terrain make-up of every province (its nearest-centre area does not depend on
+        # the profiles), and the affinity of each profile to it
+        near = _nearest_centre(centres, node, is_land, relief, cw, ch, wrap)
+        K = len(TERRAIN_CLASSES)
+        comp = np.zeros((len(centres), K))
+        okc = is_land & (near >= 0)
+        np.add.at(comp, (near[okc], np.asarray(tclass)[okc]), 1.0)
+        comp /= np.maximum(comp.sum(axis=1, keepdims=True), 1.0)
+        aff_m = np.array([[float((affinity.get(p) or {}).get(t, 1.0)) for t in TERRAIN_CLASSES]
+                          for p in prof_ids])  # fmt: skip
+        fit = comp @ aff_m.T  # centre x profile, 1 = neutral
+        fit_of = {(i, p): float(fit[i, j]) for i in order for j, p in enumerate(prof_ids)}
+        pull = fit.max(axis=1)
+        strong = {i for i in order if pull[i] > 1.05}
+        # the most marked provinces choose first, while their profiles are still unused
+        order.sort(key=lambda i: (-round(float(pull[i]), 6), i))
+    done: dict = {}
+    for i in order:
+        c = centres[i]
         r = Rand(name_seed, "provinces", "assign", i)
         want = None
         if lm is not None:
@@ -170,20 +200,34 @@ def build(land: np.ndarray, elev, width: int, height: int, profiles: list, name_
                 used = list(fam_of_lm.values())
                 fam_of_lm[key] = min(fams, key=lambda f: (used.count(f), fams.index(f)))
             want = fam_of_lm[key]
-        elif cprof and r.chance(0.6 * regionality):
+        elif done and r.chance(0.6 * regionality) and i not in strong:
             cy, cx = divmod(c, cw)
             j = min(
-                range(len(cprof)),
+                done,
                 key=lambda k: ((centres[k] % cw - cx) ** 2 + (centres[k] // cw - cy) ** 2, k),
             )
-            want = fam_of[cprof[j]]
+            want = fam_of[done[j]]
         pool = [p for p in unused if want is None or fam_of[p] == want] or unused
         if not pool:
             pool = [p for p in prof_ids if want is None or fam_of[p] == want] or prof_ids
-        pick = pool[r.below(len(pool))]
+        if tclass is None:
+            pick = pool[r.below(len(pool))]
+        else:  # soft: the weight is the squared fit, every profile stays possible
+            wts = [fit_of[(i, p)] ** 2 for p in pool]
+            tot = sum(wts)
+            if tot <= 0:
+                pick = pool[r.below(len(pool))]
+            else:
+                x, acc, pick = r.uniform(0.0, tot), 0.0, pool[-1]
+                for p, wt in zip(pool, wts, strict=True):
+                    acc += wt
+                    if x < acc:
+                        pick = p
+                        break
         if pick in unused:
             unused.remove(pick)
-        cprof.append(pick)
+        done[i] = pick
+    cprof = [done[i] for i in range(len(centres))]
     # multi-source Dijkstra with the two best labels of different profiles per cell
     settled = np.zeros(n, np.int64)
     lab1 = np.full(n, -1, np.int64)
@@ -231,6 +275,47 @@ def build(land: np.ndarray, elev, width: int, height: int, profiles: list, name_
         ratio = np.where((lab2 >= 0) & (cost2 > 0), cost1 / cost2, 0.0)
     return Provinces(block, cw, ch, width, height, prim, sec, np.nan_to_num(ratio), cprof,
                      centres, is_land, simplified=False, unreached=unreached)  # fmt: skip
+
+
+def _nearest_centre(centres, node, is_land, relief, cw, ch, wrap) -> np.ndarray:
+    """Index of the cheapest centre of every coarse cell, with the path cost of
+    :func:`build` (land relief, sea crossings); -1 where no centre reaches."""
+    n = cw * ch
+    best = np.full(n, np.inf)
+    lab = np.full(n, -1, np.int64)
+    heap = [(0.0, c, i) for i, c in enumerate(centres)]
+    heapq.heapify(heap)
+    while heap:
+        cst, c, i = heapq.heappop(heap)
+        if lab[c] >= 0:
+            continue
+        lab[c], best[c] = i, cst
+        for k, dd in _neighbours(c, cw, ch, wrap):
+            if not node[k] or lab[k] >= 0:
+                continue
+            if is_land[c] and is_land[k]:
+                hi = max(relief[c], relief[k])
+                step = dd * (1.0 + 1.5 * min(max((hi - 1000.0) / 2000.0, 0.0), 1.5))
+            else:
+                step = dd * SEA_COST
+            if cst + step < best[k]:
+                best[k] = cst + step
+                heapq.heappush(heap, (cst + step, k, i))
+    return lab
+
+
+def _coarse_terrain(terrain, land, width, height, block, cw, ch) -> np.ndarray:
+    """Most common land terrain class of every coarse cell (0 where there is no land)."""
+    T = np.asarray(terrain, np.int64).reshape(height, width)
+    L = np.asarray(land, bool).reshape(height, width)
+    k = int(T.max()) + 1 if T.size else 1
+    counts = np.zeros((ch * cw, max(k, 1)), np.int64)
+    ys, xs = np.nonzero(L)
+    cell = (ys // block) * cw + xs // block
+    np.add.at(counts, (cell, T[ys, xs]), 1)
+    out = counts.argmax(axis=1)
+    out[counts.sum(axis=1) == 0] = 0
+    return out
 
 
 def _coarse_landmass(landmass, width, height, block, cw, ch):

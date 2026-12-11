@@ -383,6 +383,11 @@ class WorldSettingsDialog(QDialog):
                     grid.addWidget(row.auto, r, 3)
                 grid.addWidget(row.lock, r, 4)
                 r += 1
+            if gid == "names":  # example names of the chosen style (TZ 2.1 §10.1)
+                self.names_sample = QLabel("")
+                self.names_sample.setWordWrap(True)
+                grid.addWidget(self.names_sample, r, 0, 1, 5)
+                r += 1
             grid.setRowStretch(r, 1)
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
@@ -522,7 +527,50 @@ class WorldSettingsDialog(QDialog):
         if hasattr(self, "size_preset"):
             self._sync_size_preset()
         self._update_footer()
-        self._schedule_preview()
+        # names are made after the physical world: they never change the map sketch
+        physical = {k: v for k, v in self.values().items() if not k.startswith("naming.")}
+        names = {k: v for k, v in self.values().items() if k.startswith("naming.")}
+        if names != getattr(self, "_last_names", None):
+            self._last_names = names
+            self._update_names_sample(names)
+        if physical != getattr(self, "_last_physical", None):
+            self._last_physical = physical
+            self._schedule_preview()
+
+    def _update_names_sample(self, names: dict):
+        lab = getattr(self, "names_sample", None)
+        if lab is None:
+            return
+        engine = names.get("naming.engine", "legacy")
+        v21 = engine == "v2.1"
+        for k in ("naming.style", "naming.language_seed", "naming.style_intensity",
+                  "naming.allow_symbolic", "naming.relation_density",
+                  "naming.terrain_affinity", "naming.mix_classic",
+                  "naming.mix_elven", "naming.mix_dwarven", "naming.mix_orcish"):  # fmt: skip
+            row = self.rows.get(k)
+            if row is not None:
+                row.edit.setEnabled(v21)
+                if row.slider is not None:
+                    row.slider.setEnabled(v21)
+        if engine == "legacy":
+            lab.setText("Прежний генератор: названия как в прошлых версиях. Выберите «2.1», "
+                        "чтобы задать стиль; сменить его можно и позже: «Вид → "
+                        "Географические названия».")  # fmt: skip
+            return
+        if not v21:
+            lab.setText("Генератор 2.0: языковые семьи без стилей.")
+            return
+        from ..config import NamingParams
+        from ..toponymy.v2 import api
+
+        try:
+            nm = NamingParams(**{k.split(".", 1)[1]: v for k, v in names.items()})
+            ex = api.preview_style(nm.engine_config(), demo_seed="demo")
+        except Exception as exc:  # noqa: BLE001 - shown in the tab
+            lab.setText(f"Примеры недоступны: {exc}")
+            return
+        lab.setText("Примеры стиля на демонстрационном сиде (не имена будущего мира, они "
+                    "зависят от его географии):\n" + ", ".join(x["ru"] for x in ex))  # fmt: skip
 
     def _update_footer(self):
         if not hasattr(self, "footer"):

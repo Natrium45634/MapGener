@@ -1,0 +1,480 @@
+{
+ "schema": "toponymy-v2-style/1",
+ "style_id": "dwarven",
+ "version": "1.0.0",
+ "kind": "pure",
+ "extends": "_base",
+ "selectable": true,
+ "name_ru": "Дворфский",
+ "name_en": "Dwarven",
+ "description_ru": "Компактные корни, выраженные согласные, устойчивые стечения, каменные и горные образы.",
+ "description_en": "Compact roots, strong consonants, stable clusters, stone and mountain imagery.",
+ "origin": "Original procedural data authored for TerraSpan/TSG: phoneme weights, syllable shapes and morphemes chosen by hand; no dictionary or name list of an existing invented language is used.",
+ "length": {
+  "continent": [
+   4,
+   11
+  ],
+  "ocean": [
+   4,
+   10
+  ],
+  "sea": [
+   4,
+   9
+  ],
+  "mountain_system": [
+   4,
+   10
+  ],
+  "river": [
+   3,
+   8
+  ],
+  "tributary": [
+   3,
+   7
+  ],
+  "lake": [
+   3,
+   8
+  ],
+  "island": [
+   3,
+   8
+  ],
+  "region": [
+   4,
+   10
+  ],
+  "glacier": [
+   4,
+   10
+  ],
+  "desert": [
+   4,
+   10
+  ]
+ },
+ "syllables": {
+  "continent": [
+   2,
+   3
+  ],
+  "ocean": [
+   2,
+   3
+  ],
+  "sea": [
+   1,
+   2
+  ],
+  "island": [
+   1,
+   2
+  ],
+  "river": [
+   1,
+   2
+  ],
+  "tributary": [
+   1,
+   2
+  ],
+  "lake": [
+   1,
+   2
+  ],
+  "mountain_system": [
+   1,
+   3
+  ],
+  "desert": [
+   2,
+   3
+  ],
+  "region": [
+   2,
+   3
+  ],
+  "glacier": [
+   1,
+   2
+  ],
+  "archipelago": [
+   2,
+   3
+  ]
+ },
+ "model_bias": {
+  "fused_compound": 1.7,
+  "bare_root": 1.4,
+  "hyphen_compound": 1.2,
+  "polysyllabic_root": 0.4,
+  "root_suffix": 1.0,
+  "opaque_ancient": 0.6,
+  "root_pattern": 0.2
+ },
+ "terrain_affinity": {
+  "mountain": 2.4,
+  "forest": 0.7,
+  "steppe": 0.8
+ },
+ "archetypes": {
+  "stone": {
+   "consonants": {
+    "k": 5,
+    "d": 5,
+    "r": 5,
+    "g": 4,
+    "b": 4,
+    "z": 3,
+    "m": 3,
+    "n": 3,
+    "t": 3,
+    "kh": 3,
+    "th": 2,
+    "l": 2,
+    "v": 1
+   },
+   "vowels": {
+    "a": 5,
+    "u": 5,
+    "o": 4,
+    "i": 2,
+    "e": 2
+   },
+   "onsets": {
+    "": 4,
+    "k r": 2,
+    "g r": 2,
+    "d r": 2,
+    "b r": 2,
+    "th r": 1
+   },
+   "codas": {
+    "r": 4,
+    "n": 3,
+    "k": 3,
+    "d": 3,
+    "m": 2,
+    "r d": 2,
+    "r k": 2,
+    "n d": 2,
+    "l d": 1,
+    "r m": 1
+   },
+   "patterns": {
+    "CVC": 7,
+    "CCVC": 3,
+    "CVCC": 2,
+    "CV": 1
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [
+    "kh kh"
+   ],
+   "prefixes": [],
+   "suffixes": [
+    "u n d",
+    "a r",
+    "o k",
+    "u m"
+   ],
+   "model_bias": {}
+  },
+  "forge": {
+   "consonants": {
+    "b": 5,
+    "g": 4,
+    "r": 5,
+    "d": 4,
+    "m": 4,
+    "n": 3,
+    "t": 3,
+    "z": 3,
+    "kh": 2,
+    "sh": 2,
+    "l": 2,
+    "v": 1,
+    "h": 1
+   },
+   "vowels": {
+    "a": 6,
+    "o": 4,
+    "u": 4,
+    "e": 2,
+    "i": 1
+   },
+   "onsets": {
+    "": 4,
+    "b r": 2,
+    "g r": 2,
+    "d r": 1,
+    "k r": 1
+   },
+   "codas": {
+    "r": 4,
+    "m": 3,
+    "n": 3,
+    "d": 3,
+    "g": 2,
+    "z": 2,
+    "r n": 2,
+    "l m": 1,
+    "n d": 2,
+    "r g": 1
+   },
+   "patterns": {
+    "CVC": 7,
+    "CCVC": 2,
+    "CVCC": 2,
+    "CV": 1
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "a z",
+    "o r m",
+    "u r"
+   ],
+   "model_bias": {}
+  },
+  "deep": {
+   "consonants": {
+    "t": 4,
+    "k": 4,
+    "d": 4,
+    "r": 5,
+    "v": 3,
+    "g": 3,
+    "n": 3,
+    "m": 2,
+    "l": 3,
+    "th": 2,
+    "h": 1,
+    "s": 2
+   },
+   "vowels": {
+    "u": 5,
+    "a": 5,
+    "o": 3,
+    "i": 2,
+    "e": 2,
+    "au": 1
+   },
+   "onsets": {
+    "": 4,
+    "t r": 2,
+    "k r": 2,
+    "d v": 1
+   },
+   "codas": {
+    "r": 4,
+    "n": 3,
+    "k": 3,
+    "t": 2,
+    "l": 2,
+    "r t": 2,
+    "l d": 2,
+    "n k": 1
+   },
+   "patterns": {
+    "CVC": 6,
+    "CCVC": 3,
+    "CVCC": 2,
+    "CV": 1
+   },
+   "syllables": {
+    "1": 4,
+    "2": 5,
+    "3": 1
+   },
+   "max_onset": 2,
+   "max_coda": 2,
+   "harmony": null,
+   "forbid": [],
+   "prefixes": [],
+   "suffixes": [
+    "i n",
+    "o th",
+    "a k"
+   ],
+   "model_bias": {}
+  }
+ },
+ "symbolic": {
+  "share": [
+   0.05,
+   0.15
+  ],
+  "types": [
+   "sea",
+   "ocean",
+   "lake",
+   "mountain_system",
+   "region",
+   "desert",
+   "glacier",
+   "island"
+  ],
+  "nouns": [
+   {
+    "id": "gates",
+    "gen": "Врат",
+    "gender": "pl",
+    "en": "Gates",
+    "article": true
+   },
+   {
+    "id": "anvil",
+    "gen": "Наковальни",
+    "gender": "f",
+    "en": "Anvil",
+    "article": true
+   },
+   {
+    "id": "echo",
+    "gen": "Эха",
+    "gender": "n",
+    "en": "Echo",
+    "article": true
+   },
+   {
+    "id": "stones",
+    "gen": "Камней",
+    "gender": "pl",
+    "en": "Stones",
+    "article": true
+   },
+   {
+    "id": "forge",
+    "gen": "Горна",
+    "gender": "m",
+    "en": "Forge",
+    "article": true
+   },
+   {
+    "id": "depths",
+    "gen": "Глубин",
+    "gender": "pl",
+    "en": "Depths",
+    "article": true
+   },
+   {
+    "id": "hammer",
+    "gen": "Молота",
+    "gender": "m",
+    "en": "Hammer",
+    "article": true
+   },
+   {
+    "id": "vaults",
+    "gen": "Сводов",
+    "gender": "pl",
+    "en": "Vaults",
+    "article": true
+   }
+  ],
+  "adjectives": [
+   {
+    "id": "stone",
+    "nom": {
+     "m": "Каменный",
+     "f": "Каменная",
+     "n": "Каменное",
+     "pl": "Каменные"
+    },
+    "gen": {
+     "m": "Каменного",
+     "f": "Каменной",
+     "n": "Каменного",
+     "pl": "Каменных"
+    },
+    "en": "Stone"
+   },
+   {
+    "id": "heavy",
+    "nom": {
+     "m": "Тяжёлый",
+     "f": "Тяжёлая",
+     "n": "Тяжёлое",
+     "pl": "Тяжёлые"
+    },
+    "gen": {
+     "m": "Тяжёлого",
+     "f": "Тяжёлой",
+     "n": "Тяжёлого",
+     "pl": "Тяжёлых"
+    },
+    "en": "Heavy"
+   },
+   {
+    "id": "cold",
+    "nom": {
+     "m": "Холодный",
+     "f": "Холодная",
+     "n": "Холодное",
+     "pl": "Холодные"
+    },
+    "gen": {
+     "m": "Холодного",
+     "f": "Холодной",
+     "n": "Холодного",
+     "pl": "Холодных"
+    },
+    "en": "Cold",
+    "avoid": [
+     "warm"
+    ]
+   },
+   {
+    "id": "old",
+    "nom": {
+     "m": "Старый",
+     "f": "Старая",
+     "n": "Старое",
+     "pl": "Старые"
+    },
+    "gen": {
+     "m": "Старого",
+     "f": "Старой",
+     "n": "Старого",
+     "pl": "Старых"
+    },
+    "en": "Old"
+   },
+   {
+    "id": "echoing",
+    "nom": {
+     "m": "Гулкий",
+     "f": "Гулкая",
+     "n": "Гулкое",
+     "pl": "Гулкие"
+    },
+    "gen": {
+     "m": "Гулкого",
+     "f": "Гулкой",
+     "n": "Гулкого",
+     "pl": "Гулких"
+    },
+    "en": "Echoing"
+   }
+  ]
+ }
+}

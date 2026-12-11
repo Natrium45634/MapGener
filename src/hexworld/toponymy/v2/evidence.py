@@ -12,6 +12,14 @@ from __future__ import annotations
 import math
 
 RULE_VERSION = "evidence/1"
+RULE_VERSION_21 = "evidence/2"
+#: Toponymy 2.1: physical volcanic meanings only for land objects; the volcano count of a sea
+#: or an ocean is mostly submarine and says nothing about its water or shores (TZ 2.1 §7)
+LAND_TYPES = ("continent", "island", "archipelago", "mountain_system", "region", "desert",
+              "glacier")  # fmt: skip
+#: share of an object's hexes under >= 1 cm of tephra for «Пепельный» (TZ 2.1 §7)
+TEPHRA_MIN_FRAC = 0.05
+TEPHRA_MIN_M = 0.01
 UNAVAILABLE = {"red_rock", "bare_rock", "basalt", "clay", "iron_ore", "copper_ore", "gold_ore",
                "silver_ore", "coal", "windy", "calm", "sunny", "stormy", "forked", "arched",
                "ring", "narrow", "wide", "forest_dense", "green", "salty", "permafrost",
@@ -162,6 +170,16 @@ def check(pred: str, ctx: dict, pct: Percentiles) -> dict | None:
         return (
             ev("sea_ice_months", s, ">= 6 months of sea ice") if s is not None and s >= 6 else None
         )
+    if pred == "tephra":
+        if ft not in LAND_TYPES:
+            return None
+        f = _num(m.get("tephra_frac"))
+        if f is None or f < TEPHRA_MIN_FRAC:
+            return None
+        return ev("tephra_frac", round(f, 4), f"share of hexes with tephra >= {TEPHRA_MIN_M} m "
+                  f">= {TEPHRA_MIN_FRAC}")  # fmt: skip
+    if pred == "volcanic" and ctx.get("_v21") and ft not in LAND_TYPES:
+        return None
     if pred == "volcanic":
         n = _num(m.get("volcanoes"))
         return ev("volcanoes", n, ">= 1 volcano inside") if n is not None and n >= 1 else None
@@ -178,3 +196,41 @@ def check(pred: str, ctx: dict, pct: Percentiles) -> dict | None:
         n = _num(m.get("n_members"))
         return ev("n_members", n, ">= 3 members") if n is not None and n >= 3 else None
     return None
+
+
+#: units and aggregation of evidence fields (TZ 2.1 §7 evidence_record)
+_UNIT = {"area_km2": "km2", "length_km": "km", "elev_mean": "m", "max_depth_m": "m",
+         "depth_m": "m", "discharge_m3s": "m3/s", "gradient": "m/km", "precip_mm_yr": "mm/yr",
+         "temp_mean": "C", "aridity": "P/PET", "ice_frac": "fraction", "tephra_frac": "fraction",
+         "sea_ice_months": "months", "volcanoes": "count", "n_members": "count",
+         "last_eruption_bp": "years BP"}  # fmt: skip
+
+
+def record(ev: dict, ctx: dict) -> dict:
+    """``evidence_record`` of Toponymy 2.1 (``semantic_id`` is set by the caller's meaning;
+    the v1 keys stay for old readers)."""
+    field = str(ev.get("field", ""))
+    rule = str(ev.get("rule", ""))
+    if rule.startswith("rank"):
+        agg = "percentile rank among features of the type in this world"
+    elif field.startswith("biome:") or field.endswith("_frac"):
+        agg = "share of the feature's hexes"
+    elif _UNIT.get(field) == "count":
+        agg = "count over the feature"
+    else:
+        agg = "feature mean (atlas metric)"
+    cov = (ctx.get("metrics") or {}).get("tephra_cells") if field == "tephra_frac" else None
+    return {
+        "semantic_id": ev.get("semantic_id"),
+        "predicate": ev.get("predicate"),
+        "source_field": field,
+        "feature_id": ctx["feature_id"],
+        "aggregation": agg,
+        "value": ev.get("value"),
+        "unit": "fraction" if field.startswith("biome:") else _UNIT.get(field),
+        "threshold": rule,
+        "coverage": cov,
+        "result": True,
+        "rule_version": RULE_VERSION_21,
+        "reason": rule,
+    }

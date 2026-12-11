@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass, field
 
 from . import render
+from .data import terms as load_terms
 from .families import MODELS
 from .lexicon import semantics
 from .phonology import is_vowel, junction, lat, ru_word
@@ -104,6 +105,13 @@ class Job:
         self.gen = generic
         self.eng = eng
         self.rnd = rnd
+        self.v21 = getattr(eng, "v21", False)
+        self.force_nsyl = None  # Toponymy 2.1 fallback: longer polysyllabic roots
+
+    def syl(self):
+        if self.v21:
+            return self.eng.syl_range(self.prof, self.ctx["feature_type"])
+        return PREF_SYL.get(self.ctx["feature_type"], (2, 3))
 
     # -- meanings -------------------------------------------------------------------------
     def meaning(self, allow_verified=True, need_adj=False):
@@ -122,13 +130,19 @@ class Job:
         sw = self.eng.cfg["semantic_weight"]
         ft = self.ctx["feature_type"]
         pool = []
+        banned = self.eng.blocked_sems(self.ctx) if self.v21 else ()
         for sid, st, s in _semantics_for(ft, need_adj):
+            if sid in banned:
+                continue
             if st == "verified":
                 if not allow_verified or sw <= 0:
                     continue
-                ev = self.eng.evidence(self.ctx, s["evidence"])
+                pred = V21_EVIDENCE.get(sid, s["evidence"]) if self.v21 else s["evidence"]
+                ev = self.eng.evidence(self.ctx, pred)
                 if not ev:
                     continue
+                if self.v21:
+                    ev = dict(ev, semantic_id=sid)
                 pool.append(((sid, "verified", ev), 4.0 * sw))
             elif st == "generic":
                 pool.append(((sid, "generic", None), 1.0))
@@ -175,8 +189,10 @@ class Job:
         return self._proper("bare_root", [lx.tokens], "", [lx], [sid], st, [ev], "one_word")
 
     def m_polysyllabic_root(self):
-        lo, hi = PREF_SYL.get(self.ctx["feature_type"], (2, 3))
+        lo, hi = self.syl()
         n = max(3, min(5, hi + self.rnd.below(2)))
+        if self.force_nsyl:
+            n = self.force_nsyl
         lx = self.lex.opaque(self.rnd.below(4096), nsyl=n)
         if lx is None:
             return None
@@ -339,6 +355,8 @@ class Job:
                          "phrase")  # fmt: skip
         c.phrase_ru = f"{h['ru']} {gen or name}"
         c.phrase_en = f"{h['en']} {c.proper_en}"
+        if self.v21 and h.get("en_v21"):  # «Хребет Ошара» = «Oshar Range», not «Spine of ...»
+            c.phrase_en = h["en_v21"].format(name=c.proper_en)
         return c
 
     def _anchor(self, kinds=None):
@@ -350,7 +368,10 @@ class Job:
             return None
         if rec.get("derivation_depth", 0) >= 2:  # at most two hops from a root anchor
             return None
-        if self.eng.derived_count.get(a, 0) >= self.eng.max_derived(a):
+        if self.v21:
+            if not self.eng.derive_ok(a, rec, self.ctx):
+                return None
+        elif self.eng.derived_count.get(a, 0) >= self.eng.max_derived(a):
             return None
         if kinds and rec["feature_type"] not in kinds:
             return None
@@ -370,7 +391,18 @@ class Job:
         name = rec["proper_ru"]
         g = self.gen
         ft = self.ctx["feature_type"]
-        if ft == "region":
+        if ft == "region" and self.v21:
+            t = self.eng.term_of(self.ctx)
+            adj = render.adjective_ru(name, t["gender"]) if t.get("adj_ok") else None
+            if adj is not None:  # «Релирская возвышенность», «Вералетское ледниковое плато»
+                phrase = f"{adj} {self.ctx['term']}"
+            else:
+                gen = render.genitive_ru(name)
+                if gen is None:
+                    return None
+                phrase = f"{render.cap(self.ctx['term'])} {gen}"
+            en_noun = self.ctx.get("term_en", "")
+        elif ft == "region":
             gen = render.genitive_ru(name)
             if gen is None:
                 return None
@@ -413,6 +445,11 @@ class Job:
         name = rec["proper_ru"]
         if " " in name or "-" in name:
             return None
+        if self.v21 and self.ctx["feature_type"] == "tributary" and sid == "small":
+            if self.eng.n_small_trib >= self.eng.small_trib_cap:
+                return None  # «Малый/Малая + родитель» <= 10 % of tributaries (TZ 2.1 §6)
+        if self.v21 and self.ctx["feature_type"] == "region":
+            return self._directional_region(an, sid, s, ev)
         gnd = render.gender_ru(name)
         if gnd is None:
             return None
@@ -428,6 +465,86 @@ class Job:
             c.parts["adjective_name"] = True  # «р. Малый Келар»
         return c
 
+    def _directional_region(self, an, sid, s, ev):
+        """«Западно-Релирская возвышенность» / «Южная низменность Шово», EN «West Relir
+        Upland»: the direction is the checked bearing from the parent landmass."""
+        aid, rec = an
+        name = rec["proper_ru"]
+        term = self.ctx["term"]
+        t = self.eng.term_of(self.ctx)
+        d = load_terms()["directions"].get(sid)
+        if d is None:
+            return None
+        adj = render.adjective_ru(name, t["gender"]) if t.get("adj_ok") else None
+        if adj is not None:
+            phrase = f"{d['prefix_ru']}-{adj} {term}"
+        else:
+            gen = render.genitive_ru(name)
+            phrase = f"{d['adj_ru'][t['gender']]} {term} {gen or name}"
+        c = Candidate(model="directional_pair", words=[tuple(w) for w in rec.get("words", [])],
+                      sep=rec.get("sep", ""), surface="phrase", phrase_ru=phrase,
+                      phrase_en=f"{d['en']} {rec['proper_en']} {t['en']}",
+                      semantic_ids=[sid], sem_status="relational", evidence=[ev],
+                      derived_from=aid)  # fmt: skip
+        c.proper_ru, c.proper_en = name, rec["proper_en"]
+        return c
+
+    def m_symbolic_descriptor(self):
+        """Symbolic phrase of the style pack (TZ 2.1 §9.2): «Хребет Безмолвия», «Море
+        Вечной Зари», «Безмолвное море». Status ``symbolic``: no physical claim; a noun may
+        require or avoid a checked property («Зимы» only for a cold object)."""
+        pk = self.eng.pack_for(self.prof) or {}
+        sym = pk.get("symbolic") or {}
+        ft = self.ctx["feature_type"]
+        g = self.gen
+        heads = (pk.get("symbolic_heads") or {}).get(ft) or [
+            {"ru": g["ru"], "gender": g["gender"], "en": g["en"]}
+        ]
+        head = self.rnd.pick(heads)
+
+        def fits(x):
+            if x.get("types") and ft not in x["types"]:
+                return False
+            if any(not self.eng.evidence(self.ctx, p) for p in x.get("require", ())):
+                return False
+            return not any(self.eng.evidence(self.ctx, p) for p in x.get("avoid", ()))
+
+        nouns = [n for n in sym.get("nouns", []) if fits(n) and self.eng.sym_noun[n["id"]] < 2]
+        adjs = [a for a in sym.get("adjectives", []) if fits(a) and self.eng.sym_adj[a["id"]] < 3]
+        wa = 1.0 if adjs else 0.0
+        form = self.rnd.weighted([(0, 0.45 * wa), (1, 0.35), (2, 0.20 * wa)])
+        hru, hen = render.cap(head["ru"]), head["en"]
+        ids = []
+        if form in (0, 1):
+            if not nouns:
+                return None
+            n = self.rnd.pick(nouns)
+            ids.append(("noun", n["id"]))
+            the = "the " if n.get("article") else ""
+            if form == 0:
+                a = self.rnd.pick(adjs)
+                ids.append(("adj", a["id"]))
+                ru = f"{hru} {a['gen'][n['gender']]} {n['gen']}"
+                en = f"{hen} of {the}{a['en']} {n['en']}"
+            else:
+                ru = f"{hru} {n['gen']}"
+                en = f"{hen} of {the}{n['en']}"
+        else:
+            a = self.rnd.pick(adjs)
+            ids.append(("adj", a["id"]))
+            ru = f"{a['nom'][head['gender']]} {head['ru']}"
+            en = f"{a['en']} {hen}"
+        c = Candidate(model="symbolic_descriptor", words=[], surface="phrase", phrase_ru=ru,
+                      phrase_en=en, semantic_ids=[f"symbolic:{k}:{i}" for k, i in ids],
+                      sem_status="symbolic")  # fmt: skip
+        c.parts["symbolic_ids"] = ids
+        return c
+
+
+#: Toponymy 2.1 evidence of meanings whose v2 predicate was too weak: «Пепельный» needs real
+#: tephra on the object, not one (often submarine) volcano (TZ 2.1 §7)
+V21_EVIDENCE = {"ash": "tephra"}
+
 
 def available(model: str, job: Job) -> bool:
     p = job.prof
@@ -439,9 +556,13 @@ def available(model: str, job: Job) -> bool:
     if model == "root_pattern":
         return bool(p.ph.templates)
     if model == "related_derivative":
-        return ft in RELATED_TYPES and bool(job.ctx.get("anchor_feature"))
+        ok = ft in RELATED_TYPES and bool(job.ctx.get("anchor_feature"))
+        return ok and (not job.v21 or job._anchor() is not None)
     if model == "directional_pair":
-        return bool(job.ctx.get("anchor_feature") and job.ctx.get("pair"))
+        ok = bool(job.ctx.get("anchor_feature") and job.ctx.get("pair"))
+        return ok and (not job.v21 or job._anchor() is not None)
+    if model == "symbolic_descriptor":
+        return False  # Toponymy 2.1 draws it apart, at the pack's share (engine._symbolic)
     if model == "mixed_descriptor":
         return job.gen["category"] in job.eng.data["generics"]["mixed_heads"]
     if model == "translated_descriptor":
@@ -467,6 +588,10 @@ def model_weights(job: Job) -> list:
             continue
         for m in ms:
             w = g[grp] / tot / len(ms) * job.prof.model_bias.get(m, 1.0)
+            if job.v21:
+                pk = job.eng.pack_for(job.prof) or {}
+                w *= pk.get("model_bias", {}).get(m, 1.0)
+                w *= pk.get("type_model_bias", {}).get(job.ctx["feature_type"], {}).get(m, 1.0)
             share = job.eng.model_share(m)
             if share is not None:
                 w /= 1.0 + 6.0 * sd * max(0.0, share - 0.22)
@@ -491,8 +616,9 @@ def score(c: Candidate, job: Job) -> float:
             run = 0 if is_vowel(t) else run + 1
             clusters += run >= 2
     phon = max(0.0, 1.0 - 0.12 * clusters)
-    sem = {"verified": 1.0, "relational": 0.9, "generic": 0.8, "opaque": 0.65}[c.sem_status]
-    lo, hi = PREF_SYL.get(ft, (2, 3))
+    sem = {"verified": 1.0, "relational": 0.9, "generic": 0.8, "opaque": 0.65,
+           "symbolic": 0.75}[c.sem_status]  # fmt: skip
+    lo, hi = job.syl()
     sb = eng.cfg["short_name_bias"]
     n = c.nsyl if c.words else 2
     if c.phrase_ru is not None and not c.words:
@@ -500,6 +626,11 @@ def score(c: Candidate, job: Job) -> float:
     else:
         dev = max(0, lo - n, n - hi)
         tfit = max(0.0, 1.0 - 0.3 * dev - 0.08 * sb * max(0, n - lo))
+        lr = job.eng.len_range(job.prof, ft) if job.v21 and c.words else None
+        if lr:  # letters of the proper name without the geographic head (TZ 2.1 §5)
+            nl = sum(len(lat(w)) for w in c.words)
+            ldev = max(0, lr[0] - nl, nl - lr[1])
+            tfit = 0.5 * tfit + 0.5 * max(0.0, 1.0 - 0.15 * ldev)
     prof = min(1.0, job.prof.model_bias.get(c.model, 1.0) / 2.0 + 0.4)
     key_end = eng.ending_key(c)
     end_share = eng.ending_share(key_end)

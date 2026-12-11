@@ -56,6 +56,7 @@ class Profile:
     suffixes: list
     model_bias: dict
     params: dict = field(default_factory=dict)
+    style: str | None = None  # style pack of the family (Toponymy 2.1); None in v2
 
     def summary(self) -> dict:
         return {
@@ -71,6 +72,7 @@ class Profile:
             "prefixes": [" ".join(p) for p in self.prefixes],
             "suffixes": [" ".join(s) for s in self.suffixes],
             "model_bias": dict(self.model_bias),
+            "style": self.style,
         }
 
 
@@ -80,6 +82,7 @@ class Family:
     archetype: str
     ph: Phonology
     profiles: list = field(default_factory=list)
+    style: str | None = None
 
 
 def _jitter(rnd: Rand, pairs, lo=0.5, hi=1.6):
@@ -136,33 +139,79 @@ def plan_sizes(n_named: int, mode: str, profile_diversity: float) -> tuple[int, 
     return fam, max(fam, prof)
 
 
+def apportion(n: int, weights: dict) -> dict:
+    """Largest-remainder split of ``n`` families over components; every component with a
+    weight gets at least one family when ``n`` allows it (TZ 2.1 §9.3)."""
+    comps = [c for c in weights if weights[c] > 0]
+    tot = sum(weights[c] for c in comps) or 1.0
+    exact = {c: n * weights[c] / tot for c in comps}
+    out = {c: int(exact[c]) for c in comps}
+    if n >= len(comps):
+        for c in comps:
+            out[c] = max(out[c], 1)
+    while sum(out.values()) > n:
+        c = max(comps, key=lambda c: (out[c] - exact[c], -comps.index(c)))
+        out[c] -= 1
+    while sum(out.values()) < n:
+        c = max(comps, key=lambda c: (exact[c] - out[c], -comps.index(c)))
+        out[c] += 1
+    return out
+
+
 def build(name_seed: str, n_named: int, mode: str = "regional_hybrid",
-          profile_diversity: float = 0.75) -> list[Family]:  # fmt: skip
-    """Families with their profiles for a world (deterministic in ``name_seed``)."""
-    arch = load()["archetypes"]
+          profile_diversity: float = 0.75, archetypes: dict | None = None,
+          components: list | None = None, min_families: int = 0) -> list[Family]:  # fmt: skip
+    """Families with their profiles for a world (deterministic in ``name_seed``).
+
+    v2: the 12 base archetypes. Toponymy 2.1: ``archetypes`` of a pure style pack, or
+    ``components`` ``[(style_id, archetypes, weight)]`` of a mixed pack (each family belongs
+    to one component; blends stay inside it)."""
     n_fam, n_prof = plan_sizes(n_named, mode, profile_diversity)
+    if min_families and mode != "single_family":
+        n_fam = max(n_fam, min_families)
+        n_prof = max(n_prof, n_fam)
     rnd = Rand(name_seed, "world", "families")
-    bases = rnd.shuffled(sorted(arch))[:n_fam]
+    style_of: dict = {}
+    if components:
+        arch = {}
+        pool_of = {}
+        for sid, a, _w in components:
+            arch.update(a)
+            pool_of[sid] = sorted(a)
+            for k in a:
+                style_of[k] = sid
+        quota = apportion(n_fam, {sid: w for sid, _a, w in components})
+        bases = []
+        for sid, _a, _w in components:
+            order = Rand(name_seed, "world", "families", sid).shuffled(pool_of[sid])
+            bases += [order[i % len(order)] for i in range(quota.get(sid, 0))]
+        bases = rnd.shuffled(bases)
+    else:
+        arch = archetypes if archetypes is not None else load()["archetypes"]
+        order = rnd.shuffled(sorted(arch))
+        bases = [order[i % len(order)] for i in range(n_fam)]
     fams = []
     for i, a in enumerate(bases):
         fr = Rand(name_seed, "family", i)
         ph = _phonology_from(arch[a], fr, 0.4 + 0.6 * profile_diversity)
         ph.rules = [r for r in fr.shuffled(_FAMILY_RULES)[: 1 + fr.below(2)]]
-        fams.append(Family(id=f"family_{i + 1:02d}", archetype=a, ph=ph))
+        fams.append(Family(id=f"family_{i + 1:02d}", archetype=a, ph=ph, style=style_of.get(a)))
     # profiles: at least one per family, the rest spread by a deterministic draw
     counts = [1] * n_fam
     for _ in range(n_prof - n_fam):
         counts[rnd.below(n_fam)] += 1
-    others = sorted(arch)
     for fi, fam in enumerate(fams):
+        others = pool_of[fam.style] if components else sorted(arch)
         for j in range(counts[fi]):
             pr = Rand(name_seed, "profile", fam.id, j)
             base = arch[fam.archetype]
             blend = None
             src = dict(base)
             if j > 0 and pr.chance(0.35 + 0.3 * profile_diversity):
-                blend = pr.pick([o for o in others if o != fam.archetype])
-                src = _blend(base, arch[blend], pr.uniform(0.15, 0.35))
+                cand = [o for o in others if o != fam.archetype]
+                if cand:
+                    blend = pr.pick(cand)
+                    src = _blend(base, arch[blend], pr.uniform(0.15, 0.35))
             ph = _phonology_from(src, pr, 0.3 + 0.5 * profile_diversity)
             # family sound rules are shared; a profile adds 0-2 of its own (branch identity)
             extra = [r for r in pr.shuffled(_FAMILY_RULES) if r not in fam.ph.rules]
@@ -198,6 +247,7 @@ def build(name_seed: str, n_named: int, mode: str = "regional_hybrid",
                     prefixes=[p for p in dict.fromkeys(pre)],
                     suffixes=[s for s in dict.fromkeys(suf)],
                     model_bias=bias,
+                    style=fam.style,
                 )
             )
     return fams
