@@ -1,0 +1,15 @@
+world,field,key,a,b,a_type,b_type,a_kind,b_kind,a_ru,b_ru,a_en,b_en,spatial,jaccard,parent_of
+topo00,en,odzianmountains,mountain:MS-6,geomorph:G2-0004,mountain_system,region,mountain_system,gm_g2,Одзиянские горы,Горы Одзияна,Odzian Mountains,Odzian Mountains,overlap,0.499,False
+topo01,en,khilabmountains,mountain:MS-13,geomorph:G2-0009,mountain_system,region,mountain_system,gm_g2,Хилабские горы,Горы Хилаба,Khilab Mountains,Khilab Mountains,overlap,0.003,False
+topo01,en,melushmountains,mountain:MS-26,geomorph:G1-0014,mountain_system,region,mountain_system,gm_g1,Мелушские горы,Горная система Мелуша,Melush Mountains,Melush Mountains,overlap,0.483,False
+topo01,en,northkhilabmountains,geomorph:G1-0001,geomorph:G2-0004,region,region,gm_g1,gm_g2,Горная система Северный Хилаб,Горы Северный Хилаб,North Khilab Mountains,North Khilab Mountains,nested,0.118,True
+topo03,en,utirmountains,mountain:MS-18,geomorph:G1-0018,mountain_system,region,mountain_system,gm_g1,Утирские горы,Горная система Утира,Utir Mountains,Utir Mountains,disjoint,0.0,False
+topo03,en,utirmountains,mountain:MS-18,geomorph:G2-0040,mountain_system,region,mountain_system,gm_g2,Утирские горы,Горы Утира,Utir Mountains,Utir Mountains,disjoint,0.0,False
+topo03,en,utirmountains,geomorph:G1-0018,geomorph:G2-0040,region,region,gm_g1,gm_g2,Горная система Утира,Горы Утира,Utir Mountains,Utir Mountains,disjoint,0.0,False
+topo04,en,mengashmountains,mountain:MS-8,geomorph:G1-0004,mountain_system,region,mountain_system,gm_g1,Менгашские горы,Горная система Менгаша,Mengash Mountains,Mengash Mountains,overlap,0.185,False
+topo04,en,mengashmountains,mountain:MS-8,geomorph:G2-0008,mountain_system,region,mountain_system,gm_g2,Менгашские горы,Горы Менгаша,Mengash Mountains,Mengash Mountains,disjoint,0.0,False
+topo04,en,mengashmountains,geomorph:G1-0004,geomorph:G2-0008,region,region,gm_g1,gm_g2,Горная система Менгаша,Горы Менгаша,Mengash Mountains,Mengash Mountains,nested,0.633,True
+topo05,en,alikmountains,geomorph:G1-0011,geomorph:G2-0011,region,region,gm_g1,gm_g2,Горная система Алика,Горы Алика,Alik Mountains,Alik Mountains,same_area,1.0,True
+topo06,en,shanodmountains,mountain:MS-35,geomorph:G2-0025,mountain_system,region,mountain_system,gm_g2,Шанодские горы,Горы Шанода,Shanod Mountains,Shanod Mountains,overlap,0.184,False
+topo07,en,analovamountains,geomorph:G1-0002,geomorph:G2-0003,region,region,gm_g1,gm_g2,Горная система Аналовы,Горы Аналовы,Analova Mountains,Analova Mountains,nested,0.758,True
+topo08,en,metizmountains,geomorph:G1-0012,geomorph:G2-0038,region,region,gm_g1,gm_g2,Горная система Метиза,Горы Метиза,Metiz Mountains,Metiz Mountains,nested,0.01,True

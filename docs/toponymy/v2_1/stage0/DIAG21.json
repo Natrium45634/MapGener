@@ -1,0 +1,7414 @@
+[
+ {
+  "world": "topo00",
+  "records": 351,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 1,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:same_area": 7,
+   "gm_g1~gm_g2:nested": 8,
+   "gm_g1~mountain_system:nested": 1,
+   "gm_g2~mountain_system:nested": 2
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-5",
+    "type": "island",
+    "semantic": "grass",
+    "ru": "остров Турал",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.953,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0002",
+    "type": "region",
+    "semantic": "rockreef",
+    "ru": "Горная система Мал-Чели",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 802285.9340659042,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0002",
+    "type": "region",
+    "semantic": "big",
+    "ru": "Горная система Мал-Чели",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 802285.9340659042,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0012",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная равнина",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.935,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0032",
+    "type": "region",
+    "semantic": "forest",
+    "ru": "Равнина Дисикеле",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.736,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0032",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Равнина Дисикеле",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.736,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Горы Киромол",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.632,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "path",
+    "ru": "Горы Киромол",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.632,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0013",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Низменность Шорихек",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.774,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0013",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Низменность Шорихек",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.774,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0035",
+    "type": "region",
+    "semantic": "rainy",
+    "ru": "Дождливая возвышенность",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 2079.482862869314,
+      "rule": "rank >= 0.85 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0039",
+    "type": "region",
+    "semantic": "warm",
+    "ru": "Приморская низменность Уян",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.6,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-029bacd3dfb82a4a",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Лохул",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 540.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-029bacd3dfb82a4a",
+    "type": "river",
+    "semantic": "river",
+    "ru": "река Лохул",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 540.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-1257b9aea5100a22",
+    "type": "river",
+    "semantic": "home",
+    "ru": "река Ломолос",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 2.192286508733576,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-1257b9aea5100a22",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Ломолос",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 2.192286508733576,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-166a74b1e772b561",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Жимуро",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 120.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2a073c9eac130667",
+    "type": "river",
+    "semantic": "sand_spit",
+    "ru": "река Мутбе",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.010569000244140625,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2a073c9eac130667",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Мутбе",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.010569000244140625,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2b7ed8b2bd98099b",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Жимуд",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 60.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-301136c7cb243406",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1180.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-480b040a43acef93",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Шикен",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 480.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-5d53f02013f40342",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Нутон",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 20.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-8aeefd80382bf7eb",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Ладезар",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 120.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-932ed2ec592dcb47",
+    "type": "tributary",
+    "semantic": "long",
+    "ru": "река Локемар",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 520.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-932ed2ec592dcb47",
+    "type": "tributary",
+    "semantic": "hollow",
+    "ru": "река Локемар",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 520.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-9889b0dd082728d0",
+    "type": "tributary",
+    "semantic": "long",
+    "ru": "река Ери",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 400.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a1b196fff3a0cfe4",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a79dd64f22394a9c",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Ремис Нгу",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b5ab5daef2d4fbe7",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Чели Че",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 420.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b5ab5daef2d4fbe7",
+    "type": "river",
+    "semantic": "wave",
+    "ru": "река Чели Че",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 420.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-e4c85f27178a6e60",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Ци",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 80.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-ea92f1d4e55fec3c",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Кавел Гер",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 2.1012476079604205,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-fd837437a0f6e228",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1540.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-13",
+    "type": "lake",
+    "semantic": "small",
+    "ru": "озеро Малое",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 4156.9219381653065,
+      "rule": "rank <= 0.2 among lake"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-14",
+    "type": "lake",
+    "semantic": "deep",
+    "ru": "озеро Глубокое",
+    "evidence": [
+     {
+      "predicate": "deep",
+      "field": "max_depth_m",
+      "value": 8.56,
+      "rule": "rank >= 0.8 among lake"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-3",
+    "type": "lake",
+    "semantic": "small",
+    "ru": "озеро Нгак",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 4156.9219381653065,
+      "rule": "rank <= 0.2 among lake"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-4",
+    "type": "lake",
+    "semantic": "rainy",
+    "ru": "озеро Дождливое",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 5409.768835449219,
+      "rule": "rank >= 0.85 among lake"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-6",
+    "type": "lake",
+    "semantic": "shallow",
+    "ru": "озеро Мелкое",
+    "evidence": [
+     {
+      "predicate": "shallow",
+      "field": "max_depth_m",
+      "value": 2.44,
+      "rule": "rank <= 0.2 among lake"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-7",
+    "type": "lake",
+    "semantic": "big",
+    "ru": "озеро Большое",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 34641.01615137755,
+      "rule": "rank >= 0.8 among lake"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "warm",
+    "ru": "Тёплый океан",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.6,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Мельский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 13.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "lip",
+    "ru": "Мельский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 13.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "deep",
+    "ru": "море Кешалон",
+    "evidence": [
+     {
+      "predicate": "deep",
+      "field": "depth_m",
+      "value": 2858.4901339860235,
+      "rule": "rank >= 0.8 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "sea",
+    "ru": "море Кешалон",
+    "evidence": [
+     {
+      "predicate": "deep",
+      "field": "depth_m",
+      "value": 2858.4901339860235,
+      "rule": "rank >= 0.8 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "volcano",
+    "ru": "море Ехирел",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 31.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-2",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "Пепельное море",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 16.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-4",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "море Ремун",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 12.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-5",
+    "type": "sea",
+    "semantic": "small",
+    "ru": "море Цева",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 386593.74024937354,
+      "rule": "rank <= 0.2 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-19",
+    "type": "mountain_system",
+    "semantic": "volcano",
+    "ru": "горы Бирор",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 2.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-29",
+    "type": "mountain_system",
+    "semantic": "forest",
+    "ru": "Лесные горы",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.951,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-5",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "горы Менове",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 4.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-5",
+    "type": "mountain_system",
+    "semantic": "head",
+    "ru": "горы Менове",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 4.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "small|river": 5,
+   "long|river": 3,
+   "grass|region": 2,
+   "land|region": 2,
+   "swift|river": 2,
+   "small|tributary": 2,
+   "big|river": 2,
+   "long|tributary": 2,
+   "small|lake": 2,
+   "ash|sea": 2,
+   "grass|island": 1,
+   "rockreef|region": 1,
+   "big|region": 1,
+   "forest|region": 1,
+   "swamp|region": 1,
+   "path|region": 1,
+   "rainy|region": 1,
+   "warm|region": 1,
+   "river|river": 1,
+   "home|river": 1,
+   "sand_spit|river": 1,
+   "slow|river": 1,
+   "hollow|tributary": 1,
+   "wave|river": 1,
+   "deep|lake": 1,
+   "rainy|lake": 1,
+   "shallow|lake": 1,
+   "big|lake": 1,
+   "warm|ocean": 1,
+   "ash|ocean": 1,
+   "lip|ocean": 1,
+   "deep|sea": 1,
+   "sea|sea": 1,
+   "volcano|sea": 1,
+   "small|sea": 1,
+   "volcano|mountain_system": 1,
+   "forest|mountain_system": 1,
+   "ash|mountain_system": 1,
+   "head|mountain_system": 1
+  },
+  "independent_no_derived_from": 218,
+  "independent_pure_phrase": 5,
+  "independent_adjective_name": 8,
+  "independent_with_proper": 213,
+  "basins": 93,
+  "derived_non_basin": 41,
+  "tributaries": 85,
+  "tributaries_by_model": {
+   "opaque_ancient": 3,
+   "directional_pair": 23,
+   "fused_compound": 5,
+   "root_suffix": 12,
+   "bare_root": 13,
+   "root_pattern": 8,
+   "spaced_compound": 3,
+   "hyphen_compound": 3,
+   "prefix_root": 8,
+   "polysyllabic_root": 6,
+   "native_descriptor": 1
+  },
+  "tributaries_maly": 23,
+  "hydronyms_independent": 167,
+  "hydronyms_two_letters": 5,
+  "region_generic_en": [],
+  "tautologies": []
+ },
+ {
+  "world": "topo01",
+  "records": 324,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 3,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:nested": 9,
+   "gm_g1~mountain_system:nested": 2,
+   "gm_g1~gm_g2:same_area": 9,
+   "gm_g2~mountain_system:nested": 6
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-1",
+    "type": "island",
+    "semantic": "forest",
+    "ru": "остров Вора",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.971,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "wet",
+    "ru": "остров Хигат",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.835,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "palm",
+    "ru": "остров Тухушур",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.639,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0017",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная возвышенность",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.643,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0031",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Равнина Левар",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.751,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0032",
+    "type": "region",
+    "semantic": "deer",
+    "ru": "Равнина Вит Кадинон",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.995,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0032",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Равнина Вит Кадинон",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.995,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0034",
+    "type": "region",
+    "semantic": "warm",
+    "ru": "Равнина Далав",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.8,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Влажные горы",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.63,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0006",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная низменность",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.609,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0019",
+    "type": "region",
+    "semantic": "foot",
+    "ru": "Горы Хау Семо",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 10.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0019",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Горы Хау Семо",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 10.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0020",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Равнина Кезин",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 15242.047106606125,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0033",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Пепельные горы",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0038",
+    "type": "region",
+    "semantic": "reed",
+    "ru": "Низменность Хобав",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.995,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0040",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Низменность Посар",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.835,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0040",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Низменность Посар",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.835,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-0637f585ec5ebda9",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Рова",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-0722f0b1db414e0d",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 500.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-0d57c5070ce9e8df",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Кезу",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-0e3c7196a39f77a6",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Вуамоми",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 5.273215738932292,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-0e3c7196a39f77a6",
+    "type": "tributary",
+    "semantic": "home",
+    "ru": "река Вуамоми",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 5.273215738932292,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-15545052a6362f8b",
+    "type": "tributary",
+    "semantic": "slow",
+    "ru": "река Мима Кат",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-1d1f607542c64f6e",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Вару",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 140.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2ac06d3b46e22243",
+    "type": "tributary",
+    "semantic": "slow",
+    "ru": "река Отешел",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2ebadcc1f676dd6b",
+    "type": "river",
+    "semantic": "dune",
+    "ru": "река Мазис Кат",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.06595657893589564,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2ebadcc1f676dd6b",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Мазис Кат",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.06595657893589564,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-4f64a37751860dd4",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Вуа Ролу",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 5.1667993545532225,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-5aa92f7faf21a6dc",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Пония",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-7b07749c7b709a52",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Пон Вилир",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-7b07749c7b709a52",
+    "type": "tributary",
+    "semantic": "harbor",
+    "ru": "река Пон Вилир",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-93cbba63193fef70",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Бафила",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 4.809425523546007,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-93cbba63193fef70",
+    "type": "tributary",
+    "semantic": "river",
+    "ru": "река Бафила",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 4.809425523546007,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-99d2a16cceb16189",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Веа",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 7.900552368164062,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a6de90efa10f7dae",
+    "type": "river",
+    "semantic": "flow",
+    "ru": "река Вомол Пон",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 140.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a6de90efa10f7dae",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Вомол Пон",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 140.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-cbb79f86326c2044",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Рох",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-d94d0d65daecd549",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Рорез",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 540.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-d96e0b7161672f5a",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Кек",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-e15732d6846b0fe9",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Кат-Ден",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.047000459943498885,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-e6f04e257478f6d3",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 460.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-ee43f8af8363c105",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Вули",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 7.417212931315104,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-ee43f8af8363c105",
+    "type": "tributary",
+    "semantic": "river",
+    "ru": "река Вули",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 7.417212931315104,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-f43a590231a657dc",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 140.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-fb09a849d05d427a",
+    "type": "river",
+    "semantic": "earth",
+    "ru": "река Гехик-Сам",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.07838658832368396,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-fb09a849d05d427a",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Гехик-Сам",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.07838658832368396,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-fe252a62b5ae3057",
+    "type": "tributary",
+    "semantic": "bowl",
+    "ru": "река Сазурер",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 360.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-fe252a62b5ae3057",
+    "type": "tributary",
+    "semantic": "big",
+    "ru": "река Сазурер",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 360.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "lake:L-2",
+    "type": "lake",
+    "semantic": "warm",
+    "ru": "озеро Тёплое",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.3,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Пепельный океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 62.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-3",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Манирский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 54.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "rainy",
+    "ru": "море Чи Леш",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 2535.6722662514376,
+      "rule": "rank >= 0.85 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "bear",
+    "ru": "море Чи Леш",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 2535.6722662514376,
+      "rule": "rank >= 0.85 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-2",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "Пепельное море",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 119.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-4",
+    "type": "sea",
+    "semantic": "deep",
+    "ru": "море Нуа",
+    "evidence": [
+     {
+      "predicate": "deep",
+      "field": "depth_m",
+      "value": 4900.741623923469,
+      "rule": "rank >= 0.8 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-5",
+    "type": "sea",
+    "semantic": "shallow",
+    "ru": "море Ше Дая",
+    "evidence": [
+     {
+      "predicate": "shallow",
+      "field": "depth_m",
+      "value": 594.3358392690772,
+      "rule": "rank <= 0.2 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-5",
+    "type": "sea",
+    "semantic": "shield",
+    "ru": "море Ше Дая",
+    "evidence": [
+     {
+      "predicate": "shallow",
+      "field": "depth_m",
+      "value": 594.3358392690772,
+      "rule": "rank <= 0.2 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-14",
+    "type": "mountain_system",
+    "semantic": "high",
+    "ru": "Высокие горы",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 1837.306150088752,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-24",
+    "type": "mountain_system",
+    "semantic": "long",
+    "ru": "горы Ласуна",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1551.3457114319438,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-25",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "горы Семорай",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 11.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-25",
+    "type": "mountain_system",
+    "semantic": "isthmus",
+    "ru": "горы Семорай",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 11.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-32",
+    "type": "mountain_system",
+    "semantic": "back",
+    "ru": "горы Мал-Ял",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 7.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-32",
+    "type": "mountain_system",
+    "semantic": "volcano",
+    "ru": "горы Мал-Ял",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 7.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-34",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "горы Ланоно",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 15.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-34",
+    "type": "mountain_system",
+    "semantic": "mountain",
+    "ru": "горы Ланоно",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 15.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-37",
+    "type": "mountain_system",
+    "semantic": "grass",
+    "ru": "Травяные горы",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 1.0,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "swift|tributary": 5,
+   "small|tributary": 4,
+   "small|river": 4,
+   "slow|river": 4,
+   "wet|region": 3,
+   "grass|region": 2,
+   "ash|region": 2,
+   "big|river": 2,
+   "slow|tributary": 2,
+   "river|tributary": 2,
+   "ash|ocean": 2,
+   "ash|mountain_system": 2,
+   "forest|island": 1,
+   "wet|island": 1,
+   "palm|island": 1,
+   "deer|region": 1,
+   "swamp|region": 1,
+   "warm|region": 1,
+   "foot|region": 1,
+   "small|region": 1,
+   "reed|region": 1,
+   "land|region": 1,
+   "home|tributary": 1,
+   "dune|river": 1,
+   "harbor|tributary": 1,
+   "flow|river": 1,
+   "long|river": 1,
+   "earth|river": 1,
+   "bowl|tributary": 1,
+   "big|tributary": 1,
+   "warm|lake": 1,
+   "rainy|sea": 1,
+   "bear|sea": 1,
+   "ash|sea": 1,
+   "deep|sea": 1,
+   "shallow|sea": 1,
+   "shield|sea": 1,
+   "high|mountain_system": 1,
+   "long|mountain_system": 1,
+   "isthmus|mountain_system": 1,
+   "back|mountain_system": 1,
+   "volcano|mountain_system": 1,
+   "mountain|mountain_system": 1,
+   "grass|mountain_system": 1
+  },
+  "independent_no_derived_from": 203,
+  "independent_pure_phrase": 8,
+  "independent_adjective_name": 4,
+  "independent_with_proper": 195,
+  "basins": 76,
+  "derived_non_basin": 45,
+  "tributaries": 90,
+  "tributaries_by_model": {
+   "root_pattern": 9,
+   "spaced_compound": 11,
+   "hyphen_compound": 5,
+   "directional_pair": 23,
+   "fused_compound": 9,
+   "root_suffix": 16,
+   "bare_root": 6,
+   "native_descriptor": 4,
+   "polysyllabic_root": 4,
+   "prefix_root": 2,
+   "opaque_ancient": 1
+  },
+  "tributaries_maly": 23,
+  "hydronyms_independent": 153,
+  "hydronyms_two_letters": 0,
+  "region_generic_en": [
+   "Ледниковый щит Хилаба | Khilab Region"
+  ],
+  "tautologies": []
+ },
+ {
+  "world": "topo02",
+  "records": 24,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 0,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:same_area": 6
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-1",
+    "type": "island",
+    "semantic": "volcano",
+    "ru": "остров Марулу",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 16.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-1",
+    "type": "island",
+    "semantic": "mother",
+    "ru": "остров Марулу",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 16.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0005",
+    "type": "region",
+    "semantic": "snow",
+    "ru": "Горная система Елам",
+    "evidence": [
+     {
+      "predicate": "snowy",
+      "field": "ice_frac",
+      "value": 0.152,
+      "rule": "ice-covered share of land >= 0.1"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0009",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Влажная возвышенность",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.56,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0006",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Болотные горы",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.957,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0014",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Малые горы",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 9699.484522385716,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "deep",
+    "ru": "Глубокий океан",
+    "evidence": [
+     {
+      "predicate": "deep",
+      "field": "depth_m",
+      "value": 5431.839168636247,
+      "rule": "rank >= 0.8 among ocean"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-3",
+    "type": "ocean",
+    "semantic": "rainy",
+    "ru": "Дождливый океан",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 2052.123809449909,
+      "rule": "rank >= 0.85 among ocean"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-4",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Вушский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 56.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-3",
+    "type": "sea",
+    "semantic": "volcano",
+    "ru": "море Суралат",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 18.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "volcano|island": 1,
+   "mother|island": 1,
+   "snow|region": 1,
+   "wet|region": 1,
+   "swamp|region": 1,
+   "small|region": 1,
+   "deep|ocean": 1,
+   "rainy|ocean": 1,
+   "ash|ocean": 1,
+   "volcano|sea": 1
+  },
+  "independent_no_derived_from": 21,
+  "independent_pure_phrase": 5,
+  "independent_adjective_name": 0,
+  "independent_with_proper": 16,
+  "basins": 0,
+  "derived_non_basin": 3,
+  "tributaries": 0,
+  "tributaries_by_model": {},
+  "tributaries_maly": 0,
+  "hydronyms_independent": 0,
+  "hydronyms_two_letters": 0,
+  "region_generic_en": [],
+  "tautologies": []
+ },
+ {
+  "world": "topo03",
+  "records": 311,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 2,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:same_area": 7,
+   "gm_g1~gm_g2:nested": 24,
+   "gm_g1~mountain_system:nested": 1,
+   "gm_g2~mountain_system:nested": 10
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-1",
+    "type": "island",
+    "semantic": "rainy",
+    "ru": "остров Лохулил",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 1938.4862125714635,
+      "rule": "rank >= 0.85 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-16",
+    "type": "island",
+    "semantic": "grass",
+    "ru": "остров Муруро",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 1.0,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "reed",
+    "ru": "остров Ом",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.567,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "big",
+    "ru": "остров Манхом",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 36026.65679743266,
+      "rule": "rank >= 0.8 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-5",
+    "type": "island",
+    "semantic": "ash",
+    "ru": "остров Чафун",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-7",
+    "type": "island",
+    "semantic": "shield",
+    "ru": "остров Летоно",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-7",
+    "type": "island",
+    "semantic": "ash",
+    "ru": "остров Летоно",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0002",
+    "type": "region",
+    "semantic": "horse",
+    "ru": "Горная система Шек Мим",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 3.798,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0002",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Горная система Шек Мим",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 3.798,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0003",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Возвышенность Нино",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.664,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0005",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная возвышенность",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.528,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0007",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Возвышенность Оме",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 4.849,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0007",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Возвышенность Оме",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 4.849,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0013",
+    "type": "region",
+    "semantic": "sand",
+    "ru": "Край Идия",
+    "evidence": [
+     {
+      "predicate": "sandy",
+      "field": "biome:desert",
+      "value": 0.696,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0019",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Малая равнина",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 24941.53162899184,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0027",
+    "type": "region",
+    "semantic": "high",
+    "ru": "Горная система Вирел",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 2058.3660484593324,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0027",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Горная система Вирел",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 2058.3660484593324,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0044",
+    "type": "region",
+    "semantic": "forest",
+    "ru": "Равнина Чуманукак",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 1.0,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "rainy",
+    "ru": "Возвышенность Данур",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 1816.5682430878226,
+      "rule": "rank >= 0.85 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "pool",
+    "ru": "Возвышенность Данур",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 1816.5682430878226,
+      "rule": "rank >= 0.85 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0003",
+    "type": "region",
+    "semantic": "high",
+    "ru": "Высокие горы",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 2044.4743241290632,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0004",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Болотная возвышенность",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.664,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0006",
+    "type": "region",
+    "semantic": "snow",
+    "ru": "Ледниковое плато Конос",
+    "evidence": [
+     {
+      "predicate": "snowy",
+      "field": "ice_frac",
+      "value": 0.9,
+      "rule": "ice-covered share of land >= 0.1"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0006",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Ледниковое плато Конос",
+    "evidence": [
+     {
+      "predicate": "snowy",
+      "field": "ice_frac",
+      "value": 0.9,
+      "rule": "ice-covered share of land >= 0.1"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0010",
+    "type": "region",
+    "semantic": "rainy",
+    "ru": "Возвышенность Еролии",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 4304.89087828967,
+      "rule": "rank >= 0.85 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0011",
+    "type": "region",
+    "semantic": "ridge",
+    "ru": "Приморская низменность Нанотоно",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 10.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0011",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Приморская низменность Нанотоно",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 10.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0016",
+    "type": "region",
+    "semantic": "forest",
+    "ru": "Приморская низменность Горон-Отор",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.784,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0016",
+    "type": "region",
+    "semantic": "horse",
+    "ru": "Приморская низменность Горон-Отор",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.784,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0020",
+    "type": "region",
+    "semantic": "gate",
+    "ru": "Низменность Нат Ид",
+    "evidence": [
+     {
+      "predicate": "sandy",
+      "field": "biome:desert",
+      "value": 0.675,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0020",
+    "type": "region",
+    "semantic": "sand",
+    "ru": "Низменность Нат Ид",
+    "evidence": [
+     {
+      "predicate": "sandy",
+      "field": "biome:desert",
+      "value": 0.675,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0023",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Приморская низменность Мет-Дус",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 24941.53162899184,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0023",
+    "type": "region",
+    "semantic": "water",
+    "ru": "Приморская низменность Мет-Дус",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 24941.53162899184,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0031",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Возвышенность Виунеа",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.963,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0044",
+    "type": "region",
+    "semantic": "sand",
+    "ru": "Возвышенность Ител",
+    "evidence": [
+     {
+      "predicate": "sandy",
+      "field": "biome:desert",
+      "value": 0.965,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0044",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Возвышенность Ител",
+    "evidence": [
+     {
+      "predicate": "sandy",
+      "field": "biome:desert",
+      "value": 0.965,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0047",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяное плато",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.463,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0053",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Сухая возвышенность",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.092,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0056",
+    "type": "region",
+    "semantic": "low",
+    "ru": "Приморская низменность Нгул Лисис",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 115.9777914683025,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0056",
+    "type": "region",
+    "semantic": "dusk",
+    "ru": "Приморская низменность Нгул Лисис",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 115.9777914683025,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0057",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Горы Тучус-Лулу",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.621,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0057",
+    "type": "region",
+    "semantic": "bend",
+    "ru": "Горы Тучус-Лулу",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.621,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-0e770ebca07e0b42",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-1f38ea8f4b993b46",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 540.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-24285b3bab992378",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Мабеа",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 7.127844473031851,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-37f71348b33eb970",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Емидош",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 20.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-4a514e546616917d",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Асат",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 820.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-4c732762c68b1955",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Ем",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-66f1096c336f18e0",
+    "type": "tributary",
+    "semantic": "berry",
+    "ru": "река Емхенос",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-66f1096c336f18e0",
+    "type": "tributary",
+    "semantic": "slow",
+    "ru": "река Емхенос",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-68f21aef4891538d",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Емо",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 20.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-8178ac749c2f747b",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 780.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-efc4a0507bc1b0b2",
+    "type": "tributary",
+    "semantic": "long",
+    "ru": "река Урамур",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 440.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-f1c34f719b619349",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Лаан",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.08619937239022091,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-0",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Пепельный океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 63.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Мумурунский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 49.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-2",
+    "type": "sea",
+    "semantic": "big",
+    "ru": "море Рурис",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 2318176.800850186,
+      "rule": "rank >= 0.8 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-15",
+    "type": "mountain_system",
+    "semantic": "dry",
+    "ru": "Сухие горы",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.097,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-16",
+    "type": "mountain_system",
+    "semantic": "big",
+    "ru": "горы Ивои",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 2136.4804909852164,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-16",
+    "type": "mountain_system",
+    "semantic": "mountain",
+    "ru": "горы Ивои",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 2136.4804909852164,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-35",
+    "type": "mountain_system",
+    "semantic": "grass",
+    "ru": "Травяные горы",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 1.0,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-38",
+    "type": "mountain_system",
+    "semantic": "volcano",
+    "ru": "горы Кимелир",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "grass|region": 4,
+   "land|region": 4,
+   "swamp|region": 3,
+   "sand|region": 3,
+   "small|river": 3,
+   "ash|island": 2,
+   "horse|region": 2,
+   "small|region": 2,
+   "high|region": 2,
+   "forest|region": 2,
+   "rainy|region": 2,
+   "long|river": 2,
+   "ash|ocean": 2,
+   "rainy|island": 1,
+   "grass|island": 1,
+   "reed|island": 1,
+   "big|island": 1,
+   "shield|island": 1,
+   "wet|region": 1,
+   "pool|region": 1,
+   "snow|region": 1,
+   "ridge|region": 1,
+   "ash|region": 1,
+   "gate|region": 1,
+   "water|region": 1,
+   "dry|region": 1,
+   "low|region": 1,
+   "dusk|region": 1,
+   "bend|region": 1,
+   "swift|river": 1,
+   "small|tributary": 1,
+   "berry|tributary": 1,
+   "slow|tributary": 1,
+   "big|river": 1,
+   "long|tributary": 1,
+   "slow|river": 1,
+   "big|sea": 1,
+   "dry|mountain_system": 1,
+   "big|mountain_system": 1,
+   "mountain|mountain_system": 1,
+   "grass|mountain_system": 1,
+   "volcano|mountain_system": 1
+  },
+  "independent_no_derived_from": 196,
+  "independent_pure_phrase": 9,
+  "independent_adjective_name": 3,
+  "independent_with_proper": 187,
+  "basins": 68,
+  "derived_non_basin": 47,
+  "tributaries": 76,
+  "tributaries_by_model": {
+   "bare_root": 10,
+   "directional_pair": 27,
+   "prefix_root": 5,
+   "opaque_ancient": 7,
+   "root_suffix": 8,
+   "spaced_compound": 5,
+   "hyphen_compound": 4,
+   "polysyllabic_root": 1,
+   "fused_compound": 8,
+   "native_descriptor": 1
+  },
+  "tributaries_maly": 27,
+  "hydronyms_independent": 129,
+  "hydronyms_two_letters": 13,
+  "region_generic_en": [
+   "Край Идия | Idia Land"
+  ],
+  "tautologies": []
+ },
+ {
+  "world": "topo04",
+  "records": 197,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 2,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:nested": 17,
+   "gm_g1~gm_g2:same_area": 4,
+   "gm_g1~mountain_system:nested": 2,
+   "gm_g2~mountain_system:nested": 11
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-12",
+    "type": "island",
+    "semantic": "warm",
+    "ru": "остров Тил-Таве",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.5,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-12",
+    "type": "island",
+    "semantic": "terrace",
+    "ru": "остров Тил-Таве",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.5,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "reed",
+    "ru": "остров Коке",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.214,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-4",
+    "type": "island",
+    "semantic": "wet",
+    "ru": "остров Бурат",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.826,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-8",
+    "type": "island",
+    "semantic": "forest",
+    "ru": "остров Руно",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.714,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-9",
+    "type": "island",
+    "semantic": "rainy",
+    "ru": "остров Асо Кан",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 3994.813440958659,
+      "rule": "rank >= 0.85 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-9",
+    "type": "island",
+    "semantic": "sister",
+    "ru": "остров Асо Кан",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 3994.813440958659,
+      "rule": "rank >= 0.85 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0003",
+    "type": "region",
+    "semantic": "big",
+    "ru": "Большая возвышенность",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 1892785.1225112698,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0011",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Возвышенность Ши-Чизаш",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 4.122,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0011",
+    "type": "region",
+    "semantic": "head",
+    "ru": "Возвышенность Ши-Чизаш",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 4.122,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0014",
+    "type": "region",
+    "semantic": "rainy",
+    "ru": "Дождливая возвышенность",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 2993.0274854631543,
+      "rule": "rank >= 0.85 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0015",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Возвышенность Бакир",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.754,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0003",
+    "type": "region",
+    "semantic": "low",
+    "ru": "Приморская низменность Мози",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 96.09566250653324,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0007",
+    "type": "region",
+    "semantic": "big",
+    "ru": "Горы Уро Моран",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 1363470.3957182206,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0011",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Предгорья Бегосати",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 31869.73485926735,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0011",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Предгорья Бегосати",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 31869.73485926735,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0012",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Возвышенность Мети",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 6.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0013",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Сухие предгорья",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.073,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0015",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Предгорья Шалиш Иве",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0021",
+    "type": "region",
+    "semantic": "volcano",
+    "ru": "Предгорья Имуху",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 6.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0024",
+    "type": "region",
+    "semantic": "forest",
+    "ru": "Низменность Аталии",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.56,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0024",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Низменность Аталии",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.56,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0030",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Горы Аноми",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 14.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2cb89ac7f6978aac",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Норун",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 420.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-49145630d3748284",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Наначи",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 4.088324565272178,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-51870e288d1729bf",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 500.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-5b3b0e70a2c9dcdb",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 500.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b340709e77d0fb1f",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Цовево",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 10.082919921875,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b340709e77d0fb1f",
+    "type": "river",
+    "semantic": "island",
+    "ru": "река Цовево",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 10.082919921875,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-ca659a5edae43505",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Алан",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-e843215fad52c654",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "volcano",
+    "ru": "Ратамский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 18.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-3",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Дарский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 21.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "Пепельное море",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 98.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-3",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "море Марон",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-3",
+    "type": "sea",
+    "semantic": "sea",
+    "ru": "море Марон",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-34",
+    "type": "mountain_system",
+    "semantic": "warm",
+    "ru": "Тёплые горы",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 22.6,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-9",
+    "type": "mountain_system",
+    "semantic": "long",
+    "ru": "горы Тахомал",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 2064.0086046660895,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-9",
+    "type": "mountain_system",
+    "semantic": "mountain",
+    "ru": "горы Тахомал",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 2064.0086046660895,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "ash|region": 3,
+   "big|region": 2,
+   "land|region": 2,
+   "long|river": 2,
+   "swift|river": 2,
+   "ash|sea": 2,
+   "warm|island": 1,
+   "terrace|island": 1,
+   "reed|island": 1,
+   "wet|island": 1,
+   "forest|island": 1,
+   "rainy|island": 1,
+   "sister|island": 1,
+   "wet|region": 1,
+   "head|region": 1,
+   "rainy|region": 1,
+   "grass|region": 1,
+   "low|region": 1,
+   "small|region": 1,
+   "dry|region": 1,
+   "volcano|region": 1,
+   "forest|region": 1,
+   "big|river": 1,
+   "island|river": 1,
+   "small|tributary": 1,
+   "small|river": 1,
+   "volcano|ocean": 1,
+   "ash|ocean": 1,
+   "sea|sea": 1,
+   "warm|mountain_system": 1,
+   "long|mountain_system": 1,
+   "mountain|mountain_system": 1
+  },
+  "independent_no_derived_from": 113,
+  "independent_pure_phrase": 5,
+  "independent_adjective_name": 3,
+  "independent_with_proper": 108,
+  "basins": 49,
+  "derived_non_basin": 36,
+  "tributaries": 35,
+  "tributaries_by_model": {
+   "directional_pair": 19,
+   "bare_root": 3,
+   "spaced_compound": 1,
+   "fused_compound": 1,
+   "prefix_root": 3,
+   "native_descriptor": 1,
+   "root_suffix": 4,
+   "polysyllabic_root": 1,
+   "root_pattern": 1,
+   "hyphen_compound": 1
+  },
+  "tributaries_maly": 19,
+  "hydronyms_independent": 68,
+  "hydronyms_two_letters": 5,
+  "region_generic_en": [],
+  "tautologies": []
+ },
+ {
+  "world": "topo05",
+  "records": 233,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 1,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:same_area": 8,
+   "gm_g1~gm_g2:nested": 5,
+   "gm_g1~mountain_system:nested": 2,
+   "gm_g2~mountain_system:nested": 4
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-0",
+    "type": "continent",
+    "semantic": "depth",
+    "ru": "материк Дер Налал",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 83.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-0",
+    "type": "continent",
+    "semantic": "volcano",
+    "ru": "материк Дер Налал",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 83.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-1",
+    "type": "continent",
+    "semantic": "reed",
+    "ru": "материк Ха",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.819,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "wet",
+    "ru": "остров Волири",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.003,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "big",
+    "ru": "остров Салеру",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 45726.14131981837,
+      "rule": "rank >= 0.8 among island"
+     },
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 3678.3519018924644,
+      "rule": "rank >= 0.85 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "rainy",
+    "ru": "остров Салеру",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 45726.14131981837,
+      "rule": "rank >= 0.8 among island"
+     },
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 3678.3519018924644,
+      "rule": "rank >= 0.85 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-5",
+    "type": "island",
+    "semantic": "ash",
+    "ru": "Пепельный остров",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 2.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0022",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Болотная равнина",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.003,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0028",
+    "type": "region",
+    "semantic": "high",
+    "ru": "Высокое нагорье",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 3015.4380844578513,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0031",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Равнина Муапили",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.528,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0031",
+    "type": "region",
+    "semantic": "summit_top",
+    "ru": "Равнина Муапили",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.528,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0018",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Влажные горы",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.192,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0020",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Малые горы",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 9699.484522385716,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0024",
+    "type": "region",
+    "semantic": "reed",
+    "ru": "Приморская низменность Ерахитал",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.003,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0024",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Приморская низменность Ерахитал",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.003,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0030",
+    "type": "region",
+    "semantic": "high",
+    "ru": "Высокая возвышенность",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 3015.4380844578513,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0033",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Сухие горы",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.167,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0035",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Влажная возвышенность",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 7.043,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-25fcc7a3563cf98f",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Колут",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-322433c543b9b116",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Гаян Гар",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 5.914587995741102,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-44b451fb5f302b4b",
+    "type": "tributary",
+    "semantic": "swift",
+    "ru": "река Нив",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 5.7838092803955075,
+      "rule": "rank >= 0.85 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-8229676761939946",
+    "type": "tributary",
+    "semantic": "field",
+    "ru": "река Нератар",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 400.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-8229676761939946",
+    "type": "tributary",
+    "semantic": "big",
+    "ru": "река Нератар",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 400.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-8b97c75da38e4f74",
+    "type": "tributary",
+    "semantic": "slow",
+    "ru": "река Ози",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-95a9fa84c27d95b2",
+    "type": "tributary",
+    "semantic": "slow",
+    "ru": "река Дул-Ват",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-95a9fa84c27d95b2",
+    "type": "tributary",
+    "semantic": "sand_spit",
+    "ru": "река Дул-Ват",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a35ad684b8cc1504",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1040.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a3d29f5f7d287156",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Гиюн",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 4.520723215738932,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b33ed6c937f834d6",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 540.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b55be7fb4d5db5b5",
+    "type": "tributary",
+    "semantic": "big",
+    "ru": "река Ваморуц",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 280.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-ccbd8f1f0bf52045",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Пепельный океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 123.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "море Воинет",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 8.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "Пепельное море",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 47.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-2",
+    "type": "sea",
+    "semantic": "warm",
+    "ru": "Тёплое море",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 22.1,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-3",
+    "type": "sea",
+    "semantic": "warm",
+    "ru": "море Мулос",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.1,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-2",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "Пепельные горы",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 12.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "swamp|region": 2,
+   "high|region": 2,
+   "wet|region": 2,
+   "swift|tributary": 2,
+   "big|tributary": 2,
+   "slow|tributary": 2,
+   "ash|sea": 2,
+   "warm|sea": 2,
+   "depth|continent": 1,
+   "volcano|continent": 1,
+   "reed|continent": 1,
+   "wet|island": 1,
+   "big|island": 1,
+   "rainy|island": 1,
+   "ash|island": 1,
+   "summit_top|region": 1,
+   "small|region": 1,
+   "reed|region": 1,
+   "land|region": 1,
+   "dry|region": 1,
+   "small|tributary": 1,
+   "field|tributary": 1,
+   "sand_spit|tributary": 1,
+   "big|river": 1,
+   "swift|river": 1,
+   "long|river": 1,
+   "small|river": 1,
+   "ash|ocean": 1,
+   "ash|mountain_system": 1
+  },
+  "independent_no_derived_from": 153,
+  "independent_pure_phrase": 12,
+  "independent_adjective_name": 3,
+  "independent_with_proper": 141,
+  "basins": 56,
+  "derived_non_basin": 24,
+  "tributaries": 65,
+  "tributaries_by_model": {
+   "fused_compound": 3,
+   "polysyllabic_root": 2,
+   "root_pattern": 3,
+   "spaced_compound": 8,
+   "hyphen_compound": 6,
+   "directional_pair": 21,
+   "native_descriptor": 2,
+   "root_suffix": 10,
+   "bare_root": 5,
+   "opaque_ancient": 3,
+   "prefix_root": 2
+  },
+  "tributaries_maly": 21,
+  "hydronyms_independent": 109,
+  "hydronyms_two_letters": 7,
+  "region_generic_en": [],
+  "tautologies": [
+   "Высокое нагорье | High Highlands",
+   "Высокая возвышенность | High Upland"
+  ]
+ },
+ {
+  "world": "topo06",
+  "records": 286,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 1,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:nested": 17,
+   "gm_g1~mountain_system:nested": 7,
+   "gm_g1~gm_g2:same_area": 12,
+   "gm_g2~mountain_system:nested": 10
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-0",
+    "type": "continent",
+    "semantic": "marsh",
+    "ru": "материк Япи",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 51.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-0",
+    "type": "continent",
+    "semantic": "volcano",
+    "ru": "материк Япи",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 51.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-1",
+    "type": "island",
+    "semantic": "grass",
+    "ru": "остров Дебенем",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.745,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-13",
+    "type": "island",
+    "semantic": "reed",
+    "ru": "остров Кеке",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.834,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-15",
+    "type": "island",
+    "semantic": "warm",
+    "ru": "остров Омом",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 23.4,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "warm",
+    "ru": "остров Винай",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.5,
+      "rule": "mean temperature > 22 C"
+     },
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 331168.11440716946,
+      "rule": "rank >= 0.8 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "big",
+    "ru": "остров Винай",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.5,
+      "rule": "mean temperature > 22 C"
+     },
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 331168.11440716946,
+      "rule": "rank >= 0.8 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "swamp",
+    "ru": "остров Шанод",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 3.483,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-5",
+    "type": "island",
+    "semantic": "reed",
+    "ru": "остров Шунимо",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 9.341,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-7",
+    "type": "island",
+    "semantic": "warm",
+    "ru": "остров Дисиб",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 22.5,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-8",
+    "type": "island",
+    "semantic": "palm",
+    "ru": "остров Тан",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.677,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0001",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Горная система Конгивану",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.615,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0001",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Горная система Конгивану",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.615,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0002",
+    "type": "region",
+    "semantic": "glacier",
+    "ru": "Ледниковый щит Он Шаци",
+    "evidence": [
+     {
+      "predicate": "icy",
+      "field": "ice_frac",
+      "value": 0.95,
+      "rule": "ice-covered share of land >= 0.35"
+     },
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 3.972,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0002",
+    "type": "region",
+    "semantic": "reed",
+    "ru": "Ледниковый щит Он Шаци",
+    "evidence": [
+     {
+      "predicate": "icy",
+      "field": "ice_frac",
+      "value": 0.95,
+      "rule": "ice-covered share of land >= 0.35"
+     },
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 3.972,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0003",
+    "type": "region",
+    "semantic": "big",
+    "ru": "Равнина Аму",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 3829910.7456963025,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0014",
+    "type": "region",
+    "semantic": "reed",
+    "ru": "Нагорье Жебер",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 3.812,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0027",
+    "type": "region",
+    "semantic": "rainy",
+    "ru": "Дождливая равнина",
+    "evidence": [
+     {
+      "predicate": "rainy",
+      "field": "precip_mm_yr",
+      "value": 12151.665584291704,
+      "rule": "rank >= 0.85 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0033",
+    "type": "region",
+    "semantic": "low",
+    "ru": "Равнина Рува",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 15.646275875193105,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0033",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Равнина Рува",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 15.646275875193105,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0001",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Болотные горы",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 11.411,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "glacier",
+    "ru": "Ледниковое плато Он-Муса",
+    "evidence": [
+     {
+      "predicate": "icy",
+      "field": "ice_frac",
+      "value": 0.95,
+      "rule": "ice-covered share of land >= 0.35"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0002",
+    "type": "region",
+    "semantic": "cloud",
+    "ru": "Ледниковое плато Он-Муса",
+    "evidence": [
+     {
+      "predicate": "icy",
+      "field": "ice_frac",
+      "value": 0.95,
+      "rule": "ice-covered share of land >= 0.35"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0003",
+    "type": "region",
+    "semantic": "cold",
+    "ru": "Холодные горы",
+    "evidence": [
+     {
+      "predicate": "cold",
+      "field": "temp_mean",
+      "value": -9.6,
+      "rule": "mean temperature < -5 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0004",
+    "type": "region",
+    "semantic": "cold",
+    "ru": "Холодная возвышенность",
+    "evidence": [
+     {
+      "predicate": "cold",
+      "field": "temp_mean",
+      "value": -7.4,
+      "rule": "mean temperature < -5 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0005",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Сухие горы",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.121,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0006",
+    "type": "region",
+    "semantic": "volcano",
+    "ru": "Возвышенность Гуа",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0007",
+    "type": "region",
+    "semantic": "high",
+    "ru": "Горы Пивану",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 1970.042670802062,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0007",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Горы Пивану",
+    "evidence": [
+     {
+      "predicate": "high",
+      "field": "elev_mean",
+      "value": 1970.042670802062,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0008",
+    "type": "region",
+    "semantic": "volcano",
+    "ru": "Возвышенность Пичама",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0008",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Возвышенность Пичама",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 5.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0011",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Приморская низменность Лабекон",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0011",
+    "type": "region",
+    "semantic": "source",
+    "ru": "Приморская низменность Лабекон",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0014",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Возвышенность Нашо",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.153,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0014",
+    "type": "region",
+    "semantic": "dune",
+    "ru": "Возвышенность Нашо",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.153,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0019",
+    "type": "region",
+    "semantic": "low",
+    "ru": "Низкая низменность",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 32.21268851000244,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0020",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Возвышенная равнина Надума",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.037,
+      "rule": "P/PET < 0.2"
+     },
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0020",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Возвышенная равнина Надума",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.037,
+      "rule": "P/PET < 0.2"
+     },
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0023",
+    "type": "region",
+    "semantic": "palm",
+    "ru": "Возвышенность Унацон",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.772,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0031",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Возвышенность Кужул",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 6.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0032",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Возвышенность Кивевер",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.118,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0035",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Возвышенность Таунов",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 6.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0038",
+    "type": "region",
+    "semantic": "flower",
+    "ru": "Возвышенность Вун Еиш",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 4.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0038",
+    "type": "region",
+    "semantic": "volcano",
+    "ru": "Возвышенность Вун Еиш",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 4.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0040",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Низменность Дуа",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 9.341,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0044",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Низменность Оду Мусуа",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.519,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0044",
+    "type": "region",
+    "semantic": "meadow",
+    "ru": "Низменность Оду Мусуа",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.519,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0046",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Приморская низменность Хосо",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.673,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0048",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Болотная возвышенность",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.834,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-16e1b0a2046f5bbc",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Кехем",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.18100236654281615,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-1e817a54bcea30a5",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Езиси",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 380.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2f081468b0b1a62a",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Сила",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-41a5b7bb353eb08a",
+    "type": "river",
+    "semantic": "path",
+    "ru": "река Тон-Силек",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 60.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-41a5b7bb353eb08a",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Тон-Силек",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 60.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-7743fa86274e09b0",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-9cef1645b2c646d7",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 380.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a9889e30b296efa2",
+    "type": "river",
+    "semantic": "swift",
+    "ru": "река Одишу",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 7.742505204050165,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-a9889e30b296efa2",
+    "type": "river",
+    "semantic": "border",
+    "ru": "река Одишу",
+    "evidence": [
+     {
+      "predicate": "swift",
+      "field": "gradient",
+      "value": 7.742505204050165,
+      "rule": "rank >= 0.85 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-d0892742e6262b49",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 900.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Пепельный океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 74.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-4",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "Пепельное море",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 26.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-6",
+    "type": "sea",
+    "semantic": "warm",
+    "ru": "Тёплое море",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.7,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-8",
+    "type": "sea",
+    "semantic": "shallow",
+    "ru": "море Кага",
+    "evidence": [
+     {
+      "predicate": "shallow",
+      "field": "depth_m",
+      "value": 726.6206648881833,
+      "rule": "rank <= 0.2 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-8",
+    "type": "sea",
+    "semantic": "sea",
+    "ru": "море Кага",
+    "evidence": [
+     {
+      "predicate": "shallow",
+      "field": "depth_m",
+      "value": 726.6206648881833,
+      "rule": "rank <= 0.2 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-34",
+    "type": "mountain_system",
+    "semantic": "ridge",
+    "ru": "Хребет Монама",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1134.785604789605,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-34",
+    "type": "mountain_system",
+    "semantic": "long",
+    "ru": "Хребет Монама",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1134.785604789605,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-4",
+    "type": "mountain_system",
+    "semantic": "big",
+    "ru": "горы Инаха",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1978.2971966079585,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-4",
+    "type": "mountain_system",
+    "semantic": "mountain",
+    "ru": "горы Инаха",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1978.2971966079585,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-42",
+    "type": "mountain_system",
+    "semantic": "wet",
+    "ru": "горы Тисор",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.866,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-44",
+    "type": "mountain_system",
+    "semantic": "cloud",
+    "ru": "горы Дар-Ова",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.667,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-44",
+    "type": "mountain_system",
+    "semantic": "palm",
+    "ru": "горы Дар-Ова",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.667,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-5",
+    "type": "mountain_system",
+    "semantic": "long",
+    "ru": "Длинные горы",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1633.8559362572066,
+      "rule": "rank >= 0.8 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-52",
+    "type": "mountain_system",
+    "semantic": "small",
+    "ru": "горы Десашу",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 201.11888507605036,
+      "rule": "rank <= 0.2 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-52",
+    "type": "mountain_system",
+    "semantic": "border",
+    "ru": "горы Десашу",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 201.11888507605036,
+      "rule": "rank <= 0.2 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-53",
+    "type": "mountain_system",
+    "semantic": "ridge",
+    "ru": "Хребет Деса",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 161.33713123504668,
+      "rule": "rank <= 0.2 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-53",
+    "type": "mountain_system",
+    "semantic": "small",
+    "ru": "Хребет Деса",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 161.33713123504668,
+      "rule": "rank <= 0.2 among mountain_system"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-58",
+    "type": "mountain_system",
+    "semantic": "grass",
+    "ru": "Травяные горы",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.652,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-59",
+    "type": "mountain_system",
+    "semantic": "ridge",
+    "ru": "Хребет Суна",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.602,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-59",
+    "type": "mountain_system",
+    "semantic": "palm",
+    "ru": "Хребет Суна",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.602,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-8",
+    "type": "mountain_system",
+    "semantic": "wet",
+    "ru": "Влажные горы",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 9.317,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-9",
+    "type": "mountain_system",
+    "semantic": "warm",
+    "ru": "Тёплые горы",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 23.9,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "swamp|region": 6,
+   "land|region": 4,
+   "ash|region": 4,
+   "warm|island": 3,
+   "dry|region": 3,
+   "volcano|region": 3,
+   "small|river": 3,
+   "ridge|mountain_system": 3,
+   "reed|island": 2,
+   "glacier|region": 2,
+   "reed|region": 2,
+   "low|region": 2,
+   "cold|region": 2,
+   "long|river": 2,
+   "long|mountain_system": 2,
+   "wet|mountain_system": 2,
+   "palm|mountain_system": 2,
+   "small|mountain_system": 2,
+   "marsh|continent": 1,
+   "volcano|continent": 1,
+   "grass|island": 1,
+   "big|island": 1,
+   "swamp|island": 1,
+   "palm|island": 1,
+   "big|region": 1,
+   "rainy|region": 1,
+   "cloud|region": 1,
+   "high|region": 1,
+   "source|region": 1,
+   "dune|region": 1,
+   "palm|region": 1,
+   "wet|region": 1,
+   "flower|region": 1,
+   "meadow|region": 1,
+   "slow|river": 1,
+   "path|river": 1,
+   "swift|river": 1,
+   "border|river": 1,
+   "big|river": 1,
+   "ash|ocean": 1,
+   "ash|sea": 1,
+   "warm|sea": 1,
+   "shallow|sea": 1,
+   "sea|sea": 1,
+   "big|mountain_system": 1,
+   "mountain|mountain_system": 1,
+   "cloud|mountain_system": 1,
+   "border|mountain_system": 1,
+   "grass|mountain_system": 1,
+   "warm|mountain_system": 1
+  },
+  "independent_no_derived_from": 186,
+  "independent_pure_phrase": 14,
+  "independent_adjective_name": 3,
+  "independent_with_proper": 172,
+  "basins": 65,
+  "derived_non_basin": 35,
+  "tributaries": 47,
+  "tributaries_by_model": {
+   "root_suffix": 8,
+   "directional_pair": 19,
+   "hyphen_compound": 1,
+   "fused_compound": 5,
+   "opaque_ancient": 2,
+   "bare_root": 4,
+   "polysyllabic_root": 8
+  },
+  "tributaries_maly": 19,
+  "hydronyms_independent": 101,
+  "hydronyms_two_letters": 3,
+  "region_generic_en": [
+   "Ледниковый щит Он Шаци | On Shatsi Region"
+  ],
+  "tautologies": [
+   "Низкая низменность | Low Lowland"
+  ]
+ },
+ {
+  "world": "topo07",
+  "records": 139,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 1,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:nested": 9,
+   "gm_g1~mountain_system:nested": 1,
+   "gm_g1~gm_g2:same_area": 6,
+   "gm_g2~mountain_system:nested": 4
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-0",
+    "type": "continent",
+    "semantic": "volcano",
+    "ru": "материк Аналова",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 75.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-6",
+    "type": "island",
+    "semantic": "ash",
+    "ru": "Пепельный остров",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 3.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0022",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная возвышенность",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.745,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0028",
+    "type": "region",
+    "semantic": "ash",
+    "ru": "Пепельная возвышенность",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 3.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0040",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Возвышенность Мекун",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.104,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-2dab091d37cf0db8",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 20.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-3b2de7926b2301f1",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 2240.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-492070f9ef93c093",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Гито",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 900.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-9c4a96b2d0c096bd",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Самом",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-da8e7237f2e00476",
+    "type": "river",
+    "semantic": "hollow",
+    "ru": "река Ман-Сина",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 900.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-da8e7237f2e00476",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Ман-Сина",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 900.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-dcc27b84a67097cf",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 2500.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "label:desert:22",
+    "type": "desert",
+    "semantic": "big",
+    "ru": "Большая пустыня",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 863254.1224923288,
+      "rule": "rank >= 0.8 among desert"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Пепельный океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 51.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "warm",
+    "ru": "Тёплый океан",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 23.5,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "Пепельное море",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 8.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "warm",
+    "ru": "Тёплое море",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.9,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-4",
+    "type": "sea",
+    "semantic": "small",
+    "ru": "Малое море",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 568112.6648825919,
+      "rule": "rank <= 0.2 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-39",
+    "type": "mountain_system",
+    "semantic": "grass",
+    "ru": "горы Дингеве",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.614,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-39",
+    "type": "mountain_system",
+    "semantic": "valley",
+    "ru": "горы Дингеве",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.614,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "small|river": 2,
+   "big|river": 2,
+   "long|river": 2,
+   "volcano|continent": 1,
+   "ash|island": 1,
+   "grass|region": 1,
+   "ash|region": 1,
+   "wet|region": 1,
+   "hollow|river": 1,
+   "big|desert": 1,
+   "ash|ocean": 1,
+   "warm|ocean": 1,
+   "ash|sea": 1,
+   "warm|sea": 1,
+   "small|sea": 1,
+   "grass|mountain_system": 1,
+   "valley|mountain_system": 1
+  },
+  "independent_no_derived_from": 96,
+  "independent_pure_phrase": 9,
+  "independent_adjective_name": 3,
+  "independent_with_proper": 87,
+  "basins": 17,
+  "derived_non_basin": 26,
+  "tributaries": 37,
+  "tributaries_by_model": {
+   "root_suffix": 5,
+   "root_pattern": 8,
+   "bare_root": 7,
+   "prefix_root": 3,
+   "native_descriptor": 2,
+   "directional_pair": 11,
+   "spaced_compound": 1
+  },
+  "tributaries_maly": 11,
+  "hydronyms_independent": 51,
+  "hydronyms_two_letters": 2,
+  "region_generic_en": [
+   "Край Аналовы | Analova Land"
+  ],
+  "tautologies": []
+ },
+ {
+  "world": "topo08",
+  "records": 279,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 1,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:nested": 18,
+   "gm_g1~gm_g2:same_area": 5,
+   "gm_g1~mountain_system:nested": 2,
+   "gm_g2~mountain_system:nested": 9
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-10",
+    "type": "island",
+    "semantic": "ash",
+    "ru": "остров Лосулор",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 1.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-13",
+    "type": "island",
+    "semantic": "warm",
+    "ru": "остров Идан",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.6,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "earth",
+    "ru": "остров Рин Редиг",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.471,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-2",
+    "type": "island",
+    "semantic": "palm",
+    "ru": "остров Рин Редиг",
+    "evidence": [
+     {
+      "predicate": "tropical",
+      "field": "biome:tropical",
+      "value": 0.471,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "horse",
+    "ru": "остров Шоотон-Еш",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 31869.73485926735,
+      "rule": "rank >= 0.8 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-3",
+    "type": "island",
+    "semantic": "big",
+    "ru": "остров Шоотон-Еш",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 31869.73485926735,
+      "rule": "rank >= 0.8 among island"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0017",
+    "type": "region",
+    "semantic": "reed",
+    "ru": "Возвышенность Отан",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.626,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0021",
+    "type": "region",
+    "semantic": "ice",
+    "ru": "Ледниковый щит Рутат-Ботод",
+    "evidence": [
+     {
+      "predicate": "icy",
+      "field": "ice_frac",
+      "value": 0.866,
+      "rule": "ice-covered share of land >= 0.35"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0030",
+    "type": "region",
+    "semantic": "confluence",
+    "ru": "Возвышенность Чутун-Булан",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.929,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0030",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Возвышенность Чутун-Булан",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.929,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0031",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Нагорье Тол-Телер",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 1385.6406460551023,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0013",
+    "type": "region",
+    "semantic": "volcano",
+    "ru": "Возвышенность Ленал Хо",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 14.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0013",
+    "type": "region",
+    "semantic": "isthmus",
+    "ru": "Возвышенность Ленал Хо",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 14.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0023",
+    "type": "region",
+    "semantic": "sand",
+    "ru": "Песчаная возвышенность",
+    "evidence": [
+     {
+      "predicate": "sandy",
+      "field": "biome:desert",
+      "value": 0.573,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0025",
+    "type": "region",
+    "semantic": "wet",
+    "ru": "Горы Чевуш",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.272,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0031",
+    "type": "region",
+    "semantic": "white",
+    "ru": "Белое плато",
+    "evidence": [
+     {
+      "predicate": "snowy",
+      "field": "ice_frac",
+      "value": 0.152,
+      "rule": "ice-covered share of land >= 0.1"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0033",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Горы Буда",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.708,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0034",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Горы Русолутун",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.175,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0034",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Горы Русолутун",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.175,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0037",
+    "type": "region",
+    "semantic": "forest",
+    "ru": "Лесная возвышенность",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.469,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0039",
+    "type": "region",
+    "semantic": "peak",
+    "ru": "Возвышенность Ен-Мен",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.196,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0039",
+    "type": "region",
+    "semantic": "dry",
+    "ru": "Возвышенность Ен-Мен",
+    "evidence": [
+     {
+      "predicate": "dry",
+      "field": "aridity",
+      "value": 0.196,
+      "rule": "P/PET < 0.2"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0044",
+    "type": "region",
+    "semantic": "border",
+    "ru": "Возвышенность Лодар Булан",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.929,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0044",
+    "type": "region",
+    "semantic": "swamp",
+    "ru": "Возвышенность Лодар Булан",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 1.929,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-117d05622aa93417",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Ажиком",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-121dd1d055a5c4b0",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Удукун",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 740.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-13bfc2e0099bbf82",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Большая",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 2300.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-16fda101b2a398f3",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Малая",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-36bfdd58056acf05",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Тувошот",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 40.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-407dccdbca66ad32",
+    "type": "tributary",
+    "semantic": "slow",
+    "ru": "река Махоза",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-407dccdbca66ad32",
+    "type": "tributary",
+    "semantic": "harbor",
+    "ru": "река Махоза",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.0,
+      "rule": "rank <= 0.15 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-51852036f1beb569",
+    "type": "tributary",
+    "semantic": "long",
+    "ru": "река Фара",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 600.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-80c96e76ccb76b89",
+    "type": "tributary",
+    "semantic": "big",
+    "ru": "река Илушур",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 480.0,
+      "rule": "rank >= 0.8 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-84f56d3b9f97ac96",
+    "type": "tributary",
+    "semantic": "small",
+    "ru": "река Шу",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 80.0,
+      "rule": "rank <= 0.2 among tributary"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-86707e72cc9c4942",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Немун",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1340.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-918d8111f1c33ee0",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Кунура",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1940.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-918d8111f1c33ee0",
+    "type": "river",
+    "semantic": "river",
+    "ru": "река Кунура",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1940.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-98a992e8822de1c2",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Ореро",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.43530417049632353,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-ae753ad7e359fa93",
+    "type": "river",
+    "semantic": "long",
+    "ru": "река Длинная",
+    "evidence": [
+     {
+      "predicate": "long",
+      "field": "length_km",
+      "value": 1700.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-b7f9c28d6303d7a9",
+    "type": "river",
+    "semantic": "slow",
+    "ru": "река Рахи",
+    "evidence": [
+     {
+      "predicate": "slow",
+      "field": "gradient",
+      "value": 0.4500597986681708,
+      "rule": "rank <= 0.15 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-f21954ce7243e71b",
+    "type": "river",
+    "semantic": "big",
+    "ru": "река Нушсор",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "length_km",
+      "value": 1220.0,
+      "rule": "rank >= 0.8 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "hydro:river-f502b018294c98df",
+    "type": "river",
+    "semantic": "small",
+    "ru": "река Жажа",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "length_km",
+      "value": 100.0,
+      "rule": "rank <= 0.2 among river"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "label:desert:46",
+    "type": "desert",
+    "semantic": "small",
+    "ru": "Малая пустыня",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 106694.32974624289,
+      "rule": "rank <= 0.2 among desert"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-0",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Пепельный океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 90.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "warm",
+    "ru": "Тёплый океан",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 24.6,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-0",
+    "type": "sea",
+    "semantic": "deep",
+    "ru": "море Дака",
+    "evidence": [
+     {
+      "predicate": "deep",
+      "field": "depth_m",
+      "value": 4728.065768759241,
+      "rule": "rank >= 0.8 among sea"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "depth",
+    "ru": "море Вакул Шеш",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 8.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "море Вакул Шеш",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 8.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-2",
+    "type": "sea",
+    "semantic": "warm",
+    "ru": "море Осару",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 25.8,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-5",
+    "type": "sea",
+    "semantic": "ash",
+    "ru": "море Таш-Вен",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 9.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-31",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "Пепельные горы",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 37.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-32",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "горы Сур-Минош",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 130.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-32",
+    "type": "mountain_system",
+    "semantic": "tooth",
+    "ru": "горы Сур-Минош",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 130.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-33",
+    "type": "mountain_system",
+    "semantic": "ridge",
+    "ru": "Хребет Уве",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.9,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-33",
+    "type": "mountain_system",
+    "semantic": "forest",
+    "ru": "Хребет Уве",
+    "evidence": [
+     {
+      "predicate": "forest",
+      "field": "biome:forest",
+      "value": 0.9,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "big|river": 4,
+   "swamp|region": 3,
+   "small|tributary": 3,
+   "dry|region": 2,
+   "small|river": 2,
+   "long|river": 2,
+   "slow|river": 2,
+   "ash|sea": 2,
+   "ash|mountain_system": 2,
+   "ash|island": 1,
+   "warm|island": 1,
+   "earth|island": 1,
+   "palm|island": 1,
+   "horse|island": 1,
+   "big|island": 1,
+   "reed|region": 1,
+   "ice|region": 1,
+   "confluence|region": 1,
+   "small|region": 1,
+   "volcano|region": 1,
+   "isthmus|region": 1,
+   "sand|region": 1,
+   "wet|region": 1,
+   "white|region": 1,
+   "land|region": 1,
+   "forest|region": 1,
+   "peak|region": 1,
+   "border|region": 1,
+   "slow|tributary": 1,
+   "harbor|tributary": 1,
+   "long|tributary": 1,
+   "big|tributary": 1,
+   "river|river": 1,
+   "small|desert": 1,
+   "ash|ocean": 1,
+   "warm|ocean": 1,
+   "deep|sea": 1,
+   "depth|sea": 1,
+   "warm|sea": 1,
+   "tooth|mountain_system": 1,
+   "ridge|mountain_system": 1,
+   "forest|mountain_system": 1
+  },
+  "independent_no_derived_from": 181,
+  "independent_pure_phrase": 7,
+  "independent_adjective_name": 3,
+  "independent_with_proper": 174,
+  "basins": 49,
+  "derived_non_basin": 49,
+  "tributaries": 102,
+  "tributaries_by_model": {
+   "directional_pair": 28,
+   "root_suffix": 17,
+   "hyphen_compound": 4,
+   "opaque_ancient": 6,
+   "root_pattern": 19,
+   "prefix_root": 8,
+   "fused_compound": 3,
+   "spaced_compound": 2,
+   "native_descriptor": 3,
+   "bare_root": 11,
+   "polysyllabic_root": 1
+  },
+  "tributaries_maly": 28,
+  "hydronyms_independent": 132,
+  "hydronyms_two_letters": 7,
+  "region_generic_en": [
+   "Ледниковый щит Рутат-Ботод | Rutat-Botod Region"
+  ],
+  "tautologies": []
+ },
+ {
+  "world": "topo09",
+  "records": 22,
+  "collisions_ru_extra": 0,
+  "collisions_en_extra": 0,
+  "collisions_label_ru_extra": 0,
+  "geomorph_pairs": {
+   "gm_g1~gm_g2:same_area": 5,
+   "gm_g1~mountain_system:nested": 1,
+   "gm_g1~gm_g2:nested": 2,
+   "gm_g2~mountain_system:nested": 1
+  },
+  "verified": [
+   {
+    "feature_id": "geography:LM-0",
+    "type": "island",
+    "semantic": "grass",
+    "ru": "остров Ехом Ам",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.628,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geography:LM-0",
+    "type": "island",
+    "semantic": "valley",
+    "ru": "остров Ехом Ам",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.628,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0001",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Малая возвышенность",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 18013.32839871633,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0012",
+    "type": "region",
+    "semantic": "land",
+    "ru": "Возвышенность Рирот-Кухет",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 18013.32839871633,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0012",
+    "type": "region",
+    "semantic": "small",
+    "ru": "Возвышенность Рирот-Кухет",
+    "evidence": [
+     {
+      "predicate": "small",
+      "field": "area_km2",
+      "value": 18013.32839871633,
+      "rule": "rank <= 0.2 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0015",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная возвышенность",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.667,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0019",
+    "type": "region",
+    "semantic": "low",
+    "ru": "Низкая равнина",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 113.01908275059296,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G1-0022",
+    "type": "region",
+    "semantic": "grass",
+    "ru": "Травяная равнина",
+    "evidence": [
+     {
+      "predicate": "grass",
+      "field": "biome:grass",
+      "value": 0.628,
+      "rule": "share >= 0.45"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0003",
+    "type": "region",
+    "semantic": "field",
+    "ru": "Возвышенность Урол-Хол",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.18,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0003",
+    "type": "region",
+    "semantic": "reed",
+    "ru": "Возвышенность Урол-Хол",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.18,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0022",
+    "type": "region",
+    "semantic": "low",
+    "ru": "Приморская низменность Ан Ирор",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 116.12438652732163,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0022",
+    "type": "region",
+    "semantic": "terrace",
+    "ru": "Приморская низменность Ан Ирор",
+    "evidence": [
+     {
+      "predicate": "low",
+      "field": "elev_mean",
+      "value": 116.12438652732163,
+      "rule": "mean elevation < 200 m"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0023",
+    "type": "region",
+    "semantic": "big",
+    "ru": "Низменность Шир-Емжур",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 63739.4697185347,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "geomorph:G2-0023",
+    "type": "region",
+    "semantic": "island",
+    "ru": "Низменность Шир-Емжур",
+    "evidence": [
+     {
+      "predicate": "large",
+      "field": "area_km2",
+      "value": 63739.4697185347,
+      "rule": "rank >= 0.8 among region"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-0",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Фативский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 133.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-1",
+    "type": "ocean",
+    "semantic": "ash",
+    "ru": "Асофатский океан",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 71.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:ocean-2",
+    "type": "ocean",
+    "semantic": "warm",
+    "ru": "Тёплый океан",
+    "evidence": [
+     {
+      "predicate": "warm",
+      "field": "temp_mean",
+      "value": 22.0,
+      "rule": "mean temperature > 22 C"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "marine:sea-1",
+    "type": "sea",
+    "semantic": "volcano",
+    "ru": "море Жомаш",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 20.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-43",
+    "type": "mountain_system",
+    "semantic": "ash",
+    "ru": "Пепельные горы",
+    "evidence": [
+     {
+      "predicate": "volcanic",
+      "field": "volcanoes",
+      "value": 12.0,
+      "rule": ">= 1 volcano inside"
+     }
+    ],
+    "area_km2": null
+   },
+   {
+    "feature_id": "mountain:MS-44",
+    "type": "mountain_system",
+    "semantic": "wet",
+    "ru": "Влажные горы",
+    "evidence": [
+     {
+      "predicate": "wet",
+      "field": "aridity",
+      "value": 2.498,
+      "rule": "P/PET > 1.5"
+     }
+    ],
+    "area_km2": null
+   }
+  ],
+  "verified_by_semantic": {
+   "small|region": 2,
+   "grass|region": 2,
+   "low|region": 2,
+   "ash|ocean": 2,
+   "grass|island": 1,
+   "valley|island": 1,
+   "land|region": 1,
+   "field|region": 1,
+   "reed|region": 1,
+   "terrace|region": 1,
+   "big|region": 1,
+   "island|region": 1,
+   "warm|ocean": 1,
+   "volcano|sea": 1,
+   "ash|mountain_system": 1,
+   "wet|mountain_system": 1
+  },
+  "independent_no_derived_from": 22,
+  "independent_pure_phrase": 7,
+  "independent_adjective_name": 0,
+  "independent_with_proper": 15,
+  "basins": 0,
+  "derived_non_basin": 0,
+  "tributaries": 0,
+  "tributaries_by_model": {},
+  "tributaries_maly": 0,
+  "hydronyms_independent": 0,
+  "hydronyms_two_letters": 0,
+  "region_generic_en": [],
+  "tautologies": []
+ }
+]
