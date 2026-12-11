@@ -1,0 +1,433 @@
+{
+ "sea_level_m": 52.7,
+ "hex_area_km2": 541.265877,
+ "inland_water_hexes": 447,
+ "bodies_reported": 5,
+ "bodies": [
+  {
+   "id": 2671,
+   "hexes": 57,
+   "area_km2": 30852.0,
+   "bbox_rows_cols": [
+    2,
+    6,
+    670,
+    687
+   ],
+   "surface_m": {
+    "median": 86.575,
+    "min": 86.575,
+    "max": 86.575,
+    "range": 0.0
+   },
+   "surface_rel_ocean_m": 33.87,
+   "depth_m": {
+    "mean": 7.4,
+    "max": 14.4
+   },
+   "volume_km3": 228.2,
+   "bed_below_ocean_share": 0.0,
+   "edge_distance_hexes": 2,
+   "spill_level_m": 96.74,
+   "spill_level_ocean_only_m": 96.74,
+   "outlet_rc": [
+    9,
+    690
+   ],
+   "outlet_is_window_edge": false,
+   "surface_below_spill_m": 10.17,
+   "depression_floor_m": 72.2,
+   "hypsometry": [
+    {
+     "level_m": 75.28,
+     "area_km2": 4871.0,
+     "volume_km3": 5.6
+    },
+    {
+     "level_m": 78.35,
+     "area_km2": 15697.0,
+     "volume_km3": 37.9
+    },
+    {
+     "level_m": 81.41,
+     "area_km2": 20568.0,
+     "volume_km3": 93.3
+    },
+    {
+     "level_m": 84.48,
+     "area_km2": 28687.0,
+     "volume_km3": 165.5
+    },
+    {
+     "level_m": 87.54,
+     "area_km2": 38430.0,
+     "volume_km3": 265.4
+    },
+    {
+     "level_m": 90.61,
+     "area_km2": 43843.0,
+     "volume_km3": 395.7
+    },
+    {
+     "level_m": 93.68,
+     "area_km2": 45466.0,
+     "volume_km3": 532.9
+    },
+    {
+     "level_m": 96.74,
+     "area_km2": 47631.0,
+     "volume_km3": 675.0
+    }
+   ],
+   "catchment_km2": 181865.0,
+   "inflow_m3_s": NaN,
+   "precip_on_lake_mm_yr": NaN,
+   "pet_on_lake_mm_yr": NaN,
+   "equilibrium_area_km2": null,
+   "area_to_equilibrium": null,
+   "was_ocean_before_v4_share": 0.0,
+   "was_sea_in_plate_history_share": 0.0,
+   "verdict": "closed_below_spill_no_budget_data"
+  },
+  {
+   "id": 782228,
+   "hexes": 45,
+   "area_km2": 24357.0,
+   "bbox_rows_cols": [
+    782,
+    790,
+    526,
+    533
+   ],
+   "surface_m": {
+    "median": -3327.289,
+    "min": -3327.289,
+    "max": -3327.289,
+    "range": 0.0
+   },
+   "surface_rel_ocean_m": -3379.99,
+   "depth_m": {
+    "mean": 3.3,
+    "max": 10.8
+   },
+   "volume_km3": 81.4,
+   "bed_below_ocean_share": 1.0,
+   "edge_distance_hexes": 9,
+   "spill_level_m": 73.04,
+   "spill_level_ocean_only_m": 216.19,
+   "outlet_rc": [
+    799,
+    518
+   ],
+   "outlet_is_window_edge": true,
+   "surface_below_spill_m": 3400.33,
+   "depression_floor_m": -3338.1,
+   "hypsometry": [
+    {
+     "level_m": -2911.71,
+     "area_km2": 162380.0,
+     "volume_km3": 63790.4
+    },
+    {
+     "level_m": -2485.32,
+     "area_km2": 173746.0,
+     "volume_km3": 135970.2
+    },
+    {
+     "level_m": -2058.92,
+     "area_km2": 191067.0,
+     "volume_km3": 213762.2
+    },
+    {
+     "level_m": -1632.53,
+     "area_km2": 205140.0,
+     "volume_km3": 298669.7
+    },
+    {
+     "level_m": -1206.14,
+     "area_km2": 214341.0,
+     "volume_km3": 387872.2
+    },
+    {
+     "level_m": -779.75,
+     "area_km2": 226790.0,
+     "volume_km3": 481518.6
+    },
+    {
+     "level_m": -353.36,
+     "area_km2": 244111.0,
+     "volume_km3": 581311.7
+    },
+    {
+     "level_m": 73.04,
+     "area_km2": 314475.0,
+     "volume_km3": 695019.3
+    }
+   ],
+   "catchment_km2": 1020286.0,
+   "inflow_m3_s": NaN,
+   "precip_on_lake_mm_yr": NaN,
+   "pet_on_lake_mm_yr": NaN,
+   "equilibrium_area_km2": null,
+   "area_to_equilibrium": null,
+   "was_ocean_before_v4_share": 0.0,
+   "was_sea_in_plate_history_share": 0.0,
+   "verdict": "closed_below_spill_no_budget_data"
+  },
+  {
+   "id": 607564,
+   "hexes": 34,
+   "area_km2": 18403.0,
+   "bbox_rows_cols": [
+    607,
+    616,
+    756,
+    762
+   ],
+   "surface_m": {
+    "median": 65.226,
+    "min": 65.226,
+    "max": 65.226,
+    "range": 0.0
+   },
+   "surface_rel_ocean_m": 12.53,
+   "depth_m": {
+    "mean": 21.5,
+    "max": 35.7
+   },
+   "volume_km3": 395.4,
+   "bed_below_ocean_share": 0.735,
+   "edge_distance_hexes": 183,
+   "spill_level_m": 79.02,
+   "spill_level_ocean_only_m": 79.02,
+   "outlet_rc": [
+    616,
+    755
+   ],
+   "outlet_is_window_edge": false,
+   "surface_below_spill_m": 13.79,
+   "depression_floor_m": 29.5,
+   "hypsometry": [
+    {
+     "level_m": 35.69,
+     "area_km2": 5954.0,
+     "volume_km3": 14.8
+    },
+    {
+     "level_m": 41.88,
+     "area_km2": 10825.0,
+     "volume_km3": 71.8
+    },
+    {
+     "level_m": 48.07,
+     "area_km2": 11908.0,
+     "volume_km3": 143.5
+    },
+    {
+     "level_m": 54.26,
+     "area_km2": 14614.0,
+     "volume_km3": 222.0
+    },
+    {
+     "level_m": 60.45,
+     "area_km2": 15155.0,
+     "volume_km3": 312.8
+    },
+    {
+     "level_m": 66.64,
+     "area_km2": 20027.0,
+     "volume_km3": 423.5
+    },
+    {
+     "level_m": 72.83,
+     "area_km2": 20568.0,
+     "volume_km3": 550.7
+    },
+    {
+     "level_m": 79.02,
+     "area_km2": 25981.0,
+     "volume_km3": 695.8
+    }
+   ],
+   "catchment_km2": 50879.0,
+   "inflow_m3_s": NaN,
+   "precip_on_lake_mm_yr": NaN,
+   "pet_on_lake_mm_yr": NaN,
+   "equilibrium_area_km2": null,
+   "area_to_equilibrium": null,
+   "was_ocean_before_v4_share": 0.0,
+   "was_sea_in_plate_history_share": 0.0,
+   "verdict": "closed_below_spill_no_budget_data"
+  },
+  {
+   "id": 570654,
+   "hexes": 25,
+   "area_km2": 13532.0,
+   "bbox_rows_cols": [
+    570,
+    575,
+    801,
+    809
+   ],
+   "surface_m": {
+    "median": 93.038,
+    "min": 93.038,
+    "max": 93.038,
+    "range": 0.0
+   },
+   "surface_rel_ocean_m": 40.34,
+   "depth_m": {
+    "mean": 13.4,
+    "max": 39.3
+   },
+   "volume_km3": 181.6,
+   "bed_below_ocean_share": 0.0,
+   "edge_distance_hexes": 190,
+   "spill_level_m": 107.15,
+   "spill_level_ocean_only_m": 107.15,
+   "outlet_rc": [
+    577,
+    798
+   ],
+   "outlet_is_window_edge": false,
+   "surface_below_spill_m": 14.11,
+   "depression_floor_m": 53.8,
+   "hypsometry": [
+    {
+     "level_m": 60.46,
+     "area_km2": 1083.0,
+     "volume_km3": 7.1
+    },
+    {
+     "level_m": 67.13,
+     "area_km2": 1083.0,
+     "volume_km3": 14.4
+    },
+    {
+     "level_m": 73.8,
+     "area_km2": 3789.0,
+     "volume_km3": 28.0
+    },
+    {
+     "level_m": 80.47,
+     "area_km2": 6495.0,
+     "volume_km3": 61.1
+    },
+    {
+     "level_m": 87.14,
+     "area_km2": 8119.0,
+     "volume_km3": 110.9
+    },
+    {
+     "level_m": 93.81,
+     "area_km2": 14073.0,
+     "volume_km3": 192.0
+    },
+    {
+     "level_m": 100.48,
+     "area_km2": 18944.0,
+     "volume_km3": 299.1
+    },
+    {
+     "level_m": 107.15,
+     "area_km2": 22192.0,
+     "volume_km3": 436.3
+    }
+   ],
+   "catchment_km2": 44925.0,
+   "inflow_m3_s": NaN,
+   "precip_on_lake_mm_yr": NaN,
+   "pet_on_lake_mm_yr": NaN,
+   "equilibrium_area_km2": null,
+   "area_to_equilibrium": null,
+   "was_ocean_before_v4_share": 0.08,
+   "was_sea_in_plate_history_share": 0.08,
+   "verdict": "closed_below_spill_no_budget_data"
+  },
+  {
+   "id": 605368,
+   "hexes": 21,
+   "area_km2": 11367.0,
+   "bbox_rows_cols": [
+    605,
+    611,
+    550,
+    555
+   ],
+   "surface_m": {
+    "median": 87.342,
+    "min": 87.342,
+    "max": 87.342,
+    "range": 0.0
+   },
+   "surface_rel_ocean_m": 34.64,
+   "depth_m": {
+    "mean": 4.7,
+    "max": 8.6
+   },
+   "volume_km3": 53.9,
+   "bed_below_ocean_share": 0.0,
+   "edge_distance_hexes": 188,
+   "spill_level_m": 92.73,
+   "spill_level_ocean_only_m": 92.73,
+   "outlet_rc": [
+    604,
+    549
+   ],
+   "outlet_is_window_edge": false,
+   "surface_below_spill_m": 5.39,
+   "depression_floor_m": 78.7,
+   "hypsometry": [
+    {
+     "level_m": 80.46,
+     "area_km2": 2706.0,
+     "volume_km3": 2.1
+    },
+    {
+     "level_m": 82.21,
+     "area_km2": 4330.0,
+     "volume_km3": 8.6
+    },
+    {
+     "level_m": 83.97,
+     "area_km2": 8119.0,
+     "volume_km3": 19.9
+    },
+    {
+     "level_m": 85.72,
+     "area_km2": 10284.0,
+     "volume_km3": 36.2
+    },
+    {
+     "level_m": 87.47,
+     "area_km2": 12449.0,
+     "volume_km3": 56.1
+    },
+    {
+     "level_m": 89.23,
+     "area_km2": 14614.0,
+     "volume_km3": 80.4
+    },
+    {
+     "level_m": 90.98,
+     "area_km2": 16238.0,
+     "volume_km3": 107.9
+    },
+    {
+     "level_m": 92.73,
+     "area_km2": 18403.0,
+     "volume_km3": 138.4
+    }
+   ],
+   "catchment_km2": 53585.0,
+   "inflow_m3_s": NaN,
+   "precip_on_lake_mm_yr": NaN,
+   "pet_on_lake_mm_yr": NaN,
+   "equilibrium_area_km2": null,
+   "area_to_equilibrium": null,
+   "was_ocean_before_v4_share": 0.0,
+   "was_sea_in_plate_history_share": 0.0,
+   "verdict": "closed_below_spill_no_budget_data"
+  }
+ ]
+}

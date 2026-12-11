@@ -172,7 +172,7 @@ def test_e01_e12_no_collisions_and_no_failed_threshold(world):
     rows = rows_from_v2(reg["records"])
     m = metrics(rows)
     v = verdict(m)
-    assert not [k for k, s in v.items() if str(s).startswith("fail")], v
+    assert not [k for k, s in v.items() if str(s).upper().startswith("FAIL")], v
     keys = [quality.loose(r["display_names"]["ru"]) for r in reg["records"].values()]
     assert len(keys) == len(set(keys))
 
@@ -283,3 +283,70 @@ def test_near_long_names_and_index_agree_with_brute():
         for i, k in enumerate(keys)
     ]
     assert D._risky_indexed(pk) == D._risky_brute(pk)
+
+
+#: words that name the type of a feature in a Russian display (the generic itself included)
+_TYPE_WORDS = {
+    "continent": {"материк"}, "island": {"остров", "о."},
+    "archipelago": {"архипелаг", "острова", "островов"}, "ocean": {"океан"}, "sea": {"море"},
+    "lake": {"озеро", "оз."}, "river": {"река", "р.", "реки"}, "tributary": {"река", "р.", "реки"},
+    "basin": {"бассейн"}, "mountain_system": {"горы", "хребет", "нагорье"},
+    "desert": {"пустыня"}, "glacier": {"ледник"},
+}  # fmt: skip
+
+
+def test_b12_every_display_names_the_feature_type(world):
+    """Owner rule: a name always carries a geographic term («Воды Рунгу» alone does not say
+    whether it is an ocean, a sea or a lake); the term is never doubled («оз. оз.»)."""
+    reg = api.generate(world)["registry"]
+    seen = set()
+    for r in reg["records"].values():
+        if r.get("fallback_unresolved"):
+            continue
+        ft = r["feature_type"]
+        terms = set(_TYPE_WORDS.get(ft, ()))
+        if ft == "region":
+            continue  # its term comes from the landform («Равнина», «Плато»), checked below
+        seen.add(ft)
+        for text in (r["display_names"]["ru"], r["label_ru"]):
+            words = text.lower().replace("-", " ").split()
+            assert terms & set(words), (ft, text)
+            assert sum(words.count(t) for t in terms) == 1, (ft, text)
+    assert seen
+    regions = [r for r in reg["records"].values() if r["feature_type"] == "region"]
+    for r in regions:
+        assert r["display_names"]["ru"][:1].isupper()
+
+
+def test_b12_with_term_adds_and_keeps():
+    from hexworld.toponymy.v2.engine import Engine
+
+    g = {"ru": "море", "en": "Sea", "en_pos": "after"}
+    add = Engine._with_term(None, "sea", g, {}, "Воды Рунгу", "Воды Рунгу", "Waters of Rungu")
+    assert add == ("море Воды Рунгу", "море Воды Рунгу", "Waters of Rungu Sea")
+    keep = Engine._with_term(None, "sea", g, {}, "Мелкое море", "Мелкое море", "Shallow Sea")
+    assert keep == ("Мелкое море", "Мелкое море", "Shallow Sea")
+    lake = {"ru": "озеро", "short": "оз.", "en": "Lake", "en_pos": "before"}
+    out = Engine._with_term(None, "lake", lake, {}, "озеро Ирел", "оз. Ирел", "Lake Irel")
+    assert out == ("озеро Ирел", "оз. Ирел", "Lake Irel")
+    river = {"ru": "река", "short": "р.", "en": "River", "en_pos": "after"}
+    out = Engine._with_term(None, "river", river, {}, "Малая Улая", "Малая Улая", "Little Ulaya")
+    assert out == ("река Малая Улая", "р. Малая Улая", "Little Ulaya River")
+    assert render.adjective_ru("Нусанол", "m") == "Нусанольский"
+    assert render.adjective_ru("Келар", "f") == "Келарская"
+
+
+def test_f02_selected_types_change_only_those_records(world):
+    base = api.generate(world)["registry"]["records"]
+    types = {r["feature_type"] for r in base.values()}
+    pick = "lake" if "lake" in types else sorted(types)[0]
+    res = api.generate(world, {"name_seed": "other-seed"}, scope="selected", types=[pick],
+                       preview=True)  # fmt: skip
+    new = res["registry"]["records"]
+    assert set(new) == set(base)
+    for fid, r in base.items():
+        if r["feature_type"] != pick:
+            assert new[fid]["display_names"] == r["display_names"], fid
+    changed = [f for f, r in base.items() if r["feature_type"] == pick
+               and new[f]["display_names"] != r["display_names"]]  # fmt: skip
+    assert changed

@@ -68,6 +68,8 @@ def adjective_ru(word: str, gender: str) -> str | None:
         stem = w
     if stem.lower().endswith(("ск", "цк", "ст", "к", "ц", "ч")):
         return None  # «-ск-ский», «-цский» and similar: no checked rule, keep the apposition
+    if stem[-1].lower() == "л":
+        stem += "ь"  # «Урал» → «Уральский», «Нусанол» → «Нусанольский»
     end = {"m": "ский", "f": "ская", "n": "ское", "pl": "ские"}[gender]
     return stem + end
 

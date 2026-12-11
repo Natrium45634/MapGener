@@ -1,6 +1,6 @@
 {
  "schema": "toponymy-v2-generics/1",
- "notes": "Generic terms of feature types (TZ §14): Russian noun with grammatical gender, short map form, English noun and its position. 'category' selects the start weights of origin-model groups (TZ §9 table; engineering start values, not statistics of real toponymy). 'macro' types need world-unique proper names.",
+ "notes": "Generic terms of feature types (TZ §14): Russian noun with grammatical gender, short map form, English noun and its position. 'category' selects the start weights of origin-model groups (TZ §9 table; engineering start values, not statistics of real toponymy). 'macro' types need world-unique proper names. 'mixed_heads' keep only heads that are themselves geographic terms (Хребет): a display always names the feature type.",
  "category_weights": {
   "continent": {
    "independent": 55,
@@ -99,7 +99,8 @@
    "category": "island",
    "macro": true,
    "label": "landmass",
-   "sem": "island"
+   "sem": "island",
+   "short": "о."
   },
   "archipelago": {
    "ru": "архипелаг",
@@ -285,104 +286,12 @@
   }
  },
  "mixed_heads": {
-  "ocean_sea": [
-   {
-    "ru": "Пучина",
-    "gender": "f",
-    "en": "Deep of",
-    "sem": "depth"
-   },
-   {
-    "ru": "Воды",
-    "gender": "pl",
-    "en": "Waters of",
-    "sem": "water"
-   }
-  ],
-  "lake": [
-   {
-    "ru": "Зеркало",
-    "gender": "n",
-    "en": "Mirror of",
-    "sem": "mirror"
-   },
-   {
-    "ru": "Чаша",
-    "gender": "f",
-    "en": "Bowl of",
-    "sem": "bowl"
-   }
-  ],
   "ridge": [
-   {
-    "ru": "Зубья",
-    "gender": "pl",
-    "en": "Teeth of",
-    "sem": "tooth"
-   },
    {
     "ru": "Хребет",
     "gender": "m",
     "en": "Spine of",
     "sem": "ridge"
-   },
-   {
-    "ru": "Стена",
-    "gender": "f",
-    "en": "Wall of",
-    "sem": "border"
-   }
-  ],
-  "region": [
-   {
-    "ru": "Земли",
-    "gender": "pl",
-    "en": "Lands of",
-    "sem": "land"
-   },
-   {
-    "ru": "Поля",
-    "gender": "pl",
-    "en": "Fields of",
-    "sem": "field"
-   },
-   {
-    "ru": "Край",
-    "gender": "m",
-    "en": "Reach of",
-    "sem": "end"
-   }
-  ],
-  "island": [
-   {
-    "ru": "Щит",
-    "gender": "m",
-    "en": "Shield of",
-    "sem": "shield"
-   }
-  ],
-  "glacier": [
-   {
-    "ru": "Венец",
-    "gender": "m",
-    "en": "Crown of",
-    "sem": "crown"
-   }
-  ],
-  "continent": [
-   {
-    "ru": "Земля",
-    "gender": "f",
-    "en": "Land of",
-    "sem": "land"
-   }
-  ],
-  "bay_strait": [
-   {
-    "ru": "Врата",
-    "gender": "pl",
-    "en": "Gates of",
-    "sem": "gate"
    }
   ]
  }

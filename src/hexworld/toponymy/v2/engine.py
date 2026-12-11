@@ -50,6 +50,25 @@ _UNIT = ("regionality", "profile_diversity", "structural_diversity", "semantic_w
 FALLBACK_ATTEMPTS = 8
 
 
+#: Russian words that already name the type of a feature inside a display («Пепельный
+#: океан», «Хребет Ошара», «Три острова»); the generic of the type always counts too.
+_TERMS_RU = {
+    "continent": ("материк",),
+    "island": ("остров", "о."),
+    "archipelago": ("архипелаг", "острова", "островов"),
+    "ocean": ("океан",),
+    "sea": ("море",),
+    "lake": ("озеро", "оз."),
+    "river": ("река", "р.", "реки"),
+    "tributary": ("река", "р.", "реки"),
+    "basin": ("бассейн",),
+    "mountain_system": ("горы", "хребет", "нагорье", "горная система"),
+    "desert": ("пустыня",),
+    "region": ("край",),
+    "glacier": ("ледник",),
+}
+
+
 class ConfigError(ValueError):
     pass
 
@@ -202,7 +221,38 @@ class Engine:
             else:
                 full_en = render.full_en(c.proper_en, g)
             short = p
+        full_ru, label_ru, full_en = self._with_term(ft, g, ctx, full_ru, label_ru, full_en)
         return {"ru": full_ru, "en": full_en, "label_ru": label_ru, "short": short}
+
+    def _with_term(self, ft, g, ctx, full_ru, label_ru, full_en):
+        """Every display carries a geographic term of the feature type, so a reader knows an
+        ocean from a sea or a lake («Воды Рунгу» alone says nothing). A name that already has
+        one keeps its form; otherwise the term goes before it: «река Малая Улая» (label
+        «р. Малая Улая»), «материк Вералет»."""
+        terms = set(_TERMS_RU.get(ft, ()))
+        if ft == "region":
+            terms.update(w for w in str(ctx.get("term") or "").split() if len(w) > 3)
+        else:
+            terms.add(g["ru"])
+        if not terms:
+            return full_ru, label_ru, full_en
+
+        def has(text):
+            words = [w.strip(",").lower() for w in text.replace("-", " ").split()]
+            return any(t in words or (" " in t and t in text.lower()) for t in terms)
+
+        head = (ctx.get("term") if ft == "region" else g["ru"]) or g["ru"]
+        if not has(full_ru):
+            full_ru = f"{head} {full_ru}"
+            if ft == "region":
+                full_ru = render.cap(full_ru)
+        if not has(label_ru):
+            short = g.get("short", head) if ft != "region" else render.cap(head)
+            label_ru = f"{short} {label_ru}"
+        en = g.get("en") or (ctx.get("term_en") if ft == "region" else "")
+        if en and en.lower() not in full_en.lower():
+            full_en = f"{en} {full_en}" if g.get("en_pos") == "before" else f"{full_en} {en}"
+        return full_ru, label_ru, full_en
 
     # -- hard checks -----------------------------------------------------------------------
     def hard_reason(self, c: Candidate, ctx: dict, prov_idx: int) -> str | None:

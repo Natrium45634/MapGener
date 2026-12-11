@@ -1,0 +1,3 @@
+objects,seconds_naming,ms_per_object,metrics_seconds,peak_rss_mb,families,profiles,unresolved,fallback_share,near_pair_objects_share,near_check_index_misses,model_entropy_norm,ending3_top_share,median_length
+10000,46.18,4.618,2.82,716.4,9,23,0,0.0,0.0,0,0.9312,0.0047,6.0
+100000,622.6,6.226,14.21,2240.1,9,23,2,0.0002,0.0,0,0.8324,0.0035,7.0

@@ -12,7 +12,7 @@ import hashlib
 import random
 
 #: algorithm version that enters every stream (changing it renames every v2 object)
-ALGORITHM_VERSION = "2.0.0"
+ALGORITHM_VERSION = "2.0.1"  # 2.0.1: every display carries a geographic term
 #: version of this pseudo-random construction (recorded in the registry)
 PRNG_VERSION = "sha256-mt19937/1"
 

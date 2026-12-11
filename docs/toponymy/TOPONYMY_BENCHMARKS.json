@@ -1,0 +1,110 @@
+{
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 4,
+  "ram_gb": 15,
+  "threads": 1,
+  "note": "cloud container, shared CPU; single-threaded Python"
+ },
+ "synthetic": [
+  {
+   "objects": 10000,
+   "seconds": 46.18,
+   "metrics_seconds": 2.82,
+   "ms_per_object": 4.618,
+   "peak_rss_mb": 716.4,
+   "timings": {
+    "profiles_s": 0.006,
+    "provinces_s": 0.036,
+    "naming_s": 46.108
+   },
+   "families": 9,
+   "profiles": 23,
+   "verdict": {
+    "empty_or_invalid": "pass (0 == 0)",
+    "exact_full_collisions": "pass (0 == 0)",
+    "models_active": "pass (12 >= 8)",
+    "model_top_share": "pass (0.1542 <= 0.45)",
+    "model_entropy_norm": "pass (0.9312 >= 0.6)",
+    "ending3_top_share": "pass (0.0047 <= 0.12)",
+    "near_pair_objects_share": "pass (0.0 <= 0.02)",
+    "syllable_bins_nonempty": "pass (4 >= 3)",
+    "syllable_top_share": "pass (0.4678 <= 0.75)",
+    "core_primary_share": "pass (1.0 >= 0.75)",
+    "unresolved": "pass (0 == 0)",
+    "fallback_share": "pass (0.0 <= 0.01)"
+   },
+   "metrics": {
+    "exact_full_collisions": 0,
+    "unresolved": 0,
+    "fallback_share": 0.0,
+    "models_active": 12,
+    "model_top_share": 0.1542,
+    "model_entropy_norm": 0.9312,
+    "ending3_top_share": 0.0047,
+    "syllable_top_share": 0.4678,
+    "median_length": 6.0,
+    "near_pair_objects_share": 0.0,
+    "near_check_brute_n": 2000,
+    "near_check_index_misses": 0
+   }
+  },
+  {
+   "objects": 100000,
+   "seconds": 622.6,
+   "metrics_seconds": 14.21,
+   "ms_per_object": 6.226,
+   "peak_rss_mb": 2240.1,
+   "timings": {
+    "profiles_s": 0.027,
+    "provinces_s": 0.11,
+    "naming_s": 621.993
+   },
+   "families": 9,
+   "profiles": 23,
+   "verdict": {
+    "empty_or_invalid": "pass (0 == 0)",
+    "exact_full_collisions": "pass (0 == 0)",
+    "models_active": "pass (12 >= 8)",
+    "model_top_share": "pass (0.189 <= 0.45)",
+    "model_entropy_norm": "pass (0.8324 >= 0.6)",
+    "ending3_top_share": "pass (0.0035 <= 0.12)",
+    "near_pair_objects_share": "pass (0.0 <= 0.02)",
+    "syllable_bins_nonempty": "pass (5 >= 3)",
+    "syllable_top_share": "pass (0.6075 <= 0.75)",
+    "core_primary_share": "pass (0.9999 >= 0.75)",
+    "unresolved": "FAIL (2 == 0)",
+    "fallback_share": "pass (0.0002 <= 0.01)"
+   },
+   "metrics": {
+    "exact_full_collisions": 0,
+    "unresolved": 2,
+    "fallback_share": 0.0002,
+    "models_active": 12,
+    "model_top_share": 0.189,
+    "model_entropy_norm": 0.8324,
+    "ending3_top_share": 0.0035,
+    "syllable_top_share": 0.6075,
+    "median_length": 7.0,
+    "near_pair_objects_share": 0.0,
+    "near_check_brute_n": 2000,
+    "near_check_index_misses": 0
+   }
+  }
+ ],
+ "budget_tz": {
+  "10k_s": 5,
+  "100k_s": 30,
+  "module_peak_mib_10k": 128,
+  "module_peak_mib_100k": 256
+ },
+ "status": {
+  "10k_time": "not met (46.2 s vs 5 s)",
+  "100k_time": "not met (622.6 s vs 30 s)",
+  "peak_rss_note": "peak RSS of the whole process incl. the loaded world and atlas; the module's own share was not isolated",
+  "quality_10k": "all section-16 thresholds pass",
+  "quality_100k": "unresolved = 2 of 100000 (FAIL), all other thresholds pass"
+ }
+}
