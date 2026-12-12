@@ -24,12 +24,15 @@ import compare as C  # noqa: E402
 FAST = {
     "B01": ("ref/B01_ref16", "ref/B01_ref32",
             ["ref/B01_legacy", "cand/B01_v2", "strang/B01_strang", "ref/B01_ref2",
-             "ref/B01_ref4", "ref/B01_ref8"]),
+             "ref/B01_ref4", "ref/B01_ref8", "tail/B01_t250", "tail/B01_t500",
+             "tail/B01_t1000"]),
     "B05": ("ref/B05_ref4", "ref/B05_ref8",
             ["ref/B05_legacy", "cand/B05_v2", "strang/B05_strang", "strang/B05_strang_v2",
+             "tail/B05_t250", "tail/B05_v2_t250", "tail/B05_t500", "tail/B05_v2_t500",
              "ref/B05_ref2"]),
     "B03": ("ref/B03_ref2", "ref/B03_ref4",
-            ["ref/B03_legacy", "cand/B03_v2", "cand/B03_v2c62"]),
+            ["ref/B03_legacy", "cand/B03_v2", "cand/B03_v2c62", "tail/B03_v2_t250",
+             "tail/B03_t250"]),
 }  # fmt: skip
 FULL = {
     "B01": ("full/B01_full_ref8", "full/B01_full_ref16", ["full/B01_full_legacy"]),
@@ -45,7 +48,8 @@ def _run_info(folder: Path) -> dict:
             "wall_spinup_s": d.get("wall_spinup_s"), "peak_rss_gb": d.get("peak_rss_gb"),
             "step_years": d["params"].get("step_years"),
             "dt_controller": d["params"].get("dt_controller", "legacy"),
-            "smb_split": d["params"].get("smb_split", "lie")}  # fmt: skip
+            "smb_split": d["params"].get("smb_split", "lie"),
+            "tail": d["phases"].get("tail")}  # fmt: skip
 
 
 def table(root: Path, spec: dict) -> dict:
@@ -87,6 +91,12 @@ def _fmt(v):
     return str(v)
 
 
+def _cap(i: dict) -> str:
+    t = i.get("tail")
+    base = _fmt(i["step_years"])
+    return base if not t else f"{_fmt(t['step_years'])} (last {_fmt(t['years'])} yr)"
+
+
 def markdown(title: str, res: dict) -> str:
     lines = [f"## {title}", ""]
     for world, w in res.items():
@@ -108,7 +118,7 @@ def markdown(title: str, res: dict) -> str:
         for r in w["candidates"]:
             i = r["info"]
             lines.append("| " + " | ".join([
-                r["run"].split("/")[-1], _fmt(i["step_years"]), i["dt_controller"],
+                r["run"].split("/")[-1], _cap(i), i["dt_controller"],
                 i["smb_split"], _fmt(i["wall_spinup_s"]),
                 f"{i['steps']['accepted']}/{i['steps']['rejected']}",
                 *[_fmt(r["values"][k]) for k in KEY],

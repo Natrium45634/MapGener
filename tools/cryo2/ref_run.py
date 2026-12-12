@@ -76,6 +76,9 @@ def main(argv=None) -> int:
     ap.add_argument("--no-stop", action="store_true")
     ap.add_argument("--spinup", choices=("fast", "full"), default=None)
     ap.add_argument("--no-handoff", action="store_true")
+    ap.add_argument("--tail", type=float, nargs=2, metavar=("YEARS", "STEP"), default=None,
+                    help="stop the spin-up YEARS before its horizon, then run YEARS with "
+                         "steps of at most STEP (fine-step tail)")  # fmt: skip
     args = ap.parse_args(argv)
 
     from hexworld.cryo import handoff as HO
@@ -106,6 +109,10 @@ def main(argv=None) -> int:
         over[k] = _cast(v)
     if args.horizon is not None:
         over["max_years"] = float(args.horizon)
+    if args.tail is not None:
+        horizon = over.get("max_years", cp.max_years)
+        over["max_years"] = horizon - args.tail[0]
+        over["min_years"] = min(cp.min_years, over["max_years"])
     if args.no_stop:
         over["windows_needed"] = 10**9
         over["polish_step_years"] = None
@@ -171,6 +178,14 @@ def main(argv=None) -> int:
     cr.run = run
     t_spin = time.perf_counter()
     res = cr.spinup(st0)
+    if args.tail is not None:
+        years, step = args.tail
+        cr.p = dataclasses.replace(cr.p, step_years=step, max_years=cr.p.max_years + years)
+        res.state.dt_level = 0
+        res.state.dt_streak = 0
+        cr.run(res.state, years, res.ledger)
+        M.close_ledger(res.ledger, res.state)
+        res.phases["tail"] = {"years": years, "step_years": step}
     wall_spin = time.perf_counter() - t_spin
     cr.run = orig_run
     cr.advance = orig_advance
