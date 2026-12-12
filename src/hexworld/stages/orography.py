@@ -130,12 +130,16 @@ def hex_gradient_ls(values, layout, wrap: bool = False):
 
 def candidate_v1_1(p_world, u, v, land_h, sea, layout, rate, *, wrap=False):
     """GWC-C1.1 candidate: the legacy factor on the ascent of the relief, with the gradient
-    fitted to the neighbours that exist (no edge strip)."""
+    fitted to the neighbours that exist (no edge strip) and, on a planet (``wrap``), the
+    first and the last column joined in the gradient and in the smoothing (no seam)."""
     from scipy import ndimage
 
     gxh, gyh = hex_gradient_ls(land_h, layout, wrap)
     w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
-    anomaly = ndimage.gaussian_filter(w_hex, 1.0) - ndimage.gaussian_filter(w_hex, 3.0)
+    mode = ("reflect", "wrap" if wrap else "reflect")  # (rows, columns)
+    anomaly = ndimage.gaussian_filter(w_hex, 1.0, mode=mode) - ndimage.gaussian_filter(
+        w_hex, 3.0, mode=mode
+    )
     p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
     return np.where(sea, p_world, p)
 

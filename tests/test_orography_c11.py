@@ -58,6 +58,20 @@ def test_candidate_on_a_uniform_slope_has_no_edge_strip():
     np.testing.assert_allclose(out, out[12, 15], rtol=1e-9)
 
 
+def test_candidate_planet_seam_is_shift_invariant():
+    lay = HexLayout(32, 14, 40.0, 0.0, 0.0)
+    rng = np.random.default_rng(3)
+    z = np.maximum(rng.normal(300, 400, (14, 32)), 0.0)
+    p = np.full(z.shape, 900.0)
+    u = np.full(z.shape, 7.0)
+    v = np.full(z.shape, -2.0)
+    sea = z <= 0
+    a = O.candidate_v1_1(p, u, v, z, sea, lay, 0.6, wrap=True)
+    roll = lambda x: np.roll(x, 10, axis=1)  # noqa: E731
+    b = O.candidate_v1_1(p, u, v, roll(z), roll(sea), lay, 0.6, wrap=True)
+    np.testing.assert_allclose(roll(a), b, rtol=1e-12)
+
+
 def test_mode_is_known_to_the_config():
     from hexworld.config import OROGRAPHY_MODES
 

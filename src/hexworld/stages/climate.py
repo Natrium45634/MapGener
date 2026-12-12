@@ -830,10 +830,12 @@ def hex_climate(
     conservative = orography is not None and orography.conservative
     if conservative:
         if orography.mode == "conservative_v1_1":
+            # a planet joins its columns when their parity allows it (as the transfer does)
+            wrap = bool(orography.planet) and layout.width % 2 == 0 and layout.width >= 4
 
             def legacy_orographic(p_world, u, v):
                 return oro_mod.candidate_v1_1(
-                    p_world, u, v, land_h, sea, layout, RATES["hex_orographic"]
+                    p_world, u, v, land_h, sea, layout, RATES["hex_orographic"], wrap=wrap
                 )
         else:
             legacy_orographic = orographic
