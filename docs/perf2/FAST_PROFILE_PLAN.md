@@ -14,10 +14,19 @@ Two candidates:
 | Candidate | Settings changed against STANDARD |
 |---|---|
 | FAST-A (`--profile fast`) | `earth.quality=fast`, `atmosphere.quality=fast`, `volcanism.physics_quality=fast`, `topoclimate.quality=preview` |
-| FAST-B (`--profile fast_b`) | FAST-A + `history.time_step_ma=2.0` + `reference_cells=256` (instead of 384) |
+| FAST-B (`--profile fast_b`) | FAST-A + `history.time_step_ma=2.0` + `continents.skeleton_cells=256` (instead of 512) |
 
 FAST-A keeps the geology and the world raster; FAST-B also coarsens them, which attacks the
-fixed cost (geological history and world climate work on the reference raster).
+fixed cost (geological history and world climate work on the world raster).
+
+## Deviation (before any planned run)
+
+The first version of this plan coarsened `reference_cells` (384 → 256). A smoke run of the
+evaluation tool (16×12, not one of the planned worlds; only its timing was looked at)
+showed the world climate and history unchanged: `reference_cells` drives only the v1
+plate/crust raster and the ridge segmentation. The world raster of the continents,
+geological history and world climate is `continents.skeleton_cells` (512). FAST-B was changed to coarsen that one, by the same
+kind of step (half the cells along the longer side), before any planned run.
 
 ## Runs
 

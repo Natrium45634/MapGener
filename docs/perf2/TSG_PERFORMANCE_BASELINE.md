@@ -55,7 +55,7 @@ The 100×100 world of this seed has no ice sheet and almost no volcanoes, so v53
 small there; the other two worlds have both.
 
 **Fixed cost.** v3 (42–55 s) and the world climate of v4 (57–72 s) barely depend on the
-map size: they work on the world-level reference raster (`reference_cells = 384` along the
+map size: they work on the world-level raster (`continents.skeleton_cells = 512` along the
 longer side), not on the hexes. On 100×100 they are 100 of the 114 seconds; this is why a
 small test world is not fast. The same raster dominates memory: the world climate entry of
 the stage cache alone is 334 MB (measured on 40×30), the geological history ~110 MB.

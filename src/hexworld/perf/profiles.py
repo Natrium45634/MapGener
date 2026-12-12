@@ -24,7 +24,7 @@ FAST_A = {
 FAST_B = {
     **FAST_A,
     "history": {"time_step_ma": 2.0},
-    "": {"reference_cells": 256},
+    "continents": {"skeleton_cells": 256},
 }
 
 PROFILES = {
@@ -48,8 +48,8 @@ DIFFERENCES = {
     ("volcanism", "physics_quality"): "analytic ash kernels instead of transported tephra",
     ("topoclimate", "quality"): "6 / 24 sub-hex samples per flat / mountain hex instead of 12 / 48",
     ("history", "time_step_ma"): "geological history in 2 Ma steps instead of 1 Ma",
-    ("", "reference_cells"): "world reference raster 256 instead of 384 cells along the longer "
-    "side (world climate and geological history on a coarser grid)",
+    ("continents", "skeleton_cells"): "world raster 256 instead of 512 cells along the longer "
+    "side (plates, geological history and world climate on a coarser grid)",
 }
 
 
