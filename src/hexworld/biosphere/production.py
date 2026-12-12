@@ -102,6 +102,21 @@ def niche_score(niche: dict, env: dict, weights: dict | None = None, liebig: boo
     return combine(sc, w)
 
 
+def niche_score_both(niche: dict, env: dict, weights: dict | None = None):
+    """``(niche_score(...), niche_score(..., liebig=True))`` from one evaluation of the
+    trapezoids (the same values as the two calls)."""
+    sc, w = [], []
+    for var, pts in niche.items():
+        if var not in env or env[var] is None:
+            continue
+        sc.append(trapezoid(env[var], *pts))
+        w.append((weights or {}).get(var, 1.0))
+    if not sc:
+        one = np.ones_like(next(iter(env.values())), dtype=np.float64)
+        return one, one.copy()
+    return combine(sc, w), np.min(np.stack(sc), axis=0)
+
+
 # -- land -------------------------------------------------------------------------------------
 def land_production(inp, frac, *, n_fix_supply=None, pollinators=None, iterations: int = 2):
     """Producers of the land ground on every land hex, averaged over the microsite bins.
@@ -156,8 +171,9 @@ def land_production(inp, frac, *, n_fix_supply=None, pollinators=None, iteration
                 gates = gates * wet
             if "tidal_coast" in gw:
                 gates = gates * tidal
-            S[gi] = np.nan_to_num(niche_score(g.traits["niche"], env)) * gates
-            Smin[gi] = np.nan_to_num(niche_score(g.traits["niche"], env, liebig=True)) * gates
+            soft, most = niche_score_both(g.traits["niche"], env)
+            S[gi] = np.nan_to_num(soft) * gates
+            Smin[gi] = np.nan_to_num(most) * gates
         # covers by layer
         cover = np.zeros((G, n))
         layer_cover = {}

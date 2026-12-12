@@ -631,19 +631,23 @@ def solve_grade_field(
                 "target": target, "sigma_log": 0.0, "cap": cap, "corr_m": list(corr_m)}  # fmt: skip
     z = CorrelatedField(body.body_id + "/g", corr_m)(body.to_local(p))
     mass = w * rho_kg_m3
+    mass_sum = mass.sum()
 
     def mean(mu):
-        return float((mass * np.minimum(cap, np.exp(mu + sigma_log * z))).sum() / mass.sum())
+        return float((mass * np.minimum(cap, np.exp(mu + sigma_log * z))).sum() / mass_sum)
 
     lo, hi = math.log(max(target, 1e-300)) - 20.0, math.log(cap) + 5.0
     if mean(hi) < target:
         return {"mu": hi, "achieved": mean(hi), "status": "capped", "target": target}
     for _ in range(200):
         mid = 0.5 * (lo + hi)
+        before = (lo, hi)
         if mean(mid) < target:
             lo = mid
         else:
             hi = mid
+        if (lo, hi) == before:  # a fixed point: the remaining steps would repeat it
+            break
     mu = 0.5 * (lo + hi)
     return {"mu": mu, "achieved": mean(mu), "status": "ok", "target": target,
             "sigma_log": sigma_log, "cap": cap, "corr_m": list(corr_m)}  # fmt: skip

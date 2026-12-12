@@ -128,3 +128,48 @@ def test_lava_on_mobile_cells_is_bitwise_the_whole_lattice_step(case):
     assert sim["escaped_m3"] == esc_ref * lat.area_m2
     if case == "small_lattice_spill":
         assert esc_ref > 0.0  # the edge drain is exercised
+
+
+@pytest.mark.parametrize("target,sigma", [(0.01, 0.6), (0.3, 1.2), (0.9, 0.4), (1e-6, 2.0)])
+def test_grade_bisection_stops_at_its_fixed_point_with_the_same_intercept(target, sigma):
+    import math
+
+    from hexworld.minerals import bodies as B
+
+    body = B.make_body(
+        "lens", "L1", "S1", (0.0, 0.0, -300.0), params={"semi_axes_m": (450.0, 200.0, 30.0)}
+    )
+    got = B.solve_grade_field(body, target, sigma, 2700.0)
+    # the full 200 steps of the bisection, as before Performance 2.0
+    p, w = body.quadrature(12)
+    z = B.CorrelatedField(body.body_id + "/g", (300.0, 150.0, 30.0))(body.to_local(p))
+    mass = w * 2700.0
+
+    def mean(mu):
+        return float((mass * np.minimum(0.95, np.exp(mu + sigma * z))).sum() / mass.sum())
+
+    lo, hi = math.log(target) - 20.0, math.log(0.95) + 5.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if mean(mid) < target:
+            lo = mid
+        else:
+            hi = mid
+    assert got["mu"] == 0.5 * (lo + hi) and got["achieved"] == mean(0.5 * (lo + hi))
+
+
+def test_niche_score_both_equals_the_two_calls():
+    from hexworld.biosphere.production import niche_score, niche_score_both
+    from hexworld.biosphere.registry import load
+
+    rng = np.random.default_rng(3)
+    env = {"tc": rng.uniform(-40, 30, 500), "tw": rng.uniform(-10, 40, 500),
+           "mi": rng.uniform(0, 3, 500), "gdd": rng.uniform(0, 6000, 500),
+           "ph": rng.uniform(3, 10, 500), "sal": rng.uniform(0, 20, 500)}  # fmt: skip
+    env["mi"][::17] = np.nan
+    groups = [g for g in load().groups.values() if g.is_producer]
+    assert groups
+    for g in groups:
+        soft, most = niche_score_both(g.traits["niche"], env)
+        np.testing.assert_array_equal(soft, niche_score(g.traits["niche"], env))
+        np.testing.assert_array_equal(most, niche_score(g.traits["niche"], env, liebig=True))
