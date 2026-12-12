@@ -184,8 +184,10 @@ def main(argv=None) -> int:
         "wall_load_s": round(t_load, 2),
         "wall_build_s": round(t_build, 2),
         "wall_spinup_s": round(wall_spin, 2),
-        "ledger": {k: (float(v) if isinstance(v, (int, float, np.number)) else v)
-                   for k, v in res.ledger.items()},  # fmt: skip
+        "ledger": {
+            k: (float(v) if isinstance(v, (int, float, np.number)) else v)
+            for k, v in res.ledger.items()
+        },  # fmt: skip
         "history": res.history,
         "snapshots": snaps,
         "state_sha": _sha(st.ice_kg, st.firn_kg, st.span_yr),
