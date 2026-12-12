@@ -118,11 +118,32 @@
   "t_tol_years": 470.0,
   "wall_to_tol_s": 2.432726061589983
  },
+ "V06_r0.5_dt1": {
+  "status": "not_reached",
+  "years": 200000.0,
+  "wall_s": 732.9266298979983,
+  "t_tol_years": 78200.0,
+  "wall_to_tol_s": 286.57431229011735
+ },
  "V06_r1_dt1": {
   "status": "not_reached",
   "years": 200000.0,
   "wall_s": 606.8460175939999,
   "t_tol_years": 92570.0,
   "wall_to_tol_s": 280.87867924338286
+ },
+ "V09_r25_dt10": {
+  "status": "equilibrium",
+  "years": 25000.0,
+  "wall_s": 77.23667564199968,
+  "t_tol_years": 12020.0,
+  "wall_to_tol_s": 37.13539364867344
+ },
+ "V09_r50_dt10": {
+  "status": "equilibrium",
+  "years": 25000.0,
+  "wall_s": 16.064377017999504,
+  "t_tol_years": 12290.0,
+  "wall_to_tol_s": 7.897247742048557
  }
 }
