@@ -556,3 +556,38 @@ def test_e2_off_grid_start_integrates_each_window_alone():
     joint = HO.windows(cr, st, ys, step_cap=1.0)
     for y, got in zip(ys, joint, strict=True):
         _same_window(got, HO._integrate(cr, st, [y], 1.0, 1.0)[0])
+
+
+def test_e1a_direct_csc_assembly_equals_coo_reference(monkeypatch):
+    """Cryo 2.0 E1a: every Picard matrix and right-hand side equal the COO build bit for bit
+    (values, explicit zeros dropped, index arrays) along a spin-up with moving margins."""
+    from hexworld.cryo import transport as T
+
+    seen = {"n": 0, "dropped": 0}
+    orig = T.StepAssembly.build
+
+    def checked(self, k, fe, zb, ws, dt, h):
+        mat, rhs = orig(self, k, fe, zb, ws, dt, h)
+        ref, rref = T._assemble_reference(self.act, self.idx, self.ea, self.eb, self.A_act,
+                                          self.m, k, fe, zb, ws, dt, h)  # fmt: skip
+        assert np.array_equal(mat.indptr, ref.indptr)
+        assert np.array_equal(mat.indices, ref.indices)
+        assert np.array_equal(mat.data.view(np.uint64), ref.data.view(np.uint64))
+        assert np.array_equal(rhs.view(np.uint64), rref.view(np.uint64))
+        seen["n"] += 1
+        seen["dropped"] += int(self.n_slots - mat.nnz)
+        seen["last"] = (self, k, fe, zb, ws, dt, h)
+        return mat, rhs
+
+    monkeypatch.setattr(T.StepAssembly, "build", checked)
+    cr = _world(step_years=50.0)
+    st = _dome(cr)
+    cr.run(st, 400.0, M.new_ledger(st))
+    assert seen["n"] > 20
+    # the zero-dropping path: ice-free upstream faces (k = 0), also a whole zero row
+    self, k, fe, zb, ws, dt, h = seen["last"]
+    k0 = k.copy()
+    k0[::3] = 0.0
+    k0[k0.size // 2 :] = -0.0
+    checked(self, k0, fe, zb, ws, dt, h)
+    assert seen["dropped"] > 0

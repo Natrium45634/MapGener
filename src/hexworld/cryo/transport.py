@@ -31,7 +31,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, csc_matrix
 from scipy.sparse.linalg import splu, spsolve  # noqa: F401  (spsolve: the reference solve)
 
 from .smb import RHO_ICE
@@ -112,6 +112,113 @@ class PatternLU:
         self.indptr, self.indices = mat.indptr.copy(), mat.indices.copy()
         self.inv = np.argsort(lu.perm_c)
         return x
+
+
+def _assemble_reference(act, idx, ea, eb, A_act, m, k, fe, zb, ws, dt, h):
+    """The matrix and right-hand side of one Picard iteration, built through COO (the form
+    of the solver before Cryo 2.0 E1a; kept as the reference of :class:`StepAssembly`)."""
+    rows, cols, vals = [], [], []
+    rhs = A_act * h[act]
+    for p, q_ in ((ea, eb), (eb, ea)):
+        ok = act[p]
+        ip = idx[p[ok]]
+        kk = k[ok] * dt
+        rows.append(ip)
+        cols.append(ip)
+        vals.append(kk / fe[p[ok]])
+        qa = act[q_[ok]]
+        rows.append(ip[qa])
+        cols.append(idx[q_[ok][qa]])
+        vals.append(-kk[qa] / fe[q_[ok][qa]])
+        known = zb[p[ok]] - np.where(qa, zb[q_[ok]], ws[q_[ok]])
+        np.add.at(rhs, ip, -kk * known)
+    diag = coo_matrix((A_act, (np.arange(m), np.arange(m))), shape=(m, m))
+    mat = (
+        diag
+        + coo_matrix(
+            (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m, m)
+        )
+    ).tocsc()
+    return mat, rhs
+
+
+class StepAssembly:
+    """Matrix of the Picard iterations of one transport step, assembled directly in CSC
+    (Cryo 2.0 E1a), bit for bit the matrix of :func:`_assemble_reference`.
+
+    The unknowns and edges are fixed for the step, so the COO coordinates are too; only the
+    values change. The reference sums the duplicates of an entry left to right in the COO
+    order (a row of the hex stencil holds at most 12 entries, sorted by SciPy with an
+    insertion sort, which keeps that order), then adds the diagonal ``A`` as ``A + sum`` and
+    drops the entries that are exactly zero (an ice-free upstream face). Here the order of
+    the sums, the diagonal addition and the dropping are the same, without the COO -> CSR
+    -> CSC conversions."""
+
+    def __init__(self, act, idx, ea, eb, A_act, m):
+        self.act, self.idx, self.ea, self.eb, self.A_act, self.m = act, idx, ea, eb, A_act, m
+        self.orient = []
+        rows, cols = [], []
+        for p, q_ in ((ea, eb), (eb, ea)):
+            ok = act[p]
+            pok = p[ok]
+            qok = q_[ok]
+            qa = act[qok]
+            ip = idx[pok]
+            self.orient.append((ok, pok, qok, qa, ip))
+            rows += [ip, ip[qa]]
+            cols += [ip, idx[qok[qa]]]
+        r = np.concatenate(rows).astype(np.int64)
+        c = np.concatenate(cols).astype(np.int64)
+        key = r * m + c
+        order = np.argsort(key, kind="stable")
+        ks = key[order]
+        first = np.ones(ks.size, dtype=bool)
+        first[1:] = ks[1:] != ks[:-1]
+        slot = np.cumsum(first) - 1  # slot of every sorted contribution
+        start = np.nonzero(first)[0]
+        rank = np.arange(ks.size) - start[slot]
+        # the summation passes: pass t adds the t-th contribution of every slot
+        self.passes = [(slot[rank == t], order[rank == t]) for t in range(int(rank.max()) + 1)]
+        ukey = ks[first]
+        # diagonal entries without a contribution (a cell with no edge) still hold A
+        dkey = np.arange(m, dtype=np.int64) * (m + 1)
+        allkey = np.union1d(ukey, dkey)
+        self.n_slots = allkey.size
+        self.slot_of_sum = np.searchsorted(allkey, ukey)
+        self.slot_of_diag = np.searchsorted(allkey, dkey)
+        srow, scol = allkey // m, allkey % m
+        # CSC order of the slots (column, then row), as ``tocsc`` of the canonical CSR
+        self.csc = np.lexsort((srow, scol))
+        self.csc_row = srow[self.csc].astype(np.int32)
+        self.csc_col = scol[self.csc]
+
+    def build(self, k, fe, zb, ws, dt, h):
+        vals = []
+        rhs = self.A_act * h[self.act]
+        for ok, pok, qok, qa, ip in self.orient:
+            kk = k[ok] * dt
+            vals.append(kk / fe[pok])
+            vals.append(-kk[qa] / fe[qok[qa]])
+            known = zb[pok] - np.where(qa, zb[qok], ws[qok])
+            np.add.at(rhs, ip, -kk * known)
+        v = np.concatenate(vals)
+        sums = np.empty(self.slot_of_sum.size)
+        s0, o0 = self.passes[0]
+        sums[s0] = v[o0]
+        for s_t, o_t in self.passes[1:]:
+            sums[s_t] += v[o_t]
+        total = np.zeros(self.n_slots)
+        total[self.slot_of_sum] = sums
+        total[self.slot_of_diag] = self.A_act + total[self.slot_of_diag]
+        data = total[self.csc]
+        keep = data != 0.0
+        if keep.all():
+            indices, cols = self.csc_row, self.csc_col
+        else:
+            data, indices, cols = data[keep], self.csc_row[keep], self.csc_col[keep]
+        indptr = np.zeros(self.m + 1, dtype=np.int32)
+        np.cumsum(np.bincount(cols, minlength=self.m), out=indptr[1:])
+        return csc_matrix((data, indices, indptr), shape=(self.m, self.m)), rhs
 
 
 #: cell -> incident edge ids (CSR) of recent geometries, keyed by ``id``; the edge array is
@@ -317,31 +424,11 @@ def step(geom, h, f_of, zb_of, land, ocean, lake, water_surface, dt, picard=None
     hist = []
     X, Gs, Fs = [], [], []
     lu_solver = PatternLU()
+    asm = StepAssembly(act, idx, ea, eb, A[act], m)
     for it in range(max(1, tol.max_iter)):
         k, fe, zb, _s = _coefficients(geom, e, h_it, f_of, zb_of, water, ws, a_yr, n)
         # matrix of the unknowns: A h' + dt sum k (s'_a - s'_b) = A h, s' = zb + h'/fe
-        rows, cols, vals = [], [], []
-        rhs = A[act] * h[act]
-        for p, q_ in ((ea, eb), (eb, ea)):
-            ok = act[p]
-            ip = idx[p[ok]]
-            kk = k[ok] * dt
-            rows.append(ip)
-            cols.append(ip)
-            vals.append(kk / fe[p[ok]])
-            qa = act[q_[ok]]
-            rows.append(ip[qa])
-            cols.append(idx[q_[ok][qa]])
-            vals.append(-kk[qa] / fe[q_[ok][qa]])
-            known = zb[p[ok]] - np.where(qa, zb[q_[ok]], ws[q_[ok]])
-            np.add.at(rhs, ip, -kk * known)
-        diag = coo_matrix((A[act], (np.arange(m), np.arange(m))), shape=(m, m))
-        mat = (
-            diag
-            + coo_matrix(
-                (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m, m)
-            )
-        ).tocsc()
+        mat, rhs = asm.build(k, fe, zb, ws, dt, h)
         x = lu_solver.solve(mat, rhs)
         lin = float(np.abs(mat @ x - rhs).sum() / max(np.abs(rhs).sum(), 1e-30))
         if not np.all(np.isfinite(x)) or lin > tol.linear_rtol:
