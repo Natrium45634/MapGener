@@ -6,6 +6,7 @@ Prints time, peak RSS and the §16 metrics (near pairs are counted with the simi
 index over all names and cross-checked by brute force on a fixed subset of 2000 names).
 
     python tools/toponymy/bench.py WORLD_DIR 10000 [100000 ...] [--out bench.json]
+        [--engine v2.1 --style elven]
 """
 
 from __future__ import annotations
@@ -66,6 +67,8 @@ def main(argv=None) -> int:
     ap.add_argument("world")
     ap.add_argument("sizes", nargs="+", type=int)
     ap.add_argument("--out")
+    ap.add_argument("--engine", default="v2", choices=("v2", "v2.1"))
+    ap.add_argument("--style", default="realistic", help="2.1 style pack")
     a = ap.parse_args(argv)
     from hexworld.atlas.build import build_atlas
     from hexworld.io import load_project
@@ -87,7 +90,9 @@ def main(argv=None) -> int:
                                    cfg["naming_mode"], cfg["regionality"], False, None)  # fmt: skip
             return prov, {c["feature_id"]: prov.coarse_of(*c["anchor_hex"]) for c in ctx}
 
-        cfg = dict(DEFAULTS, naming_engine="v2")
+        cfg = dict(DEFAULTS, naming_engine=a.engine)
+        if a.engine == "v2.1":
+            cfg["style_id"] = a.style
         t0 = time.perf_counter()
         eng = Engine(ctx, "bench", cfg, prov_fn, {})
         eng.run()
@@ -98,6 +103,9 @@ def main(argv=None) -> int:
         dt_metrics = time.perf_counter() - t1
         rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
         r = {
+            "engine": a.engine,
+            "style": a.style if a.engine == "v2.1" else None,
+            "unresolved_ladder": len(getattr(eng, "unresolved", []) or []),
             "objects": n,
             "seconds": round(dt, 2),
             "metrics_seconds": round(dt_metrics, 2),

@@ -1,7 +1,7 @@
 {
  "schema": "toponymy-v2-style/1",
  "style_id": "elven",
- "version": "1.0.0",
+ "version": "1.1.0",
  "kind": "pure",
  "extends": "_base",
  "selectable": true,
@@ -303,6 +303,7 @@
    0.2
   ],
   "types": [
+   "river",
    "sea",
    "ocean",
    "lake",

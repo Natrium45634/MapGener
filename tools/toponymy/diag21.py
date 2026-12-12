@@ -69,14 +69,17 @@ def relation(a: set, b: set) -> tuple[str, float]:
 
 def world(path: str, cfg: dict) -> tuple[dict, list]:
     p = load_project(path)
-    name = Path(path).name
     atlas = build_atlas(p)
+    r = v2.generate(p, cfg, atlas=atlas, preview=True)
+    return analyse(Path(path).name, atlas, r["registry"]["records"])
+
+
+def analyse(name: str, atlas, recs: dict) -> tuple[dict, list]:
+    """Collision, relation, evidence and length metrics of one naming run."""
     feats = atlas.features
     by_fid = {f.fid: f for f in feats}
     parent = {(r["a"], r["b"]) for r in atlas.relations if r["rel"] == "parent_of"}
     cells = cells_of(atlas)
-    r = v2.generate(p, cfg, atlas=atlas, preview=True)
-    recs = r["registry"]["records"]
     rows = []
     out: dict = {"world": name, "records": len(recs)}
     for lang, fld in (("ru", lambda x: x["display_names"]["ru"]),

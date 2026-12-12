@@ -14,6 +14,7 @@ from hexworld.toponymy.v2 import api, families, render, styles
 from hexworld.toponymy.v2.data import terms
 from hexworld.toponymy.v2.engine import (
     DENSITY,
+    ENGINE_VERSION_21,
     ConfigError,
     Engine,
     NamingExhausted,
@@ -100,6 +101,16 @@ def test_t21_03_world_names_have_type_terms_and_no_tautology(world):
         bad = set(term.get("tautology", ())) | set(term.get("conflict", ()))
         if r["origin_model"] == "translated_descriptor":
             assert not bad & set(r["semantic_ids"]), (r["display_names"], r["semantic_ids"])
+
+
+def test_t21_03_labels_carry_the_term_once(world):
+    """«пуст. пуст. Виярара»: a label that already starts with the short term keeps one."""
+    for st in ("realistic", "orcish"):
+        recs = _own(_gen(world, style_id=st)["registry"]["records"])
+        for r in recs.values():
+            w = str(r.get("label_ru") or "").lower().split()
+            assert not (len(w) > 1 and w[0] == w[1]), r["label_ru"]
+            assert not (len(w) > 2 and w[0].endswith(".") and w[0] == w[2]), r["label_ru"]
 
 
 def test_t21_03_directional_morphology_forms():
@@ -207,7 +218,7 @@ def test_t21_08_every_pack_names_the_world(world, style):
     allowed = set(styles.get(style).get("components") or {style})
     for r in _own(recs).values():
         assert r["style_id"] in allowed
-        assert r["engine_version"] == "2.1.0"
+        assert r["engine_version"] == ENGINE_VERSION_21
         assert r["display_names"]["ru"] and r["display_names"]["en"]
 
 

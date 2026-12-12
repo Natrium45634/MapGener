@@ -60,7 +60,8 @@ V21_DEFAULTS = {
 }
 DEFAULTS.update(V21_DEFAULTS)
 ENGINES = ("legacy", "v2", "v2.1")
-ENGINE_VERSION_21 = "2.1.0"
+#: 2.1.1: calibrated packs 1.1.0, symbolic share of all names, a single short term in labels
+ENGINE_VERSION_21 = "2.1.1"
 RELATION_DENSITY = ("sparse", "balanced", "rich")
 MODES = ("regional_hybrid", "global_mixed", "continental", "single_family", "manual")
 _UNIT = ("regionality", "profile_diversity", "structural_diversity", "semantic_weight",
@@ -367,6 +368,7 @@ class Engine:
         self.hydro2_cap = {g: int(0.02 * n_of[g]) for g in ("watercourse", "lake")}
         self.n_hydro2: Counter = Counter()
         self.n_symbolic = 0
+        self.sym_frac: dict = {}
         self.sym_noun: Counter = Counter()
         self.sym_adj: Counter = Counter()
         self.represented: dict = {}
@@ -551,7 +553,11 @@ class Engine:
             full_ru = f"{head} {full_ru}"
             if cap_region:
                 full_ru = render.cap(full_ru)
-        if not has(label_ru):
+        # 2.1: a label that starts with the short term («пуст. Виярара») already has it
+        short_ok = getattr(self, "v21", False) and g.get("short") and ft != "region"
+        if not has(label_ru) and not (
+            short_ok and label_ru.lower().startswith(g["short"].lower() + " ")
+        ):
             short = g.get("short", head) if ft != "region" else head
             label_ru = f"{short} {label_ru}"
             if cap_region:
@@ -738,7 +744,14 @@ class Engine:
             return None
         if self.n_symbolic + 1 > hi * max(self.n_indep + 1, 20):
             return None
-        p = 0.5 * (lo + hi) * self.cfg["style_intensity"] / 0.65
+        # the share is of all independent names (§9.2), but only the pack's types take a
+        # symbolic phrase: the chance per eligible object is the share over their fraction
+        types = tuple(sym.get("types", ()))
+        frac = self.sym_frac.get(types)
+        if frac is None:
+            n = sum(1 for c in self.contexts if c["feature_type"] in types)
+            frac = self.sym_frac[types] = n / max(self.n_nonbasin, 1)
+        p = 0.5 * (lo + hi) * self.cfg["style_intensity"] / 0.65 / max(frac, 0.1)
         if self.n_indep >= 50 and self.n_symbolic < lo * self.n_indep:
             p *= 1.5
         rnd = Rand(self.seed, ctx["feature_id"], "symbolic")
