@@ -368,6 +368,12 @@ PNG — только изображение. Оно никогда не чита
 | `groundwater_storage_proxy_mm` | float32 | mm | mean model groundwater store (not a water table) |
 | `persistent_snow_accumulation_mm_yr` | float32 | mm/yr | snow left every year (no ice flow) |
 | `permanent_ice_mask` | bool | bool | perennial snow accumulation on ground < 60 m/km |
+| `deep_groundwater_recharge_mm_yr` | float32 | mm/yr | GWC-C2 only: percolation into the deep store |
+| `deep_groundwater_outflow_mm_yr` | float32 | mm/yr | GWC-C2 only: outflow of the deep store to the rivers |
+| `deep_groundwater_storage_mm` | float32 | mm | GWC-C2 only: mean water of the periodic deep store |
+| `ice_discharge_pending_gwc_d_mm_yr` | float32 | mm/yr | GWC-C2 only: yearly snow gain handed to the rivers until GWC-D |
+| `routed_runoff_mm_yr` | float32 | mm/yr | GWC-C2 only: runoff the present-day river network routes |
+| `water_balance_open_storage_mm_yr` | float32 | mm/yr | GWC-C2 only: soil + groundwater change of a hex whose spin-up did not settle |
 | `environment_feature_flags` | uint16 | bitset | site flags, pipeline_v45.FLAGS |
 | `quality_flags` | uint16 | bitset | quality, pipeline_v45.QUALITY |
 | `gdd5_proxy_c_day` | float32 | degC day | growing degree days > 5 degC from monthly means |
@@ -596,3 +602,23 @@ sample_points(project, x_km, y_km, fields=("elevation_m", "rock_type"))
 ```
 
 Полный пример — `examples/api_usage.py`.
+
+### GWC-C2: единый баланс воды суши (`hydrology.soil_mode = unified_v1`)
+
+Только в этом режиме (экспериментальном, по умолчанию `legacy`). Реки и озёра в слоях v4
+(`runoff_mm_yr`, `discharge_m3_s`, `river_mask`, `lake_id` и вся сеть) — сеть настоящего
+времени: тот же маршрут на том же рельефе, но со стоком помесячного баланса v4.5 плюс
+разгрузка глубокого резервуара. Рельеф и эрозия считаются по сезонному стоку, как раньше;
+эта сеть сохранена копиями:
+
+| Слой v4 | Тип | Ед. | Смысл |
+|---|---|---|---|
+| `runoff_relief_forming_mm_yr` | float32 | mm/yr | сток сезонной модели, по которому сформирован рельеф |
+| `discharge_relief_forming_m3_s` | float32 | m3/s | расход сети, сформировавшей рельеф |
+| `river_mask_relief_forming` | bool | bool | реки сети, сформировавшей рельеф |
+| `lake_id_relief_forming` | int32 | id | озёра сети, сформировавшей рельеф |
+
+Сводка v4.5 (`environment.json`, `summary.unified_balance`): невязка баланса гекса, замыкание
+глубокого резервуара, журнал маршрутизации (м³/год: источники, внешний приток, обмен озёр,
+потери русла, выход к конечным точкам, невязка).
+
