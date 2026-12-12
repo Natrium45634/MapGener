@@ -314,17 +314,40 @@ class SubGeometry:
 SOLVE_RINGS = 3
 
 
+#: the last edge set (Cryo 2.0 E-edges): ``(geom, land, ocean, lake, has, result)``. The set
+#: depends only on the ice mask and the cell classes; the residual of every Picard iteration
+#: asks for it with the mask of the step (unchanged unless ice reached a new cell)
+_EDGES_LAST: list = [None]
+
+
 def _edges(geom, h, land, ocean, lake):
     """Cells that are unknowns (ice cells and their land ring) and the edges of the solve.
 
     Evaluated on the edges incident to the ice and to the unknowns only (GWC-PERF-02): every
     edge that could qualify has such an end, so the sets are those of the scan over all
-    edges of the world (:func:`_edges_full`), in the same ascending order."""
-    water = ocean | lake
+    edges of the world (:func:`_edges_full`), in the same ascending order. The arrays
+    returned are shared with the next call for the same mask: callers only read them."""
     has = (h > 0) & land
+    last = _EDGES_LAST[0]
+    if (
+        last is not None
+        and last[0] is geom
+        and last[1] is land
+        and last[2] is ocean
+        and last[3] is lake
+        and np.array_equal(last[4], has)
+    ):
+        return last[5]
+    out = _edges_of_mask(geom, has, land, ocean, lake)
+    _EDGES_LAST[0] = (geom, land, ocean, lake, has, out)
+    return out
+
+
+def _edges_of_mask(geom, has, land, ocean, lake):
+    water = ocean | lake
     eh = edges_of(geom, np.nonzero(has)[0])
     hi_, hj_ = geom.i[eh], geom.j[eh]
-    ring = np.zeros(h.size, dtype=bool)
+    ring = np.zeros(has.size, dtype=bool)
     ring[hj_[has[hi_]]] = True
     ring[hi_[has[hj_]]] = True
     act = (has | ring) & land
