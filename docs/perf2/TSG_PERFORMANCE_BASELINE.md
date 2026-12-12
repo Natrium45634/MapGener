@@ -118,6 +118,6 @@ The slowest tests are whole-world generations that are repeated per test:
 | `test_v3.py::test_dependencies_between_stages` | 112 s |
 | `test_v3.py::test_two_windows_show_the_same_evolved_world` | 112 s |
 
-The top 40 add up to about 50 min of the 56. Each pays the fixed cost of the world raster
+The top 40 add up to 53 min of the 56. Each pays the fixed cost of the world raster
 (plates, history, climate) again; this is what the checkpoint store and the FAST profile
 are aimed at.
