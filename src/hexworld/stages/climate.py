@@ -840,10 +840,13 @@ def hex_climate(
             relief = getattr(world, "relief_h", None)
             resolved = None if relief is None else _bilinear(relief, g, hx, hy)
 
+            # the relief does not change with the season: one gradient for all periods
+            g11 = oro_mod.ascent_gradient_v1_1(land_h, layout, wrap=wrap, resolved_h=resolved)
+
             def legacy_orographic(p_world, u, v):
-                return oro_mod.candidate_v1_1(
-                    p_world, u, v, land_h, sea, layout, RATES["hex_orographic"], wrap=wrap,
-                    resolved_h=resolved,
+                return oro_mod.factor_v1_1(
+                    p_world, u, v, *g11, sea, layout, RATES["hex_orographic"], wrap=wrap,
+                    band=resolved is None,
                 )  # fmt: skip
         else:
             legacy_orographic = orographic

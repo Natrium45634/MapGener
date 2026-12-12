@@ -33,6 +33,7 @@ transport of the atmosphere (that is the world-raster moisture model).
 
 from __future__ import annotations
 
+import functools
 import math
 import time
 from dataclasses import dataclass
@@ -85,6 +86,40 @@ def legacy_candidate(p_world, u, v, gxh, gyh, sea, rate):
     return np.where(sea, p_world, p)
 
 
+@functools.lru_cache(maxsize=4)
+def _ls_stencil(w: int, h: int, wrap: bool):
+    """Neighbour tables of :func:`hex_gradient_ls` for a grid (they depend only on it):
+    per direction the flat neighbour index and its validity, and the 2x2 normal matrix."""
+    units = hexgrid.direction_unit_vectors()
+    cols = np.arange(w, dtype=np.int64)[None, :]
+    rows = np.arange(h, dtype=np.int64)[:, None]
+    n = w * h
+    sxx = np.zeros(n)
+    sxy = np.zeros(n)
+    syy = np.zeros(n)
+    dirs = []
+    for d in range(6):
+        ncol, nrow = hexgrid.offset_neighbor(cols, rows, d)
+        ncol = np.broadcast_to(ncol, (h, w))
+        nrow = np.broadcast_to(nrow, (h, w))
+        if wrap:
+            ncol = ncol % w
+        valid = ((ncol >= 0) & (ncol < w) & (nrow >= 0) & (nrow < h)).ravel()
+        nb = np.where(valid, (nrow * w + ncol).ravel(), 0)
+        ux, uy = units[d]
+        vf = valid.astype(np.float64)
+        sxx += vf * (ux * ux)
+        sxy += vf * (ux * uy)
+        syy += vf * (uy * uy)
+        dirs.append((nb, valid, ux, uy))
+    det = sxx * syy - sxy * sxy
+    ok = det > 1e-9
+    safe = np.where(ok, det, 1.0)
+    for a in (sxx, sxy, syy, ok, safe):
+        a.setflags(write=False)
+    return tuple(dirs), sxx, sxy, syy, ok, safe
+
+
 def hex_gradient_ls(values, layout, wrap: bool = False):
     """Least-squares gradient (per km) of a hex layer from the neighbours that exist.
 
@@ -95,33 +130,13 @@ def hex_gradient_ls(values, layout, wrap: bool = False):
     column (a planet with an even number of columns)."""
     w, h = int(layout.width), int(layout.height)
     flat = np.asarray(values, dtype=np.float64).ravel()
-    units = hexgrid.direction_unit_vectors()
-    cols = np.arange(w, dtype=np.int64)[None, :]
-    rows = np.arange(h, dtype=np.int64)[:, None]
-    sxx = np.zeros(flat.size)
-    sxy = np.zeros(flat.size)
-    syy = np.zeros(flat.size)
+    dirs, sxx, sxy, syy, ok, safe = _ls_stencil(w, h, bool(wrap))
     bx = np.zeros(flat.size)
     by = np.zeros(flat.size)
-    for d in range(6):
-        ncol, nrow = hexgrid.offset_neighbor(cols, rows, d)
-        ncol = np.broadcast_to(ncol, (h, w))
-        nrow = np.broadcast_to(nrow, (h, w))
-        if wrap:
-            ncol = ncol % w
-        valid = ((ncol >= 0) & (ncol < w) & (nrow >= 0) & (nrow < h)).ravel()
-        nb = np.where(valid, (nrow * w + ncol).ravel(), 0)
+    for nb, valid, ux, uy in dirs:
         dz = np.where(valid, flat[nb] - flat, 0.0)
-        ux, uy = units[d]
-        vf = valid.astype(np.float64)
-        sxx += vf * (ux * ux)
-        sxy += vf * (ux * uy)
-        syy += vf * (uy * uy)
         bx += dz * ux
         by += dz * uy
-    det = sxx * syy - sxy * sxy
-    ok = det > 1e-9
-    safe = np.where(ok, det, 1.0)
     s = float(layout.spacing_km)
     gx = np.where(ok, (syy * bx - sxy * by) / safe, 0.0) / s
     gy = np.where(ok, (sxx * by - sxy * bx) / safe, 0.0) / s
@@ -144,6 +159,27 @@ def _smooth_km(field, layout, sigma_km, wrap):
     return ndimage.gaussian_filter(field, (sigma_km / s, sigma_km / col_km), mode=mode)
 
 
+def ascent_gradient_v1_1(land_h, layout, *, wrap=False, resolved_h=None):
+    """The relief gradient behind the GWC-C1.1 factor (once per climate call: it does not
+    depend on the season): of ``land_h - resolved_h`` when the raster relief is given."""
+    if resolved_h is not None:
+        z = np.asarray(land_h, dtype=np.float64) - np.asarray(resolved_h, dtype=np.float64)
+    else:
+        z = land_h
+    return hex_gradient_ls(z, layout, wrap)
+
+
+def factor_v1_1(p_world, u, v, gxh, gyh, sea, layout, rate, *, wrap=False, band=False):
+    """The GWC-C1.1 factor of one period from :func:`ascent_gradient_v1_1`; ``band`` is the
+    fallback scale split without the raster relief (see :func:`candidate_v1_1`)."""
+    w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
+    anomaly = _smooth_km(w_hex, layout, FALLOUT_SIGMA_KM, wrap)
+    if band:
+        anomaly = anomaly - _smooth_km(w_hex, layout, 3.0 * FALLOUT_SIGMA_KM, wrap)
+    p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
+    return np.where(sea, p_world, p)
+
+
 def candidate_v1_1(p_world, u, v, land_h, sea, layout, rate, *, wrap=False, resolved_h=None):
     """GWC-C1.1 candidate of the hex-scale windward / leeward factor.
 
@@ -158,17 +194,9 @@ def candidate_v1_1(p_world, u, v, land_h, sea, layout, rate, *, wrap=False, reso
 
     The factor ``clip(1 + rate * tanh(anomaly / 0.004 m/s), 0.4, 1.6)`` is the legacy one;
     the conservative transfer turns it into moved water."""
-    if resolved_h is not None:
-        z = np.asarray(land_h, dtype=np.float64) - np.asarray(resolved_h, dtype=np.float64)
-    else:
-        z = land_h
-    gxh, gyh = hex_gradient_ls(z, layout, wrap)
-    w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
-    anomaly = _smooth_km(w_hex, layout, FALLOUT_SIGMA_KM, wrap)
-    if resolved_h is None:
-        anomaly = anomaly - _smooth_km(w_hex, layout, 3.0 * FALLOUT_SIGMA_KM, wrap)
-    p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
-    return np.where(sea, p_world, p)
+    gxh, gyh = ascent_gradient_v1_1(land_h, layout, wrap=wrap, resolved_h=resolved_h)
+    return factor_v1_1(p_world, u, v, gxh, gyh, sea, layout, rate, wrap=wrap,
+                       band=resolved_h is None)  # fmt: skip
 
 
 def spec_from_config(config) -> OrographySpec:
