@@ -452,7 +452,11 @@ def cmd_generate(args) -> int:
         through = args.through
     elif code_through is not None:
         through = code_through
-    project = generate(config, progress=progress, through=through)
+    from .perf.report import RunMeter, write_report
+
+    meter = RunMeter(kind="cold")
+    project = generate(config, progress=meter.wrap(progress), through=through)
+    meter.wrap()("naming", 0.0)
     names = _apply_naming(project)
     elapsed = time.perf_counter() - t0
     print(_summary(project))
@@ -462,8 +466,19 @@ def cmd_generate(args) -> int:
     memory = f"{peak:.0f} MB" if peak is not None else "n/a"
     print(f"time            {elapsed:.2f} s   peak memory {memory}")
     if args.out:
+        meter.wrap()("save", 0.0)
+        t_save = time.perf_counter()
         out = save_project(project, args.out)
+        save_s = time.perf_counter() - t_save
         print(f"saved           {out}")
+    perf = meter.finish(project, config, {"through": through})
+    if args.out:
+        perf["save_s"] = round(save_s, 3)
+        write_report(perf, out)
+    if getattr(args, "perf_report", None):
+        p = Path(args.perf_report)
+        print(f"performance     {write_report(perf, p.parent if p.suffix else p)}")
+    if args.out:
         for layer in args.png or []:
             img = render.render_project(project, layer)
             print(f"image           {render.write_png(Path(out) / f'{layer}.png', img)}")
@@ -1524,6 +1539,12 @@ def build_parser() -> argparse.ArgumentParser:
     _add_v2_options(g)
     _add_v3_options(g)
     _add_v4_options(g)
+    g.add_argument(
+        "--perf-report",
+        metavar="DIR",
+        help="also write performance_report.json (stage times, memory, cache) into DIR "
+        "(with --out it is always written into the project directory)",
+    )
     g.add_argument("--quiet", "-q", action="store_true")
     g.set_defaults(func=cmd_generate)
 
