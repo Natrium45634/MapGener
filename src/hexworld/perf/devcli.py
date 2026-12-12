@@ -109,9 +109,13 @@ def _base_config(args):
 
 
 def _store(args):
+    from ..topoclimate import subhex_cache
     from .checkpoints import CheckpointStore
 
-    return CheckpointStore(args.cache_dir, quota_gb=args.quota_gb)
+    store = CheckpointStore(args.cache_dir, quota_gb=args.quota_gb)
+    # the sub-hex mountain detail cache (P4) lives next to the checkpoints, its own quota
+    subhex_cache.configure(directory=store.root / "subhex")
+    return store
 
 
 def _fmt_s(v) -> str:

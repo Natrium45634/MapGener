@@ -1,0 +1,160 @@
+{
+ "sys_v4": {
+  "wall_s": {
+   "median": 73.46,
+   "min": 69.89,
+   "max": 74.73,
+   "n": 3
+  },
+  "process_wall_s": {
+   "median": 75.43,
+   "min": 71.61,
+   "max": 76.61,
+   "n": 3
+  },
+  "peak_rss_gb": {
+   "median": 3.9,
+   "min": 3.89,
+   "max": 3.9,
+   "n": 3
+  },
+  "fingerprints": [
+   "5925768f6f9fdd56"
+  ],
+  "stages": {
+   "done": {
+    "median": 0.01,
+    "min": 0.0,
+    "max": 0.01,
+    "n": 3
+   },
+   "sea_level_landmasses": {
+    "median": 0.05,
+    "min": 0.05,
+    "max": 0.06,
+    "n": 3
+   },
+   "v2_raster": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v3_sea": {
+    "median": 0.26,
+    "min": 0.26,
+    "max": 0.32,
+    "n": 3
+   },
+   "v46_terrain": {
+    "median": 0.04,
+    "min": 0.03,
+    "max": 0.1,
+    "n": 3
+   },
+   "v4_climate": {
+    "median": 60.62,
+    "min": 58.17,
+    "max": 62.04,
+    "n": 3
+   },
+   "v4_evolution": {
+    "median": 10.43,
+    "min": 9.63,
+    "max": 10.51,
+    "n": 3
+   },
+   "v4_network": {
+    "median": 1.34,
+    "min": 1.3,
+    "max": 1.41,
+    "n": 3
+   },
+   "validate": {
+    "median": 0.08,
+    "min": 0.08,
+    "max": 0.1,
+    "n": 3
+   }
+  }
+ },
+ "sys_v4_w1": {
+  "wall_s": {
+   "median": 72.53,
+   "min": 71.72,
+   "max": 72.74,
+   "n": 3
+  },
+  "process_wall_s": {
+   "median": 74.36,
+   "min": 73.39,
+   "max": 74.46,
+   "n": 3
+  },
+  "peak_rss_gb": {
+   "median": 2.5,
+   "min": 2.5,
+   "max": 2.5,
+   "n": 3
+  },
+  "fingerprints": [
+   "5925768f6f9fdd56"
+  ],
+  "stages": {
+   "done": {
+    "median": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "n": 3
+   },
+   "sea_level_landmasses": {
+    "median": 0.05,
+    "min": 0.04,
+    "max": 0.05,
+    "n": 3
+   },
+   "v2_raster": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v3_sea": {
+    "median": 0.24,
+    "min": 0.23,
+    "max": 0.26,
+    "n": 3
+   },
+   "v46_terrain": {
+    "median": 0.04,
+    "min": 0.04,
+    "max": 0.04,
+    "n": 3
+   },
+   "v4_climate": {
+    "median": 60.39,
+    "min": 60.36,
+    "max": 61.18,
+    "n": 3
+   },
+   "v4_evolution": {
+    "median": 9.61,
+    "min": 9.16,
+    "max": 10.03,
+    "n": 3
+   },
+   "v4_network": {
+    "median": 1.33,
+    "min": 1.22,
+    "max": 1.43,
+    "n": 3
+   },
+   "validate": {
+    "median": 0.08,
+    "min": 0.07,
+    "max": 0.09,
+    "n": 3
+   }
+  }
+ }
+}

@@ -388,3 +388,60 @@ def test_u09_numerical_dust_is_a_booked_sink():
     assert led["relative_residual"] < 1e-12
     v = V.derive(cr, st)
     assert v["ice_form"][c] == 0 and v["body_fraction_cell"][c] == 0
+
+
+def _old_local_geometry(cr, h):
+    """The closures of ``_local_geometry`` before Performance 2.0 stage 5 (reference)."""
+    g, p = cr.g, cr.p
+    near = T.ring_masks(g, (np.asarray(h) > 0) & cr.land, 2)[2]
+    sub = np.nonzero(near & cr.land)[0]
+    pos = cr.on_pos[sub]
+    z = np.asarray(cr.f.z_m, dtype=np.float64)
+    A_s = cr.A[sub]
+    h_bury = np.maximum(p.bury_sigma_k * cr.sigma[sub], p.bury_min_m)
+    w_sorted = M.FACET_W[cr.order[:, pos]]
+    cum = np.cumsum(w_sorted, axis=0)
+    dz_sorted = M.FACET_DZ[cr.order[:, pos]]
+    sig = cr.sigma[sub]
+
+    def f_sub(hs):
+        hs = np.maximum(hs, 0.0)
+        v_km3 = hs * A_s / 1e9
+        f_va = np.where(v_km3 > 0, (np.maximum(v_km3, 0) / p.va_c_km) ** (1.0 / p.va_gamma),
+                        0.0) / (A_s / 1e6)  # fmt: skip
+        f = np.clip(np.maximum(f_va, hs / h_bury), 0.0, 1.0)
+        return np.where(hs > 0, f, 0.0)
+
+    def f_of(hh):
+        out = np.zeros(cr.n)
+        out[sub] = f_sub(np.asarray(hh, dtype=np.float64)[sub])
+        return out
+
+    def zb_of(hh):
+        out = z.copy()
+        fs = f_sub(np.asarray(hh, dtype=np.float64)[sub])
+        cov = np.clip((fs[None, :] - (cum - w_sorted)) / w_sorted, 0.0, 1.0)
+        mean_dz = (cov * w_sorted * dz_sorted).sum(axis=0)
+        mean_dz = np.where(fs > 0, mean_dz / np.maximum(fs, 1e-12), 0.0)
+        ramp = np.clip(fs / M.BED_RAMP_F, 0.0, 1.0)
+        out[sub] = z[sub] + ramp * mean_dz * sig
+        return out
+
+    return f_of, zb_of
+
+
+def test_local_geometry_is_bitwise_the_reference_one(spun):
+    """Stage 5: the body fraction shared by f_of/zb_of and the facets sorted only under ice
+    give the same bits as before, also when the thickness changes between calls."""
+    cr, r = spun
+    h = r.state.ice_kg / (RHO * cr.A)
+    rng = np.random.default_rng(5)
+    f_new, zb_new = cr._local_geometry(h)
+    f_old, zb_old = _old_local_geometry(cr, h)
+    trial = [h, h * 0.5, np.where(rng.random(cr.n) < 0.3, 0.0, h), h * 1.7, h]
+    for hh in trial:
+        for _ in range(2):  # the same thickness twice: the shared fraction is reused
+            a, b = f_new(hh), f_old(hh)
+            assert np.array_equal(a.view(np.int64), b.view(np.int64))
+            a, b = zb_new(hh), zb_old(hh)
+            assert np.array_equal(a.view(np.int64), b.view(np.int64))

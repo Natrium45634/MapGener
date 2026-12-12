@@ -9,6 +9,8 @@ Every run is a fresh process (``hexworld.cli dev run``), one at a time. Cases:
 * ``load``      every group loaded from that store, nothing computed
 * ``from_v47``  partial generation: groups up to v54 loaded, v47 and later recomputed
 * ``sys_v53``   one subsystem again: up to v45 loaded, only v53 (glaciers, ocean) computed
+* ``from_v47_nocache`` as ``from_v47`` with the sub-hex detail cache off
+* ``sys_v4`` / ``sys_v4_w1``  only v4 (world climate, ocean, hydrology), default threads / one
 
 ``load``, ``from_v47`` and ``sys_v53`` never write to the store (``--save-groups none``),
 so all their repeats start from the same checkpoints. ``summary.json`` holds, per case,
@@ -34,7 +36,14 @@ CASES = {
     "load": ["--save-groups", "none"],
     "from_v47": ["--from", "v47", "--save-groups", "none"],
     "sys_v53": ["--from", "v53", "--system", "v53", "--save-groups", "none"],
+    # stage 5 (P4): the same partial generation without the sub-hex detail cache
+    "from_v47_nocache": ["--from", "v47", "--save-groups", "none"],
+    # threads under the memory limit: the hydrology group (world climate, ocean) only,
+    # with the default thread count and with one thread
+    "sys_v4": ["--from", "v4", "--system", "v4", "--save-groups", "none"],
+    "sys_v4_w1": ["--from", "v4", "--system", "v4", "--save-groups", "none"],
 }
+ENV = {"from_v47_nocache": {"HEXWORLD_SUBHEX_CACHE": "0"}, "sys_v4_w1": {"HEXWORLD_WORKERS": "1"}}
 
 
 def run_once(world: str, case: str, rep: int, out: Path, store: Path) -> dict:
@@ -43,7 +52,7 @@ def run_once(world: str, case: str, rep: int, out: Path, store: Path) -> dict:
     cmd = [sys.executable, "-m", "hexworld.cli", "dev", "run", "--world", world,
            "--cache-dir", str(store), "--quota-gb", "40", "--perf-report", str(d),
            "--fingerprint", str(d / "fingerprint.json"), "--quiet", *CASES[case]]  # fmt: skip
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), **ENV.get(case, {}))
     t0 = time.perf_counter()
     res = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
     wall_process = time.perf_counter() - t0
@@ -96,10 +105,11 @@ def main(argv=None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--only", help="comma list of cases (default: all, in order)")
+    p.add_argument("--store", help="checkpoint store to use (default: OUT/store)")
     a = p.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    store = out / "store"
+    store = Path(a.store) if a.store else out / "store"
     cases = a.only.split(",") if a.only else list(CASES)
     log = out / "runs.jsonl"
     rows = [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []

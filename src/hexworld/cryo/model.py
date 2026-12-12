@@ -414,17 +414,34 @@ class Cryosphere:
             at, size, z_out = np.searchsorted(cells, sub), cells.size, z[cells]
         z_sub = z[sub]
 
+        last: list = [None, None]  # the thickness of the last call and its body fraction
+
+        def f_at(hh):
+            # every Picard iteration asks f_of and zb_of for the same thickness: the body
+            # fraction (a power per cell) is computed once for both
+            v = np.asarray(hh, dtype=np.float64)[at]
+            if last[0] is not None and np.array_equal(last[0], v):
+                return last[1]
+            last[0], last[1] = v, f_sub(v)
+            return last[1]
+
         def f_of(hh):
             out = np.zeros(size)
-            out[at] = f_sub(np.asarray(hh, dtype=np.float64)[at])
+            out[at] = f_at(hh)
             return out
 
         def zb_of(hh):
             out = z_out.copy()
-            fs = f_sub(np.asarray(hh, dtype=np.float64)[at])
-            cov = np.clip((fs[None, :] - (cum - w_sorted)) / w_sorted, 0.0, 1.0)
-            mean_dz = (cov * w_sorted * dz_sorted).sum(axis=0)
-            mean_dz = np.where(fs > 0, mean_dz / np.maximum(fs, 1e-12), 0.0)
+            fs = f_at(hh)
+            # facets are sorted only where there is a body (fs > 0); elsewhere the mean
+            # displacement is 0 as before (column sums do not depend on the other columns)
+            body = np.nonzero(fs > 0)[0]
+            mean_dz = np.zeros(fs.size)
+            if body.size:
+                fb, wb = fs[body], w_sorted[:, body]
+                cov = np.clip((fb[None, :] - (cum[:, body] - wb)) / wb, 0.0, 1.0)
+                md = (cov * wb * dz_sorted[:, body]).sum(axis=0)
+                mean_dz[body] = md / np.maximum(fb, 1e-12)
             ramp = np.clip(fs / BED_RAMP_F, 0.0, 1.0)
             out[at] = z_sub + ramp * mean_dz * sig
             return out

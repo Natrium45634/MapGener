@@ -167,7 +167,8 @@ def mountain_detail(project):
             "gain": gain_raster.astype(np.float32),
         },
     )
-    sampler = get_backend(cfg.mountains.backend).sampler(request)
+    backend = get_backend(cfg.mountains.backend)
+    sampler = backend.sampler(request)
 
     def detail(x, y):
         x = np.asarray(x, dtype=np.float64)
@@ -183,7 +184,23 @@ def mountain_detail(project):
             va[c0 : c0 + step] = res.valley
         return rel, st, va
 
-    return detail
+    from .topoclimate import subhex_cache
+
+    parts = {
+        "engine": backend.name,
+        "seed": request.world_seed,
+        "snapshot": request.snapshot_id,
+        "bounds": request.world_bounds_km,
+        "plan": plan_d,
+        "grid": grid.to_dict(),
+        "relief": relief,
+        "gain": gain_raster,
+        "detail": request.detail,
+        "max_elevation_m": request.max_elevation_m,
+        "policy": request.policy,
+    }
+    library = getattr(getattr(backend, "library", None), "path", None)
+    return subhex_cache.cached(detail, subhex_cache.detail_key(parts, library))
 
 
 def _hex_inputs(project):
@@ -398,6 +415,10 @@ def run_topoclimate(config, geometry, project, report=None):  # noqa: C901 - one
     slope_deg = np.degrees(slope)
     wt = water_type(z, s_hex, s_tri, coarse.nbr, H["ocean"], H["lake"], H["lake_level"], sea)
     timings["v47_samples"] = round(time.perf_counter() - t0, 3)
+    if detail is not None and hasattr(detail, "cache"):
+        from .topoclimate import subhex_cache
+
+        timings["v47_detail_cache_write"] = round(subhex_cache.timed_persist(detail.cache), 3)
     rep(0.2)
 
     # -- Gate B: terrain units, hypsometry ----------------------------------------------------

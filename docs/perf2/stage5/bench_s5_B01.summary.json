@@ -1,0 +1,461 @@
+{
+ "build": {
+  "wall_s": {
+   "median": 239.31,
+   "min": 239.31,
+   "max": 239.31,
+   "n": 1
+  },
+  "process_wall_s": {
+   "median": 244.51,
+   "min": 244.51,
+   "max": 244.51,
+   "n": 1
+  },
+  "peak_rss_gb": {
+   "median": 3.51,
+   "min": 3.51,
+   "max": 3.51,
+   "n": 1
+  },
+  "fingerprints": [
+   "b3e34bee7b950480"
+  ],
+  "stages": {
+   "assemble": {
+    "median": 0.02,
+    "min": 0.02,
+    "max": 0.02,
+    "n": 1
+   },
+   "boundary_edges": {
+    "median": 0.02,
+    "min": 0.02,
+    "max": 0.02,
+    "n": 1
+   },
+   "continental_blocks": {
+    "median": 2.54,
+    "min": 2.54,
+    "max": 2.54,
+    "n": 1
+   },
+   "crust": {
+    "median": 0.66,
+    "min": 0.66,
+    "max": 0.66,
+    "n": 1
+   },
+   "done": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 1
+   },
+   "geo_history": {
+    "median": 39.71,
+    "min": 39.71,
+    "max": 39.71,
+    "n": 1
+   },
+   "macro_elevation": {
+    "median": 0.59,
+    "min": 0.59,
+    "max": 0.59,
+    "n": 1
+   },
+   "motion": {
+    "median": 1.64,
+    "min": 1.64,
+    "max": 1.64,
+    "n": 1
+   },
+   "mountain_plan": {
+    "median": 10.32,
+    "min": 10.32,
+    "max": 10.32,
+    "n": 1
+   },
+   "plates": {
+    "median": 0.34,
+    "min": 0.34,
+    "max": 0.34,
+    "n": 1
+   },
+   "raster": {
+    "median": 0.84,
+    "min": 0.84,
+    "max": 0.84,
+    "n": 1
+   },
+   "sea_level_landmasses": {
+    "median": 0.06,
+    "min": 0.06,
+    "max": 0.06,
+    "n": 1
+   },
+   "tectonic_fields": {
+    "median": 0.54,
+    "min": 0.54,
+    "max": 0.54,
+    "n": 1
+   },
+   "v2_raster": {
+    "median": 0.71,
+    "min": 0.71,
+    "max": 0.71,
+    "n": 1
+   },
+   "v3_raster": {
+    "median": 1.97,
+    "min": 1.97,
+    "max": 1.97,
+    "n": 1
+   },
+   "v3_sea": {
+    "median": 0.52,
+    "min": 0.52,
+    "max": 0.52,
+    "n": 1
+   },
+   "v45_months": {
+    "median": 0.71,
+    "min": 0.71,
+    "max": 0.71,
+    "n": 1
+   },
+   "v45_soils": {
+    "median": 0.15,
+    "min": 0.15,
+    "max": 0.15,
+    "n": 1
+   },
+   "v45_water": {
+    "median": 0.67,
+    "min": 0.67,
+    "max": 0.67,
+    "n": 1
+   },
+   "v45_wetness": {
+    "median": 1.48,
+    "min": 1.48,
+    "max": 1.48,
+    "n": 1
+   },
+   "v46_terrain": {
+    "median": 7.58,
+    "min": 7.58,
+    "max": 7.58,
+    "n": 1
+   },
+   "v47_topoclimate": {
+    "median": 10.81,
+    "min": 10.81,
+    "max": 10.81,
+    "n": 1
+   },
+   "v4_climate": {
+    "median": 52.28,
+    "min": 52.28,
+    "max": 52.28,
+    "n": 1
+   },
+   "v4_evolution": {
+    "median": 15.94,
+    "min": 15.94,
+    "max": 15.94,
+    "n": 1
+   },
+   "v4_network": {
+    "median": 3.6,
+    "min": 3.6,
+    "max": 3.6,
+    "n": 1
+   },
+   "v50_biomes": {
+    "median": 6.15,
+    "min": 6.15,
+    "max": 6.15,
+    "n": 1
+   },
+   "v51_volcanism": {
+    "median": 22.21,
+    "min": 22.21,
+    "max": 22.21,
+    "n": 1
+   },
+   "v52_resources": {
+    "median": 10.34,
+    "min": 10.34,
+    "max": 10.34,
+    "n": 1
+   },
+   "v53_earth": {
+    "median": 5.63,
+    "min": 5.63,
+    "max": 5.63,
+    "n": 1
+   },
+   "v54_atmosphere": {
+    "median": 4.53,
+    "min": 4.53,
+    "max": 4.53,
+    "n": 1
+   },
+   "v551_minerals": {
+    "median": 17.25,
+    "min": 17.25,
+    "max": 17.25,
+    "n": 1
+   },
+   "v55_biosphere": {
+    "median": 17.76,
+    "min": 17.76,
+    "max": 17.76,
+    "n": 1
+   },
+   "validate": {
+    "median": 1.03,
+    "min": 1.03,
+    "max": 1.03,
+    "n": 1
+   },
+   "world_tectonics": {
+    "median": 0.72,
+    "min": 0.72,
+    "max": 0.72,
+    "n": 1
+   }
+  }
+ },
+ "from_v47": {
+  "wall_s": {
+   "median": 77.14,
+   "min": 76.41,
+   "max": 77.73,
+   "n": 3
+  },
+  "process_wall_s": {
+   "median": 82.44,
+   "min": 81.54,
+   "max": 83.14,
+   "n": 3
+  },
+  "peak_rss_gb": {
+   "median": 2.15,
+   "min": 2.15,
+   "max": 2.15,
+   "n": 3
+  },
+  "fingerprints": [
+   "b3e34bee7b950480"
+  ],
+  "stages": {
+   "done": {
+    "median": 0.02,
+    "min": 0.02,
+    "max": 0.02,
+    "n": 3
+   },
+   "sea_level_landmasses": {
+    "median": 0.08,
+    "min": 0.07,
+    "max": 0.08,
+    "n": 3
+   },
+   "v2_raster": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v3_sea": {
+    "median": 0.58,
+    "min": 0.57,
+    "max": 0.63,
+    "n": 3
+   },
+   "v46_terrain": {
+    "median": 0.07,
+    "min": 0.07,
+    "max": 0.07,
+    "n": 3
+   },
+   "v47_topoclimate": {
+    "median": 8.4,
+    "min": 8.37,
+    "max": 8.51,
+    "n": 3
+   },
+   "v4_climate": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v4_evolution": {
+    "median": 0.02,
+    "min": 0.02,
+    "max": 0.03,
+    "n": 3
+   },
+   "v4_network": {
+    "median": 1.08,
+    "min": 0.98,
+    "max": 1.19,
+    "n": 3
+   },
+   "v50_biomes": {
+    "median": 4.27,
+    "min": 4.18,
+    "max": 4.32,
+    "n": 3
+   },
+   "v51_volcanism": {
+    "median": 21.36,
+    "min": 21.2,
+    "max": 21.65,
+    "n": 3
+   },
+   "v52_resources": {
+    "median": 8.36,
+    "min": 8.31,
+    "max": 9.05,
+    "n": 3
+   },
+   "v551_minerals": {
+    "median": 15.15,
+    "min": 14.72,
+    "max": 15.44,
+    "n": 3
+   },
+   "v55_biosphere": {
+    "median": 15.63,
+    "min": 15.5,
+    "max": 15.96,
+    "n": 3
+   },
+   "validate": {
+    "median": 0.11,
+    "min": 0.1,
+    "max": 0.11,
+    "n": 3
+   }
+  }
+ },
+ "from_v47_nocache": {
+  "wall_s": {
+   "median": 78.97,
+   "min": 78.17,
+   "max": 82.3,
+   "n": 3
+  },
+  "process_wall_s": {
+   "median": 84.12,
+   "min": 83.42,
+   "max": 87.57,
+   "n": 3
+  },
+  "peak_rss_gb": {
+   "median": 2.06,
+   "min": 2.06,
+   "max": 2.06,
+   "n": 3
+  },
+  "fingerprints": [
+   "b3e34bee7b950480"
+  ],
+  "stages": {
+   "done": {
+    "median": 0.02,
+    "min": 0.02,
+    "max": 0.02,
+    "n": 3
+   },
+   "sea_level_landmasses": {
+    "median": 0.08,
+    "min": 0.08,
+    "max": 0.08,
+    "n": 3
+   },
+   "v2_raster": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v3_sea": {
+    "median": 0.6,
+    "min": 0.55,
+    "max": 0.63,
+    "n": 3
+   },
+   "v46_terrain": {
+    "median": 0.07,
+    "min": 0.07,
+    "max": 0.07,
+    "n": 3
+   },
+   "v47_topoclimate": {
+    "median": 8.47,
+    "min": 8.32,
+    "max": 8.74,
+    "n": 3
+   },
+   "v4_climate": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v4_evolution": {
+    "median": 0.03,
+    "min": 0.03,
+    "max": 0.03,
+    "n": 3
+   },
+   "v4_network": {
+    "median": 1.09,
+    "min": 1.08,
+    "max": 1.15,
+    "n": 3
+   },
+   "v50_biomes": {
+    "median": 4.27,
+    "min": 4.07,
+    "max": 4.47,
+    "n": 3
+   },
+   "v51_volcanism": {
+    "median": 22.52,
+    "min": 21.36,
+    "max": 22.82,
+    "n": 3
+   },
+   "v52_resources": {
+    "median": 8.95,
+    "min": 8.92,
+    "max": 9.26,
+    "n": 3
+   },
+   "v551_minerals": {
+    "median": 15.44,
+    "min": 15.39,
+    "max": 17.56,
+    "n": 3
+   },
+   "v55_biosphere": {
+    "median": 16.09,
+    "min": 15.39,
+    "max": 16.42,
+    "n": 3
+   },
+   "validate": {
+    "median": 0.11,
+    "min": 0.11,
+    "max": 0.11,
+    "n": 3
+   }
+  }
+ }
+}
