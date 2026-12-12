@@ -1,0 +1,146 @@
+{
+ "world": "B05",
+ "profile": "fast",
+ "wall_s": {
+  "standard": 337.41,
+  "fast": 288.82
+ },
+ "peak_rss_gb": {
+  "standard": 4.199,
+  "fast": 4.003
+ },
+ "land_sea_agreement": 1.0,
+ "land_hexes_both": 29813,
+ "elevation_rmse_m": 4.463223691342965,
+ "elevation_mean_diff_m": 0.004750900977420714,
+ "precip_mad_mm_yr": 0.9473974285612597,
+ "temperature_mad_c": 0.010661556201456058,
+ "biome_agreement": 0.81001576493476,
+ "indicators": {
+  "land_fraction": {
+   "standard": 0.330382,
+   "fast": 0.330382,
+   "rel": 0.0
+  },
+  "landmasses": {
+   "standard": 12,
+   "fast": 12,
+   "rel": 0.0
+  },
+  "major_landmasses": {
+   "standard": 2,
+   "fast": 2,
+   "rel": 0.0
+  },
+  "max_elevation_m": {
+   "standard": 8130.478516,
+   "fast": 8130.425781,
+   "rel": -0.0
+  },
+  "land_mean_elevation_m": {
+   "standard": 2166.159912,
+   "fast": 2166.164795,
+   "rel": 0.0
+  },
+  "land_share_above_2km": {
+   "standard": 0.479657,
+   "fast": 0.479724,
+   "rel": 0.0001
+  },
+  "lake_hexes": {
+   "standard": 24558,
+   "fast": 24486,
+   "rel": -0.0029
+  },
+  "lake_hexes_above_4km": {
+   "standard": 4019,
+   "fast": 3984,
+   "rel": -0.0087
+  },
+  "max_discharge_m3_s": {
+   "standard": 56939.80916,
+   "fast": 56939.77319,
+   "rel": -0.0
+  },
+  "max_strahler": {
+   "standard": 4.0,
+   "fast": 4.0,
+   "rel": 0.0
+  },
+  "endorheic_share_of_land": {
+   "standard": 0.043437,
+   "fast": 0.041391,
+   "rel": -0.0471
+  },
+  "glaciated_share_of_land": {
+   "standard": 0.029987,
+   "fast": 0.029987,
+   "rel": 0.0
+  },
+  "lake_share_of_land": {
+   "standard": 0.008251,
+   "fast": 0.007648,
+   "rel": -0.0731
+  },
+  "land_mean_precipitation_mm_yr": {
+   "standard": 1205.721069,
+   "fast": 1205.643433,
+   "rel": -0.0001
+  },
+  "land_mean_temperature_c": {
+   "standard": 7.080447,
+   "fast": 7.073632,
+   "rel": -0.001
+  },
+  "runoff_ratio": {
+   "standard": 0.639815,
+   "fast": 0.639916,
+   "rel": 0.0002
+  },
+  "hexes_discharge_over_1000_m3_s": {
+   "standard": 1429,
+   "fast": 1475,
+   "rel": 0.0322
+  },
+  "permanent_ice_share": {
+   "standard": 0.0692,
+   "fast": 0.0712,
+   "rel": 0.0289
+  },
+  "permafrost_potential_share": {
+   "standard": 0.319,
+   "fast": 0.3191,
+   "rel": 0.0003
+  },
+  "ice_mass_gt": {
+   "standard": 1137315.348081,
+   "fast": 1240403.639549,
+   "rel": 0.0906
+  },
+  "volcanic_systems": {
+   "standard": 655,
+   "fast": 655,
+   "rel": 0.0
+  },
+  "emergent_islands": {
+   "standard": 0,
+   "fast": 0,
+   "rel": null
+  },
+  "land_biome_classes": {
+   "standard": 72,
+   "fast": 73,
+   "rel": 0.0139
+  },
+  "vegetation_free_land_share": {
+   "standard": 0.3069,
+   "fast": 0.3224,
+   "rel": 0.0505
+  },
+  "ice_bodies": {
+   "standard": 38,
+   "fast": 36,
+   "rel": -0.0526
+  }
+ }
+}

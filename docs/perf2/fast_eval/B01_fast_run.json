@@ -1,0 +1,53 @@
+{
+ "world": "B01",
+ "profile": "fast",
+ "differences": [
+  "earth.quality = fast: ocean spin-up 3 years instead of 4; ice-sheet step 500 instead of 250 years",
+  "atmosphere.quality = fast: 2 Picard iterations of the moisture normals instead of 3; 60 instead of 160 members of the storm ensemble",
+  "volcanism.physics_quality = fast: analytic ash kernels instead of transported tephra",
+  "topoclimate.quality = preview: 6 / 24 sub-hex samples per flat / mountain hex instead of 12 / 48"
+ ],
+ "wall_s": 213.71,
+ "peak_rss_gb": 3.25,
+ "stages_top_s": {
+  "geo_history": 39.57,
+  "v4_climate": 34.12,
+  "v4_evolution": 17.92,
+  "v551_minerals@0.2000": 14.12,
+  "mountain_plan": 11.23,
+  "v55_biosphere": 9.32,
+  "v46_terrain": 6.79,
+  "v55_biosphere@0.5500": 5.16,
+  "v52_resources": 4.38,
+  "v47_topoclimate@0.4000": 4.16,
+  "v52_resources@0.2500": 4.1,
+  "v50_biomes@0.9600": 3.93
+ },
+ "indicators": {
+  "land_fraction": 0.146353,
+  "landmasses": 4,
+  "major_landmasses": 2,
+  "max_elevation_m": 3289.052979,
+  "land_mean_elevation_m": 492.216949,
+  "land_share_above_2km": 0.025061,
+  "lake_hexes": 88,
+  "lake_hexes_above_4km": 0,
+  "max_discharge_m3_s": 17864.017347,
+  "max_strahler": 4.0,
+  "endorheic_share_of_land": 0.170929,
+  "glaciated_share_of_land": 0.000171,
+  "lake_share_of_land": 0.002528,
+  "land_mean_precipitation_mm_yr": 1222.783569,
+  "land_mean_temperature_c": 18.639849,
+  "runoff_ratio": 0.416461,
+  "hexes_discharge_over_1000_m3_s": 754,
+  "permanent_ice_share": 0.0016,
+  "permafrost_potential_share": 0.0067,
+  "ice_mass_gt": 16120.843151,
+  "volcanic_systems": 1225,
+  "emergent_islands": 0,
+  "land_biome_classes": 65,
+  "vegetation_free_land_share": 0.0357,
+  "ice_bodies": 1
+ }
+}

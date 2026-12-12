@@ -64,7 +64,77 @@ that cost the thread count is not fixed:
 * **Ordering reuse** (`permc_spec` from a previous factorisation) in the moisture and ocean
   solvers: bitwise, but measured ≈ 10 % of those factorisations only. Not done.
 
-## 3. Where the time goes now
+## 3. FAST profile: result of the pre-registered evaluation
 
-FAST profile results and the clean per-stage times of the evaluation worlds:
-see §4 (filled from the pre-registered FAST evaluation).
+Plan: `FAST_PROFILE_PLAN.md` (committed before the runs; one deviation, disclosed there,
+before any planned run). One run per world and profile, `--no-cache`, one at a time on an
+otherwise idle machine, threads at their default. Comparison against STANDARD of the same
+world; biome = dominant land biome of the hex, on hexes that are land in both.
+
+| World | Profile | Wall | Peak RSS | Land/sea agreement | Biome agreement | Elevation RMSE | Precip. MAD | Temp. MAD |
+|---|---|---|---|---|---|---|---|---|
+| 100×100 `gwcperf` | STANDARD | 121.8 s | 3.06 GB | — | — | — | — | — |
+| | FAST-A | 106.5 s | 3.00 GB | 100 % | 60.8 % | 4 m | 8 mm/yr | 0.02 °C |
+| | FAST-B | 31.7 s | 0.79 GB | 97.9 % | 36.6 % | 19 m | 166 mm/yr | 0.20 °C |
+| B05 360×240 | STANDARD | 337.4 s | 4.20 GB | — | — | — | — | — |
+| | FAST-A | 288.8 s | 4.00 GB | 100 % | 81.0 % | 5 m | 1 mm/yr | 0.01 °C |
+| | FAST-B | 285.9 s | 1.87 GB | 95.9 % | 24.8 % | 825 m | 519 mm/yr | 3.57 °C |
+| B01 500×300 | STANDARD | 242.1 s | 3.36 GB | — | — | — | — | — |
+| | FAST-A | 213.7 s | 3.25 GB | 100 % | 69.9 % | 4 m | 5 mm/yr | 0.02 °C |
+| | FAST-B | 121.7 s | 1.82 GB | 96.3 % | 27.6 % | 241 m | 600 mm/yr | 1.03 °C |
+
+### 3.1 Decision (rule fixed before the runs)
+
+FAST-B needed land/sea ≥ 90 % **and** biome ≥ 70 % on all three worlds. Biome agreement is
+37 %, 25 % and 28 %: **FAST-B is not adopted.** `--profile fast` stays FAST-A; FAST-B stays
+available as `--profile fast_b` with the differences measured here. The rule was not
+changed after the results.
+
+What FAST-B is, by these numbers: not an approximation of the same world but a different
+world of the same seed. The coarser world raster moves the plates and the geological
+history, so relief, climate and ice differ (B05: elevation RMSE 825 m, temperature MAD
+3.6 °C, ice mass ×2.9; B01: ice mass −81 %, volcanic systems −65 %).
+
+### 3.2 FAST-A: same world, different sub-hex sampling
+
+FAST-A keeps land/sea and relief (elevation RMSE ≤ 5 m) and climate (precipitation ≤ 8 mm/yr,
+temperature ≤ 0.02 °C mean absolute difference). Its biome agreement (61–81 %) comes from
+one setting: `topoclimate.quality = preview` samples 6 / 24 terrain units per flat / mountain
+hex instead of 12 / 48, and the biomes are classified per terrain unit and aggregated, so
+the hex's dominant biome changes where two biomes share it closely. Other notable indicator
+differences: B01 permanent ice share +78 % and ice mass ×2.0 (ice-sheet step 500 instead of
+250 years); 100×100 lake share of land ×5 (tiny base: 0.16 % → 0.81 %).
+
+### 3.3 TZ time targets — **not met**
+
+| Size | FAST target | FAST-A measured | STANDARD target | STANDARD measured |
+|---|---|---|---|---|
+| 100×100 | 5–15 s | 106.5 s | ≤ 1 min | 121.8 s |
+| 360×240 | 20–40 s | 288.8 s | 1–2 min | 337.4 s |
+| 500×300 | 30–60 s | 213.7 s | 2–3 min | 242.1 s |
+
+FAST-A saves only 12–14 %. Accuracy settings cannot reach these targets: the fixed cost of
+world climate and geological history is 75–110 s at every size, and the rest is a long
+tail of stages (the twelve slowest stages hold 154–183 s of the 290–340 s on B05).
+Reaching the targets needs the work of P5 on the code itself (stage 4 continues) and,
+for FAST, cheaper replacements of the fixed-cost stages that are verified like any
+other approximation.
+
+Note on the indicators: the lake indicator was corrected during this evaluation (stage 3
+report, correction). The B05 STANDARD and FAST-A runs used the old count, the B05 FAST-B
+run and all B01 runs the new one; the lake indicators of B05 are therefore not comparable
+and are left out above. No decision used them.
+
+## 4. Where the time goes now
+
+Per-stage times on B01 (500×300), the twelve slowest, seconds:
+
+| Stage | STANDARD | FAST-A | FAST-B |
+|---|---|---|---|
+| `v4_climate` (world climate) | 47 | 34 | 9 |
+| `geo_history` | 37 | 40 | 6 |
+| `v4_evolution` | 15 | 18 | 17 |
+| `v551_minerals` | 12 | 14 | 11 |
+| `mountain_plan` | 10 | 11 | 9 |
+| `v55_biosphere` | 8 | 9 | 7 |
+| `v46_terrain` | 6 | 7 | 4 |
