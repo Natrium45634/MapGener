@@ -94,7 +94,9 @@ def _fmt(v):
 def _cap(i: dict) -> str:
     t = i.get("tail")
     base = _fmt(i["step_years"])
-    return base if not t else f"{_fmt(t['step_years'])} (last {_fmt(t['years'])} yr)"
+    if not t:
+        return base
+    return f"{base}, then {_fmt(t['step_years'])} (last {_fmt(t['years'])} yr)"
 
 
 def markdown(title: str, res: dict) -> str:
