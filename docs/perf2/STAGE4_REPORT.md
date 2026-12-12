@@ -90,6 +90,14 @@ FAST-B needed land/sea ≥ 90 % **and** biome ≥ 70 % on all three worlds. Biom
 available as `--profile fast_b` with the differences measured here. The rule was not
 changed after the results.
 
+**FAST-A fails the same criterion** (61 %, 81 %, 70 % on the three worlds; 100×100 and B01
+are below 70 %). The plan only applied the criterion to FAST-B, but it is the stated bar of
+a usable approximation, so both candidates are now marked **experimental**
+(`profiles.EXPERIMENTAL`; the run report and `--help` say so). They stay available for
+quick looks and are not used by the physics tests or for acceptance. Approximate models
+of the fixed-cost stages are a separate, later experimental stage, after the exact
+optimisation is exhausted.
+
 What FAST-B is, by these numbers: not an approximation of the same world but a different
 world of the same seed. The coarser world raster moves the plates and the geological
 history, so relief, climate and ice differ (B05: elevation RMSE 825 m, temperature MAD

@@ -127,7 +127,11 @@ def test_generation_profiles_change_only_listed_settings():
                 changed.add(("", f.name))
         listed = {(s, k) for s, v in profiles.PROFILES[name].items() for k in v}
         assert changed == listed
-        assert len(profiles.differences(name)) == len(listed)
+        notes = profiles.differences(name)
+        experimental = name in profiles.EXPERIMENTAL
+        assert len(notes) == len(listed) + experimental
+        assert experimental == notes[0].startswith("experimental")
+    assert profiles.EXPERIMENTAL == {"fast", "fast_b"}
 
 
 def test_lake_indicator_counts_resolved_bodies_only():

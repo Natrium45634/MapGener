@@ -5,6 +5,11 @@ A profile is a named set of settings applied on top of a config. STANDARD change
 difference from STANDARD is listed in :data:`DIFFERENCES`; it never replaces STANDARD in
 acceptance. REFERENCE raises the accuracy settings.
 
+Status (docs/perf2/STAGE4_REPORT.md §3): neither FAST candidate met the pre-registered
+biome criterion (≥ 70 % on all three evaluation worlds; FAST-A 61 / 81 / 70 %, FAST-B
+37 / 25 / 28 %). Both are **experimental** (:data:`EXPERIMENTAL`): available for quick
+looks, never used by the physics tests or for acceptance.
+
 The settings a profile changes are ordinary config fields, so they land in the world code
 and in the checkpoint keys like any other setting: a FAST world is never mistaken for a
 STANDARD one.
@@ -39,6 +44,9 @@ PROFILES = {
     },
 }
 
+#: profiles that failed their evaluation: quick looks only, not for physics tests
+EXPERIMENTAL = frozenset({"fast", "fast_b"})
+
 #: what each changed setting approximates (for the run report and the GUI)
 DIFFERENCES = {
     ("earth", "quality"): "ocean spin-up 3 years instead of 4; ice-sheet step 500 instead of "
@@ -72,6 +80,8 @@ def apply(config, name: str):
 def differences(name: str, config=None) -> list[str]:
     """Human-readable list of what profile ``name`` approximates."""
     out = []
+    if name in EXPERIMENTAL:
+        out.append("experimental profile: failed its accuracy evaluation; not for physics tests")
     for section, values in PROFILES[name].items():
         for key, value in values.items():
             note = DIFFERENCES.get((section, key), "")

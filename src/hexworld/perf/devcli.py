@@ -332,8 +332,9 @@ def add_parser(sub) -> None:
         p.add_argument("--size", help="WxH, e.g. 360x240")
         p.add_argument("--profile", default="standard",
                        choices=("standard", "fast", "fast_b", "reference"),
-                       help="generation profile (P7): fast = approximate full world, its "
-                       "differences are listed in the run report")  # fmt: skip
+                       help="generation profile (P7): fast / fast_b = experimental approximate "
+                       "worlds (failed their accuracy evaluation; differences listed in "
+                       "the run report)")  # fmt: skip
         p.add_argument("--cache-dir", help="checkpoint store (default: user cache folder)")
         p.add_argument("--quota-gb", type=float, help="store quota, GB (default 20)")
 
