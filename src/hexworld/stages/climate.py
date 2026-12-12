@@ -654,6 +654,10 @@ def world_climate(
         attach_normals(wc, params, atmosphere, planet, earth, land_h, cont, cell_km, t_zone)
     elif use_atm:
         wc.balance["atmosphere"] = {"status": "blocked", "reason": "needs earth.enabled (v5.3)"}
+    if use_earth:
+        from ..earth.ocean import clear_lu_reuse
+
+        clear_lu_reuse()  # drop the kept Stommel factorisation (~0.2 GB) after the climate
     return wc
 
 

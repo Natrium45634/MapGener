@@ -113,6 +113,50 @@ def ocean_mask(sea: np.ndarray, min_share: float = 0.05):
     return ocean, ids[lab]
 
 
+class LUReuse:
+    """Factorisations of matrices already factorised, reused (bitwise: same input, same LU).
+
+    A matrix matches only when shape, index arrays and values are exactly equal; SuperLU on
+    an identical matrix gives an identical factorisation, so reusing it changes nothing but
+    time. ``limit`` bounds how many factorisations are kept alive.
+    """
+
+    def __init__(self, limit: int = 1):
+        self.limit = int(limit)
+        self.entries: list = []
+        self.hits = 0
+        self.misses = 0
+
+    def __call__(self, m):
+        m = m.tocsc()
+        for k, (shape, indptr, indices, data, lu) in enumerate(self.entries):
+            same = shape == m.shape and np.array_equal(indptr, m.indptr)
+            same = same and np.array_equal(indices, m.indices) and np.array_equal(data, m.data)
+            if same:
+                self.hits += 1
+                self.entries.append(self.entries.pop(k))
+                return lu
+        self.misses += 1
+        lu = splu(m)
+        if self.limit > 0:
+            self.entries.append((m.shape, m.indptr.copy(), m.indices.copy(), m.data.copy(), lu))
+            del self.entries[: -self.limit]
+        return lu
+
+    def clear(self):
+        self.entries = []
+
+
+#: the Stommel operator depends only on the ocean mask, latitudes, spacing and planet, so
+#: the repeated ``run_ocean`` calls of one world climate factorise it once; cleared by
+#: ``world_climate`` when it finishes (``clear_lu_reuse``)
+_PSI_LU = LUReuse(limit=1)
+
+
+def clear_lu_reuse():
+    _PSI_LU.clear()
+
+
 class Circulation:
     """Stommel operator on the corner nodes of the ocean cells, factorised once."""
 
@@ -151,7 +195,7 @@ class Circulation:
         if n:
             a = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                            shape=(n, n)).tocsc()  # fmt: skip
-            self.lu = splu(a)
+            self.lu = _PSI_LU(a)
         else:
             self.lu = None
 
@@ -476,6 +520,7 @@ def run_ocean(planet, lat_raster, sea_raster, winds, cell_km, params, t_air_seas
             t_ext[m_, cells] = float(t_m[m_])
     season_mid = (0, 3, 6, 9)
     ops = []
+    season_lu = LUReuse(limit=4)  # seasons with an identical operator share one LU
     dt = SECONDS_PER_MONTH / 2.0
     k_diff = float(params.eddy_diffusivity_m2_s)
     for s in range(4):
@@ -487,7 +532,7 @@ def run_ocean(planet, lat_raster, sea_raster, winds, cell_km, params, t_air_seas
         restore = csc_matrix((np.full(n, GAMMA / (RHO_W * C_W * h)), (diag, diag)), shape=(n, n))
         exch = csc_matrix((g_cell[season_mid[s]] / vol, (diag, diag)), shape=(n, n))
         m = identity(n, format="csc") - dt * (a - restore - exch)
-        ops.append((splu(m.tocsc()), a))
+        ops.append((season_lu(m), a))
     ridge_nbrs = ridge_neighbours(ocean, idx)
     drift_ops = []
     for s_ in range(4):
