@@ -1,0 +1,432 @@
+"""Cryo 3.0 C3-2a mini-lab: synthetic hex windows, exact references, solver runs.
+
+Research tool for ``docs/cryo3/BENCHMARK_PLAN.md`` §7 (parameters fixed there before any
+run). Every run is a separate process (``run`` / ``transient``) so its peak RSS is its own.
+
+    PYTHONPATH=src python tools/cryo3/minilab.py run V04 --res 4 --solver d1 --start zero OUT.json
+    PYTHONPATH=src python tools/cryo3/minilab.py transient V05 --res 4 --dt 1 --years 3000 OUT.npz
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import resource
+import sys
+import time
+from dataclasses import dataclass
+
+import numpy as np
+
+from hexworld import hexgrid
+from hexworld.cryo import geometry as G
+from hexworld.cryo import steady as ST
+from hexworld.cryo import transport as T
+from hexworld.geometry import HexLayout
+
+N_GLEN = 3
+
+
+# -- grids ---------------------------------------------------------------------------------
+@dataclass
+class Grid:
+    lay: HexLayout
+    geom: object
+    x: np.ndarray  # m, centred
+    y: np.ndarray
+    nbr: np.ndarray  # (n, 6) neighbour index or -1
+
+
+def window(half_x_km, half_y_km, spacing_km):
+    w = int(round(2 * half_x_km / (1.5 * spacing_km / math.sqrt(3)))) + 1
+    h = int(round(2 * half_y_km / spacing_km)) + 1
+    lay = HexLayout(w, h, spacing_km, 0.0, 0.0)
+    geom = G.build(lay)
+    cols = np.tile(np.arange(w), h)
+    rows = np.repeat(np.arange(h), w)
+    x, y = lay.center(cols, rows)
+    x = np.asarray(x, float) * 1e3
+    y = np.asarray(y, float) * 1e3
+    nbr = -np.ones((w * h, 6), dtype=np.int64)
+    for d in range(6):
+        c, r = hexgrid.offset_neighbor(cols, rows, d)
+        ok = (c >= 0) & (c < w) & (r >= 0) & (r < h)
+        nbr[ok, d] = (r * w + c)[ok]
+    return Grid(lay, geom, x - x.mean(), y - y.mean(), nbr)
+
+
+# -- exact references ----------------------------------------------------------------------
+def gamma(rho=917.0, a_yr=1e-16, n=N_GLEN):
+    return 2.0 * a_yr / (n + 2) * (rho * 9.81) ** n
+
+
+def vialov(r, M=0.3, L=40e3, gam=None, n=N_GLEN):
+    gam = gamma() if gam is None else gam
+    u = (
+        2.0
+        * (M / (2.0 * gam)) ** (1.0 / n)
+        * (L ** ((n + 1) / n) - np.minimum(r, L) ** ((n + 1) / n))
+    )
+    return np.where(r < L, np.maximum(u, 0.0) ** (n / (2 * n + 2)), 0.0)
+
+
+def eismint_mm_b(d):
+    return np.minimum(0.5, 1e-5 * (450e3 - d))
+
+
+def radial_steady(bfun, gam=None, n=N_GLEN, rmax=800e3, dr=10.0):
+    """Exact axisymmetric steady SIA on a flat bed (free margin where the flux vanishes)."""
+    gam = gamma() if gam is None else gam
+    r = np.arange(0.0, rmax + dr, dr)
+    b = bfun(r)
+    cum = np.concatenate([[0.0], np.cumsum(0.5 * (b[1:] * r[1:] + b[:-1] * r[:-1]) * dr)])
+    q = np.where(r > 0, cum / np.maximum(r, 1e-30), 0.0)
+    neg = np.nonzero((q <= 0) & (r > 0))[0]
+    im = neg[0] if neg.size else r.size - 1
+    R = r[im]
+    f = (np.maximum(q[: im + 1], 0.0) / gam) ** (1.0 / n)
+    tail = np.concatenate([np.cumsum((0.5 * (f[1:] + f[:-1]) * dr)[::-1])[::-1], [0.0]])
+    u = (2 * n + 2) / n * tail
+    H = np.zeros_like(r)
+    H[: im + 1] = u ** (n / (2 * n + 2))
+    return r, H, R
+
+
+def jarosch_1d(x, xm=20e3, xs=7e3, b0=500.0, m0=2.0, rho=917.0, n=N_GLEN, dx=0.5):
+    """Steady SIA over a bedrock step (Jarosch, Schoof & Anslow 2013, eqs. 48, 50, 52) with
+    their flux (53) ``Q = m0 x^n (xm - x)^n / xm^(2n-1)`` (zero at the margin xm)."""
+    gam = gamma(rho=rho)
+    s = np.arange(0.0, xm + dx, dx)
+    Q = m0 * s**n * np.abs(xm - s) ** (n - 1) * (xm - s) / xm ** (2 * n - 1)
+    f = (np.maximum(Q, 0.0) / gam) ** (1.0 / n)
+    c = (2 * n + 2) / n
+    seg = 0.5 * (f[1:] + f[:-1]) * dx
+    tail = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])  # int_s^xm
+    u = c * tail
+    h = u ** (n / (2 * n + 2))
+    i_s = int(round(xs / dx))
+    h_sp = h[i_s]
+    h_sm = max(h_sp - b0, 0.0)
+    up = s < xs
+    u_up = h_sm ** ((2 * n + 2) / n) + c * (tail[up] - tail[i_s])
+    h[up] = u_up ** (n / (2 * n + 2))
+    xa = np.abs(np.asarray(x, float))
+    return np.interp(xa, s, h, right=0.0), s, h
+
+
+# -- scenarios -----------------------------------------------------------------------------
+def smb_elev(beta, ela, bmax=1.0):
+    return lambda s: np.minimum(beta * (s - ela), bmax)
+
+
+def bed_massif(g):
+    r = np.hypot(g.x, g.y)
+    return 2500.0 * np.exp(-(r**2) / (2 * 25e3**2))
+
+
+def smooth_field(g, scale_m, amp, seed):
+    rng = np.random.default_rng(seed)
+    k = 40
+    kx = rng.normal(0, 1.0 / scale_m, k)
+    ky = rng.normal(0, 1.0 / scale_m, k)
+    ph = rng.uniform(0, 2 * np.pi, k)
+    f = np.zeros(g.x.size)
+    for m in range(k):
+        f += np.cos(kx[m] * g.x + ky[m] * g.y + ph[m])
+    f /= np.sqrt(k / 2.0)
+    return amp * f
+
+
+SCEN = {
+    # id: (half window km, operator, bed, balance kind)
+    "V01": dict(half=(64, 64), op="O1"),
+    "V02b": dict(half=(64, 64), op="O1"),
+    "V04": dict(half=(64, 64), op="O1"),
+    "V09": dict(half=(750, 750), op="O1", d0=3.0e7),
+    "V06": dict(half=(25, None), op="O1"),
+    "V05": dict(half=(64, 64), op="O2"),
+    "V05o1": dict(half=(64, 64), op="O1"),
+    "S-inc": dict(half=(64, 64), op="O2"),
+    "S-val": dict(half=(64, 64), op="O2"),
+    "S-abl": dict(half=(64, 64), op="O2"),
+    "S-multi": dict(half=(64, 64), op="O2"),
+    "S-cplx": dict(half=(64, 64), op="O2"),
+}
+
+
+def build(case, res_km):
+    sc = SCEN[case]
+    hx, hy = sc["half"]
+    if case == "V06":
+        g = window(hx, 4 * res_km, res_km)  # a strip of ~8 rows
+    else:
+        g = window(hx, hy, res_km)
+    r = np.hypot(g.x, g.y)
+    bed = np.zeros(g.geom.n)
+    bal = None  # elevation-dependent balance b(s)
+    fixed = None  # balance as a function of position only
+    if case == "V01":
+        fixed = np.full(g.geom.n, -1.0)
+    elif case == "V02b":
+        fixed = np.full(g.geom.n, 0.3)
+    elif case == "V04":
+        fixed = np.where(r < 40e3, 0.3, -20.0)
+    elif case == "V09":
+        fixed = eismint_mm_b(r)
+    elif case == "V06":
+        bed = np.where(np.abs(g.x) < 7e3, 500.0, 0.0)
+        xa, xm = np.abs(g.x), 20e3
+        fixed = (N_GLEN * 2.0 / xm ** (2 * N_GLEN - 1) * xa ** (N_GLEN - 1)
+                 * np.abs(xm - xa) ** (N_GLEN - 1) * (xm - 2 * xa))  # fmt: skip
+    elif case in ("V05", "V05o1", "S-cplx", "S-abl"):
+        bed = bed_massif(g)
+        if case == "S-cplx":
+            bed = bed + smooth_field(g, 6e3, 300.0, 3)
+        bal = smb_elev(0.015 if case == "S-abl" else 0.005, 1600.0)
+    elif case == "S-inc":
+        bed = 1500.0 - 0.01 * g.x
+        bal = smb_elev(0.005, 1000.0)
+    elif case == "S-val":
+        bed = bed_massif(g) - 500.0 * np.exp(-(g.y**2) / (2 * 3e3**2)) * (g.x > 0)
+        bal = smb_elev(0.005, 1600.0)
+    elif case == "S-multi":
+        bed = np.zeros(g.geom.n)
+        for cx, cy in ((-40e3, -20e3), (0.0, 25e3), (40e3, -20e3)):
+            bed += 2000.0 * np.exp(-((g.x - cx) ** 2 + (g.y - cy) ** 2) / (2 * 8e3**2))
+        bal = smb_elev(0.005, 1500.0)
+    op = sc["op"]
+    n = g.geom.n
+    if op == "O1":
+        one = np.ones(n)
+
+        def f_of(h):
+            return one
+
+        def zb_of(h):
+            return bed
+
+        if fixed is not None:
+
+            def source_of(h):
+                return fixed
+
+        else:
+
+            def source_of(h):
+                return bal(bed + np.maximum(h, 0.0))
+
+    else:  # O2: body fraction and bed under the body of the production kernel (sigma 0)
+        from hexworld.cryo import model as M
+
+        frc = M.Forcing(
+            t_m=np.full((12, n), -10.0), p_m=np.zeros((12, n)), sub_m=np.zeros((12, n)),
+            lat_deg=np.full(n, 60.0), sigma_m=np.zeros(n), z_m=bed.astype(float),
+            land=np.ones(n, bool), ocean=np.zeros(n, bool), lake=np.zeros(n, bool),
+            water_surface_m=np.zeros(n),
+        )  # fmt: skip
+        cr = M.Cryosphere(g.geom, frc, M.CryoParams(flow=True))
+
+        def f_of(h):
+            return cr.body_fraction(h)
+
+        def zb_of(h):
+            return cr.bed_under_body(h)
+
+        def source_of(h):
+            h = np.maximum(h, 0.0)
+            f = cr.body_fraction(h)
+            zb = cr.bed_under_body(h)
+            s = zb + np.where(f > 0, h / np.maximum(f, 1e-12), 0.0)
+            b = bal(s) if bal is not None else fixed
+            return np.where(b > 0, b, f * b)
+
+    prob = ST.Problem(g.geom, f_of, zb_of, source_of, d0=sc.get("d0", 3.0e5))
+    return g, bed, prob
+
+
+def reference(case, g):
+    """Exact thickness at the cell centres (None without an exact solution)."""
+    r = np.hypot(g.x, g.y)
+    if case == "V04":
+        return vialov(r)
+    if case == "V09":
+        rr, H, _R = radial_steady(eismint_mm_b)
+        return np.interp(r, rr, H, right=0.0)
+    if case == "V06":
+        return jarosch_1d(g.x)[0]
+    if case in ("V01",):
+        return np.zeros(g.geom.n)
+    return None
+
+
+def start_state(kind, g, prob, bed):
+    n = g.geom.n
+    src0 = np.asarray(prob.source_of(np.zeros(n)))
+    if kind == "zero":
+        return np.zeros(n)
+    if kind == "thin":
+        return np.where(src0 > 0, 10.0, 0.0)
+    if kind in ("d0", "d0x2"):
+        from hexworld.earth.icesheet import seed
+
+        h = seed("analytic_steady_seed", src0, np.zeros(n), np.ones(n, bool), g.nbr,
+                 g.geom.spacing_m)  # fmt: skip
+        return h * (2.0 if kind == "d0x2" else 1.0)
+    if kind == "s2":
+        return np.maximum(0.0, 1000.0 * src0)
+    raise ValueError(kind)
+
+
+# -- metrics -------------------------------------------------------------------------------
+def compare(g, h, href, thin_m=1.0):
+    A = g.geom.area_m2
+    vol = float((A * h).sum())
+    vref = float((A * href).sum())
+    a = h > thin_m
+    b = href > thin_m
+    inter = float(A[a & b].sum())
+    union = float(A[a | b].sum()) or 1.0
+    r = np.hypot(g.x, g.y)
+    sp = g.geom.spacing_m
+    out = dict(
+        volume_m3=vol,
+        volume_ref_m3=vref,
+        volume_rel=(vol - vref) / vref if vref else float("nan"),
+        area_m2=float(A[a].sum()),
+        area_rel=(float(A[a].sum()) - float(A[b].sum())) / max(float(A[b].sum()), 1.0),
+        iou=inter / union,
+        h_max=float(h.max()),
+        h_max_ref=float(href.max()),
+        h_center_rel=(float(h[np.argmin(r)]) - float(href[np.argmin(r)]))
+        / max(float(href[np.argmin(r)]), 1e-9),
+    )
+    # margin position: outermost ice radius per 6 sectors, in cells
+    if a.any() and b.any():
+        ang = np.floor((np.arctan2(g.y, g.x) + np.pi) / (np.pi / 3)).astype(int) % 6
+        d = []
+        for k in range(6):
+            ma, mb = a & (ang == k), b & (ang == k)
+            if ma.any() and mb.any():
+                d.append(abs(r[ma].max() - r[mb].max()) / sp)
+        out["margin_cells_max"] = float(max(d)) if d else float("nan")
+        out["margin_cells_p95"] = float(np.percentile(d, 95)) if d else float("nan")
+    return out
+
+
+def peak_rss_mb():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+
+
+# -- transient (Lie: source, then the production implicit transport) -----------------------
+def lie_step(prob, g, h, dt, land, no, ws, depth=0):
+    src = np.asarray(prob.source_of(h))
+    hs = np.maximum(h + dt * src, 0.0)
+    out, info = T.step(g.geom, hs, prob.f_of, prob.zb_of, land, no, no, ws, dt)
+    if info["converged"] or depth >= 4:
+        return out, 1, (0 if info["converged"] else 1)
+    h1, a1, u1 = lie_step(prob, g, h, dt / 2, land, no, ws, depth + 1)
+    h2, a2, u2 = lie_step(prob, g, h1, dt / 2, land, no, ws, depth + 1)
+    return h2, a1 + a2, u1 + u2
+
+
+def transient(case, res, dt, years, h0=None, snap_every=10.0, check=None):
+    g, bed, prob = build(case, res)
+    n = g.geom.n
+    land = np.ones(n, bool)
+    no = np.zeros(n, bool)
+    ws = np.zeros(n)
+    h = np.zeros(n) if h0 is None else np.asarray(h0, float).copy()
+    t = 0.0
+    tic = time.perf_counter()
+    snaps, times, mass, area = [h.copy()], [0.0], [], []
+    steps = unconv = 0
+    nsnap = max(1, int(round(snap_every / dt)))
+    k = 0
+    A = g.geom.area_m2
+    while t < years - 1e-9:
+        h, s_, u_ = lie_step(prob, g, h, dt, land, no, ws)
+        steps += s_
+        unconv += u_
+        t += dt
+        k += 1
+        if k % nsnap == 0:
+            snaps.append(h.copy())
+            times.append(t)
+            mass.append(float((A * h).sum()))
+            area.append(float(A[h > 1.0].sum()))
+    wall = time.perf_counter() - tic
+    return dict(g=g, h=h, snaps=np.array(snaps), times=np.array(times), mass=np.array(mass),
+                area=np.array(area), wall_s=wall, steps=steps, unconverged=unconv)  # fmt: skip
+
+
+# -- CLI -----------------------------------------------------------------------------------
+def cmd_run(a):
+    g, bed, prob = build(a.case, a.res)
+    h0 = start_state(a.start, g, prob, bed)
+    opt = ST.Options()
+    if a.case == "V09":
+        opt.dtau0 = 100.0
+    if a.h0:
+        h0 = np.load(a.h0)["h"]
+    solver = {"d1": ST.solve_d1, "d3": ST.solve_d3, "d13": ST.solve_d1_d3}[a.solver]
+    tic = time.perf_counter()
+    res = solver(prob, h0, opt)
+    wall = time.perf_counter() - tic
+    h = res.h
+    r, _q, _s = ST.residual(prob, h)
+    vmax, vi, vf = ST.comp_norm(prob, h, r)
+    out = dict(case=a.case, res_km=a.res, solver=a.solver, start=a.start, cells=g.geom.n,
+               status=res.status, wall_s=wall, counters=res.counters.as_dict(),
+               steady_max=vmax, steady_ice=vi, steady_free=vf, min_h=float(h.min()),
+               balance=ST.balance(prob, h), info={k: v for k, v in res.info.items()
+                                                 if k not in ("last_ok",)},
+               history=res.history[-60:], peak_rss_mb=peak_rss_mb())  # fmt: skip
+    href = reference(a.case, g)
+    if href is not None:
+        out["vs_exact"] = compare(g, h, href)
+    np.savez_compressed(a.out.replace(".json", ".npz"), h=h)
+    json.dump(out, open(a.out, "w"), indent=1, default=float)
+    print(a.case, a.res, a.solver, a.start, res.status, f"{wall:.2f}s",
+          "steady", f"{vmax:.2e}", "it", res.counters.iterations,
+          "vol", out.get("vs_exact", {}).get("volume_rel"))  # fmt: skip
+
+
+def cmd_transient(a):
+    h0 = np.load(a.h0)["h"] if a.h0 else None
+    tr = transient(a.case, a.res, a.dt, a.years, h0=h0, snap_every=a.snap)
+    out = dict(case=a.case, res_km=a.res, dt=a.dt, years=a.years, wall_s=tr["wall_s"],
+               steps=tr["steps"], unconverged=tr["unconverged"], peak_rss_mb=peak_rss_mb())  # fmt: skip
+    np.savez_compressed(a.out, h=tr["h"], snaps=tr["snaps"], times=tr["times"], mass=tr["mass"],
+                        area=tr["area"], meta=json.dumps(out))  # fmt: skip
+    m = tr["mass"]
+    tail = m[int(0.9 * m.size) :] if m.size else m
+    drift = float((tail.max() - tail.min()) / max(tail.mean(), 1e-30)) if tail.size else 0.0
+    print(a.case, a.res, "dt", a.dt, f"{tr['wall_s']:.1f}s", "steps", tr["steps"],
+          "unconv", tr["unconverged"], "mass", m[-1] if m.size else 0, "tail drift", drift)  # fmt: skip
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("case")
+    r.add_argument("--res", type=float, default=4.0)
+    r.add_argument("--solver", default="d1")
+    r.add_argument("--start", default="zero")
+    r.add_argument("--h0", default="")
+    r.add_argument("out")
+    t = sub.add_parser("transient")
+    t.add_argument("case")
+    t.add_argument("--res", type=float, default=4.0)
+    t.add_argument("--dt", type=float, default=1.0)
+    t.add_argument("--years", type=float, default=3000.0)
+    t.add_argument("--snap", type=float, default=10.0)
+    t.add_argument("--h0", default="")
+    t.add_argument("out")
+    a = p.parse_args(argv)
+    {"run": cmd_run, "transient": cmd_transient}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
