@@ -177,8 +177,14 @@ def build(case, res_km):
     elif case == "V06":
         bed = np.where(np.abs(g.x) < 7e3, 500.0, 0.0)
         xa, xm = np.abs(g.x), 20e3
-        fixed = (N_GLEN * 2.0 / xm ** (2 * N_GLEN - 1) * xa ** (N_GLEN - 1)
-                 * np.abs(xm - xa) ** (N_GLEN - 1) * (xm - 2 * xa))  # fmt: skip
+        fixed = (
+            N_GLEN
+            * 2.0
+            / xm ** (2 * N_GLEN - 1)
+            * xa ** (N_GLEN - 1)
+            * np.abs(xm - xa) ** (N_GLEN - 1)
+            * (xm - 2 * xa)
+        )
     elif case in ("V05", "V05o1", "S-cplx", "S-abl"):
         bed = bed_massif(g)
         if case == "S-cplx":
@@ -220,11 +226,17 @@ def build(case, res_km):
         from hexworld.cryo import model as M
 
         frc = M.Forcing(
-            t_m=np.full((12, n), -10.0), p_m=np.zeros((12, n)), sub_m=np.zeros((12, n)),
-            lat_deg=np.full(n, 60.0), sigma_m=np.zeros(n), z_m=bed.astype(float),
-            land=np.ones(n, bool), ocean=np.zeros(n, bool), lake=np.zeros(n, bool),
+            t_m=np.full((12, n), -10.0),
+            p_m=np.zeros((12, n)),
+            sub_m=np.zeros((12, n)),
+            lat_deg=np.full(n, 60.0),
+            sigma_m=np.zeros(n),
+            z_m=bed.astype(float),
+            land=np.ones(n, bool),
+            ocean=np.zeros(n, bool),
+            lake=np.zeros(n, bool),
             water_surface_m=np.zeros(n),
-        )  # fmt: skip
+        )
         cr = M.Cryosphere(g.geom, frc, M.CryoParams(flow=True))
 
         def f_of(h):
@@ -270,8 +282,9 @@ def start_state(kind, g, prob, bed):
     if kind in ("d0", "d0x2"):
         from hexworld.earth.icesheet import seed
 
-        h = seed("analytic_steady_seed", src0, np.zeros(n), np.ones(n, bool), g.nbr,
-                 g.geom.spacing_m)  # fmt: skip
+        h = seed(
+            "analytic_steady_seed", src0, np.zeros(n), np.ones(n, bool), g.nbr, g.geom.spacing_m
+        )
         return h * (2.0 if kind == "d0x2" else 1.0)
     if kind == "s2":
         return np.maximum(0.0, 1000.0 * src0)
@@ -356,8 +369,17 @@ def transient(case, res, dt, years, h0=None, snap_every=10.0, check=None):
             mass.append(float((A * h).sum()))
             area.append(float(A[h > 1.0].sum()))
     wall = time.perf_counter() - tic
-    return dict(g=g, h=h, snaps=np.array(snaps), times=np.array(times), mass=np.array(mass),
-                area=np.array(area), wall_s=wall, steps=steps, unconverged=unconv)  # fmt: skip
+    return dict(
+        g=g,
+        h=h,
+        snaps=np.array(snaps),
+        times=np.array(times),
+        mass=np.array(mass),
+        area=np.array(area),
+        wall_s=wall,
+        steps=steps,
+        unconverged=unconv,
+    )
 
 
 # -- CLI -----------------------------------------------------------------------------------
@@ -376,34 +398,85 @@ def cmd_run(a):
     h = res.h
     r, _q, _s = ST.residual(prob, h)
     vmax, vi, vf = ST.comp_norm(prob, h, r)
-    out = dict(case=a.case, res_km=a.res, solver=a.solver, start=a.start, cells=g.geom.n,
-               status=res.status, wall_s=wall, counters=res.counters.as_dict(),
-               steady_max=vmax, steady_ice=vi, steady_free=vf, min_h=float(h.min()),
-               balance=ST.balance(prob, h), info={k: v for k, v in res.info.items()
-                                                 if k not in ("last_ok",)},
-               history=res.history[-60:], peak_rss_mb=peak_rss_mb())  # fmt: skip
+    out = dict(
+        case=a.case,
+        res_km=a.res,
+        solver=a.solver,
+        start=a.start,
+        cells=g.geom.n,
+        status=res.status,
+        wall_s=wall,
+        counters=res.counters.as_dict(),
+        steady_max=vmax,
+        steady_ice=vi,
+        steady_free=vf,
+        min_h=float(h.min()),
+        balance=ST.balance(prob, h),
+        info={k: v for k, v in res.info.items() if k not in ("last_ok",)},
+        history=res.history[-60:],
+        peak_rss_mb=peak_rss_mb(),
+    )
     href = reference(a.case, g)
     if href is not None:
         out["vs_exact"] = compare(g, h, href)
     np.savez_compressed(a.out.replace(".json", ".npz"), h=h)
     json.dump(out, open(a.out, "w"), indent=1, default=float)
-    print(a.case, a.res, a.solver, a.start, res.status, f"{wall:.2f}s",
-          "steady", f"{vmax:.2e}", "it", res.counters.iterations,
-          "vol", out.get("vs_exact", {}).get("volume_rel"))  # fmt: skip
+    print(
+        a.case,
+        a.res,
+        a.solver,
+        a.start,
+        res.status,
+        f"{wall:.2f}s",
+        "steady",
+        f"{vmax:.2e}",
+        "it",
+        res.counters.iterations,
+        "vol",
+        out.get("vs_exact", {}).get("volume_rel"),
+    )
 
 
 def cmd_transient(a):
     h0 = np.load(a.h0)["h"] if a.h0 else None
     tr = transient(a.case, a.res, a.dt, a.years, h0=h0, snap_every=a.snap)
-    out = dict(case=a.case, res_km=a.res, dt=a.dt, years=a.years, wall_s=tr["wall_s"],
-               steps=tr["steps"], unconverged=tr["unconverged"], peak_rss_mb=peak_rss_mb())  # fmt: skip
-    np.savez_compressed(a.out, h=tr["h"], snaps=tr["snaps"], times=tr["times"], mass=tr["mass"],
-                        area=tr["area"], meta=json.dumps(out))  # fmt: skip
+    out = dict(
+        case=a.case,
+        res_km=a.res,
+        dt=a.dt,
+        years=a.years,
+        wall_s=tr["wall_s"],
+        steps=tr["steps"],
+        unconverged=tr["unconverged"],
+        peak_rss_mb=peak_rss_mb(),
+    )
+    np.savez_compressed(
+        a.out,
+        h=tr["h"],
+        snaps=tr["snaps"],
+        times=tr["times"],
+        mass=tr["mass"],
+        area=tr["area"],
+        meta=json.dumps(out),
+    )
     m = tr["mass"]
     tail = m[int(0.9 * m.size) :] if m.size else m
     drift = float((tail.max() - tail.min()) / max(tail.mean(), 1e-30)) if tail.size else 0.0
-    print(a.case, a.res, "dt", a.dt, f"{tr['wall_s']:.1f}s", "steps", tr["steps"],
-          "unconv", tr["unconverged"], "mass", m[-1] if m.size else 0, "tail drift", drift)  # fmt: skip
+    print(
+        a.case,
+        a.res,
+        "dt",
+        a.dt,
+        f"{tr['wall_s']:.1f}s",
+        "steps",
+        tr["steps"],
+        "unconv",
+        tr["unconverged"],
+        "mass",
+        m[-1] if m.size else 0,
+        "tail drift",
+        drift,
+    )
 
 
 def main(argv=None):

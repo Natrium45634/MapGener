@@ -111,8 +111,9 @@ class Result:
 def fluxes(prob: Problem, h, eps=0.0, cnt: Counters | None = None):
     """Edge fluxes ``q`` (m3/yr, + from ``geom.i`` to ``geom.j``) at state ``h``."""
     g = prob.geom
-    k, fe, zb, s = _coefficients(g, prob.e, h, prob.f_of, prob.zb_of, prob.water, prob.ws,
-                                 prob.a_yr, prob.n)  # fmt: skip
+    k, fe, zb, s = _coefficients(
+        g, prob.e, h, prob.f_of, prob.zb_of, prob.water, prob.ws, prob.a_yr, prob.n
+    )
     if eps:
         k = (1.0 - eps) * k + eps * prob.k_lin
     return k * (s[g.i] - s[g.j]), k, fe, zb
@@ -181,11 +182,20 @@ def _assemble(prob, k, fe, zb, src, free, h_prev, dtau):
     return mat, rhs
 
 
-def inner_solve(prob, h0, h_prev=None, dtau=INF, eps=0.0, opt: Options = Options(),
-                cnt: Counters | None = None, tol=None):  # fmt: skip
+def inner_solve(
+    prob,
+    h0,
+    h_prev=None,
+    dtau=INF,
+    eps=0.0,
+    opt: Options | None = None,
+    cnt: Counters | None = None,
+    tol=None,
+):
     """Solve ``A (h - h_prev)/dtau + R(h) = 0`` with ``h >= 0`` (complementarity).
 
     Returns ``(h, ok, reason, worst)``."""
+    opt = opt or Options()
     cnt = cnt or Counters()
     g = prob.geom
     A = g.area_m2
@@ -269,8 +279,9 @@ def no_steady_state(prob, h):
     return bool((s0 > 0).all() and (s1 > 0).all())
 
 
-def solve_d1(prob, h0, opt: Options = Options(), stages=EPS_STAGES):
+def solve_d1(prob, h0, opt: Options | None = None, stages=EPS_STAGES):
     """D1: direct steady solve with diffusivity continuation."""
+    opt = opt or Options()
     t0 = time.perf_counter()
     cnt = Counters()
     h = np.maximum(np.asarray(h0, dtype=np.float64), 0.0)
@@ -283,8 +294,9 @@ def solve_d1(prob, h0, opt: Options = Options(), stages=EPS_STAGES):
         h_new, ok, why, worst = inner_solve(prob, h, None, INF, eps, opt, cnt)
         hist.append(dict(eps=eps, ok=ok, reason=why, worst=worst, iterations=cnt.iterations))
         if not ok:
-            res = Result(h_new, f"d1_failed_eps_{eps:.3g}_{why}", cnt, time.perf_counter() - t0,
-                         hist)  # fmt: skip
+            res = Result(
+                h_new, f"d1_failed_eps_{eps:.3g}_{why}", cnt, time.perf_counter() - t0, hist
+            )
             res.info["last_ok"] = last_ok
             return res
         h = h_new
@@ -294,8 +306,9 @@ def solve_d1(prob, h0, opt: Options = Options(), stages=EPS_STAGES):
     return res
 
 
-def solve_d3(prob, h0, opt: Options = Options(), cnt: Counters | None = None, t0=None):
+def solve_d3(prob, h0, opt: Options | None = None, cnt: Counters | None = None, t0=None):
     """D3: pseudo-transient continuation with SER growth of the pseudo-step."""
+    opt = opt or Options()
     t0 = time.perf_counter() if t0 is None else t0
     cnt = cnt or Counters()
     h = np.maximum(np.asarray(h0, dtype=np.float64), 0.0)
@@ -325,8 +338,15 @@ def solve_d3(prob, h0, opt: Options = Options(), cnt: Counters | None = None, t0
         r, _q, _s = residual(prob, h, cnt=cnt)
         vmax, _vi, _vf = comp_norm(prob, h, r)
         rn = comp_l2(prob, h, r)
-        hist.append(dict(dtau=dtau, ok=True, steady_max=vmax, steady_l2=rn,
-                         volume_m3=float((h * prob.geom.area_m2).sum())))  # fmt: skip
+        hist.append(
+            dict(
+                dtau=dtau,
+                ok=True,
+                steady_max=vmax,
+                steady_l2=rn,
+                volume_m3=float((h * prob.geom.area_m2).sum()),
+            )
+        )
         if vmax <= opt.tol_r:
             return Result(h, "converged", cnt, time.perf_counter() - t0, hist)
         if not np.isfinite(dtau):
@@ -339,8 +359,9 @@ def solve_d3(prob, h0, opt: Options = Options(), cnt: Counters | None = None, t0
     return Result(h, "d3_max_pseudo", cnt, time.perf_counter() - t0, hist)
 
 
-def solve_d1_d3(prob, h0, opt: Options = Options()):
+def solve_d1_d3(prob, h0, opt: Options | None = None):
     """D1+D3: continuation as far as it converges, then pseudo-transient refinement."""
+    opt = opt or Options()
     t0 = time.perf_counter()
     r1 = solve_d1(prob, h0, opt)
     if r1.status in ("converged", "no_steady_state"):
@@ -393,8 +414,15 @@ def balance(prob, h):
         m = lab_ext == s_id
         tot = float(realised[m].sum())
         sc = float(np.abs(A * src)[m & ice].sum() + inflow[m & ~ice].sum()) or 1.0
-        per.append(dict(system=s_id, cells=int((lab == s_id).sum()), net_m3yr=tot,
-                        rel=abs(tot) / sc, volume_m3=float((A * h)[lab == s_id].sum())))  # fmt: skip
+        per.append(
+            dict(
+                system=s_id,
+                cells=int((lab == s_id).sum()),
+                net_m3yr=tot,
+                rel=abs(tot) / sc,
+                volume_m3=float((A * h)[lab == s_id].sum()),
+            )
+        )
     return dict(
         net_m3yr=float(realised.sum()),
         rel=abs(float(realised.sum())) / scale,
