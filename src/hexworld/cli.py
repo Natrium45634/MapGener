@@ -236,7 +236,8 @@ def _add_v4_options(parser) -> None:
         "--orography-mode",
         choices=OROGRAPHY_MODES,
         help="hex-scale windward/leeward precipitation: legacy (default) or the "
-        "experimental water-conserving conservative_v1 (GWC-C1)",
+        "experimental water-conserving conservative_v1 (GWC-C1) or conservative_v1_1 "
+        "(GWC-C1.1)",
     )
     parser.add_argument("--orography-sigma-km", type=float, help="conservative_v1 kernel sigma")
     parser.add_argument("--orography-radius-km", type=float, help="conservative_v1 radius")

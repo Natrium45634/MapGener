@@ -829,7 +829,14 @@ def hex_climate(
     oro_periods = []
     conservative = orography is not None and orography.conservative
     if conservative:
-        legacy_orographic = orographic
+        if orography.mode == "conservative_v1_1":
+
+            def legacy_orographic(p_world, u, v):
+                return oro_mod.candidate_v1_1(
+                    p_world, u, v, land_h, sea, layout, RATES["hex_orographic"]
+                )
+        else:
+            legacy_orographic = orographic
 
         def orographic(p_world, u, v, share=0.25):  # noqa: F811 - the conservative mode
             p1, diag = oro_mod.redistribute(

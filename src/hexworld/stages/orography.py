@@ -43,7 +43,9 @@ from .. import hexgrid
 
 ALGORITHM_VERSION = "conservative_v1"
 SCHEMA = "orography-diag/1"
-MODES = ("legacy", "conservative_v1")
+MODES = ("legacy", "conservative_v1", "conservative_v1_1")
+#: the algorithm behind each conservative mode (the diagnostics and the cache keys)
+ALGORITHMS = {"conservative_v1": ALGORITHM_VERSION, "conservative_v1_1": "conservative_v1_1"}
 #: bounded offer rounds (fixed, not a calibration knob)
 ITERATIONS = 3
 #: strength of the upwind preference (1: cardioid 0..2; 0 would be isotropic)
@@ -77,6 +79,61 @@ def legacy_candidate(p_world, u, v, gxh, gyh, sea, rate):
     Kept bit for bit: the ``legacy`` mode and the candidate of ``conservative_v1``."""
     from scipy import ndimage
 
+    w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
+    anomaly = ndimage.gaussian_filter(w_hex, 1.0) - ndimage.gaussian_filter(w_hex, 3.0)
+    p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
+    return np.where(sea, p_world, p)
+
+
+def hex_gradient_ls(values, layout, wrap: bool = False):
+    """Least-squares gradient (per km) of a hex layer from the neighbours that exist.
+
+    GWC-C1.1: with all six neighbours it equals :func:`hexworld.views.hex_gradient`; at the
+    window edge it fits the plane to the neighbours inside the window instead of counting a
+    missing neighbour as a flat one (which halves the slope of the edge hexes and puts a
+    false windward / leeward strip along the edge). ``wrap`` joins the first and the last
+    column (a planet with an even number of columns)."""
+    w, h = int(layout.width), int(layout.height)
+    flat = np.asarray(values, dtype=np.float64).ravel()
+    units = hexgrid.direction_unit_vectors()
+    cols = np.arange(w, dtype=np.int64)[None, :]
+    rows = np.arange(h, dtype=np.int64)[:, None]
+    sxx = np.zeros(flat.size)
+    sxy = np.zeros(flat.size)
+    syy = np.zeros(flat.size)
+    bx = np.zeros(flat.size)
+    by = np.zeros(flat.size)
+    for d in range(6):
+        ncol, nrow = hexgrid.offset_neighbor(cols, rows, d)
+        ncol = np.broadcast_to(ncol, (h, w))
+        nrow = np.broadcast_to(nrow, (h, w))
+        if wrap:
+            ncol = ncol % w
+        valid = ((ncol >= 0) & (ncol < w) & (nrow >= 0) & (nrow < h)).ravel()
+        nb = np.where(valid, (nrow * w + ncol).ravel(), 0)
+        dz = np.where(valid, flat[nb] - flat, 0.0)
+        ux, uy = units[d]
+        vf = valid.astype(np.float64)
+        sxx += vf * (ux * ux)
+        sxy += vf * (ux * uy)
+        syy += vf * (uy * uy)
+        bx += dz * ux
+        by += dz * uy
+    det = sxx * syy - sxy * sxy
+    ok = det > 1e-9
+    safe = np.where(ok, det, 1.0)
+    s = float(layout.spacing_km)
+    gx = np.where(ok, (syy * bx - sxy * by) / safe, 0.0) / s
+    gy = np.where(ok, (sxx * by - sxy * bx) / safe, 0.0) / s
+    return gx.reshape(np.shape(values)), gy.reshape(np.shape(values))
+
+
+def candidate_v1_1(p_world, u, v, land_h, sea, layout, rate, *, wrap=False):
+    """GWC-C1.1 candidate: the legacy factor on the ascent of the relief, with the gradient
+    fitted to the neighbours that exist (no edge strip)."""
+    from scipy import ndimage
+
+    gxh, gyh = hex_gradient_ls(land_h, layout, wrap)
     w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
     anomaly = ndimage.gaussian_filter(w_hex, 1.0) - ndimage.gaussian_filter(w_hex, 3.0)
     p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
@@ -507,7 +564,7 @@ def combine(
     return {
         "schema": SCHEMA,
         "orography_mode": spec.mode,
-        "orography_algorithm_version": ALGORITHM_VERSION,
+        "orography_algorithm_version": ALGORITHMS.get(spec.mode, ALGORITHM_VERSION),
         "sigma_km": spec.sigma_km,
         "radius_km": spec.radius_km,
         "hex_spacing_km": float(layout.spacing_km),

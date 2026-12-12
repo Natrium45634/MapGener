@@ -51,6 +51,7 @@ from .stages.hydrology import (
 )
 from .stages.landscape import evolve
 from .stages.orography import ALGORITHM_VERSION as OROGRAPHY_ALGORITHM_VERSION
+from .stages.orography import ALGORITHMS as OROGRAPHY_ALGORITHMS
 from .stages.orography import spec_from_config
 from .stages.sea import label_mask
 from .version import (
@@ -120,7 +121,9 @@ def v4_stage_keys(config, hist_keys: dict, sea_level_m: float) -> dict:
         for k in oro_keys:
             hydro.pop(k, None)
     else:
-        hydro["orography_algorithm"] = OROGRAPHY_ALGORITHM_VERSION
+        hydro["orography_algorithm"] = OROGRAPHY_ALGORITHMS.get(
+            hydro["orography_mode"], OROGRAPHY_ALGORITHM_VERSION
+        )
         hydro["orography_planet"] = config.mode == "planet"
     threshold = tuple(
         hydro.pop(k)

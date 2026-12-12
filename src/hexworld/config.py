@@ -35,7 +35,7 @@ MOUNTAIN_STYLES = (
 ROUTING_MODES = ("stochastic", "steepest")
 EDGE_OUTLET_MODES = ("world", "all")
 #: GWC-C1 / HYD-C03: hex-scale orographic correction of the precipitation
-OROGRAPHY_MODES = ("legacy", "conservative_v1")
+OROGRAPHY_MODES = ("legacy", "conservative_v1", "conservative_v1_1")
 SOIL_MODES = ("legacy", "unified_v1")
 CLIMATE_PROFILES = ("earthlike", "dry", "wet")
 LATITUDE_LAYOUTS = (
