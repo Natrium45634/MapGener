@@ -28,6 +28,8 @@ eps^2)^((n-1)/2)`` of the upstream body, the face ``w`` scaled by the upstream b
 
 from __future__ import annotations
 
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -75,42 +77,59 @@ class SolverTol:
 DEFAULT_TOL = SolverTol()
 
 
-class PatternLU:
-    """Sparse LU solves of one transport step (GWC-PERF-03).
+#: fill-reducing column orderings of recent sparsity patterns (Cryo 2.0 E-LU): pattern ->
+#: ``(indptr, indices, inv, indptr_p, indices_p, gather)``. The ordering is a function of the
+#: pattern only; the gather builds the column-permuted matrix without ``mat[:, inv]``.
+_ORDERINGS: OrderedDict = OrderedDict()
+_ORDERINGS_MAX = 8
+_ORDERINGS_LOCK = threading.Lock()
 
-    The Picard iterations of a step solve matrices with the same sparsity pattern (the
-    unknowns and edges are fixed for the step). The fill-reducing column ordering (COLAMD)
-    depends only on that pattern, so it is computed by the first factorization and reused:
-    a later matrix is factorized with its columns already in that order and no new ordering.
-    SuperLU then performs the same elimination with the same pivots, so the solution is
-    bitwise the one of ``spsolve(mat, rhs)`` (checked on the systems of real worlds and by the
-    world fingerprints of GWC-PERF); a different pattern starts a fresh ordering. An exactly
+
+def _ordering_entry(indptr, indices, inv):
+    lens = np.diff(indptr)[inv]
+    starts = indptr[:-1][inv]
+    indptr_p = np.zeros(indptr.size, dtype=indptr.dtype)
+    np.cumsum(lens, out=indptr_p[1:])
+    gather = np.repeat(starts - indptr_p[:-1], lens) + np.arange(int(lens.sum()))
+    return (indptr.copy(), indices.copy(), inv, indptr_p, indices[gather], gather)
+
+
+class PatternLU:
+    """Sparse LU solves of the transport steps (GWC-PERF-03, Cryo 2.0 E-LU).
+
+    The fill-reducing column ordering (COLAMD) depends only on the sparsity pattern, so it is
+    computed by the first factorization of a pattern and reused: a later matrix with the same
+    pattern is factorized with its columns already in that order and no new ordering. SuperLU
+    then performs the same elimination with the same pivots, so the solution is bitwise the
+    one of ``spsolve(mat, rhs)`` (checked on the systems of real worlds and by the world
+    fingerprints). The Picard iterations of a step drop the exact zeros of ice-free faces, so
+    their patterns alternate; the orderings of the last ``_ORDERINGS_MAX`` patterns are kept
+    across iterations and steps. No numerical factorization is ever reused. An exactly
     singular matrix gives NaN, as ``spsolve`` does (the caller rejects the solve)."""
 
-    def __init__(self):
-        self.indptr = None
-        self.indices = None
-        self.inv = None
-
     def solve(self, mat, rhs):
-        same = (
-            self.inv is not None
-            and np.array_equal(mat.indptr, self.indptr)
-            and np.array_equal(mat.indices, self.indices)
-        )
+        key = (mat.shape[0], mat.indptr.tobytes(), mat.indices.tobytes())
+        with _ORDERINGS_LOCK:
+            hit = _ORDERINGS.get(key)
+            if hit is not None:
+                _ORDERINGS.move_to_end(key)
         try:
-            if same:
-                y = splu(mat[:, self.inv], permc_spec="NATURAL").solve(rhs)
+            if hit is not None:
+                _, _, inv, indptr_p, indices_p, gather = hit
+                perm = csc_matrix((mat.data[gather], indices_p, indptr_p), shape=mat.shape)
+                y = splu(perm, permc_spec="NATURAL").solve(rhs)
                 x = np.empty_like(y)
-                x[self.inv] = y
+                x[inv] = y
                 return x
             lu = splu(mat)
             x = lu.solve(rhs)
         except RuntimeError:  # exactly singular
-            self.inv = None
             return np.full(np.shape(rhs), np.nan)
-        self.indptr, self.indices = mat.indptr.copy(), mat.indices.copy()
-        self.inv = np.argsort(lu.perm_c)
+        entry = _ordering_entry(mat.indptr, mat.indices, np.argsort(lu.perm_c))
+        with _ORDERINGS_LOCK:
+            _ORDERINGS[key] = entry
+            while len(_ORDERINGS) > _ORDERINGS_MAX:
+                _ORDERINGS.popitem(last=False)
         return x
 
 

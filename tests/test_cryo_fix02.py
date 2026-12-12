@@ -591,3 +591,35 @@ def test_e1a_direct_csc_assembly_equals_coo_reference(monkeypatch):
     k0[k0.size // 2 :] = -0.0
     checked(self, k0, fe, zb, ws, dt, h)
     assert seen["dropped"] > 0
+
+
+def test_e_lu_ordering_cache_equals_fresh_factorization_bit_for_bit():
+    """Cryo 2.0 E-LU: solves through the cached orderings (patterns alternating as the
+    zero faces of a step do) equal a fresh ``splu`` solve bit for bit; the gathered
+    column permutation equals ``mat[:, inv]``."""
+    from scipy.sparse import random as sprandom
+    from scipy.sparse.linalg import splu
+
+    from hexworld.cryo import transport as T
+
+    rng = np.random.default_rng(5)
+    base = sprandom(300, 300, density=0.02, random_state=rng, format="csc")
+    mats = []
+    for drop in (0.0, 0.3, 0.0, 0.3, 0.6):
+        m = base.copy()
+        m.data = np.where(rng.random(m.data.size) < drop, 0.0, m.data)
+        m = (m + T.csc_matrix(np.diag(np.full(300, 4.0)))).tocsc()
+        m.eliminate_zeros()
+        mats.append(m)
+    T._ORDERINGS.clear()
+    lu = T.PatternLU()
+    for m in mats * 2:
+        rhs = rng.standard_normal(300)
+        ref = splu(m).solve(rhs)
+        assert np.array_equal(lu.solve(m, rhs).view(np.uint64), ref.view(np.uint64))
+    entry = next(iter(T._ORDERINGS.values()))
+    indptr, indices, inv, indptr_p, indices_p, gather = entry
+    m = next(x for x in mats if np.array_equal(x.indices, indices))
+    p = m[:, inv]
+    assert np.array_equal(p.indptr, indptr_p) and np.array_equal(p.indices, indices_p)
+    assert np.array_equal(p.data, m.data[gather])
