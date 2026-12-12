@@ -1462,6 +1462,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=GENERATOR_VERSION)
     sub = parser.add_subparsers(dest="command", required=True)
 
+    from .perf.devcli import add_aliases as add_dev_aliases
+    from .perf.devcli import add_parser as add_dev_parser
+
+    add_dev_parser(sub)
+    add_dev_aliases(sub)
     g = sub.add_parser("generate", help="generate a project")
     g.add_argument("--config", help="JSON config file (see examples/)")
     g.add_argument("--code", help="world code «HW2-…» (seed + settings, from the GUI)")

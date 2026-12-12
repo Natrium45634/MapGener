@@ -7,8 +7,8 @@ Every run is a fresh interpreter (cold imports, no shared caches) that executes
 tools/gwc_perf/profile_world.py for ``wWxH`` (default settings, seed "gwcperf"). With
 ``--cprofile`` one extra profiled run per size is made (its wall time is not part of the
 statistics: the profiler slows the Python-heavy stages unevenly). Peak memory is the
-maximum resident set of the run's process tree (``RUSAGE_CHILDREN`` after it exits) and
-the system is sampled every second for swap and the load of the cores while it runs.
+maximum resident set of the generator process (its own ``RUSAGE_SELF``, it starts no
+workers) and the system is sampled every second for swap and the load of the cores.
 Writes OUT_DIR/runs/<size>_rN/*.perf.json, OUT_DIR/performance_baseline.json.
 """
 
@@ -125,8 +125,10 @@ def run_one(name, out, cprofile):
         "process_wall_s": round(wall, 2),
         "children_user_s": round(after.ru_utime - before.ru_utime, 2),
         "children_sys_s": round(after.ru_stime - before.ru_stime, 2),
-        # ru_maxrss of the children is the largest single child (KiB on Linux)
-        "peak_rss_tree_bytes": after.ru_maxrss * 1024,
+        # ru_maxrss of RUSAGE_CHILDREN is the largest child of this whole runner so far
+        # (KiB on Linux), not of this run: kept only as an upper bound; the run's own peak
+        # is "peak_rss_bytes" below (RUSAGE_SELF of the generator process, its perf.json)
+        "rusage_children_maxrss_so_far_bytes": after.ru_maxrss * 1024,
         "children_blocks_in": after.ru_inblock - before.ru_inblock,
         "children_blocks_out": after.ru_oublock - before.ru_oublock,
         "cores_busy_mean": round(statistics.fmean(s.busy), 3) if s.busy else None,
@@ -139,6 +141,7 @@ def run_one(name, out, cprofile):
     perf = out / f"{name}.perf.json"
     if perf.exists():
         rec["perf"] = json.loads(perf.read_text())
+        rec["peak_rss_bytes"] = rec["perf"]["peak_rss_mb"] * 1024 * 1024
     return rec
 
 
@@ -162,7 +165,7 @@ def main(argv):
             if rec["returncode"] == 0:
                 walls.append(rec["perf"]["wall_s"])
             print(json.dumps({k: rec.get(k) for k in ("name", "returncode", "process_wall_s",
-                              "peak_rss_tree_bytes", "cores_busy_mean")}), flush=True)  # fmt: skip
+                              "peak_rss_bytes", "cores_busy_mean")}), flush=True)  # fmt: skip
             json.dump(result, open(out / "performance_baseline.json", "w"), indent=1)
         if "--cprofile" in argv:
             rec = run_one(name, out / "runs" / f"{sz}_prof", True)

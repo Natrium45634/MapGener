@@ -222,7 +222,9 @@ def _reference_stats(ref, count: int):
     return n_sim * cell, frac, cx, cy
 
 
-def _extend_with_v2(config, geometry, keys, base: Project, through, report, t_total) -> Project:
+def _extend_with_v2(
+    config, geometry, keys, base: Project, through, report, t_total, checkpoint=None, until=None
+) -> Project:
     """Keep every v1.0 object of ``base`` and (re)run only the v2.0 stages."""
     old_geo_warnings = set(base.geo.warnings) if base.geo is not None else set()
     old_hist_warnings = set(base.hist.warnings) if base.hist is not None else set()
@@ -281,30 +283,14 @@ def _extend_with_v2(config, geometry, keys, base: Project, through, report, t_to
         report("validate", 0.79)
         geo.validation = validate_geo(project)
         project.warnings.extend(geo.warnings)
-    if through in ("v3", "v46", "v4", "v45", "v47", "v51", "v50"):
-        _add_history(config, geometry, project, base, report)
-    if through in ("v46", "v4", "v45", "v47", "v51", "v50") and config.terrain.enabled:
-        _add_terrain(config, geometry, project, base, report)
-    if through in ("v4", "v45", "v47", "v51", "v50"):
-        _add_hydro(config, geometry, project, base, report)
-    if through in ("v45", "v47", "v51", "v50") and config.environment.enabled:
-        _add_env(config, geometry, project, base, report)
-        if config.earth.enabled:
-            _add_earth(config, geometry, project, base, report)
-            if config.atmosphere.enabled:
-                _add_atmosphere(config, geometry, project, base, report)
-        if through in ("v47", "v51", "v50") and config.topoclimate.enabled:
-            _add_topo(config, geometry, project, base, report)
-        if through in ("v51", "v50") and config.topoclimate.enabled and config.volcanism.enabled:
-            _add_volcanism(config, geometry, project, base, report)
-        if through == "v50" and config.biomes.enabled:
-            _add_biomes(config, geometry, project, base, report)
-            if config.resources.enabled and project.hist is not None:
-                _add_resources(config, geometry, project, base, report)
-                if config.minerals.enabled and project.resources is not None:
-                    _add_minerals(config, project, base, report)
-                if config.biosphere.enabled and project.resources is not None:
-                    _add_biosphere(config, project, base, report)
+    try:
+        _run_groups(config, geometry, project, base, through, report, checkpoint, until)
+    except _StopAfter:
+        pass
+    one_plate = "Only one plate is visible: there are no boundaries in this window."
+    if project.stats.get("plates_visible", 2) < 2 and one_plate not in project.warnings:
+        # added last by generate(); a base saved before the end of a run lacks it
+        project.warnings.append(one_plate)
     project.timings["total"] = round(time.perf_counter() - t_total, 4)
     report("done", 1.0)
     return project
@@ -513,11 +499,48 @@ def _add_biosphere(config, project: Project, previous: Project | None, report) -
     project.warnings.extend(data.warnings)
 
 
+#: Stage groups in pipeline order, with the project attribute each one fills. A group is
+#: the unit of persistent checkpoints and of ``generate(until=...)``.
+GROUPS: tuple[tuple[str, str], ...] = (
+    ("v2", "geo"),
+    ("v3", "hist"),
+    ("v46", "terrain"),
+    ("v4", "hydro"),
+    ("v45", "env"),
+    ("v53", "earth"),
+    ("v54", "atmosphere"),
+    ("v47", "topo"),
+    ("v51", "volcanism"),
+    ("v50", "biomes"),
+    ("v52", "resources"),
+    ("v551", "minerals"),
+    ("v55", "biosphere"),
+)
+GROUP_NAMES = tuple(g for g, _ in GROUPS)
+
+
+class _StopAfter(Exception):
+    """Raised by the group hook to end a run after the ``until`` group (internal)."""
+
+
+def _group_hook(project_ref: list, checkpoint, until: str | None):
+    def done(group: str) -> None:
+        if checkpoint is not None:
+            checkpoint(group, project_ref[0])
+        if until is not None and group == until:
+            raise _StopAfter
+
+    return done
+
+
 def generate(
     config: Config,
     progress: Progress | None = None,
     reuse: Project | None = None,
     through: str = "v50",
+    *,
+    checkpoint=None,
+    until: str | None = None,
 ) -> Project:
     """Run the pipeline. ``reuse`` lets unchanged stages be taken from a previous project.
 
@@ -525,9 +548,15 @@ def generate(
     the v2.0 stages (continental blocks, macro relief, sea level and landmasses).
     A ``progress`` callback may raise :class:`GenerationCancelled` to abort; the
     project passed as ``reuse`` is never modified.
+
+    ``checkpoint(group, project)`` is called as soon as each stage group of :data:`GROUPS`
+    is complete (before any later stage runs), e.g. to store it on disk; ``until`` ends the
+    run after that group (a SYSTEM run: the system and what it needs, nothing downstream).
     """
     if through not in ("v1", "v2", "v3", "v46", "v4", "v45", "v47", "v51", "v50"):
         raise ValueError('through must be "v1", "v2", "v3", "v46", "v4", "v45", "v47" or "v50"')
+    if until is not None and until not in GROUP_NAMES:
+        raise ValueError(f"until must be one of {GROUP_NAMES}")
     report = progress or (lambda stage, fraction: None)
     timings: dict[str, float] = {}
     t_total = time.perf_counter()
@@ -541,7 +570,9 @@ def generate(
     if reuse is not None and all(old_keys.get(k) == v for k, v in keys.items()):
         # The whole v1.0 part is unchanged (e.g. a loaded v1 project, or only v2 / sea
         # parameters were edited): its arrays are taken as they are, never recomputed.
-        return _extend_with_v2(config, geometry, keys, reuse, through, report, t_total)
+        return _extend_with_v2(
+            config, geometry, keys, reuse, through, report, t_total, checkpoint, until
+        )
 
     def fresh(stage: str) -> bool:
         if old_keys.get(stage) == keys[stage] and stage in old:
@@ -767,30 +798,10 @@ def generate(
         project.geo.validation = validate_geo(project)
         project.warnings.extend(project.geo.warnings)
     timed("validate", t0)
-    if through in ("v3", "v46", "v4", "v45", "v47", "v51", "v50"):
-        _add_history(config, geometry, project, reuse, report)
-    if through in ("v46", "v4", "v45", "v47", "v51", "v50") and config.terrain.enabled:
-        _add_terrain(config, geometry, project, reuse, report)
-    if through in ("v4", "v45", "v47", "v51", "v50"):
-        _add_hydro(config, geometry, project, reuse, report)
-    if through in ("v45", "v47", "v51", "v50") and config.environment.enabled:
-        _add_env(config, geometry, project, reuse, report)
-        if config.earth.enabled:
-            _add_earth(config, geometry, project, reuse, report)
-            if config.atmosphere.enabled:
-                _add_atmosphere(config, geometry, project, reuse, report)
-        if through in ("v47", "v51", "v50") and config.topoclimate.enabled:
-            _add_topo(config, geometry, project, reuse, report)
-        if through in ("v51", "v50") and config.topoclimate.enabled and config.volcanism.enabled:
-            _add_volcanism(config, geometry, project, reuse, report)
-        if through == "v50" and config.biomes.enabled:
-            _add_biomes(config, geometry, project, reuse, report)
-            if config.resources.enabled and project.hist is not None:
-                _add_resources(config, geometry, project, reuse, report)
-                if config.minerals.enabled and project.resources is not None:
-                    _add_minerals(config, project, reuse, report)
-                if config.biosphere.enabled and project.resources is not None:
-                    _add_biosphere(config, project, reuse, report)
+    try:
+        _run_groups(config, geometry, project, reuse, through, report, checkpoint, until)
+    except _StopAfter:
+        pass
     if project.stats["plates_visible"] < 2:
         project.warnings.append(
             "Only one plate is visible: there are no boundaries in this window."
@@ -798,3 +809,46 @@ def generate(
     timings["total"] = round(time.perf_counter() - t_total, 4)
     report("done", 1.0)
     return project
+
+
+def _run_groups(config, geometry, project, reuse, through, report, checkpoint, until) -> None:
+    """The stage groups after v2, in pipeline order (shared by both generate paths)."""
+    done = _group_hook([project], checkpoint, until)
+    if project.geo is not None:
+        done("v2")
+    if through in ("v3", "v46", "v4", "v45", "v47", "v51", "v50"):
+        _add_history(config, geometry, project, reuse, report)
+        done("v3")
+    if through in ("v46", "v4", "v45", "v47", "v51", "v50") and config.terrain.enabled:
+        _add_terrain(config, geometry, project, reuse, report)
+        done("v46")
+    if through in ("v4", "v45", "v47", "v51", "v50"):
+        _add_hydro(config, geometry, project, reuse, report)
+        done("v4")
+    if through in ("v45", "v47", "v51", "v50") and config.environment.enabled:
+        _add_env(config, geometry, project, reuse, report)
+        done("v45")
+        if config.earth.enabled:
+            _add_earth(config, geometry, project, reuse, report)
+            done("v53")
+            if config.atmosphere.enabled:
+                _add_atmosphere(config, geometry, project, reuse, report)
+                done("v54")
+        if through in ("v47", "v51", "v50") and config.topoclimate.enabled:
+            _add_topo(config, geometry, project, reuse, report)
+            done("v47")
+        if through in ("v51", "v50") and config.topoclimate.enabled and config.volcanism.enabled:
+            _add_volcanism(config, geometry, project, reuse, report)
+            done("v51")
+        if through == "v50" and config.biomes.enabled:
+            _add_biomes(config, geometry, project, reuse, report)
+            done("v50")
+            if config.resources.enabled and project.hist is not None:
+                _add_resources(config, geometry, project, reuse, report)
+                done("v52")
+                if config.minerals.enabled and project.resources is not None:
+                    _add_minerals(config, project, reuse, report)
+                    done("v551")
+                if config.biosphere.enabled and project.resources is not None:
+                    _add_biosphere(config, project, reuse, report)
+                    done("v55")
