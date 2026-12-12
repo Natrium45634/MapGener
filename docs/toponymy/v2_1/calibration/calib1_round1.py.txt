@@ -1,0 +1,102 @@
+"""Calibration round 1 of the 2.1 style packs (TZ 2.1 §9.4: confusion -> weights).
+Each pack gets a clearer signature in letters the Cyrillic display keeps apart."""
+import json, sys
+D = "/home/user/MapGener/src/hexworld/toponymy/data/v2/styles/"
+
+def upd(st, changes, extra=None):
+    p = D + st + ".json"
+    d = json.load(open(p, encoding="utf-8"))
+    for ar, ch in changes.items():
+        d["archetypes"][ar].update(ch)
+    if extra:
+        for k, v in extra.items():
+            d[k] = v
+    d["version"] = "1.1.0"
+    open(p, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+
+# classic heroic fantasy: liquids and voiced stops, clusters nd/rd/ld, dr/br/tr onsets,
+# endings -ion/-ard/-el/-ia
+upd("fantasy_classic", {
+ "heroic": {"consonants": {"l": 5, "r": 5, "d": 4, "n": 4, "v": 3, "b": 3, "t": 2, "s": 2, "g": 2, "m": 2},
+            "vowels": {"a": 5, "e": 5, "o": 4, "i": 3, "ia": 2, "u": 1},
+            "onsets": {"": 3, "d r": 2, "b r": 2, "t r": 1, "g l": 1},
+            "codas": {"r": 3, "n": 3, "l": 3, "n d": 3, "r d": 2, "l d": 2, "s": 1},
+            "patterns": {"CVC": 6, "CV": 4, "CCVC": 2, "V": 1},
+            "suffixes": ["i o n", "a r d", "e l", "i a", "o r"]},
+ "realm": {"consonants": {"r": 5, "l": 5, "d": 4, "n": 4, "v": 3, "b": 2, "g": 2, "m": 2, "t": 2, "f": 1},
+           "vowels": {"a": 5, "e": 4, "o": 4, "i": 3, "ia": 2, "u": 1},
+           "onsets": {"": 3, "d r": 1, "b r": 1, "g r": 1, "f l": 1},
+           "codas": {"r": 3, "n": 3, "l": 2, "n d": 3, "r d": 2, "r n": 1},
+           "patterns": {"CVC": 6, "CV": 4, "CCVC": 2, "V": 1},
+           "suffixes": ["a r d", "o n", "e r a", "i o n", "e l"]},
+ "elder": {"consonants": {"l": 5, "r": 4, "d": 4, "n": 4, "th": 3, "v": 3, "b": 2, "s": 2, "m": 2, "g": 2},
+           "vowels": {"a": 5, "e": 5, "o": 4, "i": 3, "ia": 2, "au": 1},
+           "onsets": {"": 3, "d r": 1, "t r": 1, "b r": 1},
+           "codas": {"n": 3, "r": 3, "l": 3, "l d": 2, "n d": 2, "r d": 1, "s": 1},
+           "patterns": {"CVC": 6, "CV": 4, "CCVC": 1, "V": 1},
+           "suffixes": ["i a", "e l", "i o n", "a r", "e th"]},
+})
+# ancient mythic: long vowels aa/ee/oo, kh/sh/z/t, vowel-initial words, codas t/sh/m,
+# three or four syllables
+anc_syl = {"2": 2, "3": 6, "4": 3}
+upd("ancient_mythic", {
+ "solar": {"consonants": {"kh": 4, "sh": 4, "s": 3, "t": 4, "m": 4, "n": 4, "r": 3, "z": 3, "h": 2, "b": 1, "d": 1},
+           "vowels": {"a": 6, "aa": 3, "u": 4, "e": 2, "i": 3, "ee": 2, "o": 1},
+           "codas": {"t": 3, "sh": 3, "m": 3, "n": 2, "r": 1, "kh": 1},
+           "patterns": {"CV": 5, "CVV": 2, "CVC": 4, "V": 3},
+           "syllables": anc_syl, "suffixes": ["a t", "i sh", "u m", "a r a", "e t"]},
+ "stellar": {"consonants": {"n": 4, "m": 4, "sh": 3, "z": 3, "kh": 3, "t": 3, "s": 3, "l": 2, "r": 2, "h": 2, "d": 1},
+             "vowels": {"a": 6, "i": 4, "aa": 2, "ee": 2, "u": 3, "ia": 1, "e": 1},
+             "codas": {"n": 3, "t": 3, "m": 2, "sh": 2, "s": 1},
+             "patterns": {"CV": 5, "CVV": 2, "CVC": 4, "V": 3},
+             "syllables": anc_syl, "suffixes": ["a t", "i n a", "u sh", "e m"]},
+ "earth": {"consonants": {"kh": 4, "m": 4, "n": 4, "t": 3, "sh": 3, "g": 2, "r": 3, "d": 2, "h": 2, "z": 2, "b": 1},
+           "vowels": {"u": 5, "a": 5, "oo": 2, "aa": 2, "o": 2, "i": 2, "e": 1},
+           "codas": {"m": 3, "n": 3, "t": 3, "kh": 2, "sh": 2},
+           "patterns": {"CV": 5, "CVV": 2, "CVC": 4, "V": 3},
+           "syllables": anc_syl, "suffixes": ["u m", "a t", "o kh", "a r a"]},
+}, {"syllables": {"continent": [3, 4], "ocean": [3, 4], "sea": [3, 4], "mountain_system": [3, 4],
+                  "region": [3, 4], "river": [3, 4], "lake": [2, 3], "island": [2, 3],
+                  "desert": [3, 4], "glacier": [2, 4], "archipelago": [3, 4], "tributary": [2, 3]}})
+# dark fantasy: back vowels o/u, harsh onsets gr/vr/kr/dr/st, codas rn/rg/ld/rk/st, z/zh/v
+upd("dark_fantasy", {
+ "frost": {"consonants": {"v": 5, "r": 5, "g": 4, "d": 3, "z": 3, "k": 3, "m": 2, "n": 3, "s": 2, "zh": 2, "l": 2},
+           "vowels": {"o": 6, "u": 4, "e": 3, "a": 2, "ei": 1},
+           "onsets": {"": 4, "g r": 2, "v r": 2, "k r": 1, "s t": 1},
+           "codas": {"r": 3, "n": 2, "r n": 3, "r g": 2, "l d": 2, "s t": 2, "k": 1},
+           "patterns": {"CVC": 6, "CCVC": 3, "CV": 3},
+           "suffixes": ["o s t", "o r n", "u l", "e n"]},
+ "shade": {"consonants": {"m": 4, "r": 5, "d": 4, "g": 4, "v": 4, "z": 3, "zh": 2, "k": 2, "n": 3, "l": 2},
+           "vowels": {"o": 6, "u": 4, "e": 3, "a": 2, "ei": 1},
+           "onsets": {"": 4, "d r": 2, "g r": 2, "v r": 1},
+           "codas": {"r": 3, "d": 2, "r d": 2, "r n": 2, "r g": 2, "l d": 1, "s t": 1},
+           "patterns": {"CVC": 6, "CCVC": 3, "CV": 3},
+           "suffixes": ["o r n", "u l", "o s t", "a d"]},
+ "dusk": {"consonants": {"k": 4, "r": 5, "g": 4, "v": 3, "z": 3, "d": 3, "t": 2, "n": 3, "m": 2, "zh": 1, "s": 2},
+          "vowels": {"o": 5, "u": 5, "e": 3, "a": 2},
+          "onsets": {"": 4, "k r": 2, "g r": 2, "s t": 1},
+          "codas": {"r": 3, "r k": 2, "r g": 2, "s t": 2, "n": 2, "l d": 1},
+          "patterns": {"CVC": 6, "CCVC": 3, "CV": 3},
+          "suffixes": ["o s t", "u r g", "e n", "o v"]},
+})
+# dwarven: d/b/m/n/r with clusters rn/nd/rm/rd, vowels a/u/i, few sibilants (orcish has them)
+upd("dwarven", {
+ "stone": {"consonants": {"d": 5, "b": 4, "r": 5, "m": 4, "n": 4, "k": 3, "g": 2, "t": 3, "th": 2, "l": 2, "z": 1},
+           "vowels": {"a": 5, "u": 4, "i": 3, "o": 3, "au": 1}},
+ "forge": {"consonants": {"b": 5, "d": 4, "r": 5, "m": 4, "n": 4, "g": 2, "t": 3, "l": 2, "v": 1, "z": 1},
+           "vowels": {"a": 5, "u": 4, "o": 3, "i": 3, "e": 1},
+           "codas": {"r": 4, "m": 3, "n": 3, "d": 3, "r n": 3, "n d": 2, "r m": 2, "l m": 1}},
+ "deep": {"consonants": {"d": 5, "t": 4, "r": 5, "n": 4, "m": 3, "b": 3, "k": 3, "l": 3, "v": 2, "th": 2},
+          "vowels": {"u": 5, "a": 5, "i": 3, "o": 2, "au": 1}},
+})
+# orcish: g/k/sh/kh/z/zh/ch, vowels u/a/o, codas g/k/sh/kh/z
+upd("orcish", {
+ "steppe": {"consonants": {"g": 5, "r": 4, "k": 4, "z": 3, "sh": 4, "kh": 4, "t": 2, "zh": 2, "ch": 1, "b": 1, "n": 1},
+            "vowels": {"u": 5, "a": 5, "o": 4, "i": 1}},
+ "crag": {"consonants": {"g": 5, "r": 4, "k": 4, "sh": 3, "kh": 3, "z": 3, "ch": 2, "t": 2, "zh": 2, "b": 1},
+          "vowels": {"u": 6, "a": 4, "o": 4, "i": 1},
+          "codas": {"g": 3, "k": 3, "sh": 3, "r": 2, "kh": 2, "r g": 2, "z": 2}},
+ "drum": {"consonants": {"g": 4, "sh": 5, "r": 4, "kh": 4, "z": 3, "zh": 2, "k": 3, "t": 2, "n": 1},
+          "vowels": {"u": 5, "a": 5, "o": 4, "i": 1}},
+})
+print("ok")

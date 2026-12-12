@@ -35,8 +35,11 @@ from hexworld.toponymy import v2  # noqa: E402
 from hexworld.toponymy.v2.quality import loose  # noqa: E402
 
 #: an adjective meaning and the type terms it repeats («Низкая низменность», «Low Lowland»)
+# a meaning repeated by the type term («Ледниковый ледник»); the EN marker is the type
+# term, not the bare adjective: «Ice Mountains» is no tautology (it was counted before 2.1.1)
 TAUTOLOGY = {"low": ("низменность", "lowland"), "high": ("возвышенность", "нагорье", "upland"),
-             "mountain": ("горы", "mountains"), "ice": ("ледник", "ледниковое", "ice"),
+             "mountain": ("горы", "mountains"),
+             "ice": ("ледник", "ледниковое", "glacier", "ice sheet"),
              "sand": ("пустыня",), "dry": ("пустыня",)}  # fmt: skip
 
 

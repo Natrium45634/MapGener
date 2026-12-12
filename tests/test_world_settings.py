@@ -230,3 +230,18 @@ def test_slider_and_value_stay_in_sync(qapp):
     auto = d.rows["plates.count"]
     auto.auto.setChecked(True)
     assert auto.get() is None
+
+
+def test_settings_dialog_mixed_style_example_on_open(qapp):
+    """A world opened with the mixed style shows its examples at once: the sample is made
+    from the final values, not from a half-set state before the mixture weights."""
+    from hexworld.config import NamingParams
+    from hexworld.gui.world_settings import WorldSettingsDialog
+
+    d = WorldSettingsDialog(
+        Config(seed="Mix1", naming=NamingParams(engine="v2.1", style="fantasy_mixed")),
+        preview=False,
+    )
+    text = d.names_sample.text()
+    assert "недоступны" not in text and text.startswith("Примеры стиля")
+    d.close()

@@ -1,0 +1,26 @@
+"""Calibration round 2 (last): classic loses the elven -ia/-el endings and gets longer
+names; dark fantasy gives up the codas it shared with dwarven."""
+import json
+D = "/home/user/MapGener/src/hexworld/toponymy/data/v2/styles/"
+def load(st): return json.load(open(D + st + ".json", encoding="utf-8"))
+def save(st, d): open(D + st + ".json", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+d = load("fantasy_classic")
+syl = {"2": 2, "3": 6, "4": 2}
+A = d["archetypes"]
+A["heroic"].update(vowels={"a": 6, "o": 5, "e": 4, "i": 2, "ai": 1, "u": 1},
+                   suffixes=["i o n", "a r d", "o r", "a n", "o n d"], syllables=syl)
+A["realm"].update(vowels={"a": 6, "o": 5, "e": 4, "i": 2, "u": 1},
+                  suffixes=["a r d", "o n", "o r", "i o n", "a n d"], syllables=syl)
+A["elder"].update(vowels={"a": 6, "o": 5, "e": 4, "i": 2, "au": 1},
+                  suffixes=["o r", "e th", "i o n", "a r", "o n d"], syllables=syl)
+d["syllables"] = {"continent": [3, 4], "ocean": [3, 4], "sea": [3, 4], "mountain_system": [3, 4],
+                  "region": [3, 4], "river": [3, 4], "lake": [2, 3], "island": [2, 3],
+                  "desert": [3, 4], "glacier": [2, 4], "archipelago": [3, 4], "tributary": [2, 3]}
+save("fantasy_classic", d)
+d = load("dark_fantasy")
+A = d["archetypes"]
+A["frost"]["codas"] = {"r": 3, "n": 2, "r n": 2, "s t": 3, "k": 1, "v": 1, "zh": 1}
+A["shade"]["codas"] = {"r": 3, "n": 2, "s t": 2, "r g": 2, "v": 1, "z": 1}
+A["dusk"]["codas"] = {"r": 3, "r k": 2, "s t": 3, "n": 2, "v": 1}
+save("dark_fantasy", d)
+print("ok")

@@ -1,0 +1,393 @@
+{
+ "studies": [
+  "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/t21/calv100/calA",
+  "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/t21/calv100/calB",
+  "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/t21/calv100/calC"
+ ],
+ "worlds": [
+  "calA",
+  "calB",
+  "calC"
+ ],
+ "packs": [
+  "realistic",
+  "fantasy_classic",
+  "elven",
+  "dwarven",
+  "orcish",
+  "ancient_mythic",
+  "dark_fantasy"
+ ],
+ "native_names_per_pack": {
+  "realistic": 383,
+  "fantasy_classic": 361,
+  "elven": 361,
+  "dwarven": 357,
+  "orcish": 364,
+  "ancient_mythic": 358,
+  "dark_fantasy": 356
+ },
+ "native_names_ok": {
+  "realistic": true,
+  "fantasy_classic": true,
+  "elven": true,
+  "dwarven": true,
+  "orcish": true,
+  "ancient_mythic": true,
+  "dark_fantasy": true
+ },
+ "js_between_packs": {
+  "realistic|fantasy_classic": 0.4818,
+  "realistic|elven": 0.5648,
+  "realistic|dwarven": 0.5878,
+  "realistic|orcish": 0.6387,
+  "realistic|ancient_mythic": 0.5176,
+  "realistic|dark_fantasy": 0.521,
+  "fantasy_classic|elven": 0.5291,
+  "fantasy_classic|dwarven": 0.6054,
+  "fantasy_classic|orcish": 0.6844,
+  "fantasy_classic|ancient_mythic": 0.5364,
+  "fantasy_classic|dark_fantasy": 0.5123,
+  "elven|dwarven": 0.7243,
+  "elven|orcish": 0.7908,
+  "elven|ancient_mythic": 0.635,
+  "elven|dark_fantasy": 0.646,
+  "dwarven|orcish": 0.5632,
+  "dwarven|ancient_mythic": 0.5866,
+  "dwarven|dark_fantasy": 0.5399,
+  "orcish|ancient_mythic": 0.5878,
+  "orcish|dark_fantasy": 0.5957,
+  "ancient_mythic|dark_fantasy": 0.5581
+ },
+ "js_between_mean": 0.5908,
+ "js_between_min": [
+  "realistic|fantasy_classic",
+  0.4818
+ ],
+ "js_families_within_vs_across": {
+  "realistic": {
+   "families": 5,
+   "within_mean": 0.7117,
+   "across_mean": 0.7341,
+   "within_lt_across": true
+  },
+  "fantasy_classic": {
+   "families": 5,
+   "within_mean": 0.6744,
+   "across_mean": 0.7327,
+   "within_lt_across": true
+  },
+  "elven": {
+   "families": 5,
+   "within_mean": 0.6347,
+   "across_mean": 0.7765,
+   "within_lt_across": true
+  },
+  "dwarven": {
+   "families": 5,
+   "within_mean": 0.6991,
+   "across_mean": 0.7614,
+   "within_lt_across": true
+  },
+  "orcish": {
+   "families": 5,
+   "within_mean": 0.7004,
+   "across_mean": 0.7863,
+   "within_lt_across": true
+  },
+  "ancient_mythic": {
+   "families": 5,
+   "within_mean": 0.7061,
+   "across_mean": 0.7487,
+   "within_lt_across": true
+  },
+  "dark_fantasy": {
+   "families": 5,
+   "within_mean": 0.6937,
+   "across_mean": 0.7391,
+   "within_lt_across": true
+  }
+ },
+ "classifier": {
+  "method": "multinomial naive Bayes, char 2-3-grams, alpha 0.5, leave-one-world-out",
+  "classes": 7,
+  "chance": 0.1429,
+  "test_names": 2540,
+  "f1": {
+   "realistic": 0.2123,
+   "fantasy_classic": 0.2768,
+   "elven": 0.5274,
+   "dwarven": 0.3565,
+   "orcish": 0.4392,
+   "ancient_mythic": 0.3208,
+   "dark_fantasy": 0.2665
+  },
+  "macro_f1": 0.3428,
+  "macro_f1_target": 0.5,
+  "macro_f1_ok": false,
+  "f1_fantasy3_target": 0.7,
+  "f1_fantasy3_ok_in_all_packs": false,
+  "confusion": {
+   "realistic": {
+    "ancient_mythic": 69,
+    "realistic": 69,
+    "elven": 70,
+    "orcish": 35,
+    "dwarven": 34,
+    "fantasy_classic": 57,
+    "dark_fantasy": 49
+   },
+   "fantasy_classic": {
+    "ancient_mythic": 49,
+    "elven": 76,
+    "dark_fantasy": 42,
+    "realistic": 50,
+    "orcish": 17,
+    "fantasy_classic": 98,
+    "dwarven": 29
+   },
+   "elven": {
+    "fantasy_classic": 63,
+    "elven": 221,
+    "ancient_mythic": 24,
+    "dark_fantasy": 16,
+    "realistic": 31,
+    "orcish": 3,
+    "dwarven": 3
+   },
+   "dwarven": {
+    "dwarven": 131,
+    "ancient_mythic": 38,
+    "realistic": 23,
+    "orcish": 59,
+    "elven": 19,
+    "dark_fantasy": 61,
+    "fantasy_classic": 26
+   },
+   "orcish": {
+    "orcish": 159,
+    "realistic": 19,
+    "ancient_mythic": 46,
+    "dark_fantasy": 37,
+    "dwarven": 85,
+    "elven": 5,
+    "fantasy_classic": 13
+   },
+   "ancient_mythic": {
+    "dwarven": 37,
+    "realistic": 44,
+    "elven": 50,
+    "ancient_mythic": 119,
+    "orcish": 44,
+    "dark_fantasy": 31,
+    "fantasy_classic": 33
+   },
+   "dark_fantasy": {
+    "ancient_mythic": 39,
+    "realistic": 31,
+    "dark_fantasy": 91,
+    "fantasy_classic": 57,
+    "orcish": 43,
+    "dwarven": 59,
+    "elven": 36
+   }
+  }
+ },
+ "classifier_fantasy3": {
+  "test_names": 1082,
+  "f1": {
+   "elven": 0.8677,
+   "dwarven": 0.5908,
+   "orcish": 0.6259
+  },
+  "macro_f1": 0.6948,
+  "ok": false,
+  "confusion": {
+   "elven": {
+    "elven": 328,
+    "orcish": 16,
+    "dwarven": 17
+   },
+   "dwarven": {
+    "dwarven": 213,
+    "orcish": 92,
+    "elven": 52
+   },
+   "orcish": {
+    "orcish": 215,
+    "dwarven": 134,
+    "elven": 15
+   }
+  }
+ },
+ "mixed_components": {
+  "names": 361,
+  "per_component": {
+   "fantasy_classic": {
+    "names": 176,
+    "recognised": 75,
+    "share": 0.4261
+   },
+   "elven": {
+    "names": 52,
+    "recognised": 35,
+    "share": 0.6731
+   },
+   "orcish": {
+    "names": 56,
+    "recognised": 45,
+    "share": 0.8036
+   },
+   "dwarven": {
+    "names": 77,
+    "recognised": 43,
+    "share": 0.5584
+   }
+  },
+  "confusion": {
+   "fantasy_classic": {
+    "fantasy_classic": 75,
+    "elven": 52,
+    "dwarven": 30,
+    "orcish": 19
+   },
+   "elven": {
+    "elven": 35,
+    "fantasy_classic": 16,
+    "dwarven": 1
+   },
+   "orcish": {
+    "orcish": 45,
+    "fantasy_classic": 4,
+    "dwarven": 7
+   },
+   "dwarven": {
+    "orcish": 23,
+    "dwarven": 43,
+    "fantasy_classic": 9,
+    "elven": 2
+   }
+  }
+ },
+ "style_targets": {
+  "realistic": {
+   "symbolic": 0,
+   "independent": 413,
+   "symbolic_share": 0.0,
+   "symbolic_target": [
+    0.0,
+    0.05
+   ],
+   "symbolic_ok": true,
+   "large_names": 235,
+   "large_syllables_median": 2,
+   "syllables_target": [
+    2,
+    3
+   ],
+   "syllables_ok": true
+  },
+  "fantasy_classic": {
+   "symbolic": 22,
+   "independent": 415,
+   "symbolic_share": 0.053,
+   "symbolic_target": [
+    0.1,
+    0.2
+   ],
+   "symbolic_ok": false,
+   "large_names": 214,
+   "large_syllables_median": 3.0,
+   "syllables_target": [
+    3,
+    4
+   ],
+   "syllables_ok": true
+  },
+  "elven": {
+   "symbolic": 22,
+   "independent": 422,
+   "symbolic_share": 0.0521,
+   "symbolic_target": [
+    0.1,
+    0.2
+   ],
+   "symbolic_ok": false,
+   "large_names": 213,
+   "large_syllables_median": 3,
+   "syllables_target": [
+    3,
+    4
+   ],
+   "syllables_ok": true
+  },
+  "dwarven": {
+   "symbolic": 10,
+   "independent": 415,
+   "symbolic_share": 0.0241,
+   "symbolic_target": [
+    0.05,
+    0.15
+   ],
+   "symbolic_ok": false,
+   "large_names": 209,
+   "large_syllables_median": 2,
+   "syllables_target": [
+    2,
+    3
+   ],
+   "syllables_ok": true
+  },
+  "orcish": {
+   "symbolic": 10,
+   "independent": 419,
+   "symbolic_share": 0.0239,
+   "symbolic_target": [
+    0.05,
+    0.15
+   ],
+   "symbolic_ok": false,
+   "large_names": 214,
+   "large_syllables_median": 2.0,
+   "syllables_target": [
+    2,
+    3
+   ],
+   "syllables_ok": true
+  },
+  "ancient_mythic": {
+   "symbolic": 32,
+   "independent": 422,
+   "symbolic_share": 0.0758,
+   "symbolic_target": [
+    0.15,
+    0.25
+   ],
+   "symbolic_ok": false,
+   "large_names": 211,
+   "large_syllables_median": 2,
+   "syllables_target": [
+    3,
+    4
+   ],
+   "syllables_ok": false
+  },
+  "dark_fantasy": {
+   "symbolic": 33,
+   "independent": 422,
+   "symbolic_share": 0.0782,
+   "symbolic_target": [
+    0.15,
+    0.25
+   ],
+   "symbolic_ok": false,
+   "large_names": 208,
+   "large_syllables_median": 2.0,
+   "syllables_target": [
+    2,
+    4
+   ],
+   "syllables_ok": true
+  }
+ }
+}

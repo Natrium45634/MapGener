@@ -1,0 +1,1673 @@
+{
+ "real_worlds": [
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 351,
+   "seconds": 0.928,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.045,
+    "naming_s": 0.858,
+    "total_s": 0.925
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 351,
+   "seconds": 0.996,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.036,
+    "naming_s": 0.924,
+    "total_s": 0.991
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 351,
+   "seconds": 0.989,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.038,
+    "naming_s": 0.923,
+    "total_s": 0.984
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 351,
+   "seconds": 0.789,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.035,
+    "naming_s": 0.726,
+    "total_s": 0.784
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 351,
+   "seconds": 0.72,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.026,
+    "naming_s": 0.67,
+    "total_s": 0.715
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 351,
+   "seconds": 0.675,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.031,
+    "naming_s": 0.622,
+    "total_s": 0.671
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 351,
+   "seconds": 0.673,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.032,
+    "naming_s": 0.62,
+    "total_s": 0.669
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 351,
+   "seconds": 0.65,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.005,
+    "provinces_s": 0.025,
+    "naming_s": 0.599,
+    "total_s": 0.644
+   }
+  },
+  {
+   "world": "topo00",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 351,
+   "seconds": 0.649,
+   "atlas_seconds": 1.412,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.027,
+    "naming_s": 0.6,
+    "total_s": 0.644
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 324,
+   "seconds": 0.572,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 0.53,
+    "total_s": 0.568
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 324,
+   "seconds": 0.63,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.019,
+    "naming_s": 0.588,
+    "total_s": 0.626
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 324,
+   "seconds": 0.636,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.006,
+    "provinces_s": 0.02,
+    "naming_s": 0.589,
+    "total_s": 0.631
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 324,
+   "seconds": 0.822,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.192,
+    "provinces_s": 0.024,
+    "naming_s": 0.584,
+    "total_s": 0.818
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 324,
+   "seconds": 0.672,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.63,
+    "total_s": 0.667
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 324,
+   "seconds": 0.767,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.022,
+    "naming_s": 0.721,
+    "total_s": 0.76
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 324,
+   "seconds": 0.705,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.04,
+    "naming_s": 0.633,
+    "total_s": 0.7
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 324,
+   "seconds": 0.725,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.028,
+    "naming_s": 0.662,
+    "total_s": 0.718
+   }
+  },
+  {
+   "world": "topo01",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 324,
+   "seconds": 0.736,
+   "atlas_seconds": 1.012,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.031,
+    "naming_s": 0.675,
+    "total_s": 0.731
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 24,
+   "seconds": 0.053,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.002,
+    "naming_s": 0.043,
+    "total_s": 0.05
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 24,
+   "seconds": 0.051,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.003,
+    "naming_s": 0.043,
+    "total_s": 0.05
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 24,
+   "seconds": 0.05,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.0,
+    "provinces_s": 0.003,
+    "naming_s": 0.042,
+    "total_s": 0.05
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 24,
+   "seconds": 0.044,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.003,
+    "naming_s": 0.035,
+    "total_s": 0.044
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 24,
+   "seconds": 0.045,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.003,
+    "naming_s": 0.037,
+    "total_s": 0.045
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 24,
+   "seconds": 0.046,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.003,
+    "naming_s": 0.038,
+    "total_s": 0.046
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 24,
+   "seconds": 0.046,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.004,
+    "naming_s": 0.036,
+    "total_s": 0.045
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 24,
+   "seconds": 0.043,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.0,
+    "provinces_s": 0.003,
+    "naming_s": 0.035,
+    "total_s": 0.042
+   }
+  },
+  {
+   "world": "topo02",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 24,
+   "seconds": 0.047,
+   "atlas_seconds": 0.579,
+   "timings": {
+    "profiles_s": 0.0,
+    "provinces_s": 0.003,
+    "naming_s": 0.038,
+    "total_s": 0.046
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 311,
+   "seconds": 0.57,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.033,
+    "naming_s": 0.51,
+    "total_s": 0.568
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 311,
+   "seconds": 0.656,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.032,
+    "naming_s": 0.598,
+    "total_s": 0.652
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 311,
+   "seconds": 0.624,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.036,
+    "naming_s": 0.561,
+    "total_s": 0.62
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 311,
+   "seconds": 0.574,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.031,
+    "naming_s": 0.516,
+    "total_s": 0.569
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 311,
+   "seconds": 0.649,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.039,
+    "naming_s": 0.584,
+    "total_s": 0.644
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 311,
+   "seconds": 0.622,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.039,
+    "naming_s": 0.557,
+    "total_s": 0.618
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 311,
+   "seconds": 0.799,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.188,
+    "provinces_s": 0.039,
+    "naming_s": 0.549,
+    "total_s": 0.795
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 311,
+   "seconds": 0.561,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.031,
+    "naming_s": 0.504,
+    "total_s": 0.557
+   }
+  },
+  {
+   "world": "topo03",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 311,
+   "seconds": 0.612,
+   "atlas_seconds": 1.259,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.034,
+    "naming_s": 0.552,
+    "total_s": 0.608
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 197,
+   "seconds": 0.361,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.022,
+    "naming_s": 0.32,
+    "total_s": 0.357
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 197,
+   "seconds": 0.434,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.394,
+    "total_s": 0.431
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 197,
+   "seconds": 0.41,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.024,
+    "naming_s": 0.366,
+    "total_s": 0.407
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 197,
+   "seconds": 0.362,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.021,
+    "naming_s": 0.322,
+    "total_s": 0.359
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 197,
+   "seconds": 0.419,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.023,
+    "naming_s": 0.376,
+    "total_s": 0.417
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 197,
+   "seconds": 0.386,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.021,
+    "naming_s": 0.347,
+    "total_s": 0.384
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 197,
+   "seconds": 0.379,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.027,
+    "naming_s": 0.333,
+    "total_s": 0.376
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 197,
+   "seconds": 0.347,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.021,
+    "naming_s": 0.307,
+    "total_s": 0.345
+   }
+  },
+  {
+   "world": "topo04",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 197,
+   "seconds": 0.363,
+   "atlas_seconds": 1.12,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.021,
+    "naming_s": 0.322,
+    "total_s": 0.36
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 233,
+   "seconds": 0.423,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.011,
+    "naming_s": 0.397,
+    "total_s": 0.421
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 233,
+   "seconds": 0.473,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.011,
+    "naming_s": 0.445,
+    "total_s": 0.469
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 233,
+   "seconds": 0.464,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.011,
+    "naming_s": 0.437,
+    "total_s": 0.461
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 233,
+   "seconds": 0.418,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.011,
+    "naming_s": 0.39,
+    "total_s": 0.414
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 233,
+   "seconds": 0.477,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.011,
+    "naming_s": 0.449,
+    "total_s": 0.474
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 233,
+   "seconds": 0.656,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.011,
+    "naming_s": 0.628,
+    "total_s": 0.653
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 233,
+   "seconds": 0.487,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.454,
+    "total_s": 0.484
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 233,
+   "seconds": 0.445,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.012,
+    "naming_s": 0.414,
+    "total_s": 0.442
+   }
+  },
+  {
+   "world": "topo05",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 233,
+   "seconds": 0.42,
+   "atlas_seconds": 0.747,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.012,
+    "naming_s": 0.393,
+    "total_s": 0.417
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 286,
+   "seconds": 0.512,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.022,
+    "naming_s": 0.467,
+    "total_s": 0.508
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 286,
+   "seconds": 0.616,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.023,
+    "naming_s": 0.561,
+    "total_s": 0.612
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 286,
+   "seconds": 0.647,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 0.602,
+    "total_s": 0.643
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 286,
+   "seconds": 0.547,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.025,
+    "naming_s": 0.496,
+    "total_s": 0.543
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 286,
+   "seconds": 0.613,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.568,
+    "total_s": 0.609
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 286,
+   "seconds": 0.552,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.507,
+    "total_s": 0.548
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 286,
+   "seconds": 0.92,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.026,
+    "naming_s": 0.87,
+    "total_s": 0.916
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 286,
+   "seconds": 0.615,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.022,
+    "naming_s": 0.568,
+    "total_s": 0.611
+   }
+  },
+  {
+   "world": "topo06",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 286,
+   "seconds": 0.572,
+   "atlas_seconds": 1.04,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.521,
+    "total_s": 0.568
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 139,
+   "seconds": 0.32,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.018,
+    "naming_s": 0.286,
+    "total_s": 0.317
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 139,
+   "seconds": 0.333,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.3,
+    "total_s": 0.331
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 139,
+   "seconds": 0.291,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.26,
+    "total_s": 0.289
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 139,
+   "seconds": 0.278,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.247,
+    "total_s": 0.276
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 139,
+   "seconds": 0.324,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.293,
+    "total_s": 0.322
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 139,
+   "seconds": 0.313,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.018,
+    "naming_s": 0.279,
+    "total_s": 0.311
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 139,
+   "seconds": 0.311,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.274,
+    "total_s": 0.309
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 139,
+   "seconds": 0.266,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.235,
+    "total_s": 0.265
+   }
+  },
+  {
+   "world": "topo07",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 139,
+   "seconds": 0.287,
+   "atlas_seconds": 1.1,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.017,
+    "naming_s": 0.255,
+    "total_s": 0.285
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 279,
+   "seconds": 0.528,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.019,
+    "naming_s": 0.487,
+    "total_s": 0.525
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 279,
+   "seconds": 0.598,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 0.554,
+    "total_s": 0.594
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 279,
+   "seconds": 0.675,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 0.631,
+    "total_s": 0.671
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 279,
+   "seconds": 0.528,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 0.484,
+    "total_s": 0.523
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 279,
+   "seconds": 0.594,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 0.55,
+    "total_s": 0.59
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 279,
+   "seconds": 0.893,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.022,
+    "naming_s": 0.848,
+    "total_s": 0.889
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 279,
+   "seconds": 0.586,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.025,
+    "naming_s": 0.536,
+    "total_s": 0.581
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 279,
+   "seconds": 0.518,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 0.473,
+    "total_s": 0.512
+   }
+  },
+  {
+   "world": "topo08",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 279,
+   "seconds": 0.589,
+   "atlas_seconds": 1.279,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.022,
+    "naming_s": 0.544,
+    "total_s": 0.584
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2",
+   "objects": 22,
+   "seconds": 0.054,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.002,
+    "naming_s": 0.045,
+    "total_s": 0.052
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:realistic",
+   "objects": 22,
+   "seconds": 0.047,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.002,
+    "naming_s": 0.039,
+    "total_s": 0.046
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 22,
+   "seconds": 0.044,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.003,
+    "naming_s": 0.036,
+    "total_s": 0.044
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:elven",
+   "objects": 22,
+   "seconds": 0.051,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.0,
+    "provinces_s": 0.003,
+    "naming_s": 0.043,
+    "total_s": 0.051
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:dwarven",
+   "objects": 22,
+   "seconds": 0.049,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.002,
+    "naming_s": 0.041,
+    "total_s": 0.049
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:orcish",
+   "objects": 22,
+   "seconds": 0.044,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.002,
+    "naming_s": 0.037,
+    "total_s": 0.044
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 22,
+   "seconds": 0.046,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.004,
+    "naming_s": 0.036,
+    "total_s": 0.045
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 22,
+   "seconds": 0.042,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.0,
+    "provinces_s": 0.002,
+    "naming_s": 0.034,
+    "total_s": 0.042
+   }
+  },
+  {
+   "world": "topo09",
+   "size": "200x150",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 22,
+   "seconds": 0.057,
+   "atlas_seconds": 0.498,
+   "timings": {
+    "profiles_s": 0.001,
+    "provinces_s": 0.003,
+    "naming_s": 0.047,
+    "total_s": 0.057
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2",
+   "objects": 888,
+   "seconds": 1.705,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 1.62,
+    "total_s": 1.688
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:realistic",
+   "objects": 888,
+   "seconds": 2.188,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.03,
+    "naming_s": 2.056,
+    "total_s": 2.171
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 888,
+   "seconds": 1.769,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.02,
+    "naming_s": 1.673,
+    "total_s": 1.743
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:elven",
+   "objects": 888,
+   "seconds": 2.177,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.033,
+    "naming_s": 2.047,
+    "total_s": 2.159
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:dwarven",
+   "objects": 888,
+   "seconds": 1.966,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.022,
+    "naming_s": 1.848,
+    "total_s": 1.95
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:orcish",
+   "objects": 888,
+   "seconds": 1.704,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 1.614,
+    "total_s": 1.687
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 888,
+   "seconds": 1.606,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.027,
+    "naming_s": 1.508,
+    "total_s": 1.59
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 888,
+   "seconds": 1.59,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.019,
+    "naming_s": 1.502,
+    "total_s": 1.571
+   }
+  },
+  {
+   "world": "topo500",
+   "size": "500x300",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 888,
+   "seconds": 2.112,
+   "atlas_seconds": 5.062,
+   "timings": {
+    "profiles_s": 0.002,
+    "provinces_s": 0.021,
+    "naming_s": 2.013,
+    "total_s": 2.086
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2",
+   "objects": 3483,
+   "seconds": 8.679,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.079,
+    "naming_s": 8.045,
+    "total_s": 8.459
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:realistic",
+   "objects": 3483,
+   "seconds": 9.102,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.082,
+    "naming_s": 8.405,
+    "total_s": 8.843
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:fantasy_classic",
+   "objects": 3483,
+   "seconds": 8.732,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.08,
+    "naming_s": 8.071,
+    "total_s": 8.485
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:elven",
+   "objects": 3483,
+   "seconds": 8.861,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.089,
+    "naming_s": 8.145,
+    "total_s": 8.603
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:dwarven",
+   "objects": 3483,
+   "seconds": 9.662,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.093,
+    "naming_s": 8.952,
+    "total_s": 9.417
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:orcish",
+   "objects": 3483,
+   "seconds": 9.224,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.08,
+    "naming_s": 8.566,
+    "total_s": 8.988
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:fantasy_mixed",
+   "objects": 3483,
+   "seconds": 9.371,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.155,
+    "naming_s": 8.63,
+    "total_s": 9.119
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:ancient_mythic",
+   "objects": 3483,
+   "seconds": 7.923,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.08,
+    "naming_s": 7.278,
+    "total_s": 7.719
+   }
+  },
+  {
+   "world": "topo1000",
+   "size": "1000x800",
+   "strategy": "v2.1:dark_fantasy",
+   "objects": 3483,
+   "seconds": 8.94,
+   "atlas_seconds": 40.728,
+   "timings": {
+    "profiles_s": 0.003,
+    "provinces_s": 0.082,
+    "naming_s": 8.263,
+    "total_s": 8.696
+   }
+  }
+ ],
+ "synthetic": [
+  {
+   "synthetic": true,
+   "source": "bench_v2_10k.json",
+   "engine": "v2",
+   "style": null,
+   "unresolved_ladder": 0,
+   "objects": 10000,
+   "seconds": 30.26,
+   "metrics_seconds": 2.13,
+   "ms_per_object": 3.026,
+   "peak_rss_mb": 709.4,
+   "timings": {
+    "profiles_s": 0.006,
+    "provinces_s": 0.038,
+    "naming_s": 30.187
+   },
+   "families": 9,
+   "profiles": 23,
+   "verdict": {
+    "empty_or_invalid": "pass (0 == 0)",
+    "exact_full_collisions": "pass (0 == 0)",
+    "models_active": "pass (12 >= 8)",
+    "model_top_share": "pass (0.2146 <= 0.45)",
+    "model_entropy_norm": "pass (0.8775 >= 0.6)",
+    "ending3_top_share": "pass (0.0039 <= 0.12)",
+    "near_pair_objects_share": "pass (0.0 <= 0.02)",
+    "syllable_bins_nonempty": "pass (4 >= 3)",
+    "syllable_top_share": "pass (0.4657 <= 0.75)",
+    "core_primary_share": "pass (1.0 >= 0.75)",
+    "unresolved": "pass (0 == 0)",
+    "fallback_share": "pass (0.0 <= 0.01)"
+   },
+   "metrics": {
+    "exact_full_collisions": 0,
+    "unresolved": 0,
+    "fallback_share": 0.0,
+    "models_active": 12,
+    "model_top_share": 0.2146,
+    "model_entropy_norm": 0.8775,
+    "ending3_top_share": 0.0039,
+    "syllable_top_share": 0.4657,
+    "median_length": 6,
+    "near_pair_objects_share": 0.0,
+    "near_check_brute_n": 2000,
+    "near_check_index_misses": 0
+   }
+  },
+  {
+   "synthetic": true,
+   "source": "bench_v21_10k.json",
+   "engine": "v2.1",
+   "style": "realistic",
+   "unresolved_ladder": 0,
+   "objects": 10000,
+   "seconds": 32.86,
+   "metrics_seconds": 2.37,
+   "ms_per_object": 3.286,
+   "peak_rss_mb": 715.5,
+   "timings": {
+    "profiles_s": 0.004,
+    "provinces_s": 0.027,
+    "naming_s": 32.788
+   },
+   "families": 9,
+   "profiles": 23,
+   "verdict": {
+    "empty_or_invalid": "pass (0 == 0)",
+    "exact_full_collisions": "pass (0 == 0)",
+    "models_active": "pass (12 >= 8)",
+    "model_top_share": "pass (0.204 <= 0.45)",
+    "model_entropy_norm": "pass (0.8957 >= 0.6)",
+    "ending3_top_share": "pass (0.004 <= 0.12)",
+    "near_pair_objects_share": "pass (0.0 <= 0.02)",
+    "syllable_bins_nonempty": "pass (5 >= 3)",
+    "syllable_top_share": "pass (0.4846 <= 0.75)",
+    "core_primary_share": "pass (1.0 >= 0.75)",
+    "unresolved": "pass (0 == 0)",
+    "fallback_share": "pass (0.0 <= 0.01)"
+   },
+   "metrics": {
+    "exact_full_collisions": 0,
+    "unresolved": 0,
+    "fallback_share": 0.0,
+    "models_active": 12,
+    "model_top_share": 0.204,
+    "model_entropy_norm": 0.8957,
+    "ending3_top_share": 0.004,
+    "syllable_top_share": 0.4846,
+    "median_length": 5.0,
+    "near_pair_objects_share": 0.0,
+    "near_check_brute_n": 2000,
+    "near_check_index_misses": 0
+   }
+  },
+  {
+   "synthetic": true,
+   "source": "bench_v21_100k.json",
+   "engine": "v2.1",
+   "style": "realistic",
+   "unresolved_ladder": 0,
+   "objects": 100000,
+   "seconds": 476.05,
+   "metrics_seconds": 8.09,
+   "ms_per_object": 4.76,
+   "peak_rss_mb": 2340.9,
+   "timings": {
+    "profiles_s": 0.014,
+    "provinces_s": 0.087,
+    "naming_s": 475.516
+   },
+   "families": 9,
+   "profiles": 23,
+   "verdict": {
+    "empty_or_invalid": "pass (0 == 0)",
+    "exact_full_collisions": "pass (0 == 0)",
+    "models_active": "pass (12 >= 8)",
+    "model_top_share": "pass (0.1866 <= 0.45)",
+    "model_entropy_norm": "pass (0.8199 >= 0.6)",
+    "ending3_top_share": "pass (0.0042 <= 0.12)",
+    "near_pair_objects_share": "pass (0.0 <= 0.02)",
+    "syllable_bins_nonempty": "pass (5 >= 3)",
+    "syllable_top_share": "pass (0.574 <= 0.75)",
+    "core_primary_share": "pass (0.9998 >= 0.75)",
+    "unresolved": "pass (0 == 0)",
+    "fallback_share": "pass (0.0003 <= 0.01)"
+   },
+   "metrics": {
+    "exact_full_collisions": 0,
+    "unresolved": 0,
+    "fallback_share": 0.0003,
+    "models_active": 12,
+    "model_top_share": 0.1866,
+    "model_entropy_norm": 0.8199,
+    "ending3_top_share": 0.0042,
+    "syllable_top_share": 0.574,
+    "median_length": 7.0,
+    "near_pair_objects_share": 0.0,
+    "near_check_brute_n": 2000,
+    "near_check_index_misses": 0
+   }
+  }
+ ],
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "threads": 1
+ },
+ "g05_target": {
+  "10k_s": 5,
+  "100k_s": 30,
+  "extra_memory_mib": [
+   128,
+   256
+  ]
+ }
+}

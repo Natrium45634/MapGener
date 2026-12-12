@@ -517,3 +517,48 @@ def test_t21_10_mixed_terrain_affinity_is_soft_and_switchable():
     a = build(land, elev, W, H, profiles, "s0")
     b = build(land, elev, W, H, profiles, "s0", terrain=None, affinity=aff)
     assert a.centre_profile == b.centre_profile and (a.primary == b.primary).all()
+
+
+# -- T21-18: one active 2.1 name in every consumer ----------------------------------------
+def test_t21_18_consumers_show_the_active_2_1_name(world, tmp_path):
+    """Map labels, river names, save/load and export all carry the active 2.1 record."""
+    import json
+
+    from hexworld import names
+    from hexworld.hydrography import get_hydrography
+    from hexworld.toponymy import registry as treg
+    from hexworld.toponymy.v2.export import export
+
+    reg = api.generate(world, dict(V21, style_id="elven"))["registry"]
+    recs = reg["records"]
+    # map labels: the short map form of the record (label_ru, e.g. «о. Ифед»)
+    labels = {(x.kind, x.ref): x.title_ru for x in names.place_labels(world)}
+    shown = [(r["label"], r.get("label_ru") or r["display_names"]["ru"])
+             for r in recs.values() if r.get("label")]  # fmt: skip
+    assert shown
+    for (kind, ref), ru in shown:
+        if (kind, ref) in labels:
+            assert labels[(kind, ref)] == ru
+    # rivers
+    hg = get_hydrography(world)
+    for rid, name in api.river_names(world).items():
+        assert hg.display_name(rid) == name
+    # save / load keeps the 2.1 slot active
+    treg.save(world, tmp_path)
+
+    class P:
+        pass
+
+    q = P()
+    treg.load(q, tmp_path)
+    assert q.toponymy["active_engine"] == "v2.1"
+    assert {f: r["display_names"]["ru"] for f, r in q.toponymy["v2_1"]["records"].items()} == {
+        f: r["display_names"]["ru"] for f, r in recs.items()
+    }
+    # export: same names and the type is kept
+    export(world, tmp_path / "exp")
+    lines = (tmp_path / "exp" / "names.jsonl").read_text(encoding="utf-8").splitlines()
+    back = {json.loads(s)["feature_id"]: json.loads(s) for s in lines}
+    for f, r in recs.items():
+        assert back[f]["display_names"]["ru"] == r["display_names"]["ru"]
+        assert back[f]["feature_type"] == r["feature_type"]

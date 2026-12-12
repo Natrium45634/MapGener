@@ -137,7 +137,8 @@ def apply(project, requests: list, name_seed: str, keep_old_as_alias: bool = Tru
 def save(project, path) -> Path | None:
     reg = getattr(project, "toponymy", None)
     p = Path(path) / FILE
-    if not isinstance(reg, dict) or not (reg.get("entries") or reg.get("v2")):
+    # a world named only by 2.1 has no legacy entries and no V2 slot: it is saved as well
+    if not isinstance(reg, dict) or not (reg.get("entries") or reg.get("v2") or reg.get("v2_1")):
         return None
     p.write_text(json.dumps(reg, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     return p

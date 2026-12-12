@@ -480,6 +480,11 @@ class WorldSettingsDialog(QDialog):
         for path, v in values.items():
             if path in self.rows:
                 self.rows[path].set(v)
+        # rows are set one by one, so the names example may have been made from a half-set
+        # state (e.g. mixed style before its weights): remake it from the final values
+        names = {k: v for k, v in self.values().items() if k.startswith("naming.")}
+        self._last_names = names
+        self._update_names_sample(names)
 
     def locked(self) -> set:
         return {path for path, row in self.rows.items() if row.lock.isChecked()}
