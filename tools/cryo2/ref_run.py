@@ -140,10 +140,12 @@ def main(argv=None) -> int:
     orig_advance = cr.advance
 
     def advance(st, dt, ledger=None, diag=None, **kw):
+        t_start = st.time_yr
         ok = orig_advance(st, dt, ledger, diag, **kw)
+        if kw.get("flow") is False:  # the SMB halves of a Strang step: not a step
+            return ok
         ti = (diag or {}).get("transport_info", {})
-        steps_log.append((st.time_yr if not ok else st.time_yr - dt, dt, bool(ok),
-                          ti.get("iterations") or 0, st.dt_level))  # fmt: skip
+        steps_log.append((t_start, dt, bool(ok), ti.get("iterations") or 0, st.dt_level))
         return ok
 
     def run(st, years, ledger=None, progress=None, **kw):
