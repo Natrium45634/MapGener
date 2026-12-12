@@ -24,6 +24,7 @@ from __future__ import annotations
 import cProfile
 import csv
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -41,6 +42,9 @@ CTX = {"caller": "other", "depth": 0, "spinup": 0}
 ROWS: list[dict] = []
 SPINUPS: list[dict] = []
 WORLD: dict = {}
+PROBES: list[dict] = []
+#: step lengths (yr) of the transport probe at window ends (env CR0_PROBE_DT="15.625,31.25")
+PROBE_DT = [float(x) for x in os.environ.get("CR0_PROBE_DT", "").split(",") if x]
 
 
 def _timed(name, fn):
@@ -173,7 +177,52 @@ def install():
             "pileup_check_s": ACC.get("surface_pileup", 0.0),
         }
         ROWS.append(row)
+        if PROBE_DT and ok and CTX["caller"] == "spinup":
+            _probe(self, st)
         return ok
+
+    def _probe(self, st):
+        # at the end of every convergence window: the transport alone (no SMB) from the
+        # accepted state with longer steps, on copies; the run itself is not touched
+        t = st.time_yr
+        w = self.p.window_years
+        if abs(t / w - round(t / w)) > 1e-9:
+            return
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        h = st.ice_kg / (M.RHO_ICE * self.A)
+        has = (h > 0) & self.land
+        g = self.g
+        e = has[g.i] & has[g.j]
+        cells = np.nonzero(has)[0]
+        loc = -np.ones(self.n, dtype=np.int64)
+        loc[cells] = np.arange(cells.size)
+        adj = coo_matrix(
+            (np.ones(int(e.sum())), (loc[g.i[e]], loc[g.j[e]])), shape=(cells.size, cells.size)
+        )
+        ncomp, lab = connected_components(adj, directed=False)
+        sizes = np.bincount(lab)
+        for dtp in PROBE_DT:
+            t0 = time.perf_counter()
+            _h2, info = orig_tr(self, h, dtp, self.p.max_flow_splits)
+            PROBES.append(
+                {
+                    "t_yr": t,
+                    "dt_probe_yr": dtp,
+                    "valid": info["unconverged_substeps"] == 0,
+                    "converged": bool(info.get("converged")),
+                    "pileup": bool(info.get("pileup")),
+                    "reason": info.get("reason"),
+                    "iterations": info.get("iterations"),
+                    "residual_max_m": info.get("residual_max_m"),
+                    "wall_s": time.perf_counter() - t0,
+                    "ice_cells": int(cells.size),
+                    "ice_components": int(ncomp),
+                    "largest_component_cells": int(sizes.max()) if sizes.size else 0,
+                    "components_ge_10_cells": int((sizes >= 10).sum()),
+                }
+            )
 
     M.Cryosphere.advance = advance
 
@@ -282,6 +331,11 @@ def main(argv):
                 w = csv.DictWriter(f, fieldnames=list(ROWS[0]))
                 w.writeheader()
                 w.writerows(ROWS)
+        if PROBES:
+            with open(out / "probes.csv", "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(PROBES[0]))
+                w.writeheader()
+                w.writerows(PROBES)
         (out / "spinups.json").write_text(
             json.dumps(
                 {"process_wall_s": wall, "world": WORLD, "spinups": SPINUPS}, indent=1, default=str
