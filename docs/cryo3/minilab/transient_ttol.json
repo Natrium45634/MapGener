@@ -1,0 +1,128 @@
+{
+ "S-abl_r2_dt1": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 36.916203823000615,
+  "t_tol_years": 720.0,
+  "wall_to_tol_s": 13.289833376280221
+ },
+ "S-abl_r4_dt1": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 9.03716047099988,
+  "t_tol_years": 710.0,
+  "wall_to_tol_s": 3.2081919672049573
+ },
+ "S-abl_r4_dt1_d0": {
+  "status": "equilibrium",
+  "years": 4000.0,
+  "wall_s": 18.593340809999063,
+  "t_tol_years": 980.0,
+  "wall_to_tol_s": 4.55536849844977
+ },
+ "S-cplx_r4_dt1": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 16.852983111999492,
+  "t_tol_years": 930.0,
+  "wall_to_tol_s": 7.836637147079764
+ },
+ "S-cplx_r4_dt1_d0": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 14.421636441998999,
+  "t_tol_years": 420.0,
+  "wall_to_tol_s": 3.0285436528197898
+ },
+ "S-inc_r4_dt1": {
+  "status": "not_reached",
+  "years": 40000.0,
+  "wall_s": 402.4894962360013,
+  "t_tol_years": 39610.0,
+  "wall_to_tol_s": 398.5652236477003
+ },
+ "S-multi_r2_dt1": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 18.427301178000562,
+  "t_tol_years": 430.0,
+  "wall_to_tol_s": 3.9618697532701206
+ },
+ "S-multi_r4_dt1": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 5.3923228420007945,
+  "t_tol_years": 570.0,
+  "wall_to_tol_s": 1.5368120099702265
+ },
+ "S-multi_r4_dt1_d0": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 5.231339732999913,
+  "t_tol_years": 130.0,
+  "wall_to_tol_s": 0.3400370826449944
+ },
+ "S-val_r4_dt1": {
+  "status": "equilibrium",
+  "years": 4000.0,
+  "wall_s": 43.79304728900024,
+  "t_tol_years": 1050.0,
+  "wall_to_tol_s": 11.495674913362564
+ },
+ "S-val_r4_dt1_d0": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 17.757027517000097,
+  "t_tol_years": 530.0,
+  "wall_to_tol_s": 4.705612292005026
+ },
+ "V05_r2_dt1": {
+  "status": "equilibrium",
+  "years": 4000.0,
+  "wall_s": 65.39693359500052,
+  "t_tol_years": 950.0,
+  "wall_to_tol_s": 15.531771728812622
+ },
+ "V05_r2_dt1_d0": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 33.29494396500013,
+  "t_tol_years": 370.0,
+  "wall_to_tol_s": 6.159564633525024
+ },
+ "V05_r4_dt0.25": {
+  "status": "equilibrium",
+  "years": 4000.0,
+  "wall_s": 75.10470074000114,
+  "t_tol_years": 1180.0,
+  "wall_to_tol_s": 22.155886718300334
+ },
+ "V05_r4_dt0.5": {
+  "status": "equilibrium",
+  "years": 4000.0,
+  "wall_s": 37.84539342000062,
+  "t_tol_years": 1170.0,
+  "wall_to_tol_s": 11.06977757535018
+ },
+ "V05_r4_dt1": {
+  "status": "equilibrium",
+  "years": 4000.0,
+  "wall_s": 22.412655475000065,
+  "t_tol_years": 1190.0,
+  "wall_to_tol_s": 6.667765003812519
+ },
+ "V05_r4_dt1_d0": {
+  "status": "equilibrium",
+  "years": 2000.0,
+  "wall_s": 10.352025793999928,
+  "t_tol_years": 470.0,
+  "wall_to_tol_s": 2.432726061589983
+ },
+ "V06_r1_dt1": {
+  "status": "not_reached",
+  "years": 200000.0,
+  "wall_s": 606.8460175939999,
+  "t_tol_years": 92570.0,
+  "wall_to_tol_s": 280.87867924338286
+ }
+}
