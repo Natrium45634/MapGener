@@ -91,7 +91,7 @@ def timing_table(tdir, ttol):
         cnt = v[0][3]
         tz = ttol.get(f"{c}_r{res:g}_dt1", {}).get("wall_to_tol_s")
         td = ttol.get(f"{c}_r{res:g}_dt1_d0", {}).get("wall_to_tol_s")
-        share = f"{st.median(w) / tz:.1f}×" if tz else "—"
+        share = f"{st.median(w) / tz:.1f}×" if tz and v[0][1] == "converged" else "—"
         out.append(
             f"| {c} | {res:g} | {s} | {st.median(w):.2f} ({min(w):.2f}–{max(w):.2f}) | "
             f"{short(v[0][1])} | {cnt.get('iterations')} / {cnt.get('assemblies')} / "

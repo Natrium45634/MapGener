@@ -1,0 +1,110 @@
+{
+ "case": "V09",
+ "res_km": 12.5,
+ "solver": "d1",
+ "start": "zero",
+ "cells": 16940,
+ "status": "d1_failed_eps_0.00464_stagnation",
+ "wall_s": 4.531577772000674,
+ "counters": {
+  "assemblies": 118,
+  "factorizations": 118,
+  "source_calls": 244,
+  "residual_calls": 126,
+  "iterations": 118,
+  "pseudo_steps": 0,
+  "rejected_pseudo_steps": 0,
+  "stages": 8
+ },
+ "steady_max": 0.9568584804279531,
+ "steady_ice": 0.9568584804279531,
+ "steady_free": 0.0,
+ "min_h": 0.0,
+ "balance": {
+  "net_m3yr": 141035824937.2486,
+  "rel": 0.30119124242533035,
+  "unrealised_ablation_m3yr": 3774091624432.4688,
+  "systems": [
+   {
+    "system": 0,
+    "cells": 6876,
+    "net_m3yr": 141035824937.2486,
+    "rel": 0.33026627400018344,
+    "volume_m3": 1011345490246158.2
+   }
+  ]
+ },
+ "info": {},
+ "history": [
+  {
+   "eps": 1.0,
+   "ok": true,
+   "reason": "converged",
+   "worst": 5.29701176666167e-08,
+   "iterations": 14
+  },
+  {
+   "eps": 0.4641588833612779,
+   "ok": true,
+   "reason": "converged",
+   "worst": 0.0006982643043184851,
+   "iterations": 19
+  },
+  {
+   "eps": 0.2154434690031884,
+   "ok": true,
+   "reason": "converged",
+   "worst": 0.0009032541142410884,
+   "iterations": 30
+  },
+  {
+   "eps": 0.1,
+   "ok": true,
+   "reason": "converged",
+   "worst": 0.0007665295296310703,
+   "iterations": 44
+  },
+  {
+   "eps": 0.0464158883361278,
+   "ok": true,
+   "reason": "converged",
+   "worst": 0.00036671112255515643,
+   "iterations": 59
+  },
+  {
+   "eps": 0.021544346900318836,
+   "ok": true,
+   "reason": "converged",
+   "worst": 0.0006378344876240172,
+   "iterations": 75
+  },
+  {
+   "eps": 0.010000000000000002,
+   "ok": true,
+   "reason": "converged",
+   "worst": 0.0009090152352066293,
+   "iterations": 92
+  },
+  {
+   "eps": 0.004641588833612778,
+   "ok": false,
+   "reason": "stagnation",
+   "worst": 0.9001360023278745,
+   "iterations": 118
+  }
+ ],
+ "peak_rss_mb": 121.0,
+ "vs_exact": {
+  "volume_m3": 1011345490246158.1,
+  "volume_ref_m3": 1954371436796235.2,
+  "volume_rel": -0.4825213512616425,
+  "area_m2": 929894777313.5414,
+  "area_rel": -0.11920020507562161,
+  "iou": 0.8807997949243784,
+  "h_max": 2145.044949277052,
+  "h_max_ref": 2975.510156632,
+  "h_center_rel": -0.2791001084314755,
+  "margin_cells_max": 2.88264137728326,
+  "margin_cells_p95": 2.882641377283258
+ }
+}

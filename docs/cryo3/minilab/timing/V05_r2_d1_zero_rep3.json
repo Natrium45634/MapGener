@@ -1,0 +1,40 @@
+{
+ "case": "V05",
+ "res_km": 2.0,
+ "solver": "d1",
+ "start": "zero",
+ "cells": 4875,
+ "status": "d1_failed_eps_1_stagnation",
+ "wall_s": 0.37974628700067115,
+ "counters": {
+  "assemblies": 26,
+  "factorizations": 26,
+  "source_calls": 53,
+  "residual_calls": 27,
+  "iterations": 26,
+  "pseudo_steps": 0,
+  "rejected_pseudo_steps": 0,
+  "stages": 1
+ },
+ "steady_max": 1.0,
+ "steady_ice": 0.0,
+ "steady_free": 1.0,
+ "min_h": 0.0,
+ "balance": {
+  "net_m3yr": 0.0,
+  "rel": 0.0,
+  "unrealised_ablation_m3yr": 0.0,
+  "systems": []
+ },
+ "info": {},
+ "history": [
+  {
+   "eps": 1.0,
+   "ok": false,
+   "reason": "stagnation",
+   "worst": 1.9515914185824896,
+   "iterations": 26
+  }
+ ],
+ "peak_rss_mb": 95.2578125
+}
