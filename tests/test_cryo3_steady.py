@@ -75,3 +75,13 @@ def test_radial_reference_margin_is_where_the_flux_vanishes():
     r, H, R = L.radial_steady(L.eismint_mm_b, dr=50.0)
     assert 500e3 < R < 700e3
     assert H[r > R].max() == 0.0 and H[0] > 2000.0
+
+
+def test_zero_ice_under_positive_balance_violates_complementarity():
+    g, _bed, prob = L.build("V05o1", 8.0)
+    h = np.zeros(g.geom.n)
+    r, _q, src = ST.residual(prob, h)
+    assert (src > 0).any()
+    worst, v_ice, v_free = ST.comp_norm(prob, h, r)
+    assert v_ice == 0.0
+    assert v_free >= 0.99  # the accumulation of an ice-free cell is not absorbed

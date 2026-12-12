@@ -2,11 +2,11 @@
 
     PYTHONPATH=src python tools/cryo3/refs.py OUT_DIR CASE:RES:DT [CASE:RES:DT ...]
 
-Each reference integrates the Lie transient of ``minilab`` from zero ice in chunks of
-``--chunk`` years and stops when, over the last 10 % of the elapsed time, the mass changes by
-≤ 1e-4 (relative) and the ice mask (h > 1 m) is unchanged; otherwise it stops at ``--cap``
-years with status ``not_reached``. Saves ``<tag>.npz`` (final h, mass/area history) and
-``<tag>.json`` (status, years, wall, steps, peak RSS). Existing outputs are skipped.
+Each reference integrates the Lie transient of ``minilab`` from ``--start`` (default: zero
+ice) in chunks of ``--chunk`` years and stops when, over the last 10 % of the elapsed time,
+the mass changes by ≤ 1e-4 (relative) and the ice mask (h > 1 m) is unchanged; otherwise it
+stops at ``--cap`` years with status ``not_reached``. Saves ``<tag>.npz`` (final h, mass/area
+history) and ``<tag>.json`` (status, years, wall, steps, peak RSS). Existing outputs are skipped.
 """
 
 from __future__ import annotations
@@ -37,17 +37,20 @@ def check(times, mass, masks):
     return drift <= 1e-4 and changed == 0, drift, changed
 
 
-def run(case, res, dt, chunk, cap, snap):
-    g, _bed, prob = ML.build(case, res)
+def run(case, res, dt, chunk, cap, snap, start="zero"):
+    g, bed, prob = ML.build(case, res)
     n = g.geom.n
     land = np.ones(n, bool)
     no = np.zeros(n, bool)
     ws = np.zeros(n)
     area = g.geom.area_m2
-    h = np.zeros(n)
+    h = ML.start_state(start, g, prob, bed)
     t = 0.0
     nsnap = max(1, int(round(snap / dt)))
-    times, mass, ice, masks = [], [], [], []
+    times = [0.0]
+    mass = [float((area * h).sum())]
+    ice = [float(area[h > 1.0].sum())]
+    masks = [h > 1.0]
     steps = unconv = k = 0
     tic = time.perf_counter()
     status = "not_reached"
@@ -82,6 +85,7 @@ def run(case, res, dt, chunk, cap, snap):
             case=case,
             res_km=res,
             dt=dt,
+            start=start,
             years=t,
             status=status,
             tail_mass_drift=drift,
@@ -101,16 +105,17 @@ def main(argv=None):
     p.add_argument("--chunk", type=float, default=2000.0)
     p.add_argument("--cap", type=float, default=40000.0)
     p.add_argument("--snap", type=float, default=10.0)
+    p.add_argument("--start", default="zero")
     a = p.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for spec in a.specs:
         case, res, dt = spec.split(":")
         res, dt = float(res), float(dt)
-        tag = f"{case}_r{res:g}_dt{dt:g}"
+        tag = f"{case}_r{res:g}_dt{dt:g}" + ("" if a.start == "zero" else f"_{a.start}")
         if (out / f"{tag}.json").exists():
             continue
-        r = run(case, res, dt, a.chunk, a.cap, a.snap)
+        r = run(case, res, dt, a.chunk, a.cap, a.snap, a.start)
         np.savez_compressed(
             out / f"{tag}.npz", h=r["h"], times=r["times"], mass=r["mass"], area=r["area"]
         )
