@@ -113,12 +113,11 @@ differences: B01 permanent ice share +78 % and ice mass ×2.0 (ice-sheet step 50
 | 360×240 | 20–40 s | 288.8 s | 1–2 min | 337.4 s |
 | 500×300 | 30–60 s | 213.7 s | 2–3 min | 242.1 s |
 
-FAST-A saves only 12–14 %. Accuracy settings cannot reach these targets: the fixed cost of
-world climate and geological history is 75–110 s at every size, and the rest is a long
-tail of stages (the twelve slowest stages hold 154–183 s of the 290–340 s on B05).
-Reaching the targets needs the work of P5 on the code itself (stage 4 continues) and,
-for FAST, cheaper replacements of the fixed-cost stages that are verified like any
-other approximation.
+FAST-A saves only 12–14 %. Accuracy settings cannot reach these targets: the world
+climate and the geological history alone take 75–110 s at every size (§4). Reaching the
+targets needs the work of P5 on the code itself (stage 4 continues) and, for FAST,
+cheaper replacements of the fixed-cost stages that are verified like any other
+approximation.
 
 Note on the indicators: the lake indicator was corrected during this evaluation (stage 3
 report, correction). The B05 STANDARD and FAST-A runs used the old count, the B05 FAST-B
@@ -127,14 +126,32 @@ and are left out above. No decision used them.
 
 ## 4. Where the time goes now
 
-Per-stage times on B01 (500×300), the twelve slowest, seconds:
+The stage times recorded by the FAST evaluation tool are the intervals between progress
+messages; a group that reports progress often (volcanism) is split into many short
+intervals there, so those lists are not a ranking of groups. The ranking below comes from
+a function profile (`cProfile`) of one STANDARD run of B01 (500×300; 270 s under the
+profiler, 242 s without), cumulative time per pipeline group:
 
-| Stage | STANDARD | FAST-A | FAST-B |
-|---|---|---|---|
-| `v4_climate` (world climate) | 47 | 34 | 9 |
-| `geo_history` | 37 | 40 | 6 |
-| `v4_evolution` | 15 | 18 | 17 |
-| `v551_minerals` | 12 | 14 | 11 |
-| `mountain_plan` | 10 | 11 | 9 |
-| `v55_biosphere` | 8 | 9 | 7 |
-| `v46_terrain` | 6 | 7 | 4 |
+| Group | s | Main contributors |
+|---|---|---|
+| hydro (v4: world climate + relief evolution + rivers) | 68.1 | world climate 49.2 (ocean 26.1, moisture normals 15.6), TG2 evolution 16.4 |
+| volcanism (v51) | 59.2 | **lava flows 42.9** (139 events), tephra 7.2 |
+| geological history (v3) | 54.6 | history steps 27.0, snapshots 12.0, mountain plan 14.3 |
+| minerals (v551) | 23.3 | ore-body planning 18.2 (grade fields, quadrature) |
+| biosphere (v55) | 16.2 | land production 8.1, niche trapezoids 5.1 |
+| resources (v52) | 8.7 | soil fertility integration 7.7 |
+| topoclimate (v47) | 8.6 | |
+| terrain (v46) | 6.9 | |
+| atmosphere (v54), earth (v53), biomes (v50), env | 4.9, 4.6, 4.6, 1.7 | |
+
+### 4.1 Lava flows (P5)
+
+The lava of an eruption is a cellular automaton on a hex lattice of up to ~200 000 cells,
+60 pulses × up to 20 relaxation steps; every step built `[cells × 6]` neighbour arrays over
+the whole lattice although only the cells whose lava is thicker than its residual
+thickness move anything. The step now does the neighbour work on those rows only
+(`volcanism/lava.py: simulate`). Every value is computed exactly as before (row-wise
+operations, the same row order in the scatter-add, contributions that are exactly zero
+left out), so the result is bitwise the same. Tests: `test_perf_kernels.py`, three
+lattices (cone, slope into the sea, small lattice spilling over its edge) against the
+whole-lattice step kept in the test as the reference.

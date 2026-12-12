@@ -142,31 +142,41 @@ def simulate(
     escaped = 0.0
     injected = 0.0
     pulse = volume_m3 / lat.area_m2 / pulses  # thickness per pulse
+    # Only cells with mobile lava move anything, so the neighbour work of a step is done on
+    # those rows alone. Every value is computed exactly as on the whole lattice (row-wise
+    # operations, the same row order in the scatter, zero contributions left out), so the
+    # result is bitwise that of the whole-lattice step.
     for _ in range(pulses):
         h[lat.vent] += pulse
         injected += pulse
         for _ in range(relax):
             surf = z + h
-            under = surf < 0.0
-            res = np.where(under, hres_sea, hres)
+            res = np.where(surf < 0.0, hres_sea, hres)
             mobile = np.maximum(h - res, 0.0)
-            if not mobile.any():
+            act = np.flatnonzero(mobile)
+            if act.size == 0:
                 break
-            dh = surf[:, None] - np.where(valid, surf[nbc], np.inf)
-            dh = np.where(valid, np.maximum(dh, 0.0), 0.0)
+            mob = mobile[act]
+            va = valid[act]
+            nba = nbc[act]
+            dh = surf[act, None] - np.where(va, surf[nba], np.inf)
+            dh = np.where(va, np.maximum(dh, 0.0), 0.0)
             # cells on the lattice edge drain outward like a lower neighbour
-            dh_edge = np.where(lat.edge, mobile, 0.0)
+            dh_edge = np.where(lat.edge[act], mob, 0.0)
             tot = dh.sum(axis=1) + dh_edge
-            out = np.minimum(mobile, 0.5 * np.maximum(dh.max(axis=1), dh_edge))
+            out = np.minimum(mob, 0.5 * np.maximum(dh.max(axis=1), dh_edge))
             out = np.where(tot > 1e-12, out, 0.0)
             if out.max() < 1e-4:
                 break
             share = np.where(tot[:, None] > 0, dh / np.maximum(tot[:, None], 1e-30), 0.0)
             flux = out[:, None] * share
-            h -= out
-            np.add.at(h, nbc[valid], flux[valid])
+            h[act] -= out
+            np.add.at(h, nba[va], flux[va])
             lost = out * np.where(tot > 0, dh_edge / np.maximum(tot, 1e-30), 0.0)
-            escaped += float(lost.sum())
+            if lost.any():  # summed over the whole lattice, as before
+                full = np.zeros(h.size)
+                full[act] = lost
+                escaped += float(full.sum())
     placed = float(h.sum())
     residual = injected - placed - escaped
     return {
