@@ -156,11 +156,19 @@ MEMORY_RESERVE = float(os.environ.get("HEXWORLD_MEMORY_RESERVE", "0.2"))
 def memory_check(config, force: bool = False) -> str | None:
     """A refusal text when the forecast peak memory does not fit into the free memory
     minus the reserve (P6 OOM guard); None when the run may start."""
+    from .parallel import workers
     from .worldbank import available_gb, forecast_gb
 
-    need = forecast_gb(config.width, config.height)
     have = available_gb()
     budget = None if have is None else (1.0 - MEMORY_RESERVE) * have
+    threads = workers()
+    need = forecast_gb(config.width, config.height, threads)
+    if budget is not None and not force:
+        # fewer factorisation threads before refusing the run
+        while threads > 1 and need > budget:
+            threads -= 1
+            need = forecast_gb(config.width, config.height, threads)
+        os.environ["HEXWORLD_WORKERS"] = str(threads)
     if force or budget is None or need <= budget:
         return None
     return (f"{config.width}x{config.height}: forecast peak memory {need:.1f} GB, budget "

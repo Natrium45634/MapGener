@@ -46,6 +46,7 @@ def test_synthetic_maps_have_their_feature():
 
 def test_memory_guard_refuses_and_force_runs(monkeypatch):
     c = wb.world_config("B08")
+    monkeypatch.setenv("HEXWORLD_WORKERS", "auto")  # memory_check may lower it
     monkeypatch.setattr(wb, "available_gb", lambda: 4.0)
     msg = devcli.memory_check(c)
     assert msg and "not started" in msg
@@ -54,6 +55,21 @@ def test_memory_guard_refuses_and_force_runs(monkeypatch):
     assert devcli.memory_check(c) is None
     monkeypatch.setattr(wb, "available_gb", lambda: 64.0)
     assert devcli.memory_check(c) is None
+    # 14 GB free (this machine): 4 threads would not fit B08, one thread does
+    monkeypatch.setenv("HEXWORLD_WORKERS", "4")
+    monkeypatch.setattr(wb, "available_gb", lambda: 14.0)
+    assert devcli.memory_check(c) is None
+    assert int(__import__("os").environ["HEXWORLD_WORKERS"]) < 4
+
+
+def test_auto_workers_follow_free_memory():
+    from hexworld.perf import parallel
+
+    assert parallel.auto_workers(None) == 1
+    assert parallel.auto_workers(2.0) == 1
+    many = parallel.auto_workers(64.0)
+    assert 1 <= many <= parallel.MAX_DEFAULT
+    assert parallel.auto_workers(4.5) <= 2  # 3.6 GB budget: 3.0 + 0.6 at most
 
 
 def test_test_and_rebuild_forms_of_the_tz():

@@ -181,10 +181,18 @@ def world_config(name: str):
     return cfg.Config(**kwargs)
 
 
-def forecast_gb(width: int, height: int) -> float:
-    """Rough peak RSS of a full generation, GB: 2.5 GB measured at 500x300 (P0) plus an
-    assumed 11 kB per extra hex. An assumption until B08 itself is measured."""
-    return 2.5 + max(0, int(width) * int(height) - 150_000) * 11e-6
+def forecast_gb(width: int, height: int, threads: int = 1) -> float:
+    """Rough peak RSS of a full generation, GB.
+
+    3.0 GB up to 500x300 (measured single-thread peaks 2.2-2.7 GB), 12 kB per further hex
+    (B08, 1000x800: 10.1 GB measured with 4 threads), plus 0.6 GB per extra factorisation
+    thread (:mod:`hexworld.perf.parallel`). Conservative by construction; a forecast, not
+    a measurement.
+    """
+    from .parallel import EXTRA_GB
+
+    base = 3.0 + max(0, int(width) * int(height) - 150_000) * 12e-6
+    return base + EXTRA_GB * (max(1, int(threads)) - 1)
 
 
 def memory_forecast_gb(name: str) -> float:
