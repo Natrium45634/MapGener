@@ -97,5 +97,27 @@ NumPy, spread over many modules.
 
 ## pytest
 
-See the stage report: durations of the default test set (`--durations`) are measured on the
-same machine after the pipeline changes of stage 2.
+Pipeline regression set after the stage-2 changes (`tests/test_generation.py`, `test_v2.py`,
+`test_v3.py`, `test_v4.py`, `test_v46.py`, `test_world_tools.py` and the perf tests, slow
+ones included, one process, no xdist): **141 passed in 55 min 36 s**. The machine was
+shared with the world-bank reference runs for most of that time, so the durations are
+upper bounds.
+
+The slowest tests are whole-world generations that are repeated per test:
+
+| Test | Time |
+|---|---|
+| `test_v2.py::test_sea_level_change_floods_monotonically_and_touches_nothing_else` | 254 s |
+| `test_v3.py::test_sea_level_changes_only_the_masks_of_the_selected_surface` | 194 s |
+| `test_v2.py::test_no_forced_ocean_at_the_window_edge` | 167 s |
+| `test_generation.py::test_late_stage_changes_do_not_touch_early_stages` | 132 s |
+| `test_v2.py::test_coast_irregularity_and_size_variety_act_on_shape` | 127 s |
+| `test_generation.py::test_manual_plate_count_and_profiles` | 122 s |
+| `test_v2.py::test_major_landmass_count_is_a_goal_with_an_honest_report` | 118 s |
+| `test_v2.py::test_sea_modes_are_exclusive_and_reported` | 114 s |
+| `test_v3.py::test_dependencies_between_stages` | 112 s |
+| `test_v3.py::test_two_windows_show_the_same_evolved_world` | 112 s |
+
+The top 40 add up to about 50 min of the 56. Each pays the fixed cost of the world raster
+(plates, history, climate) again; this is what the checkpoint store and the FAST profile
+are aimed at.
