@@ -142,6 +142,7 @@ def params(config, owner: str) -> M.CryoParams:
         step_years=STEP_YEARS.get(ep.quality, 250.0),
         flow=bool(bp.glacier_flow),
         smb=SMBParams(lapse_k_per_m=lapse_k_per_m(config)),
+        dt_controller=getattr(ep, "ice_dt_controller", "legacy"),
     )
 
 
@@ -248,6 +249,9 @@ def run(config, project, owner: str, progress=None):
         "solver": solver,
         "dt_level": int(res.state.dt_level),
         "dt_streak": int(res.state.dt_streak),
+        "dt_controller": cp.dt_controller,
+        "dt_backoff": int(res.state.dt_backoff),
+        "dt_probe_cap": float(res.state.dt_probe_cap),
         "flux_handoff": ho,
         "init_mode": res.state.init_mode,
         # ``fast``: stopped at FAST_ICE_SPINUP_YEARS by design (world_tools.complete_ice)
@@ -409,4 +413,6 @@ def restore(cr, layers, summary) -> M.CryoState:
     # the step controller continues where it stopped (C20 / R34 comparable restart)
     st.dt_level = int(summary.get("dt_level", 0))
     st.dt_streak = int(summary.get("dt_streak", 0))
+    st.dt_backoff = int(summary.get("dt_backoff", 0))
+    st.dt_probe_cap = float(summary.get("dt_probe_cap", 0.0))
     return st

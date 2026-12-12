@@ -60,6 +60,8 @@ def biome_stage_keys(config, upstream: dict) -> dict:
                                           config.topoclimate.rh_marine)}  # fmt: skip
     if getattr(ep, "ice_spinup", "full") != "full":  # absent when full: old keys stay
         cryo["spinup"] = ep.ice_spinup
+    if getattr(ep, "ice_dt_controller", "legacy") != "legacy":
+        cryo["dt_controller"] = ep.ice_dt_controller
     return {"v50_biomes": _key("v50", BIOMES_ALGORITHM_VERSION, REGISTRY_VERSION,
                                PFT_REGISTRY_VERSION, upstream, asdict(config.biomes),
                                cryo)}  # fmt: skip

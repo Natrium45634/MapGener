@@ -623,3 +623,88 @@ def test_e_lu_ordering_cache_equals_fresh_factorization_bit_for_bit():
     p = m[:, inv]
     assert np.array_equal(p.indptr, indptr_p) and np.array_equal(p.indices, indices_p)
     assert np.array_equal(p.data, m.data[gather])
+
+
+# -- Cryo 2.0 CR4: experimental step controller adaptive_v2 ---------------------------------
+def _limited(cr, limit):
+    """Make every step longer than ``limit`` (yr) fail its transport (a rejected trial)."""
+    orig = cr.advance
+    tried = []
+
+    def advance(st, dt, ledger=None, diag=None, **kw):
+        tried.append(dt)
+        if dt > limit[0] + 1e-9:
+            return False
+        return orig(st, dt, ledger, diag, **kw)
+
+    cr.advance = advance
+    return tried
+
+
+def test_cr4_v2_rejection_halves_the_attempted_step_at_once():
+    cr = _world(step_years=250.0, dt_controller="adaptive_v2")
+    st = _dome(cr)
+    tried = _limited(cr, [10.0])
+    cr.run(st, 64.0, M.new_ledger(st))
+    # ramp 1, 2, 4, 8 then 16 (> 10) is rejected; the next attempt is at most 8, never 16
+    # again at the same time (legacy: the cap 250 -> 125 -> ... stays above the ramp)
+    i = tried.index(16.0)
+    assert tried[i + 1] <= 8.0
+    legacy = _world(step_years=250.0)
+    st2 = _dome(legacy)
+    tried2 = _limited(legacy, [10.0])
+    legacy.run(st2, 64.0, M.new_ledger(st2))
+    assert tried2.count(16.0) > tried.count(16.0)
+
+
+def test_cr4_v2_grows_back_and_backs_off_after_failed_growth():
+    cr = _world(step_years=64.0, dt_controller="adaptive_v2")
+    st = _dome(cr)
+    limit = [10.0]
+    tried = _limited(cr, limit)
+    led = M.new_ledger(st)
+    cr.run(st, 400.0, led)
+    # growth is attempted (16 tried again later) and backs off: the streaks before the
+    # attempts lengthen (3, 6, 12, ...)
+    attempts = [k for k, d in enumerate(tried) if d > 10.0 + 1e-9]
+    assert len(attempts) >= 3
+    gaps = np.diff(attempts)
+    assert gaps[-1] > gaps[0]
+    # then the limit is lifted: the step grows to the cap without an iteration lock
+    limit[0] = 1e9
+    cr.run(st, 600.0, led)
+    assert max(tried[-5:]) == 64.0
+    M.close_ledger(led, st)
+    assert led["relative_residual"] < 1e-9
+
+
+def test_cr4_v2_restart_from_the_middle_equals_the_continuous_run():
+    a = _world(step_years=64.0, dt_controller="adaptive_v2")
+    st_a = _dome(a)
+    _limited(a, [20.0])
+    a.run(st_a, 512.0, M.new_ledger(st_a))
+    b = _world(step_years=64.0, dt_controller="adaptive_v2")
+    st_b = _dome(b)
+    _limited(b, [20.0])
+    b.run(st_b, 192.0, M.new_ledger(st_b))
+    st_c = st_b.copy()  # a restart carries the controller state
+    assert (st_c.dt_backoff, st_c.dt_probe_cap) == (st_b.dt_backoff, st_b.dt_probe_cap)
+    b.run(st_c, 320.0, M.new_ledger(st_c))
+    assert _same(st_a, st_c)
+
+
+def test_cr4_legacy_revision_and_keys_unchanged():
+    from hexworld.config import Config, earth_key_params
+
+    cr = _world(step_years=50.0)
+    assert "dt_controller" not in repr(cr.revision)
+    v2 = _world(step_years=50.0, dt_controller="adaptive_v2")
+    assert v2.revision != cr.revision
+    e = Config().earth
+    assert "ice_dt_controller" not in earth_key_params(e, True)
+    assert "ice_dt_controller" not in earth_key_params(e)
+    from dataclasses import replace
+
+    e2 = replace(e, ice_dt_controller="adaptive_v2")
+    assert earth_key_params(e2, True)["ice_dt_controller"] == "adaptive_v2"
+    assert "ice_dt_controller" not in earth_key_params(e2)

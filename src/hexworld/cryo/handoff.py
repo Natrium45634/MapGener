@@ -114,6 +114,8 @@ def _integrate(cr, st, ys, step_cap, tol_scale):
     work = st.copy()
     work.dt_level = 0
     work.dt_streak = 0
+    work.dt_backoff = 0
+    work.dt_probe_cap = 0.0
     led = M.new_ledger(work)
     acc = {k: np.zeros(cr.n) for k in TERMS}
     clamp = [0.0]

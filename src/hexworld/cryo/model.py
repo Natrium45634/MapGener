@@ -94,6 +94,10 @@ class CryoParams:
     bury_sigma_k: float = 2.0
     bury_min_m: float = 100.0
     time_budget_s: float | None = None
+    #: step controller (Cryo 2.0 CR4): ``legacy`` (above) or the experimental ``adaptive_v2``
+    #: (no iteration lock on growth, a rejection halves the attempted step at once, backoff
+    #: after a failed growth). Kept last: ``legacy`` is left out of the revision string
+    dt_controller: str = "legacy"
 
 
 @dataclass
@@ -125,6 +129,10 @@ class CryoState:
     # step controller (part of the state: a restart continues with the same step lengths)
     dt_level: int = 0  # current step = step_years / 2**dt_level (capped by the ramp)
     dt_streak: int = 0  # accepted steps since the last change of the level
+    # adaptive_v2 only: doublings of the streak a growth needs after failed growths, and the
+    # step cap before the last growth while that growth is untested (0: none pending)
+    dt_backoff: int = 0
+    dt_probe_cap: float = 0.0
 
     def copy(self):
         return CryoState(
@@ -137,6 +145,8 @@ class CryoState:
             self.init_mode,
             self.dt_level,
             self.dt_streak,
+            self.dt_backoff,
+            self.dt_probe_cap,
         )
 
     def fork(self):
@@ -146,7 +156,7 @@ class CryoState:
         firn state per step)."""
         t = CryoState(self.ice_kg.copy(), self.firn_kg, self.span_yr, self.time_yr,
                       self.revision, self.seed_kg, self.init_mode, self.dt_level,
-                      self.dt_streak)  # fmt: skip
+                      self.dt_streak, self.dt_backoff, self.dt_probe_cap)  # fmt: skip
         t._undo = []
         return t
 
@@ -164,6 +174,8 @@ class CryoState:
         self.time_yr = other.time_yr
         self.dt_level = other.dt_level
         self.dt_streak = other.dt_streak
+        self.dt_backoff = other.dt_backoff
+        self.dt_probe_cap = other.dt_probe_cap
 
     def mass_kg(self) -> float:
         return float(self.ice_kg.sum() + self.firn_kg.sum())
@@ -969,13 +981,16 @@ class Cryosphere:
             if ledger is not None:
                 ledger["steps_attempted"] = ledger.get("steps_attempted", 0) + 1
             if ok:
-                # the step may grow only after easy solves (no more than a third of the
-                # iteration limit), never because the mass changed little
-                it_used = d.get("transport_info", {}).get("iterations") or 0
-                trial.dt_streak = trial.dt_streak + 1 if it_used <= p.picard // 3 else 0
-                if trial.dt_level > 0 and trial.dt_streak >= p.dt_grow_after:
-                    trial.dt_level -= 1
-                    trial.dt_streak = 0
+                if p.dt_controller == "adaptive_v2":
+                    _grow_v2(trial, p, dt)
+                else:
+                    # the step may grow only after easy solves (no more than a third of the
+                    # iteration limit), never because the mass changed little
+                    it_used = d.get("transport_info", {}).get("iterations") or 0
+                    trial.dt_streak = trial.dt_streak + 1 if it_used <= p.picard // 3 else 0
+                    if trial.dt_level > 0 and trial.dt_streak >= p.dt_grow_after:
+                        trial.dt_level -= 1
+                        trial.dt_streak = 0
                 st.assign(trial)
                 if ledger is not None:
                     led_t["steps_attempted"] = ledger["steps_attempted"]
@@ -997,7 +1012,10 @@ class Cryosphere:
                        "rejected_pileup" if ti.get("reason") == "pileup" else
                        "rejected_nonlinear")  # fmt: skip
                 ledger[key] = ledger.get(key, 0) + 1
-            st.dt_level += 1
+            if p.dt_controller == "adaptive_v2":
+                _shrink_v2(st, p, dt)
+            else:
+                st.dt_level += 1
             st.dt_streak = 0
             if p.step_years / (2.0**st.dt_level) < p.dt_min_years:
                 if ledger is not None:
@@ -1088,6 +1106,8 @@ class Cryosphere:
                     p = self.p
                     st.dt_level = 0
                     st.dt_streak = 0
+                    st.dt_backoff = 0
+                    st.dt_probe_cap = 0.0
                     good = 0
                     continue
                 status = "CONVERGED"
@@ -1134,8 +1154,45 @@ class Cryosphere:
             self.g.area_m2,
         ):
             hsh.update(np.ascontiguousarray(np.asarray(a, dtype=np.float32)).tobytes())
-        hsh.update(repr(replace(self.p, time_budget_s=None)).encode())
+        r = repr(replace(self.p, time_budget_s=None))
+        if self.p.dt_controller == "legacy":  # the revisions of the legacy controller stay
+            r = r.replace(", dt_controller='legacy')", ")")
+        hsh.update(r.encode())
         return hsh.hexdigest()[:12]
+
+
+#: adaptive_v2: longest streak a growth can require after repeated failed growths
+DT_V2_MAX_STREAK = 48
+
+
+def _grow_v2(st: CryoState, p: CryoParams, dt: float) -> None:
+    """adaptive_v2 after an accepted step of ``dt``: a pending growth that this step tested
+    (longer than the cap before it) succeeded; after the required streak of accepted steps
+    the level drops by one whatever the iteration count (the legacy lock on more than
+    ``picard // 3`` iterations held B05 at 15.6 yr for 317 steps, CR0)."""
+    if st.dt_probe_cap > 0.0 and dt > st.dt_probe_cap * (1.0 + 1e-12):
+        st.dt_backoff = 0
+        st.dt_probe_cap = 0.0
+    st.dt_streak += 1
+    need = min(p.dt_grow_after * 2**st.dt_backoff, DT_V2_MAX_STREAK)
+    if st.dt_level > 0 and st.dt_streak >= need:
+        st.dt_probe_cap = p.step_years / (2.0**st.dt_level)
+        st.dt_level -= 1
+        st.dt_streak = 0
+
+
+def _shrink_v2(st: CryoState, p: CryoParams, dt: float) -> None:
+    """adaptive_v2 after a rejected step of ``dt`` (the state is rolled back): the level
+    rises until the cap is at most ``dt / 2``, so the next attempt is really shorter (the
+    legacy +1 level kept a ramp- or alignment-limited step at the same length). A rejected
+    test of a growth doubles the streak the next growth needs."""
+    if st.dt_probe_cap > 0.0 and dt > st.dt_probe_cap * (1.0 + 1e-12):
+        st.dt_backoff += 1
+        st.dt_probe_cap = 0.0
+    level = st.dt_level + 1
+    while p.step_years / (2.0**level) > dt / 2.0 * (1.0 + 1e-12):
+        level += 1
+    st.dt_level = level
 
 
 def _spinup_share(est, p, phase, good, dm, da, shape) -> float:
