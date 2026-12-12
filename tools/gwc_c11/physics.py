@@ -373,7 +373,9 @@ def g_checks(mode):
 
     def run(zz):
         if mode == "conservative_v1_1":
-            praw = O.candidate_v1_1(p0, u, v, zz, sea, lay, rate, wrap=True)
+            # the raster part moves with the relief (a share of it, as a smooth raster would)
+            praw = O.candidate_v1_1(p0, u, v, zz, sea, lay, rate, wrap=True,
+                                    resolved_h=0.3 * zz)  # fmt: skip
         else:  # the hex climate of legacy and C1 does not join the columns
             from hexworld.views import hex_gradient
 

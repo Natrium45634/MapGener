@@ -365,6 +365,9 @@ class WorldClimate:
     #: (12, ny, nx) monthly rain (mm/month) and sea-level air temperature of v5.4, or None
     monthly_precipitation: np.ndarray | None = None
     monthly_temperature: np.ndarray | None = None
+    #: GWC-C1.1: land height of the raster (m above the sea level, 0 on the sea), the relief
+    #: whose orographic ascent the raster precipitation already holds; None in old caches
+    relief_h: np.ndarray | None = None
 
 
 def seasonal_winds(params, lat, cont, seasonal, land_h, cell_km, declination_deg=None):
@@ -642,6 +645,7 @@ def world_climate(
         seasonal_wind_u=np.stack([w[1] for w in winds]),
         seasonal_wind_v=np.stack([w[2] for w in winds]),
         earth=earth_state,
+        relief_h=land_h,
     )
     use_atm = atmosphere is not None and getattr(atmosphere, "enabled", False)
     if use_atm and use_earth:
@@ -833,10 +837,14 @@ def hex_climate(
             # a planet joins its columns when their parity allows it (as the transfer does)
             wrap = bool(orography.planet) and layout.width % 2 == 0 and layout.width >= 4
 
+            relief = getattr(world, "relief_h", None)
+            resolved = None if relief is None else _bilinear(relief, g, hx, hy)
+
             def legacy_orographic(p_world, u, v):
                 return oro_mod.candidate_v1_1(
-                    p_world, u, v, land_h, sea, layout, RATES["hex_orographic"], wrap=wrap
-                )
+                    p_world, u, v, land_h, sea, layout, RATES["hex_orographic"], wrap=wrap,
+                    resolved_h=resolved,
+                )  # fmt: skip
         else:
             legacy_orographic = orographic
 

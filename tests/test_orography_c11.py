@@ -56,6 +56,28 @@ def test_candidate_on_a_uniform_slope_has_no_edge_strip():
     sea = np.zeros(z.shape, bool)
     out = O.candidate_v1_1(p, u, v, z, sea, lay, 0.6)
     np.testing.assert_allclose(out, out[12, 15], rtol=1e-9)
+    # with the raster part of the relief removed the remainder is a plane as well
+    out = O.candidate_v1_1(p, u, v, z, sea, lay, 0.6, resolved_h=0.5 * z)
+    np.testing.assert_allclose(out, out[12, 15], rtol=1e-9)
+
+
+def test_relief_resolved_by_the_raster_gives_no_hex_factor():
+    lay = HexLayout(30, 24, 40.0, 0.0, 0.0)
+    hx, hy = lay.centers()
+    z = 200.0 + 2500.0 * np.exp(-(((hx - 600.0) / 200.0) ** 2))
+    p = np.full(z.shape, 700.0)
+    u = np.full(z.shape, 8.0)
+    v = np.zeros(z.shape)
+    sea = np.zeros(z.shape, bool)
+    out = O.candidate_v1_1(p, u, v, z, sea, lay, 0.6, resolved_h=z)
+    np.testing.assert_array_equal(out, p)
+    # a hill the raster does not see does get the factor: wetter upwind (west), drier lee
+    hill = 800.0 * np.exp(-(((hx - 600.0) / 40.0) ** 2))
+    out = O.candidate_v1_1(p, u, v, z + hill, sea, lay, 0.6, resolved_h=z)
+    row = 12
+    west = (hx[row] > 520) & (hx[row] < 600)
+    east = (hx[row] > 600) & (hx[row] < 680)
+    assert out[row][west].mean() > 700.0 > out[row][east].mean()
 
 
 def test_candidate_planet_seam_is_shift_invariant():
@@ -66,9 +88,10 @@ def test_candidate_planet_seam_is_shift_invariant():
     u = np.full(z.shape, 7.0)
     v = np.full(z.shape, -2.0)
     sea = z <= 0
-    a = O.candidate_v1_1(p, u, v, z, sea, lay, 0.6, wrap=True)
+    a = O.candidate_v1_1(p, u, v, z, sea, lay, 0.6, wrap=True, resolved_h=0.4 * z)
     roll = lambda x: np.roll(x, 10, axis=1)  # noqa: E731
-    b = O.candidate_v1_1(p, u, v, roll(z), roll(sea), lay, 0.6, wrap=True)
+    b = O.candidate_v1_1(p, u, v, roll(z), roll(sea), lay, 0.6, wrap=True,
+                         resolved_h=0.4 * roll(z))  # fmt: skip
     np.testing.assert_allclose(roll(a), b, rtol=1e-12)
 
 

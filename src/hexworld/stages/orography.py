@@ -128,18 +128,45 @@ def hex_gradient_ls(values, layout, wrap: bool = False):
     return gx.reshape(np.shape(values)), gy.reshape(np.shape(values))
 
 
-def candidate_v1_1(p_world, u, v, land_h, sea, layout, rate, *, wrap=False):
-    """GWC-C1.1 candidate: the legacy factor on the ascent of the relief, with the gradient
-    fitted to the neighbours that exist (no edge strip) and, on a planet (``wrap``), the
-    first and the last column joined in the gradient and in the smoothing (no seam)."""
+#: GWC-C1.1: Gaussian sigma of the hex-scale ascent signal, km: the distance over which
+#: the condensate of a slope falls out (~10 m/s of wind over ~1 h); at the default 40 km
+#: spacing it equals the 1-hex Gaussian of the legacy band-pass
+FALLOUT_SIGMA_KM = 40.0
+
+
+def _smooth_km(field, layout, sigma_km, wrap):
+    """Gaussian of ``sigma_km`` (physical length) on the hex array (rows, columns)."""
     from scipy import ndimage
 
-    gxh, gyh = hex_gradient_ls(land_h, layout, wrap)
+    s = float(layout.spacing_km)
+    col_km = 1.5 * s / hexgrid.SQRT3  # distance between the columns
+    mode = ("reflect", "wrap" if wrap else "reflect")
+    return ndimage.gaussian_filter(field, (sigma_km / s, sigma_km / col_km), mode=mode)
+
+
+def candidate_v1_1(p_world, u, v, land_h, sea, layout, rate, *, wrap=False, resolved_h=None):
+    """GWC-C1.1 candidate of the hex-scale windward / leeward factor.
+
+    * the gradient is fitted to the neighbours that exist (no strip along the window edge)
+      and, on a planet (``wrap``), joins the first and the last column (no seam);
+    * explicit decomposition (TZ C1.1 4.2): ``resolved_h`` is the relief the world raster
+      already rains on (its height bilinearly at the hex centres; the raster's own
+      orographic ascent is in the input precipitation). Only the rest,
+      ``land_h - resolved_h``, drives the hex factor, smoothed over ``FALLOUT_SIGMA_KM``
+      (physical length, not hexes). Without ``resolved_h`` (a world climate of an older
+      cache) the scale split falls back to a band-pass of 1 and 3 ``FALLOUT_SIGMA_KM``.
+
+    The factor ``clip(1 + rate * tanh(anomaly / 0.004 m/s), 0.4, 1.6)`` is the legacy one;
+    the conservative transfer turns it into moved water."""
+    if resolved_h is not None:
+        z = np.asarray(land_h, dtype=np.float64) - np.asarray(resolved_h, dtype=np.float64)
+    else:
+        z = land_h
+    gxh, gyh = hex_gradient_ls(z, layout, wrap)
     w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
-    mode = ("reflect", "wrap" if wrap else "reflect")  # (rows, columns)
-    anomaly = ndimage.gaussian_filter(w_hex, 1.0, mode=mode) - ndimage.gaussian_filter(
-        w_hex, 3.0, mode=mode
-    )
+    anomaly = _smooth_km(w_hex, layout, FALLOUT_SIGMA_KM, wrap)
+    if resolved_h is None:
+        anomaly = anomaly - _smooth_km(w_hex, layout, 3.0 * FALLOUT_SIGMA_KM, wrap)
     p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
     return np.where(sea, p_world, p)
 
