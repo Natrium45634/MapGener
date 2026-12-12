@@ -72,6 +72,33 @@ def forcing_hash(forcing) -> str:
 def window(cr, st, years: float, step_cap: float | None = None, tol_scale: float = 1.0):
     """Integrate a copy of ``st`` over ``years``; returns ``(cells, record)``: per-cell kg
     over the window per term and the window record (time, numerics, closure)."""
+    return windows(cr, st, (years,), step_cap, tol_scale)[0]
+
+
+def _on_grid(t: float, cap: float) -> bool:
+    q = t / cap
+    return abs(q - round(q)) <= 1e-12 * max(1.0, abs(q))
+
+
+def windows(cr, st, years, step_cap: float | None = None, tol_scale: float = 1.0):
+    """:func:`window` for several lengths from the same state: one list of ``(cells,
+    record)`` in the order of ``years``.
+
+    Exact reuse (Cryo 2.0 E2): when the start and every window end lie on the grid of the
+    step cap, a shorter window is the beginning of the longest one - the adaptive steps end
+    on multiples of their length (at most the cap), so no step crosses such an end and the
+    controller takes the same steps up to it. The shorter windows are then read off the run
+    of the longest one at their ends (same sums in the same order, the same ledger), bit for
+    bit equal to separate runs. Otherwise each window is integrated on its own."""
+    cap = float(step_cap or cr.p.step_years)
+    t0 = float(st.time_yr)
+    ys = [float(y) for y in years]
+    if len(ys) > 1 and all(_on_grid(t0 + y, cap) for y in ys) and _on_grid(t0, cap):
+        return _integrate(cr, st, ys, step_cap, tol_scale)
+    return [_integrate(cr, st, [y], step_cap, tol_scale)[0] for y in ys]
+
+
+def _integrate(cr, st, ys, step_cap, tol_scale):
     from dataclasses import replace
 
     from . import model as M
@@ -90,21 +117,44 @@ def window(cr, st, years: float, step_cap: float | None = None, tol_scale: float
     led = M.new_ledger(work)
     acc = {k: np.zeros(cr.n) for k in TERMS}
     clamp = [0.0]
+    t0 = work.time_yr
+    longest = max(ys)
+    snaps: dict[float, tuple] = {}
+
+    def capture():
+        return ({k: v.copy() for k, v in acc.items()}, clamp[0], dict(led), work.copy())
 
     def on_accept(d, dt):
         for k, v in d.get("cell_kg", {}).items():
             if k in acc:
                 acc[k] += v
         clamp[0] += float(d.get("clamp_correction_kg", 0.0))
+        for y in ys:
+            if y < longest and y not in snaps and work.time_yr >= t0 + y - 1e-9:
+                snaps[y] = capture()
 
-    t0 = work.time_yr
     status = "TRANSIENT_VALID"
     try:
-        cr.run(work, years, led, on_accept=on_accept)
+        cr.run(work, longest, led, on_accept=on_accept)
     except M.NumericalFailure as exc:
         status = f"NUMERICAL_FAILURE: {exc}"
     finally:
         cr.p = p0
+    out = []
+    for y in ys:
+        if y in snaps:
+            a, c, lg, w = snaps[y]
+            stt = "TRANSIENT_VALID"
+        else:  # the longest window, or a window cut short by the same failure
+            a, c, lg, w = acc, clamp[0], led, work
+            stt = status
+        out.append(_record(cr, st, y, t0, a, c, lg, w, stt, step_cap, tol_scale, p0))
+    return out
+
+
+def _record(cr, st, years, t0, acc, clamp, led, work, status, step_cap, tol_scale, p0):
+    from . import model as M
+
     M.close_ledger(led, work)
     m0 = float(st.mass_kg())
     applied_out = sum(float(acc[k].sum()) for k in TERMS if k.endswith(("melt", "sublimation"))
@@ -114,7 +164,7 @@ def window(cr, st, years: float, step_cap: float | None = None, tol_scale: float
         float(work.mass_kg())
         - m0
         - (float(acc["accumulation"].sum()) - applied_out - float(acc["dust_removed"].sum()))
-        - clamp[0]
+        - clamp
     )
     rec = {
         "window_start_yr": float(t0),
@@ -124,12 +174,15 @@ def window(cr, st, years: float, step_cap: float | None = None, tol_scale: float
         "solver": M.solver_record(led),
         "ledger_relative_residual": float(led["relative_residual"]),
         "storage_change_kg": float(work.mass_kg()) - m0,
-        "clamp_correction_kg": clamp[0],
+        "clamp_correction_kg": clamp,
         "closure_residual_kg": closure,
         "step_cap_yr": float(step_cap or p0.step_years),
         "tol_scale": float(tol_scale),
     }
     return acc, rec
+
+
+_windows = windows
 
 
 def handoff(cr, st, revision, windows=WINDOWS, epoch="present_published_state"):
@@ -156,8 +209,8 @@ def handoff(cr, st, revision, windows=WINDOWS, epoch="present_published_state"):
         "windows": [],
     }
     cells = None
-    for y in windows:
-        acc, rec = window(cr, st, y, step_cap=WINDOW_STEP_CAP_YR)
+    res = _windows(cr, st, windows, step_cap=WINDOW_STEP_CAP_YR)
+    for y, (acc, rec) in zip(windows, res, strict=True):
         mode = "instantaneous_estimate" if y <= 1.0 else (
             "climatological_diagnostic" if y >= 30.0 else "transient_integrated")  # fmt: skip
         terms = {}

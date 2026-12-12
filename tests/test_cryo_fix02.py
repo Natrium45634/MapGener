@@ -7,6 +7,7 @@ the frozen worlds, R35 resolutions, R36 full pytest) need the frozen CAL worlds 
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -522,3 +523,36 @@ def test_r13_spinup_ends_with_a_refined_phase_at_the_transient_step():
     r0 = cr0.spinup(_dome(cr0))
     assert r0.phases["final_phase"] == "adaptive"
     assert r.state.time_yr > r0.state.time_yr
+
+
+def _same_window(a, b):
+    acc_a, rec_a = a
+    acc_b, rec_b = b
+    assert set(acc_a) == set(acc_b)
+    for k in acc_a:
+        assert np.array_equal(acc_a[k], acc_b[k]), k
+    assert json.dumps(rec_a, sort_keys=True, default=str) == json.dumps(
+        rec_b, sort_keys=True, default=str
+    )
+
+
+@pytest.mark.parametrize("cap", [HO.WINDOW_STEP_CAP_YR, 0.25])
+def test_e2_window_prefixes_equal_separate_runs_bit_for_bit(cap):
+    """Cryo 2.0 E2: the 1 and 10 yr windows read off the 30 yr run equal separate runs."""
+    cr = _world(step_years=50.0)
+    st = _dome(cr)
+    cr.run(st, 300.0, M.new_ledger(st))
+    ys = (1.0, 10.0, 30.0)
+    joint = HO.windows(cr, st, ys, step_cap=cap)
+    for y, got in zip(ys, joint, strict=True):
+        _same_window(got, HO._integrate(cr, st, [y], cap, 1.0)[0])
+
+
+def test_e2_off_grid_start_integrates_each_window_alone():
+    cr = _world(step_years=50.0)
+    st = _dome(cr)
+    cr.run(st, 300.5, M.new_ledger(st))  # 300.5 is not on the 1 yr grid
+    ys = (1.0, 10.0)
+    joint = HO.windows(cr, st, ys, step_cap=1.0)
+    for y, got in zip(ys, joint, strict=True):
+        _same_window(got, HO._integrate(cr, st, [y], 1.0, 1.0)[0])
