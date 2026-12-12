@@ -1,0 +1,87 @@
+{
+ "sys_v53": {
+  "wall_s": {
+   "median": 91.04,
+   "min": 89.6,
+   "max": 91.89,
+   "n": 3
+  },
+  "process_wall_s": {
+   "median": 92.94,
+   "min": 91.4,
+   "max": 94.84,
+   "n": 3
+  },
+  "peak_rss_gb": {
+   "median": 1.18,
+   "min": 1.18,
+   "max": 1.18,
+   "n": 3
+  },
+  "fingerprints": [
+   "bc5e066ffe0c79b1"
+  ],
+  "stages": {
+   "done": {
+    "median": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "n": 3
+   },
+   "sea_level_landmasses": {
+    "median": 0.05,
+    "min": 0.04,
+    "max": 0.08,
+    "n": 3
+   },
+   "v2_raster": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v3_sea": {
+    "median": 0.25,
+    "min": 0.24,
+    "max": 0.26,
+    "n": 3
+   },
+   "v46_terrain": {
+    "median": 0.04,
+    "min": 0.03,
+    "max": 0.04,
+    "n": 3
+   },
+   "v4_climate": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v4_evolution": {
+    "median": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "n": 3
+   },
+   "v4_network": {
+    "median": 0.83,
+    "min": 0.82,
+    "max": 0.84,
+    "n": 3
+   },
+   "v53_earth": {
+    "median": 88.66,
+    "min": 87.24,
+    "max": 89.37,
+    "n": 3
+   },
+   "validate": {
+    "median": 0.08,
+    "min": 0.07,
+    "max": 0.08,
+    "n": 3
+   }
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "sys_v53": {
+  "wall_s": {
+   "median": 8.74,
+   "min": 8.65,
+   "max": 9.84,
+   "n": 3
+  },
+  "process_wall_s": {
+   "median": 11.47,
+   "min": 11.3,
+   "max": 12.44,
+   "n": 3
+  },
+  "peak_rss_gb": {
+   "median": 1.47,
+   "min": 1.47,
+   "max": 1.47,
+   "n": 3
+  },
+  "fingerprints": [
+   "ba298f6028da5faa"
+  ],
+  "stages": {
+   "done": {
+    "median": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "n": 3
+   },
+   "sea_level_landmasses": {
+    "median": 0.08,
+    "min": 0.07,
+    "max": 0.09,
+    "n": 3
+   },
+   "v2_raster": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v3_sea": {
+    "median": 0.58,
+    "min": 0.53,
+    "max": 0.62,
+    "n": 3
+   },
+   "v45_months": {
+    "median": 0.78,
+    "min": 0.77,
+    "max": 1.32,
+    "n": 3
+   },
+   "v45_soils": {
+    "median": 0.16,
+    "min": 0.14,
+    "max": 0.16,
+    "n": 3
+   },
+   "v45_water": {
+    "median": 0.68,
+    "min": 0.59,
+    "max": 0.69,
+    "n": 3
+   },
+   "v45_wetness": {
+    "median": 0.19,
+    "min": 0.18,
+    "max": 0.32,
+    "n": 3
+   },
+   "v46_terrain": {
+    "median": 0.07,
+    "min": 0.06,
+    "max": 0.07,
+    "n": 3
+   },
+   "v4_climate": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "n": 3
+   },
+   "v4_evolution": {
+    "median": 0.02,
+    "min": 0.02,
+    "max": 0.02,
+    "n": 3
+   },
+   "v4_network": {
+    "median": 0.96,
+    "min": 0.91,
+    "max": 1.06,
+    "n": 3
+   },
+   "v53_earth": {
+    "median": 3.91,
+    "min": 3.88,
+    "max": 3.96,
+    "n": 3
+   },
+   "validate": {
+    "median": 0.11,
+    "min": 0.09,
+    "max": 0.12,
+    "n": 3
+   }
+  }
+ }
+}
