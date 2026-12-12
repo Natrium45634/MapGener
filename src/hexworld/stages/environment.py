@@ -626,6 +626,38 @@ def water_balance(p_m, t_m, pet_m, awc, icap_day, drainage, w: WaterParams) -> W
     )
 
 
+def deep_groundwater(deep_m, tau_yr: float, days=MONTH_DAYS):
+    """Periodic deep groundwater store fed by the monthly ``deep_loss`` of the bucket model.
+
+    GWC-C2 (``hydrology.soil_mode = unified_v1``): the share of recharge that the bucket
+    model sends to deep aquifers is no longer lost; it enters a linear store with time
+    constant ``tau_yr`` that drains to the river network. Each month the input is added,
+    then ``(1 - exp(-days / 365 / tau))`` of the store flows out. The initial store is the
+    exact periodic solution, so over a year the outflow equals the input (to rounding)::
+
+        G_m = keep_m * (G_{m-1} + d_m),  out_m = (1 - keep_m) * (G_{m-1} + d_m)
+        G_0 = sum_m (prod_{j>=m} keep_j) d_m / (1 - prod_m keep_m)
+
+    Returns ``(outflow (12, n), storage (12, n) at month end, g0 (n,))``, mm.
+    """
+    d = np.asarray(deep_m, dtype=np.float64)
+    keep = np.exp(-np.asarray(days, dtype=np.float64) / YEAR_DAYS / float(tau_yr))
+    total = float(np.prod(keep))
+    g0 = np.zeros(d.shape[1:])
+    for m in range(12):
+        g0 = g0 + float(np.prod(keep[m:])) * d[m]
+    g0 = g0 / (1.0 - total)
+    out = np.zeros_like(d)
+    store = np.zeros_like(d)
+    g = g0.copy()
+    for m in range(12):
+        g = g + d[m]
+        out[m] = (1.0 - keep[m]) * g
+        g = g - out[m]
+        store[m] = g
+    return out, store, g0
+
+
 # -- wetness on the flow graph -----------------------------------------------------------------
 def twi(area_km2, slope_m_km, spacing_km):
     """Topographic wetness index ln(a / tan beta) and its resolution-free anomaly.

@@ -110,6 +110,10 @@ def v4_stage_keys(config, hist_keys: dict, sea_level_m: float) -> dict:
         ),
     )
     hydro = asdict(config.hydrology)
+    # GWC-C2 soil mode: the relief-forming v4 run does not depend on it (the present-day
+    # network is keyed separately, see run_v4 ``runoff_override``)
+    hydro.pop("soil_mode", None)
+    hydro.pop("deep_groundwater_tau_yr", None)
     # GWC-C1 orography: only when chosen, so the keys of the legacy worlds stay
     oro_keys = ("orography_mode", "orography_sigma_km", "orography_radius_km")
     if hydro.get("orography_mode", "legacy") == "legacy":
@@ -240,13 +244,28 @@ def _slope(z, layout):
     return slope
 
 
-def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
+def run_v4(
+    config, geometry, project, old_keys: dict, old_cache: dict, report, runoff_override=None
+):
+    """v4: world climate, coupled evolution, then the network of the final surface.
+
+    ``runoff_override`` (GWC-C2, ``hydrology.soil_mode = unified_v1``): a dict with
+    ``"runoff"`` (mm/yr per hex, every non-ocean hex), ``"views"`` (name -> grid, the water
+    fields of land hexes that replace the seasonal bucket's ones) and ``"key"`` (its hash).
+    The climate and the evolution are reused from the cache; only the network is built again,
+    on the same surface and graph, with this runoff as the source (the present-day network).
+    The result is cached under ``"v4_network_c2"``.
+    """
     hist = project.hist
     terrain = getattr(project, "terrain", None)
     layout = geometry.layout
     shape = (layout.height, layout.width)
     sea_level = float(hist.sea_level_m)
     keys = v4_stage_keys(config, upstream_keys(hist, terrain), sea_level)
+    net_stage = "v4_network"
+    if runoff_override is not None:
+        net_stage = "v4_network_c2"
+        keys["v4_network_c2"] = _key("v4_network_c2", keys["v4_network"], runoff_override["key"])
     timings: dict[str, float] = {}
     reused: list[str] = []
     cache: dict = {}
@@ -364,7 +383,7 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
     t0 = time.perf_counter()
     report("v4_network", 0.996)
     z = np.asarray(evo["elevation"], dtype=np.float64).reshape(shape)
-    net = cached("v4_network")
+    net = cached(net_stage)
     ocean_final = ocean_mask(z, sea_level, graph.nbr, ocean_world)
     subhex = {}
     if all(name in evo for name in _SUBHEX_FIELDS):
@@ -395,7 +414,11 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             sea,
             graph,
             area,
-            clim["runoff_mm_yr"].ravel(),
+            (
+                clim["runoff_mm_yr"].ravel()
+                if runoff_override is None
+                else np.asarray(runoff_override["runoff"], np.float64).ravel()
+            ),
             clim["precipitation_mm_yr"].ravel(),
             clim["potential_evapotranspiration_mm_yr"].ravel() * 1.1,
             climate_entry["inflow"],
@@ -404,6 +427,7 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             routing_choice(config.seed, z.size, config.hydrology.routing, layout),
             climate_entry.get("edge_outlet"),
             **subhex,
+            **({"ledger": True} if runoff_override is not None else {}),
         )
         # open water: recompute the climate fields of lake hexes with lakes as water
         lakes_mask = (hyd["lake_id"] >= 0).reshape(shape)
@@ -411,6 +435,11 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             config.climate, wc, layout, z, sea_level, lakes_mask, ocean=ocean_final,
             orography=oro,
         )  # fmt: skip
+        if runoff_override is not None:
+            # the land water fields of the unified balance (lakes and sea keep open water)
+            dry = ~(lakes_mask | ocean_final)
+            for name, view in runoff_override["views"].items():
+                clim[name] = np.where(dry, view, clim[name]).astype(clim[name].dtype)
         slope = _slope(z, layout)
         river, strahler, segments, mouths = river_network(
             hyd,
@@ -432,9 +461,9 @@ def run_v4(config, geometry, project, old_keys: dict, old_cache: dict, report):
             "systems": river_systems(segments),
             "glacial": glacial,
         }
-    cache["v4_network"] = net
+    cache[net_stage] = net
     clim, hyd = net["climate"], net["hyd"]
-    timings["v4_network"] = round(time.perf_counter() - t0, 4)
+    timings[net_stage] = round(time.perf_counter() - t0, 4)
 
     t0 = time.perf_counter()
     rc = hyd["receiver"]

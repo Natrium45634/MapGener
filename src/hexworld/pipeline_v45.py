@@ -28,6 +28,8 @@ from .rng import Stream
 from .stages import environment as env
 from .stages import raster as raster_stage
 from .version import ENV_ALGORITHM_VERSION
+from .water import soil_c2
+from .water.soil_c2 import ALGORITHM_VERSION as SOIL_C2_VERSION
 
 #: bits of ``environment_feature_flags``
 FLAGS = {
@@ -101,6 +103,19 @@ ENV_LAYER_SPECS: dict[str, tuple[str, str]] = {
     "groundwater_recharge_annual_mm": ("mm/yr", "recharge of the model groundwater store"),
     "groundwater_storage_proxy_mm": ("mm", "mean model groundwater store (not a water table)"),
     "persistent_snow_accumulation_mm_yr": ("mm/yr", "snow left every year (no ice flow)"),
+    # GWC-C2 (hydrology.soil_mode = unified_v1) only
+    "deep_groundwater_recharge_mm_yr": ("mm/yr", "percolation into the deep store (GWC-C2)"),
+    "deep_groundwater_outflow_mm_yr": ("mm/yr", "outflow of the deep store to rivers (GWC-C2)"),
+    "deep_groundwater_storage_mm": ("mm", "mean water of the periodic deep store (GWC-C2)"),
+    "ice_discharge_pending_gwc_d_mm_yr": (
+        "mm/yr",
+        "yearly snow gain handed to the rivers until the cryosphere hand-off (GWC-C2 -> GWC-D)",
+    ),
+    "routed_runoff_mm_yr": ("mm/yr", "runoff the present-day river network routes (GWC-C2)"),
+    "water_balance_open_storage_mm_yr": (
+        "mm/yr",
+        "soil + groundwater change left in a hex whose spin-up did not settle (GWC-C2)",
+    ),
     "permanent_ice_mask": ("bool", "perennial snow accumulation on ground < 60 m/km"),
     "environment_feature_flags": ("bitset", "site flags, pipeline_v45.FLAGS"),
     "quality_flags": ("bitset", "quality, pipeline_v45.QUALITY"),
@@ -131,6 +146,13 @@ def _key(*parts) -> str:
 
 
 def env_stage_keys(config, hydro_keys: dict) -> dict:
+    hy = config.hydrology
+    # GWC-C2: only when chosen, so the keys of the legacy worlds stay
+    unified = (
+        [("soil_mode", hy.soil_mode, SOIL_C2_VERSION, hy.deep_groundwater_tau_yr)]
+        if getattr(hy, "soil_mode", "legacy") != "legacy"
+        else []
+    )
     return {
         "v45_environment": _key(
             "v45_environment",
@@ -138,6 +160,7 @@ def env_stage_keys(config, hydro_keys: dict) -> dict:
             hydro_keys.get("v4_network"),
             asdict(config.environment),
             config.climate.deep_infiltration,
+            *unified,
         )
     }
 
@@ -231,12 +254,23 @@ def _distance_km(mask, layout):
 def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     hydro, hist = project.hydro, project.hist
     keys = env_stage_keys(config, hydro.stage_keys)
+    unified = config.hydrology.soil_mode == "unified_v1"
     if (
         old_keys.get("v45_environment") == keys["v45_environment"]
         and "v45_environment" in old_cache
+        and (not unified or "v45_c2" in old_cache)
     ):
         data = old_cache["v45_environment"]
-        return data, {"v45_environment": data}, ["v45_environment"]
+        out = {"v45_environment": data}
+        if unified:
+            # the present-day network is part of this stage: put it back on the hydrology
+            prev = old_cache["v45_c2"]
+            entry = soil_c2.present_day_network(
+                config, geometry, project, prev["override"], prev,
+                lambda: report("v45_water", 0.998),
+            )  # fmt: skip
+            out["v45_c2"] = {**entry, "override": prev["override"]}
+        return data, out, ["v45_environment"]
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
     report("v45_months", 0.9965)
@@ -371,7 +405,8 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     # -- Gate 3: monthly water -----------------------------------------------------------------
     t0 = time.perf_counter()
     report("v45_water", 0.998)
-    wet_land = (land & ~lake).ravel()
+    # GWC-C2: the balance runs on every land hex; the present-day lakes are found below
+    wet_land = land.ravel() if unified else (land & ~lake).ravel()
     present = soil["soil_present"].ravel()
     awc = np.nan_to_num(soil["awc_mm"].ravel().astype(np.float64))
     ks = np.nan_to_num(soil["ks_mm_h"].ravel().astype(np.float64), nan=0.5)
@@ -391,28 +426,65 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     wb = env.water_balance(
         flat(p_m), flat(t_m), flat(pet_m), awc[idx], icap[idx], drainage[idx], wp
     )
+    v4_runoff = L["runoff_mm_yr"].astype(np.float64)  # the relief-forming (v4) runoff
+    c2 = None
+    if unified:
+        deep_out, deep_store, _g0 = env.deep_groundwater(
+            wb.monthly["deep_loss"], config.hydrology.deep_groundwater_tau_yr
+        )
+        override, source = soil_c2.build_override(
+            shape, idx, wb.annual, wb.monthly["runoff"] + deep_out, deep_out,
+            flat(p_m).sum(axis=0), wb.monthly["snowpack"].max(axis=0),
+        )  # fmt: skip
+        p_year = flat(p_m).sum(axis=0)
+        gain = wb.annual["snow_accumulation"]
+        open_storage = wb.annual["storage_change"] - gain
+        resid = p_year - wb.annual["aet"] - source - open_storage
+        t_c2 = time.perf_counter()
+        entry = soil_c2.present_day_network(
+            config, geometry, project, override, old_cache.get("v45_c2"),
+            lambda: report("v45_water", 0.998),
+        )  # fmt: skip
+        c2 = {
+            "entry": {**entry, "override": override},
+            "deep_in": wb.annual["deep_loss"],
+            "deep_out": deep_out.sum(axis=0),
+            "deep_store": deep_store.mean(axis=0),
+            "deep_out_m": deep_out,
+            "ice": gain,
+            "source": source,
+            "open_storage": open_storage,
+            "residual": resid,
+            "network_s": round(time.perf_counter() - t_c2, 4),
+        }
+        # the present-day hydrology: its lakes are the open water of the balance
+        L = hydro.layers
+        lake = L.get("lake_id_hydrology", L["lake_id"]) >= 0
+        lake_shore = land & _neighbour_any(lake, layout)
+    keep = ~lake.ravel()[idx]  # (all True in the legacy mode: idx has no lake hexes)
 
     def to_grid(values, fill=np.nan):
         out = np.full(z.size, fill, dtype=np.float64)
-        out[idx] = values
+        out[idx[keep]] = np.asarray(values)[keep]
         return out.reshape(shape)
 
     def to_grid12(values):  # float32: 12 full grids of float64 cost 77 MB each at 1000x800
         out = np.full((12, z.size), np.nan, dtype=np.float32)
-        out[:, idx] = values
+        out[:, idx[keep]] = np.asarray(values)[:, keep]
         return out.reshape((12,) + shape)
 
     aet_m = to_grid12(wb.monthly["aet"])
     swe_m = to_grid12(wb.monthly["snowpack"])
     s_m = to_grid12(wb.monthly["soil_storage"])
-    runoff_m = to_grid12(wb.monthly["runoff"])
+    runoff_m = to_grid12(
+        wb.monthly["runoff"] if c2 is None else wb.monthly["runoff"] + c2["deep_out_m"]
+    )
     recharge_m = to_grid12(wb.monthly["recharge"])
     liquid_m = to_grid12(wb.monthly["rain"] + wb.monthly["melt"])
     saturation_m = to_grid12(wb.monthly["saturation_excess"])
     gw_mean = to_grid(wb.monthly["groundwater"].mean(axis=0))
-    runoff_year = to_grid(wb.annual["runoff"])
+    runoff_year = to_grid(wb.annual["runoff"] if c2 is None else c2["source"])
     wb.monthly.clear()  # the monthly land arrays (float64) are no longer needed
-    v4_runoff = L["runoff_mm_yr"].astype(np.float64)
     timings["v45_water"] = round(time.perf_counter() - t0, 4)
 
     # -- Gate 4: wetness on the flow graph and indices -------------------------------------------
@@ -552,6 +624,17 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
         "environment_feature_flags": flags,
         "quality_flags": quality,
     }
+    if c2 is not None:
+        layers.update(
+            {
+                "deep_groundwater_recharge_mm_yr": land_only(to_grid(c2["deep_in"])),
+                "deep_groundwater_outflow_mm_yr": land_only(to_grid(c2["deep_out"])),
+                "deep_groundwater_storage_mm": land_only(to_grid(c2["deep_store"])),
+                "ice_discharge_pending_gwc_d_mm_yr": land_only(to_grid(c2["ice"], 0.0)),
+                "routed_runoff_mm_yr": land_only(to_grid(c2["source"])),
+                "water_balance_open_storage_mm_yr": land_only(to_grid(c2["open_storage"])),
+            }
+        )
     for name, values in idx_bio.items():
         if name in ("cold_month_count", "dry_month_count", "growing_month_count",
                     "snow_cover_months"):  # fmt: skip
@@ -612,7 +695,12 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
             "reasons": "monthly instead of seasonal steps, soil-specific AWC and infiltration "
             "limits, snow kept as accumulation instead of glacier discharge",
         },
-        "river_q_source": "v4 snapshot: rivers follow the v4 annual runoff, not recomputed",
+        "river_q_source": (
+            "v4 snapshot: rivers follow the v4 annual runoff, not recomputed"
+            if c2 is None
+            else "present-day network (GWC-C2): rivers route the runoff of this balance"
+        ),
+        **({"unified_balance": _c2_summary(c2, lw.ravel()[idx], config)} if c2 else {}),
         "parent_material_shares": {
             name: share(layers["parent_material_class"] == k)
             for k, name in enumerate(env.PARENT_MATERIALS)
@@ -658,7 +746,18 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
             "method": "static potential f(slope, weathering, material)",
             "confidence": "approximate",
         },  # fmt: skip
-        "water_balance": {"method": "monthly bucket, TZ 4.5 section 6.2, periodic spin-up"},
+        "water_balance": {
+            "method": "monthly bucket, TZ 4.5 section 6.2, periodic spin-up",
+            **(
+                {
+                    "soil_mode": "unified_v1 (GWC-C2): the only land water balance; deep "
+                    "percolation drains through a periodic linear store; the rivers route "
+                    "its runoff",
+                }
+                if c2 is not None
+                else {}
+            ),
+        },
         "twi": {"method": "ln(a / tan b), a = area / hex edge; grid-dependent"},
         "hand": {"method": "height above the first drainage cell along the D6 flow path"},
         "frost": {"method": "monthly proxies; frost_days_exact = not_calculated"},
@@ -668,6 +767,11 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
     warnings = []
     if wb.max_residual_mm > max(ep.water_balance_tolerance_mm, 1e-6):
         warnings.append(f"The monthly water balance does not close: {wb.max_residual_mm:.2e} mm")
+    if c2 is not None:
+        timings["v45_network_c2"] = c2["network_s"]
+        worst = summary["unified_balance"]["max_abs_hex_residual_mm_yr"]
+        if worst > 1e-6:
+            warnings.append(f"The unified land water balance does not close: {worst:.2e} mm/yr")
     data = EnvData(
         layers=layers,
         monthly=monthly,
@@ -677,7 +781,39 @@ def run_env(config, geometry, project, old_keys: dict, old_cache: dict, report):
         warnings=warnings,
         timings=timings,
     )
-    return data, {"v45_environment": data}, []
+    out = {"v45_environment": data}
+    if c2 is not None:
+        out["v45_c2"] = c2["entry"]
+    return data, out, []
+
+
+def _c2_summary(c2, dry, config) -> dict:
+    """Ledger of the unified balance (GWC-C2) over the hexes of the balance (mm/yr means)
+    and of the present-day routing (m^3/yr)."""
+    ledger = c2["entry"]["network"]["hyd"].get("ledger", {})
+    src = ledger.get("source_m3_yr", 0.0) + ledger.get("external_inflow_m3_yr", 0.0)
+
+    def mean(a):
+        return float(np.mean(a)) if np.size(a) else None
+
+    return {
+        "deep_groundwater_tau_yr": config.hydrology.deep_groundwater_tau_yr,
+        "hexes": int(c2["source"].size),
+        "present_day_dry_hexes": int(np.count_nonzero(dry)),
+        "deep_recharge_mm_yr": mean(c2["deep_in"]),
+        "deep_outflow_mm_yr": mean(c2["deep_out"]),
+        "max_abs_deep_store_closure_mm_yr": float(np.abs(c2["deep_in"] - c2["deep_out"]).max())
+        if c2["deep_in"].size
+        else 0.0,
+        "ice_discharge_pending_gwc_d_mm_yr": mean(c2["ice"]),
+        "routed_runoff_mm_yr": mean(c2["source"]),
+        "open_storage_mm_yr": mean(c2["open_storage"]),
+        "max_abs_hex_residual_mm_yr": float(np.abs(c2["residual"]).max())
+        if c2["residual"].size
+        else 0.0,
+        "routing_ledger_m3_yr": ledger,
+        "routing_relative_residual": abs(ledger.get("residual_m3_yr", 0.0)) / max(src, 1e-9),
+    }
 
 
 __all__ = [

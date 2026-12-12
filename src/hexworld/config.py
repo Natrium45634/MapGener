@@ -36,6 +36,7 @@ ROUTING_MODES = ("stochastic", "steepest")
 EDGE_OUTLET_MODES = ("world", "all")
 #: GWC-C1 / HYD-C03: hex-scale orographic correction of the precipitation
 OROGRAPHY_MODES = ("legacy", "conservative_v1")
+SOIL_MODES = ("legacy", "unified_v1")
 CLIMATE_PROFILES = ("earthlike", "dry", "wet")
 LATITUDE_LAYOUTS = (
     "custom", "pole_to_pole", "north_hemisphere", "south_hemisphere", "planet",
@@ -293,6 +294,14 @@ class HydrologyParams:
     orography_mode: str = "legacy"
     orography_sigma_km: float = 120.0
     orography_radius_km: float = 360.0
+    #: Owner of the soil water, open-land snow and groundwater (GWC-C2, Experimental):
+    #: "legacy" keeps the seasonal v4 balance for the rivers and the monthly v4.5 balance for
+    #: the soils (two answers, the default); "unified_v1" makes the monthly v4.5 balance the
+    #: only owner: the present-day rivers carry its runoff, and deep percolation recharges a
+    #: deep groundwater store (linear, ``deep_groundwater_tau_yr``) that drains back into the
+    #: runoff instead of leaving the model. See docs/gwc/c2.
+    soil_mode: str = "legacy"
+    deep_groundwater_tau_yr: float = 50.0
 
 
 @dataclass(frozen=True)
@@ -955,6 +964,13 @@ class Config:
                 raise ConfigError(f"hydrology.{name} must be a number within [{lo:g}, {hi:g}]")
         if hy.orography_radius_km < hy.orography_sigma_km:
             raise ConfigError("hydrology.orography_radius_km must be >= orography_sigma_km")
+        if hy.soil_mode not in SOIL_MODES:
+            raise ConfigError(f"hydrology.soil_mode must be one of {SOIL_MODES}")
+        tau = hy.deep_groundwater_tau_yr
+        if isinstance(tau, bool) or not isinstance(tau, (int, float)) or not 1.0 <= tau <= 10000.0:
+            raise ConfigError(
+                "hydrology.deep_groundwater_tau_yr must be a number within [1, 10000]"
+            )
         er = self.erosion
         if not 0.0 <= er.duration_ma <= 50.0:
             raise ConfigError("erosion.duration_ma must be within [0, 50]")

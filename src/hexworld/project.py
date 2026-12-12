@@ -335,6 +335,20 @@ HYDRO_LAYER_SPECS: dict[str, tuple[str, str, str]] = {
         "share of the hex where a surface lake body runs under the ice body (open share is "
         "capped at 1 - f_body)",
     ),
+    # GWC-C2 (hydrology.soil_mode = unified_v1): the relief-forming v4 network, kept next to
+    # the present-day one that follows the unified soil balance
+    "runoff_relief_forming_mm_yr": (
+        "float32",
+        "mm/yr",
+        "runoff of the seasonal v4 bucket that shaped the relief (GWC-C2)",
+    ),
+    "discharge_relief_forming_m3_s": (
+        "float32",
+        "m3/s",
+        "discharge of the relief-forming v4 network (GWC-C2)",
+    ),
+    "river_mask_relief_forming": ("bool", "bool", "river of the relief-forming network (GWC-C2)"),
+    "lake_id_relief_forming": ("int32", "id", "lake of the relief-forming network (GWC-C2)"),
 }
 
 

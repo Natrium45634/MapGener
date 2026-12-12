@@ -26,6 +26,7 @@ from .config import (
     OROGRAPHY_MODES,
     PRESETS,
     ROUTING_MODES,
+    SOIL_MODES,
     Config,
     ConfigError,
 )
@@ -187,6 +188,8 @@ def _apply_v4_args(args, data: dict) -> None:
             ("orography_mode", "orography_mode"),
             ("orography_sigma_km", "orography_sigma_km"),
             ("orography_radius_km", "orography_radius_km"),
+            ("soil_mode", "soil_mode"),
+            ("deep_groundwater_tau_yr", "deep_groundwater_tau_yr"),
         ),
         "erosion": (
             ("erosion_ma", "duration_ma"),
@@ -237,6 +240,15 @@ def _add_v4_options(parser) -> None:
     )
     parser.add_argument("--orography-sigma-km", type=float, help="conservative_v1 kernel sigma")
     parser.add_argument("--orography-radius-km", type=float, help="conservative_v1 radius")
+    parser.add_argument(
+        "--soil-mode",
+        choices=SOIL_MODES,
+        help="which land water balance feeds the rivers: legacy (default) or the experimental "
+        "unified_v1 (GWC-C2: the monthly soil balance, deep groundwater returns to rivers)",
+    )
+    parser.add_argument(
+        "--deep-groundwater-tau-yr", type=float, help="unified_v1 deep store time constant, yr"
+    )
     parser.add_argument("--erosion-ma", type=float, help="duration of v4 landscape evolution, Ma")
     parser.add_argument("--erosion-steps", type=int, help="coupled climate-erosion steps")
     parser.add_argument("--stream-power-k", type=float, help="stream-power coefficient K")

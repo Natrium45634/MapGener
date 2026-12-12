@@ -245,8 +245,14 @@ def hydrology(
     valley_floor=None,
     ridge=None,
     valley_fraction=None,
+    ledger=False,
 ):
     """Routing, discharge with lake balances, basins. Returns a dict of arrays + tables.
+
+    ``ledger`` (GWC-C2): also return ``"ledger"``, the routing budget in m^3/yr: sources
+    (runoff of the dry part of each hex plus external inflow) + lake out-minus-in - channel
+    loss = water arriving at terminal cells (sea, window edge, sink). Off by default, so the
+    legacy result is unchanged.
 
     ``choice``: per-cell uniform numbers for the stochastic receiver choice of
     :func:`route` (``None`` = steepest descent).
@@ -376,6 +382,34 @@ def hydrology(
             main = cells[-1]
             for e in cells[:-1]:
                 rc[e] = main if routing.rank[main] < routing.rank[e] else rc[e]
+
+    budget = None
+    if ledger:
+        self_rc = np.asarray(rc_l) == np.arange(n)
+        terminal = float(acc[self_rc].sum())
+        for k, out in outflow.items():
+            e = exits[k][-1]
+            if rc_l[e] == e:
+                terminal += out
+        ext = (
+            float(np.asarray(external_inflow_m3_s).sum()) * SECONDS_PER_YEAR
+            if external_inflow_m3_s is not None
+            else 0.0
+        )
+        src_total = float(source.sum()) - ext  # runoff of the window's own hexes
+        lake_net = float(sum(outflow.get(k, 0.0) - inflow[k] for k in exits))
+        lost_total = float(lost.sum())
+        budget = {
+            "source_m3_yr": src_total,
+            "external_inflow_m3_yr": ext,
+            "lake_out_minus_in_m3_yr": lake_net,
+            "closed_lake_inflow_m3_yr": float(
+                sum(inflow[k] for k in exits if outflow.get(k, 0.0) <= 0.0)
+            ),
+            "channel_loss_m3_yr": lost_total,
+            "terminal_m3_yr": terminal,
+            "residual_m3_yr": src_total + ext + lake_net - lost_total - terminal,
+        }
 
     lake_id = np.full(n, -1, dtype=np.int32)
     level = np.full(n, np.nan, dtype=np.float32)
@@ -633,6 +667,7 @@ def hydrology(
         "flood_depth_m": depth_flood,
         "channel_loss_m3_s": lost / SECONDS_PER_YEAR,
         "outflow_share": reach,
+        **({"ledger": budget} if budget is not None else {}),
     }
 
 
