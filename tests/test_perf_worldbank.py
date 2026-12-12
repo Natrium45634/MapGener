@@ -128,3 +128,19 @@ def test_generation_profiles_change_only_listed_settings():
         listed = {(s, k) for s, v in profiles.PROFILES[name].items() for k in v}
         assert changed == listed
         assert len(profiles.differences(name)) == len(listed)
+
+
+def test_lake_indicator_counts_resolved_bodies_only():
+    from types import SimpleNamespace
+
+    z = np.array([[100.0, 4500.0, 4600.0], [200.0, 300.0, 5000.0]])
+    layers = {
+        "elevation_m": z,
+        "land_mask": np.ones_like(z, bool),
+        # the statistical sub-hex lakes make the total fraction positive everywhere
+        "lake_fraction_total": np.full_like(z, 0.02),
+        "lake_body_id": np.array([[-1, 3, -1], [0, -1, -1]], np.int32),
+    }
+    project = SimpleNamespace(hydro=SimpleNamespace(layers=layers, summary={}))
+    out = wb.reference_metrics(project)
+    assert out["lake_hexes"] == 2 and out["lake_hexes_above_4km"] == 1

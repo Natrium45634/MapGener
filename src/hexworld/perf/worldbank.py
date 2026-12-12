@@ -388,10 +388,15 @@ def reference_metrics(project) -> dict[str, Any]:
             if land is not None and land.any():
                 out["land_mean_elevation_m"] = _num(np.mean(z[land]))
                 out["land_share_above_2km"] = _num(np.mean(z[land] > 2000.0))
-        lf = lay.get("lake_fraction_total", lay.get("lake_fraction"))
-        if lf is not None and z is not None:
-            out["lake_hexes"] = int(np.count_nonzero(lf > 0))
-            out["lake_hexes_above_4km"] = int(np.count_nonzero((lf > 0) & (z > 4000.0)))
+        # resolved lake bodies only: ``lake_fraction_total`` also holds the statistical
+        # sub-hex lakes, which are above zero on almost all ice-free land
+        body = lay.get("lake_body_id")
+        lake = None if body is None else np.asarray(body) >= 0
+        if lake is None and lay.get("lake_fraction") is not None:
+            lake = np.asarray(lay["lake_fraction"]) > 0
+        if lake is not None and z is not None:
+            out["lake_hexes"] = int(np.count_nonzero(lake))
+            out["lake_hexes_above_4km"] = int(np.count_nonzero(lake & (z > 4000.0)))
         for k in ("max_discharge_m3_s", "max_strahler", "endorheic_share_of_land",
                   "glaciated_share_of_land", "lake_share_of_land",
                   "land_mean_precipitation_mm_yr", "land_mean_temperature_c",

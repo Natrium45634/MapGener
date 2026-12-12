@@ -80,9 +80,14 @@ Recorded as measured; the settings of the bank were **not** retuned after these 
 
 Two indicator notes:
 
-* `lake_hexes_above_4km` counts hexes above 4 km with any lake fraction, including the
-  statistical sub-hex lakes: B02 4693, B05 4019, B06 808, B10 344. These are the
-  "high lakes" of the five-worlds audit (HY-02), visible in the bank; not fixed here.
+* **Correction (found during stage 4).** `lake_hexes` and `lake_hexes_above_4km` of these
+  reference runs counted every hex with any lake fraction, including the statistical
+  sub-hex lakes, which are above zero on almost all ice-free land. The values in the table
+  and in `worldbank_reference.json` (B02 4693, B05 4019, B06 808, B10 344, B08 958 above
+  4 km) are therefore **not** counts of lakes, and the earlier reading of them as the "high
+  lakes" of the five-worlds audit (HY-02) is withdrawn. The indicator now counts resolved
+  lake bodies only (`lake_body_id ≥ 0`); the bank references get the corrected values at
+  their next run.
 * `emergent_islands` is 0 in all worlds: it counts islands born by eruptions inside the
   explicit event window (10 000 years), not volcanic islands in general.
 
