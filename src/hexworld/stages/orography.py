@@ -70,6 +70,19 @@ class OrographySpec:
         return self.mode != "legacy"
 
 
+def legacy_candidate(p_world, u, v, gxh, gyh, sea, rate):
+    """The legacy hex-scale windward / leeward factor of :func:`stages.climate.hex_climate`:
+    the ascent ``u . grad(h)`` of the hex relief, band-passed between Gaussians of 1 and 3
+    hexes (index units), as ``p * clip(1 + rate * tanh(anomaly / 0.004), 0.4, 1.6)`` on land.
+    Kept bit for bit: the ``legacy`` mode and the candidate of ``conservative_v1``."""
+    from scipy import ndimage
+
+    w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
+    anomaly = ndimage.gaussian_filter(w_hex, 1.0) - ndimage.gaussian_filter(w_hex, 3.0)
+    p = p_world * np.clip(1.0 + rate * np.tanh(anomaly / 0.004), 0.4, 1.6)
+    return np.where(sea, p_world, p)
+
+
 def spec_from_config(config) -> OrographySpec:
     """The orography of a :class:`~hexworld.config.Config` (legacy for older settings)."""
     hy = config.hydrology

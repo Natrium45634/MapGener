@@ -819,19 +819,16 @@ def hex_climate(
     gxh, gyh = hex_gradient(land_h, layout)
     n_season = 4 if world.seasonal_precipitation is not None else 0
 
+    from . import orography as oro_mod
+
     def orographic(p_world, u, v):
         # hex-scale windward / leeward correction: only the slope scale the world raster
         # misses (a band of ~1-4 hexes), not hex noise
-        w_hex = (u * gxh + v * gyh) / 1000.0  # m/s (gradient is per km)
-        anomaly = ndimage.gaussian_filter(w_hex, 1.0) - ndimage.gaussian_filter(w_hex, 3.0)
-        p = p_world * np.clip(1.0 + RATES["hex_orographic"] * np.tanh(anomaly / 0.004), 0.4, 1.6)
-        return np.where(sea, p_world, p)
+        return oro_mod.legacy_candidate(p_world, u, v, gxh, gyh, sea, RATES["hex_orographic"])
 
     oro_periods = []
     conservative = orography is not None and orography.conservative
     if conservative:
-        from . import orography as oro_mod
-
         legacy_orographic = orographic
 
         def orographic(p_world, u, v, share=0.25):  # noqa: F811 - the conservative mode
