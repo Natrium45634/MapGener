@@ -89,3 +89,26 @@ def test_export_profiles_write_only_what_they_ask_for(tmp_path):
     assert m["ok"] and "v2" in m["groups"] and m["export"]["profile"] == "debug"
     rep = json.loads((tmp_path / "debug" / "performance_report.json").read_text())
     assert set(rep["export"]["export_s"]) >= {"project", "maps", "fingerprint"}
+
+
+def test_generation_profiles_change_only_listed_settings():
+    import dataclasses
+
+    from hexworld.config import Config
+    from hexworld.perf import profiles
+
+    base = Config(seed="ProfT", width=20, height=12)
+    assert profiles.apply(base, "standard") == base
+    for name in ("fast", "fast_b", "reference"):
+        cfg = profiles.apply(base, name)
+        changed = set()
+        for f in dataclasses.fields(base):
+            a, b = getattr(base, f.name), getattr(cfg, f.name)
+            if dataclasses.is_dataclass(a):
+                changed |= {(f.name, g.name) for g in dataclasses.fields(a)
+                            if getattr(a, g.name) != getattr(b, g.name)}  # fmt: skip
+            elif a != b:
+                changed.add(("", f.name))
+        listed = {(s, k) for s, v in profiles.PROFILES[name].items() for k in v}
+        assert changed == listed
+        assert len(profiles.differences(name)) == len(listed)

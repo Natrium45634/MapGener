@@ -66,6 +66,23 @@ def _group(name: str | None) -> str | None:
 
 
 def _config(args):
+    """The config of the run: the world, then the generation profile on top (P7)."""
+    config = _base_config(args)
+    profile = getattr(args, "profile", None) or "standard"
+    if profile != "standard":
+        from .profiles import apply
+
+        config = apply(config, profile)
+    return config
+
+
+def _profile_differences(args) -> list:
+    from .profiles import differences
+
+    return differences(getattr(args, "profile", None) or "standard")
+
+
+def _base_config(args):
     from ..config import Config
 
     if getattr(args, "code", None):
@@ -197,6 +214,8 @@ def cmd_run(args) -> int:
         "from": args.from_,
         "checkpoint_loaded": dec.group if dec else None,
         "stages_salvaged": dec.salvaged if dec else None,
+        "generation_profile": getattr(args, "profile", None) or "standard",
+        "profile_differences": _profile_differences(args),
         "checkpoint_rows": dec.groups if dec else None,
         "checkpoint_store": None if args.no_cache else {
             k: v for k, v in store.stats.items() if k != "loaded"},
@@ -303,6 +322,10 @@ def add_parser(sub) -> None:
         p.add_argument("--world", help="a world of the benchmark bank (B01..B10, S01..)")
         p.add_argument("--seed")
         p.add_argument("--size", help="WxH, e.g. 360x240")
+        p.add_argument("--profile", default="standard",
+                       choices=("standard", "fast", "fast_b", "reference"),
+                       help="generation profile (P7): fast = approximate full world, its "
+                       "differences are listed in the run report")  # fmt: skip
         p.add_argument("--cache-dir", help="checkpoint store (default: user cache folder)")
         p.add_argument("--quota-gb", type=float, help="store quota, GB (default 20)")
 
@@ -355,6 +378,8 @@ def add_aliases(sub) -> None:
         p.add_argument("--world")
         p.add_argument("--seed")
         p.add_argument("--size")
+        p.add_argument("--profile", default="standard",
+                       choices=("standard", "fast", "fast_b", "reference"))  # fmt: skip
         p.add_argument("--cache-dir")
         p.add_argument("--quota-gb", type=float)
         p.add_argument("--system", required=name == "test")

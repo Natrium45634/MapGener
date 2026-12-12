@@ -1,0 +1,78 @@
+"""Generation profiles of Performance 2.0 (P7): STANDARD, FAST, REFERENCE.
+
+A profile is a named set of settings applied on top of a config. STANDARD changes nothing
+(the full physics of the default settings). FAST is an approximate full world whose every
+difference from STANDARD is listed in :data:`DIFFERENCES`; it never replaces STANDARD in
+acceptance. REFERENCE raises the accuracy settings.
+
+The settings a profile changes are ordinary config fields, so they land in the world code
+and in the checkpoint keys like any other setting: a FAST world is never mistaken for a
+STANDARD one.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+
+#: section -> {field: value}; "" is the top level of :class:`hexworld.config.Config`
+FAST_A = {
+    "earth": {"quality": "fast"},
+    "atmosphere": {"quality": "fast"},
+    "volcanism": {"physics_quality": "fast"},
+    "topoclimate": {"quality": "preview"},
+}
+FAST_B = {
+    **FAST_A,
+    "history": {"time_step_ma": 2.0},
+    "": {"reference_cells": 256},
+}
+
+PROFILES = {
+    "standard": {},
+    "fast": FAST_A,
+    "fast_b": FAST_B,
+    "reference": {
+        "earth": {"quality": "high"},
+        "atmosphere": {"quality": "high"},
+        "volcanism": {"physics_quality": "high"},
+        "topoclimate": {"quality": "reference"},
+    },
+}
+
+#: what each changed setting approximates (for the run report and the GUI)
+DIFFERENCES = {
+    ("earth", "quality"): "ocean spin-up 3 years instead of 4; ice-sheet step 500 instead of "
+    "250 years",
+    ("atmosphere", "quality"): "2 Picard iterations of the moisture normals instead of 3; "
+    "60 instead of 160 members of the storm ensemble",
+    ("volcanism", "physics_quality"): "analytic ash kernels instead of transported tephra",
+    ("topoclimate", "quality"): "6 / 24 sub-hex samples per flat / mountain hex instead of 12 / 48",
+    ("history", "time_step_ma"): "geological history in 2 Ma steps instead of 1 Ma",
+    ("", "reference_cells"): "world reference raster 256 instead of 384 cells along the longer "
+    "side (world climate and geological history on a coarser grid)",
+}
+
+
+def apply(config, name: str):
+    """A copy of ``config`` with the settings of profile ``name``."""
+    if name not in PROFILES:
+        raise ValueError(f"unknown profile {name!r}: {', '.join(PROFILES)}")
+    out = config
+    for section, values in PROFILES[name].items():
+        if section == "":
+            out = dataclasses.replace(out, **values)
+        else:
+            sub = dataclasses.replace(getattr(out, section), **values)
+            out = dataclasses.replace(out, **{section: sub})
+    return out
+
+
+def differences(name: str, config=None) -> list[str]:
+    """Human-readable list of what profile ``name`` approximates."""
+    out = []
+    for section, values in PROFILES[name].items():
+        for key, value in values.items():
+            note = DIFFERENCES.get((section, key), "")
+            where = f"{section}.{key}" if section else key
+            out.append(f"{where} = {value}: {note}" if note else f"{where} = {value}")
+    return out
