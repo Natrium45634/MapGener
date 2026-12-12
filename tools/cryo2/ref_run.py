@@ -178,6 +178,7 @@ def main(argv=None) -> int:
     cr.run = run
     t_spin = time.perf_counter()
     res = cr.spinup(st0)
+    params = {k: v for k, v in dataclasses.asdict(cr.p).items() if k != "smb"}
     if args.tail is not None:
         years, step = args.tail
         cr.p = dataclasses.replace(cr.p, step_years=step, max_years=cr.p.max_years + years)
@@ -194,7 +195,7 @@ def main(argv=None) -> int:
         "world": args.world,
         "overrides": over,
         "spinup_mode": getattr(config.earth, "ice_spinup", "full"),
-        "params": {k: v for k, v in dataclasses.asdict(cr.p).items() if k != "smb"},
+        "params": params,
         "status": res.status,
         "time_yr": st.time_yr,
         "phases": res.phases,
