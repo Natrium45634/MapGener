@@ -271,18 +271,12 @@ def verdict(out, thr, scale=1.0):
     return ok_all, rows
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cand")
-    ap.add_argument("ref")
-    ap.add_argument("--json")
-    ap.add_argument("--scale", type=float, default=1.0)
-    ap.add_argument("--time", type=float, default=None)
-    args = ap.parse_args(argv)
-    cdir, rdir = Path(args.cand), Path(args.ref)
+def run_compare(cand, ref, scale: float = 1.0, time: float | None = None) -> dict:
+    """The comparison of run folder ``cand`` with ``ref`` (``main`` without the printing)."""
+    cdir, rdir = Path(cand), Path(ref)
     run_c, grid = load_run(cdir)
     run_r, _ = load_run(rdir)
-    t = args.time if args.time is not None else run_c["time_yr"]
+    t = time if time is not None else run_c["time_yr"]
     c = snap_at(cdir, run_c, t)
     r = snap_at(rdir, run_r, t)
     ro_c = ro_r = None
@@ -317,13 +311,32 @@ def main(argv=None) -> int:
     led = run_c["ledger"]
     out["ledger_relative_residual"] = float(led.get("relative_residual", np.nan))
     out["status"] = run_c["status"]
-    ok, rows = verdict(out, thr, args.scale)
+    ok, rows = verdict(out, thr, scale)
     ok &= out["finite_nonnegative"] and out["ledger_relative_residual"] < 1e-9
     ok &= run_c["status"] != "NUMERICAL_FAILURE"
-    res = {"cand": str(cdir), "ref": str(rdir), "time_yr": t, "scale": args.scale,
+    res = {"cand": str(cdir), "ref": str(rdir), "time_yr": t, "scale": scale,
            "pass": bool(ok), "rows": rows, "metrics": out}  # fmt: skip
+    return res
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("cand")
+    ap.add_argument("ref")
+    ap.add_argument("--json")
+    ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--time", type=float, default=None)
+    args = ap.parse_args(argv)
+    res = run_compare(args.cand, args.ref, args.scale, args.time)
     if args.json:
         Path(args.json).write_text(json.dumps(res, indent=1, default=float))
+    cdir, rdir, t, ok, rows = (
+        Path(args.cand),
+        Path(args.ref),
+        res["time_yr"],
+        res["pass"],
+        res["rows"],
+    )
     print(f"{cdir.name} vs {rdir.name} at t={t:g} (thresholds / {args.scale:g}): "
           f"{'PASS' if ok else 'FAIL'}")  # fmt: skip
     for row in rows:
