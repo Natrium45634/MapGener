@@ -147,6 +147,28 @@ class LUReuse:
         self.entries = []
 
 
+def _same_matrix(a, b) -> bool:
+    same = a.shape == b.shape and np.array_equal(a.indptr, b.indptr)
+    return same and np.array_equal(a.indices, b.indices) and np.array_equal(a.data, b.data)
+
+
+def factorize_all(mats, workers: int | None = None) -> list:
+    """LU of every matrix: exact duplicates share one factorisation, the distinct ones are
+    factorised on ``workers`` threads (SuperLU releases the GIL and keeps its state per
+    thread). Each factorisation is the serial one of the same matrix, so results are
+    bitwise those of factorising one by one.
+    """
+    from ..perf.parallel import thread_map
+
+    mats = [m.tocsc() for m in mats]
+    first = []  # index of the first equal matrix
+    for k, m in enumerate(mats):
+        first.append(next((j for j in range(k) if first[j] == j and _same_matrix(mats[j], m)), k))
+    distinct = sorted(set(first))
+    lus = dict(zip(distinct, thread_map(splu, [mats[k] for k in distinct], workers), strict=True))
+    return [lus[f] for f in first]
+
+
 #: the Stommel operator depends only on the ocean mask, latitudes, spacing and planet, so
 #: the repeated ``run_ocean`` calls of one world climate factorise it once; cleared by
 #: ``world_climate`` when it finishes (``clear_lu_reuse``)
@@ -519,8 +541,7 @@ def run_ocean(planet, lat_raster, sea_raster, winds, cell_km, params, t_air_seas
             g_cell[m_, cells] += float(q_m[m_]) / cells.size
             t_ext[m_, cells] = float(t_m[m_])
     season_mid = (0, 3, 6, 9)
-    ops = []
-    season_lu = LUReuse(limit=4)  # seasons with an identical operator share one LU
+    mats, heat = [], []
     dt = SECONDS_PER_MONTH / 2.0
     k_diff = float(params.eddy_diffusivity_m2_s)
     for s in range(4):
@@ -532,7 +553,10 @@ def run_ocean(planet, lat_raster, sea_raster, winds, cell_km, params, t_air_seas
         restore = csc_matrix((np.full(n, GAMMA / (RHO_W * C_W * h)), (diag, diag)), shape=(n, n))
         exch = csc_matrix((g_cell[season_mid[s]] / vol, (diag, diag)), shape=(n, n))
         m = identity(n, format="csc") - dt * (a - restore - exch)
-        ops.append((season_lu(m), a))
+        mats.append(m)
+        heat.append(a)
+    ops = list(zip(factorize_all(mats), heat, strict=True))  # equal operators share an LU
+    del mats
     ridge_nbrs = ridge_neighbours(ocean, idx)
     drift_ops = []
     for s_ in range(4):

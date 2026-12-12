@@ -46,3 +46,27 @@ def test_lu_reuse_limit_bounds_kept_factorisations():
     none(a)
     none(a)
     assert none.hits == 0 and not none.entries
+
+
+def test_factorize_all_dedupes_and_matches_serial(monkeypatch):
+    from hexworld.earth.ocean import factorize_all
+
+    a, b = _matrix(5), _matrix(6)
+    mats = [a, b, csc_matrix(a.copy()), b]
+    rhs = np.linspace(0.0, 1.0, a.shape[0])
+    for n in ("1", "4"):
+        monkeypatch.setenv("HEXWORLD_WORKERS", n)
+        lus = factorize_all(mats)
+        assert lus[0] is lus[2] and lus[1] is lus[3] and lus[0] is not lus[1]
+        for lu, m in zip(lus, mats, strict=True):
+            assert np.array_equal(lu.solve(rhs), splu(m).solve(rhs))
+
+
+def test_thread_map_keeps_order_and_worker_setting(monkeypatch):
+    from hexworld.perf import parallel
+
+    monkeypatch.setenv("HEXWORLD_WORKERS", "3")
+    assert parallel.workers() == 3
+    assert parallel.thread_map(lambda x: x * x, range(10)) == [x * x for x in range(10)]
+    monkeypatch.setenv("HEXWORLD_WORKERS", "junk")
+    assert 1 <= parallel.workers() <= parallel.MAX_DEFAULT

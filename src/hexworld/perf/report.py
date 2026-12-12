@@ -24,6 +24,8 @@ import threading
 import time
 from pathlib import Path
 
+from .parallel import workers as _workers
+
 SCHEMA = "hexworld-performance-report/1"
 SAMPLE_S = 0.25
 REPORT_NAME = "performance_report.json"
@@ -237,7 +239,7 @@ def build_report(meter: RunMeter, wall, cpu, project=None, config=None, extra=No
         "commit": os.environ.get("HEXWORLD_COMMIT"),
         "profile": "standard",
         "backend": _backend(),
-        "workers": int(os.environ.get("HEXWORLD_WORKERS", "1") or 1),
+        "workers": _workers(),
         "threads_env": threads_env(),
         "host": {
             "os": platform.platform(),
