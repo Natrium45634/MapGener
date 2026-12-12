@@ -209,7 +209,8 @@ def test_unified_world_keeps_relief_and_closes_every_ledger(two_modes):
         assert np.array_equal(La[src], Lb[dst]), dst
     # 2) the routed runoff is the published runoff on present-day dry land
     land = Lb["land_mask"]
-    dry = land & (Lb["lake_id"] < 0)
+    # (lakes before the subglacial reconciliation: under the ice a lake hex turns dry later)
+    dry = land & (Lb.get("lake_id_hydrology", Lb["lake_id"]) < 0)
     assert np.array_equal(Lb["runoff_mm_yr"][dry], b.env.layers["routed_runoff_mm_yr"][dry])
     # 3) per hex the balance closes; the deep store is periodic; routing closes
     s = b.env.summary["unified_balance"]

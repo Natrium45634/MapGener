@@ -175,7 +175,9 @@ def criteria(run, info, p) -> dict:
     ub = info.get("unified_balance") or {}
     L = p.hydro.layers
     land = np.asarray(L["land_mask"], bool)
-    dry = land & (np.asarray(L["lake_id"]) < 0)
+    # the lakes of the present-day network before the subglacial reconciliation (v5.3/v5.0
+    # turn lakes under the ice into dry hexes later): the balance of v4.5 runs on these
+    dry = land & (np.asarray(L.get("lake_id_hydrology", L["lake_id"])) < 0)
     rr = p.env.layers.get("routed_runoff_mm_yr")
     pub_eq = rr is not None and bool(np.array_equal(np.asarray(L["runoff_mm_yr"])[dry],
                                                     np.asarray(rr)[dry]))  # fmt: skip
