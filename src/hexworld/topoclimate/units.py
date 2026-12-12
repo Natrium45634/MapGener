@@ -108,13 +108,17 @@ class CoarseSurface:
         wa = 1.0 - wb - wc
         return h, k, (wa, wb, wc)
 
-    def __call__(self, x, y):
+    def evaluate(self, x, y):
+        """``(surface value, hex index)`` of world points from one location pass."""
         h, k, (wa, wb, wc) = self.locate(x, y)
         hc = np.maximum(h, 0)
         v0 = self.vz[hc, k]
         v1 = self.vz[hc, (k + 1) % 6]
         out = wa * self.z[hc] + wb * v0 + wc * v1
-        return np.where(h >= 0, out, np.nan)
+        return np.where(h >= 0, out, np.nan), h
+
+    def __call__(self, x, y):
+        return self.evaluate(x, y)[0]
 
 
 class SubHexSurface:
@@ -136,8 +140,7 @@ class SubHexSurface:
             )[0]
 
     def __call__(self, x, y, want_structure=False):
-        z = self.coarse(x, y)
-        h, _k, _w = self.coarse.locate(x, y)
+        z, h = self.coarse.evaluate(x, y)  # one location pass for value and hex
         struct = np.zeros(np.shape(z))
         valley = np.zeros(np.shape(z))
         use = (h >= 0) & self.has_detail[np.maximum(h, 0)]
