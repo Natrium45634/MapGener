@@ -98,6 +98,11 @@ class CryoParams:
     #: (no iteration lock on growth, a rejection halves the attempted step at once, backoff
     #: after a failed growth). Kept last: ``legacy`` is left out of the revision string
     dt_controller: str = "legacy"
+    #: SMB / transport splitting (Cryo 2.0, experimental): ``lie`` (SMB of the whole step,
+    #: then the transport) or ``strang`` (half the SMB, the transport, the other half: the
+    #: ice the flow moves into the ablation zone during the step meets its ablation in the
+    #: same step). ``lie`` is left out of the revision string
+    smb_split: str = "lie"
 
 
 @dataclass
@@ -522,7 +527,7 @@ class Cryosphere:
 
     # -- one step ------------------------------------------------------------------------------
     def advance(self, st: CryoState, dt: float, ledger: dict | None = None, diag=None,
-                split_transport: bool = True):  # fmt: skip
+                split_transport: bool = True, flow: bool | None = None):  # fmt: skip
         """One step of ``dt`` years in place; fluxes added to ``ledger`` (kg).
 
         Returns True when the transport of the step converged. With ``split_transport``
@@ -537,6 +542,9 @@ class Cryosphere:
         exact zeros for every firn, ice and body term (checked on the bare potentials, see
         ``_dead_ok``), so those columns are not computed; every array and every sum is then
         assembled in the layout of the whole land and is bitwise the one of the full loop."""
+        if flow is None and self.p.flow and self.p.smb_split == "strang":
+            return self._advance_strang(st, dt, ledger, diag, split_transport)
+        use_flow = self.p.flow if flow is None else flow
         sp = self.p.smb
         on = self.on
         m = on.size
@@ -708,52 +716,9 @@ class Cryosphere:
                 body_terms[key][oc] = val
         if diag is not None:
             diag["firn_b_mwe"] = land_zero(F.accumulation_mwe(acc, firn2, span2, A_f))
-        flow_div = np.zeros(self.n)
-        calv_sea = np.zeros(self.n)
-        calv_lake = np.zeros(self.n)
-        clamp_kg = 0.0
-        ok = True
-        if self.p.flow and (st.ice_kg > 0).any():
-            h = st.ice_kg / (RHO_ICE * self.A)
-            h_new, info = self.transport(h, dt, 0 if split_transport else self.p.max_flow_splits)
-            ok = info["unconverged_substeps"] == 0
-            if diag is not None:
-                diag["transport_info"] = {
-                    k: info.get(k) for k in ("reason", "iterations", "residual_max_m",
-                                             "residual_p95_m", "residual_l1_rel", "linear_fail",
-                                             "pileup", "substeps", "limited_donors",
-                                             "limited_defect_m3")
-                }  # fmt: skip
-            clamp_kg = float(info["clamp_correction_m3"]) * RHO_ICE
-            new_ice = h_new * RHO_ICE * self.A
-            flow_div = (new_ice - st.ice_kg) / max(dt, 1e-12)
-            calv_sea = info["calving_sea_m3"] * RHO_ICE
-            calv_lake = info["calving_lake_m3"] * RHO_ICE
-            flow_div = np.where(self.land, flow_div, 0.0)
-            st.ice_kg = np.where(self.land, new_ice, 0.0)
-            if diag is not None:
-                diag["edges"] = info["edges"]
-                diag["edge_q_m3"] = info["q_m3"]
-                diag["edge_dt_yr"] = info.get("dt_last", dt)  # the last sub-step
-                diag["flow_substeps"] = info.get("substeps", 1)
-            if ledger is not None:
-                ledger["calving_sea_kg"] += float(calv_sea.sum())
-                ledger["calving_lake_kg"] += float(calv_lake.sum())
-                ledger["clamp_correction_kg"] += info["clamp_correction_m3"] * RHO_ICE
-                ledger["flow_moved_kg"] += (
-                    info.get("flow_moved_m3", float(np.abs(info["q_m3"]).sum())) * RHO_ICE
-                )
-                ledger["flow_substeps"] = ledger.get("flow_substeps", 0) + info.get("substeps", 1)
-                ledger["flow_unconverged_substeps"] = ledger.get(
-                    "flow_unconverged_substeps", 0
-                ) + info.get("unconverged_substeps", 0)
-                ledger["transport_iterations"] = ledger.get("transport_iterations", 0) + int(
-                    info.get("iterations_total", info.get("iterations", 0))
-                )
-                ledger["residual_max_m"] = max(
-                    ledger.get("residual_max_m", 0.0), float(info.get("residual_max_m", 0.0))
-                )
-                ledger["limited_donors"] = ledger.get("limited_donors", 0) + info["limited_donors"]
+        ok, flow_div, calv_sea, calv_lake, clamp_kg = self._flow(
+            st, dt, ledger, diag, split_transport, use_flow
+        )
         if diag is not None:
             # per-cell masses of the step (kg over dt) for the flux handoff (N02)
             ck = {}
@@ -802,6 +767,88 @@ class Cryosphere:
             diag["smb_body_kg_yr"] = smb_body
             for key, val in body_terms.items():
                 diag[f"body_{key}_kg_yr"] = val
+            diag["flux_div_kg_yr"] = flow_div
+            diag["calving_sea_kg_yr"] = calv_sea / max(dt, 1e-12)
+            diag["calving_lake_kg_yr"] = calv_lake / max(dt, 1e-12)
+            diag["dt_yr"] = dt
+        return ok
+
+    def _flow(self, st, dt, ledger, diag, split_transport, use_flow):
+        """The transport part of :meth:`advance` (in place on ``st.ice_kg``). Returns
+        ``(ok, flow_div, calv_sea, calv_lake, clamp_kg)``."""
+        flow_div = np.zeros(self.n)
+        calv_sea = np.zeros(self.n)
+        calv_lake = np.zeros(self.n)
+        clamp_kg = 0.0
+        ok = True
+        if use_flow and (st.ice_kg > 0).any():
+            h = st.ice_kg / (RHO_ICE * self.A)
+            h_new, info = self.transport(h, dt, 0 if split_transport else self.p.max_flow_splits)
+            ok = info["unconverged_substeps"] == 0
+            if diag is not None:
+                diag["transport_info"] = {
+                    k: info.get(k) for k in ("reason", "iterations", "residual_max_m",
+                                             "residual_p95_m", "residual_l1_rel", "linear_fail",
+                                             "pileup", "substeps", "limited_donors",
+                                             "limited_defect_m3")
+                }  # fmt: skip
+            clamp_kg = float(info["clamp_correction_m3"]) * RHO_ICE
+            new_ice = h_new * RHO_ICE * self.A
+            flow_div = (new_ice - st.ice_kg) / max(dt, 1e-12)
+            calv_sea = info["calving_sea_m3"] * RHO_ICE
+            calv_lake = info["calving_lake_m3"] * RHO_ICE
+            flow_div = np.where(self.land, flow_div, 0.0)
+            st.ice_kg = np.where(self.land, new_ice, 0.0)
+            if diag is not None:
+                diag["edges"] = info["edges"]
+                diag["edge_q_m3"] = info["q_m3"]
+                diag["edge_dt_yr"] = info.get("dt_last", dt)  # the last sub-step
+                diag["flow_substeps"] = info.get("substeps", 1)
+            if ledger is not None:
+                ledger["calving_sea_kg"] += float(calv_sea.sum())
+                ledger["calving_lake_kg"] += float(calv_lake.sum())
+                ledger["clamp_correction_kg"] += info["clamp_correction_m3"] * RHO_ICE
+                ledger["flow_moved_kg"] += (
+                    info.get("flow_moved_m3", float(np.abs(info["q_m3"]).sum())) * RHO_ICE
+                )
+                ledger["flow_substeps"] = ledger.get("flow_substeps", 0) + info.get("substeps", 1)
+                ledger["flow_unconverged_substeps"] = ledger.get(
+                    "flow_unconverged_substeps", 0
+                ) + info.get("unconverged_substeps", 0)
+                ledger["transport_iterations"] = ledger.get("transport_iterations", 0) + int(
+                    info.get("iterations_total", info.get("iterations", 0))
+                )
+                ledger["residual_max_m"] = max(
+                    ledger.get("residual_max_m", 0.0), float(info.get("residual_max_m", 0.0))
+                )
+                ledger["limited_donors"] = ledger.get("limited_donors", 0) + info["limited_donors"]
+        return ok, flow_div, calv_sea, calv_lake, clamp_kg
+
+    def _advance_strang(self, st, dt, ledger, diag, split_transport):
+        """``smb_split = strang``: SMB over ``dt/2``, the transport over ``dt``, SMB over
+        ``dt/2``. The ledger takes the three parts; the per-cell masses of the diagnostic are
+        the sums of the parts and its rates the means over the step."""
+        t0 = st.time_yr
+        d1 = {} if diag is not None else None
+        d2 = {} if diag is not None else None
+        df = {} if diag is not None else None
+        self.advance(st, dt / 2.0, ledger, d1, flow=False)
+        ok, flow_div, calv_sea, calv_lake, clamp_kg = self._flow(
+            st, dt, ledger, df, split_transport, True
+        )
+        self.advance(st, dt / 2.0, ledger, d2, flow=False)
+        st.time_yr = t0 + dt
+        if diag is not None:
+            diag.update(df)
+            ck = {k: d1["cell_kg"][k] + d2["cell_kg"][k] for k in d1["cell_kg"]}
+            ck["calving_sea"] = np.asarray(calv_sea, dtype=np.float64).copy()
+            ck["calving_lake"] = np.asarray(calv_lake, dtype=np.float64).copy()
+            diag["cell_kg"] = ck
+            for k, v in d1.items():
+                if k.endswith("_kg_yr") and not k.startswith(("flux_div", "calving")):
+                    diag[k] = 0.5 * (v + d2[k])
+            diag["firn_b_mwe"] = d2["firn_b_mwe"]
+            diag["clamp_correction_kg"] = clamp_kg
             diag["flux_div_kg_yr"] = flow_div
             diag["calving_sea_kg_yr"] = calv_sea / max(dt, 1e-12)
             diag["calving_lake_kg_yr"] = calv_lake / max(dt, 1e-12)
@@ -1155,6 +1202,8 @@ class Cryosphere:
         ):
             hsh.update(np.ascontiguousarray(np.asarray(a, dtype=np.float32)).tobytes())
         r = repr(replace(self.p, time_budget_s=None))
+        if self.p.smb_split == "lie":
+            r = r.replace(", smb_split='lie')", ")")
         if self.p.dt_controller == "legacy":  # the revisions of the legacy controller stay
             r = r.replace(", dt_controller='legacy')", ")")
         hsh.update(r.encode())

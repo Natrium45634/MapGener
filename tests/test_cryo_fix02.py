@@ -708,3 +708,38 @@ def test_cr4_legacy_revision_and_keys_unchanged():
     e2 = replace(e, ice_dt_controller="adaptive_v2")
     assert earth_key_params(e2, True)["ice_dt_controller"] == "adaptive_v2"
     assert "ice_dt_controller" not in earth_key_params(e2)
+
+
+def test_cr_strang_split_closes_the_ledger_and_converges_to_lie():
+    """Experimental ``smb_split = strang``: the ledger closes, a rejected trial rolls back
+    both SMB halves, the revision of ``lie`` is unchanged, and the split error shrinks
+    with the step faster than the difference to ``lie`` (both converge to one solution)."""
+    lie = _world(step_years=64.0)
+    assert "smb_split" not in repr(lie.revision)
+    assert _world(step_years=64.0, smb_split="strang").revision != lie.revision
+
+    def final(split, cap):
+        cr = _world(step_years=cap, smb_split=split, polish_step_years=None)
+        st = _dome(cr)
+        led = M.new_ledger(st)
+        cr.run(st, 512.0, led)
+        M.close_ledger(led, st)
+        assert led["relative_residual"] < 1e-9
+        assert np.all(st.ice_kg >= 0)
+        return st
+
+    fine = final("lie", 1.0).ice_kg
+    err = {(s, c): np.abs(final(s, c).ice_kg - fine).sum() for s in ("lie", "strang")
+           for c in (64.0, 16.0)}  # fmt: skip
+    assert err[("strang", 16.0)] < err[("strang", 64.0)]
+    assert err[("lie", 16.0)] < err[("lie", 64.0)]
+    # a rejected trial restores the firn of both halves
+    cr = _world(step_years=64.0, smb_split="strang")
+    st = _dome(cr)
+    cr.run(st, 32.0, M.new_ledger(st))
+    before = (st.firn_kg.copy(), st.span_yr.copy(), st.ice_kg.copy())
+    trial = st.fork()
+    cr.advance(trial, 32.0, M.new_ledger(st), {}, split_transport=False)
+    trial.rollback()
+    assert np.array_equal(st.firn_kg, before[0]) and np.array_equal(st.span_yr, before[1])
+    assert np.array_equal(st.ice_kg, before[2])
