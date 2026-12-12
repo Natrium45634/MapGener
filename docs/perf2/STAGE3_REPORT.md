@@ -45,7 +45,8 @@ pytest run, LU experiments) and the code changed under them: B01–B03 ran befor
 stage-4 LU changes, B04 with the LU reuse, B05–B10 also with threaded factorisation. The
 digests are not affected (both changes are bitwise; checked by fingerprint), but the
 times and peaks of different worlds are not comparable with each other. Clean timings
-are in the stage 4 report.
+are in the stage 4 report. B08 ran last, alone; its slowest stages: biosphere 219 s,
+Earth system 170 s, minerals 159 s, erosion 155 s, topoclimate 135 s, volcanism 93 s.
 
 | World | Purpose | Size | Time, s | Peak, GB | Digest |
 |---|---|---|---|---|---|
@@ -56,7 +57,7 @@ are in the stage 4 report.
 | B05 | archipelagos and coasts | 360×240 | 307 | 4.20 | `a83dc24afdda7841` |
 | B06 | large river systems | 500×300 | 303 | 3.86 | `7a2cca272c8ab221` |
 | B07 | supercontinent | 500×300 | 427 | 4.14 | `a9a6903aedc95f95` |
-| B08 | scaling control | 1000×800 | (running) | | |
+| B08 | scaling control | 1000×800 | 1279 | 10.08 | `ce08e72b80564cec` |
 | B09 | isolated volcanoes | 360×240 | 271 | 3.73 | `620f89a13b842f48` |
 | B10 | problem mountain lakes | 500×300 | 340 | 4.55 | `601b44c2e2a48fa9` |
 
@@ -75,6 +76,7 @@ Recorded as measured; the settings of the bank were **not** retuned after these 
 | B07 | land 31 %, 10 landmasses (settings ask for a supercontinent with 40 % land) | **not shown** |
 | B09 | 380 volcanic systems (B01: 1225), land 9 % | **not shown** by the system count: less land, fewer arcs; hotspot share not measured |
 | B10 | endorheic 45 % of land, precipitation on land 334 mm | dry closed basins of the audited world are reproduced |
+| B08 | 19 landmasses, land 38 %, 2782 volcanic systems; ran alone on the machine (forecast 9.7 GB, measured 10.1 GB) | control of scaling: 1279 s against the STANDARD target of 5–10 min — **not met** |
 
 Two indicator notes:
 
