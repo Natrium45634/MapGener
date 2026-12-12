@@ -76,10 +76,38 @@ Two bugs found by these checks were fixed: a resumed run lost the warning
 "Only one plate is visible…", and an `until` run could load a deeper checkpoint with
 stale downstream data.
 
+### 3.1 Stage salvage after a code edit
+
+A group is invalidated as a whole when any traced file of it changes. Inside a group
+some stages do not execute the edited file: e.g. an edit to `lakes/inventory.py`
+invalidates v4, but v4's climate and erosion stages never run that file.
+
+Checkpoints now also record a per-stage code hash (`stages` in `stage_code.json`:
+the files traced under each progress label + the always-relevant set + native library).
+After loading the deepest valid checkpoint, `run_with_checkpoints` looks for an older
+checkpoint of the same world and the same config hash and takes from it the longest
+prefix of the following stages whose code hash did not change (a prefix: a stage after
+a recomputed one is never taken). Their results are attached as reusable stage caches;
+the pipeline's normal stage-key check still applies on top.
+
+Shown in `dev plan` ("stages reusable from an older run") and reported by `dev run`;
+`--no-salvage` turns it off; `--from GROUP` disables it.
+
+40×30 world, after editing `lakes/inventory.py`:
+
+| run | wall | fingerprint |
+|---|---|---|
+| fresh | 134.9 s (machine loaded by other jobs) | `44d22710bdfc5565` |
+| `--no-salvage` (loads v46, recomputes all of v4 and after) | 75.0 s | `44d22710bdfc5565` |
+| with salvage (v4_climate and v4_evolution taken over) | 15.9 s | `44d22710bdfc5565` |
+
+All arrays and warnings of the salvaged run equal the fresh run; only the bookkeeping
+field `reused_stages` differs. A slow test repeats this on 24×16.
+
 ## 4. Limitations
 
 * Code hashes are per file, not per function: editing any function in a file invalidates
-  every group that executes that file.
+  every group that executes that file (and every stage, for salvage).
 * `stage_code.json` comes from traced runs (default config + legacy erosion). After adding
   modules or new call paths, regenerate it:
   `python tools/perf2/trace_dag.py OUT --code-only` (per config), then

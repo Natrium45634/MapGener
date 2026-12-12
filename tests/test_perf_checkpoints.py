@@ -141,3 +141,28 @@ def test_resume_from_checkpoint_is_bitwise_identical(tmp_path):
     st = CK.CheckpointStore(tmp_path / "store")
     after_v4 = st.load([e for e in st.entries() if e.group == "v4"][0])
     assert FP.digest(FP.arrays(p3.hydro)) == FP.digest(FP.arrays(after_v4.hydro))
+    # a code change seen only by the river network: v4 is recomputed from the v46 checkpoint,
+    # the world climate and the relief evolution come from the outdated run (same result)
+    real = CK.CodeHasher.file_hash
+
+    def edited(self, rel):
+        h = real(self, rel)
+        return "edited" + h if rel == "lakes/inventory.py" else h
+
+    CK.CodeHasher.file_hash = edited
+    try:
+        st = CK.CheckpointStore(tmp_path / "store")
+        plan = CK.salvage_plan(st, cfg, "v46")
+        assert plan is not None and plan[1] == ["v4_climate", "v4_evolution"]
+        p4, dec = CK.run_with_checkpoints(cfg, st)
+        assert dec.group == "v46" and dec.salvaged == ["v4_climate", "v4_evolution"]
+        assert {"v4_climate", "v4_evolution"} <= set(p4.stats["reused_stages"])
+        assert "v4_network" not in p4.stats["reused_stages"]
+        assert FP.digest(FP.arrays(p4)) == FP.digest(FP.arrays(ref))
+        assert p4.warnings == ref.warnings
+        # --from never salvages
+        _p5, dec = CK.run_with_checkpoints(cfg, CK.CheckpointStore(tmp_path / "store"),
+                                           from_group="v4", until="v4")  # fmt: skip
+        assert dec.salvaged == []
+    finally:
+        CK.CodeHasher.file_hash = real

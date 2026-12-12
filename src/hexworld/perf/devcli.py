@@ -118,6 +118,12 @@ def cmd_plan(args) -> int:
                 total += est
         print(f"  {row['group']:5s} {row['action']:8s} {_fmt_s(est)}  "
               f"{TITLES.get(row['group'], '')}: {row['reason']}")  # fmt: skip
+    if not args.from_:
+        from .checkpoints import salvage_plan
+
+        sp = salvage_plan(store, config, dec.group, _group(args.system))
+        if sp:
+            print(f"stages reusable from an older run (code unchanged): {', '.join(sp[1])}")
     peak = dec.entry.meta.get("peak_rss_bytes") if dec.entry else None
     est_txt = f"~{total:.0f} s" + (" + groups never timed on this world" if unknown else "")
     print(f"estimate: {est_txt}" + (f"; last peak memory {peak / 1e9:.1f} GB" if peak else ""))
@@ -182,13 +188,15 @@ def cmd_run(args) -> int:
         t0 = time.perf_counter()
         project, dec = run_with_checkpoints(config, store, from_group=from_g, until=until,
                                             progress=meter.wrap(progress),
-                                            save_groups=save)  # fmt: skip
+                                            save_groups=save,
+                                            salvage=not args.no_salvage)  # fmt: skip
         wall = time.perf_counter() - t0
     extra = {
         "mode": "system" if until else "incremental",
         "system": args.system,
         "from": args.from_,
         "checkpoint_loaded": dec.group if dec else None,
+        "stages_salvaged": dec.salvaged if dec else None,
         "checkpoint_rows": dec.groups if dec else None,
         "checkpoint_store": None if args.no_cache else {
             k: v for k, v in store.stats.items() if k != "loaded"},
@@ -202,6 +210,8 @@ def cmd_run(args) -> int:
         loaded = [r["group"] for r in dec.groups if r["action"] == "load"]
         print(f"groups from the checkpoint: {', '.join(loaded) or 'none'}")
         print(f"groups computed: {', '.join(g for g in done if g not in loaded) or 'none'}")
+        if dec.salvaged:
+            print(f"stages taken from an older run (code unchanged): {', '.join(dec.salvaged)}")
     print(f"time {wall:.1f} s, peak memory {rep['peak_rss_bytes'] / 1e9:.2f} GB")
     if args.export_dir and args.export != "none":
         from .export_profiles import export
@@ -309,6 +319,8 @@ def add_parser(sub) -> None:
     p.add_argument("--save-groups", default="all",
                    help='"all" (default), "none" or a comma list of systems to store')  # fmt: skip
     p.add_argument("--no-cache", action="store_true", help="ignore and do not write checkpoints")
+    p.add_argument("--no-salvage", action="store_true",
+                   help="do not take single stages from outdated checkpoints")  # fmt: skip
     p.add_argument("--out", "-o", help="save the project into this folder")
     p.add_argument("--perf-report", help="write performance_report.json into this folder")
     p.add_argument("--fingerprint", help="write the bitwise fingerprint (JSON) to this file")
@@ -349,6 +361,8 @@ def add_aliases(sub) -> None:
         p.add_argument("--from", dest="from_", required=name == "rebuild")
         p.add_argument("--save-groups", default="all")
         p.add_argument("--no-cache", action="store_true")
+        p.add_argument("--no-salvage", action="store_true",
+                       help="do not take single stages from outdated checkpoints")  # fmt: skip
         p.add_argument("--out", "-o")
         p.add_argument("--perf-report")
         p.add_argument("--fingerprint")

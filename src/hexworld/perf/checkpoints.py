@@ -81,6 +81,14 @@ def load_stage_code() -> dict[str, list[str]]:
         return {}
 
 
+def load_stage_files() -> dict[str, list[str]]:
+    """Traced progress stage label -> source files executed under it."""
+    try:
+        return json.loads(STAGE_CODE.read_text(encoding="utf-8")).get("stages", {})
+    except (OSError, ValueError):
+        return {}
+
+
 def native_library() -> str | None:
     try:
         from ..mountains.pmge_binding import find_library
@@ -124,6 +132,41 @@ class CodeHasher:
     def code_hash(self, group: str) -> str:
         return _sha(json.dumps(self.file_hashes(group), sort_keys=True).encode())
 
+    def stage_hash(self, stage: str) -> str | None:
+        """Hash of the code of one stage (a ``stage_keys`` name): the files traced under its
+        progress label (``v45_environment``: every ``v45_*`` label) + the always-relevant
+        files + the native library. None when the stage was never traced."""
+        if not hasattr(self, "_stage_files"):
+            self._stage_files = load_stage_files()
+        head = stage.split("_")[0]
+        labels = [stage] if stage in self._stage_files else [
+            lab for lab in self._stage_files if lab.split("_")[0] == head]  # fmt: skip
+        if not labels:
+            return None
+        files = set(ALWAYS)
+        for lab in labels:
+            files.update(self._stage_files[lab])
+        out = {f: self.file_hash(f) for f in sorted(files)}
+        lib = native_library()
+        out["<native:pmge>"] = _file_sha(Path(lib)) if lib else "none"
+        return _sha(json.dumps(out, sort_keys=True).encode())
+
+
+def stage_order(project) -> list[tuple[str, str]]:
+    """``(group, stage)`` of every stage key of the project, in pipeline order."""
+    from ..pipeline import GROUPS
+
+    out = []
+    for g, attr in GROUPS:
+        sk = getattr(getattr(project, attr, None), "stage_keys", None)
+        if isinstance(sk, dict):
+            out += [(g, st) for st in sk]
+    return out
+
+
+def stage_code_hashes(project, code: CodeHasher) -> dict[str, str | None]:
+    return {st: code.stage_hash(st) for _g, st in stage_order(project)}
+
 
 def world_hash(config) -> str:
     from ..geometry import resolve_geometry
@@ -158,6 +201,7 @@ class Decision:
     group: str | None  # the checkpoint taken (None: from scratch)
     entry: Entry | None
     groups: list[dict] = field(default_factory=list)  # per group: action, reason, est_s
+    salvaged: list[str] = field(default_factory=list)  # stages taken from an older run
 
 
 class _Lock:
@@ -417,6 +461,8 @@ class CheckpointStore:
             "created": time.time(),
             "last_used": time.time(),
             "group_seconds": seconds,
+            "stage_code": stage_code_hashes(project, self.code),
+            "stage_group": {st: g for g, st in stage_order(project)},
             "version": __version__,
             "config": project.config.to_dict(),
         }
@@ -495,8 +541,13 @@ class CheckpointStore:
 
 
 def run_with_checkpoints(config, store: CheckpointStore, *, from_group=None, until=None,
-                         progress=None, save_groups=None, through="v50"):  # fmt: skip
-    """Generate ``config`` starting from the best checkpoint; store new ones on the way."""
+                         progress=None, save_groups=None, through="v50",
+                         salvage=True):  # fmt: skip
+    """Generate ``config`` starting from the best checkpoint; store new ones on the way.
+
+    ``salvage``: single stages after that checkpoint are taken from an outdated deeper
+    checkpoint of the same world and settings while their own code is unchanged
+    (:func:`salvage_stages`); a forced ``from_group`` never salvages."""
     from ..pipeline import generate
 
     dec = store.decide(config, from_group=from_group, until=until)
@@ -511,9 +562,89 @@ def run_with_checkpoints(config, store: CheckpointStore, *, from_group=None, unt
             cut = min(cut, names.index(until) + 1)
         if cut < len(names):
             base = truncate(base, names[cut])
+        if salvage and from_group is None:
+            dec.salvaged = salvage_stages(store, config, base, dec.group, until)
     project = generate(config, progress=progress, reuse=base, through=through,
                        checkpoint=store.saver(config, save_groups), until=until)  # fmt: skip
     return project, dec
+
+
+def salvage_stages(
+    store: CheckpointStore, config, base, base_group: str | None, until: str | None = None
+) -> list[str]:
+    """Attach to ``base`` (in place) the stages of an outdated deeper checkpoint that need no
+    recomputation, so the stage keys of the pipeline reuse them.
+
+    The donor is the deepest checkpoint of the same world and the same settings that
+    records per-stage code hashes. Its stages after ``base_group`` are walked in pipeline
+    order and taken while the stage's own code (the files traced under it) is unchanged;
+    from the first changed or untraced stage on, everything is recomputed. Because every
+    stage before a taken one is identical too (taken or loaded), its inputs are the same
+    and so is its result. Returns the names of the taken stages."""
+    from ..pipeline import GROUPS
+
+    plan = salvage_plan(store, config, base_group, until)
+    if plan is None:
+        return []
+    donor_e, planned = plan
+    donor = store.load(donor_e)
+    if donor is None:
+        return []
+    taken = []
+    for st in planned:  # a prefix: stop at the first stage without a cache entry
+        if st not in donor.cache:
+            break
+        taken.append(st)
+    if not taken:
+        return []
+    attr_of = dict(GROUPS)
+    keep: dict[str, dict] = {}
+    for g, st in stage_order(donor):
+        if st in taken:
+            keep.setdefault(g, {})[st] = getattr(donor, attr_of[g]).stage_keys[st]
+    from dataclasses import replace
+
+    for g, keys in keep.items():
+        obj = getattr(donor, attr_of[g])
+        try:
+            obj = replace(obj, stage_keys=dict(keys))
+        except TypeError:  # not a dataclass: a shallow copy
+            import copy
+
+            obj = copy.copy(obj)
+            obj.stage_keys = dict(keys)
+        setattr(base, attr_of[g], obj)
+    for st in taken:
+        base.cache[st] = donor.cache[st]
+    return taken
+
+
+def salvage_plan(store: CheckpointStore, config, base_group: str | None, until: str | None = None):
+    """``(donor entry, stage names)`` that :func:`salvage_stages` would take, from the
+    manifests only (also the dry-run answer); None when nothing can be taken."""
+    names = group_names()
+    start = names.index(base_group) + 1 if base_group else 0
+    stop = names.index(until) + 1 if until else len(names)
+    world, cfg = world_hash(config), config_hash(config)
+    donors = [e for e in store.entries(world)
+              if e.meta.get("config_hash") == cfg and "stage_code" in e.meta
+              and names.index(e.group) >= start and e.data_path.is_file()]  # fmt: skip
+    if not donors:
+        return None
+    donor_e = max(donors, key=lambda e: (names.index(e.group), e.meta.get("created", 0)))
+    group_of_stage = donor_e.meta.get("stage_group", {})
+    taken: list[str] = []
+    for st, h in donor_e.meta["stage_code"].items():  # pipeline order (saved in order)
+        g = group_of_stage.get(st)
+        if g is None:
+            break
+        gi = names.index(g)
+        if gi < start:
+            continue
+        if gi >= stop or h is None or h != store.code.stage_hash(st):
+            break
+        taken.append(st)
+    return (donor_e, taken) if taken else None
 
 
 def truncate(project, from_group: str):
