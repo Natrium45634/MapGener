@@ -155,3 +155,32 @@ operations, the same row order in the scatter-add, contributions that are exactl
 left out), so the result is bitwise the same. Tests: `test_perf_kernels.py`, three
 lattices (cone, slope into the sea, small lattice spilling over its edge) against the
 whole-lattice step kept in the test as the reference.
+
+Measured on B01 (500×300), `dev run --no-cache`, one run each, same tool; fingerprint of
+the whole world `b3e34bee7b950480` in all three runs (= the bank reference of stage 3):
+
+| Code | Volcanism (v51) | Whole world | Fingerprint |
+|---|---|---|---|
+| before (lava on the whole lattice) | 62.7 s | 266.7 s | `b3e34bee7b950480` |
+| lava on mobile cells | 23.4 s | 224.8 s | `b3e34bee7b950480` |
+| + 4.2 and 4.3 | 22.6 s | 234.8 s | `b3e34bee7b950480` |
+
+The "before" run overlapped a few seconds of unit tests; the run-to-run spread of single
+stages on this machine is about ±10 % (biosphere 17.2 s and 22.1 s with the same code), so
+only the volcanism gain (−63 %, −40 s) is clearly above the noise.
+
+### 4.2 Grade field of ore bodies (P5)
+
+`minerals/bodies.py: solve_grade_field` bisected the grade intercept for a fixed 200 steps;
+after about 60 the interval no longer changes. The loop now stops at that fixed point (the
+remaining steps would repeat it exactly), and the mass total is computed once. Bitwise:
+`test_grade_bisection_stops_at_its_fixed_point_with_the_same_intercept` compares with the
+full 200 steps. Expected gain ≈ 2 s of the 18–22 s minerals stage on B01 (≈ 390 000 calls
+of the mean before); below the run-to-run noise of a whole world.
+
+### 4.3 Niche scores of the biosphere (P5)
+
+`biosphere/production.py: land_production` evaluated the trapezoid responses of every
+plant group twice per microsite (soft score and most-limiting score). Both now come from
+one evaluation (`niche_score_both`); equality with the two separate calls is tested.
+Expected gain ≈ 2.5 s; below the noise of a whole world.
