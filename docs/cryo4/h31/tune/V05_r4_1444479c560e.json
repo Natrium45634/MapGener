@@ -1,0 +1,240 @@
+{
+ "case": "V05",
+ "res_km": 4.0,
+ "seed": "gc",
+ "params": null,
+ "gc": {
+  "k": 3,
+  "s": 0.5,
+  "u_max": 1.0
+ },
+ "dt": 1.0,
+ "window_yr": 50.0,
+ "cells": 1254,
+ "reference": {
+  "status": "equilibrium",
+  "path": "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/c3/refs/V05_r4_dt1.npz"
+ },
+ "seed_quality": {
+  "wall_s": 0.5933688889999758,
+  "volume_m3": 852520929563.1917,
+  "h_max": 368.08319453073256,
+  "net_over_acc": -0.05162294626747399,
+  "operator": {
+   "cells": 388,
+   "accumulation_m3": 2204841325.3331466,
+   "ablation_m3": 2318661730.599126,
+   "net_tendency_m3": -113820405.26597944,
+   "excess_m3": 6148612333.762337,
+   "deficit_m3": 6034791928.496357,
+   "J": 4.997026872572659,
+   "net_over_acc": -0.051622946267474115,
+   "bare_positive_m3": 0.0,
+   "p95_rel": 11.664498471872387,
+   "p99_rel": 14.609517793703972,
+   "max_rel": 14.77134293859879,
+   "max_cell": 363,
+   "integrated_abs_over_acc": 5.5257510471497575,
+   "margin": {
+    "cells": 150,
+    "rms_rel": 1.0770366974954795,
+    "max_rel": 2.7085047653019254,
+    "net_tendency_over_acc": -0.5015237823940205,
+    "abs_tendency_over_acc": 0.5015237823940205,
+    "share_of_squared_tendency": 0.017959620926140465
+   }
+  },
+  "vs_ref_pass": false,
+  "vs_ref": {
+   "volume_m3": 852520929563.1917,
+   "volume_ref_m3": 978197639676.4951,
+   "volume_rel": -0.12847783005780578,
+   "area_m2": 4378624441.534122,
+   "area_rel": 0.0,
+   "iou": 0.975,
+   "h_max": 368.08319453073256,
+   "h_max_ref": 368.85358083204096,
+   "h_center_rel": -0.0020885965091358687,
+   "margin_cells_max": 0.0,
+   "margin_cells_p95": 0.0
+  }
+ },
+ "seed_info": {
+  "status": "SEEDED",
+  "systems": [
+   {
+    "system": 0,
+    "cells": 488,
+    "area_km2": 6761.926352748898,
+    "accumulation_cells": 130,
+    "accumulation_km2": 1801.3328398716328,
+    "d0_cells": 130,
+    "d0_share": 0.26639344262295084,
+    "aar_bed": 0.26639344262295084,
+    "bed_relief_m": 1560.3453290020725,
+    "accumulation_components": 1,
+    "rho": 0.6680758121135784,
+    "pi": 2.5024163671205537,
+    "d0_h_p90_m": 623.5354553716852,
+    "class": "MIXED",
+    "morphology": "mountain_glacier_complex",
+    "seed": "A2",
+    "J_a2": 0.35386964353094263,
+    "J_d0": 45.146078991414726,
+    "osc_a2": 0.007491079932700627,
+    "leak_m3": 0.0,
+    "leak_flag": false,
+    "a2_any": true,
+    "d0_any": true,
+    "a2_status": "NOT_CONVERGED",
+    "gc_ring_cells": 210,
+    "gc_ring_share": 0.2545484344663172,
+    "gc": "TRIMMED",
+    "J_gc": 4.997026872572659,
+    "J_d0_gc": 45.146078991414726
+   }
+  ],
+  "timing": {
+   "d0_s": 0.0025012910009536427,
+   "classify_s": 0.0143729399987933,
+   "regrows": 1,
+   "a2_s": 0.5657615790005366,
+   "check_s": 0.004813391999050509,
+   "total_s": 0.5933534460000374,
+   "gc_s": 0.005880431999685243
+  },
+  "a2_budget": {
+   "net_source_m3": 48.22741371393204,
+   "sink_out_m3": 0.0,
+   "edge_out_m3": 0.0,
+   "margin_melt_m3": 0.0,
+   "cut_m3": 48.22741374049474,
+   "accumulation_m3": 2200713287.9348803,
+   "margin_melt_cells": 0,
+   "cell_residual_max_rel": 8.088902145939987e-08,
+   "route_mismatch_m3": 10083840.35884259,
+   "iterations": 16,
+   "status": "NOT_CONVERGED",
+   "residual_m3": -2.6562702259980142e-08,
+   "region_leak_m3": 0.0,
+   "history_len": 16
+  },
+  "unknown_fields": {
+   "firn_m": "UNKNOWN",
+   "firn_age_yr": "UNKNOWN",
+   "snow_m": "UNKNOWN",
+   "meltwater_m": "UNKNOWN"
+  }
+ },
+ "years": 750.0,
+ "steps": 750,
+ "unconverged": 0,
+ "step_s": 4.280085052001596,
+ "target": {
+  "status": "REACHED",
+  "years": 650.0,
+  "time_s": 4.312294204006321
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 750.0,
+  "time_s": 4.873453941001571
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0026623805932297537,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.014048436189488133,
+   "rms_rate_rel": 0.023507855986574403,
+   "runoff_rel": 0.0048545449811341216,
+   "system_rel_max": 0.002628755226813896,
+   "t": 500.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.002203574042311105,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.010132769609033598,
+   "rms_rate_rel": 0.02007818467135855,
+   "runoff_rel": 0.0040518592428335385,
+   "system_rel_max": 0.0021673508439870276,
+   "t": 550.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.001820469288495469,
+   "area_rel": 0.02597402597402598,
+   "flips_rel": 0.025974025974025976,
+   "dh_p95_rel": 0.00604495215488746,
+   "rms_rate_rel": 0.017359733245928276,
+   "runoff_rel": 0.0033919927355441017,
+   "system_rel_max": 0.0018037151529091669,
+   "t": 600.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.0014960744520675319,
+   "area_rel": 0.012820512820512824,
+   "flips_rel": 0.01282051282051282,
+   "dh_p95_rel": 0.00435434417678403,
+   "rms_rate_rel": 0.014806990456006622,
+   "runoff_rel": 0.002886965259536093,
+   "system_rel_max": 0.0014887240589450798,
+   "t": 650.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.0012206027439738518,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.0037374942037784373,
+   "rms_rate_rel": 0.012409201083546591,
+   "runoff_rel": 0.0024318124118452946,
+   "system_rel_max": 0.0012133804079186683,
+   "t": 700.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0009884877248726154,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.0032174309852717885,
+   "rms_rate_rel": 0.010256550068060907,
+   "runoff_rel": 0.002037720113184111,
+   "system_rel_max": 0.0009817217681028997,
+   "t": 750.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 103.86328125,
+ "final_vs_ref_pass": true,
+ "final_vs_ref": {
+  "volume_m3": 974021546840.337,
+  "volume_ref_m3": 978197639676.4951,
+  "volume_rel": -0.004269170837029599,
+  "area_m2": 4323198815.691918,
+  "area_rel": -0.012658227848101269,
+  "iou": 0.9873417721518988,
+  "h_max": 368.84039985266674,
+  "h_max_ref": 368.85358083204096,
+  "h_center_rel": -3.5734990952649365e-05,
+  "margin_cells_max": 0.08207717601278273,
+  "margin_cells_p95": 0.08207717601278273
+ },
+ "is_state_vs_ref_pass": true,
+ "is_state_vs_ref": {
+  "volume_m3": 974021546840.337,
+  "volume_ref_m3": 978197639676.4951,
+  "volume_rel": -0.004269170837029599,
+  "area_m2": 4323198815.691918,
+  "area_rel": -0.012658227848101269,
+  "iou": 0.9873417721518988,
+  "h_max": 368.84039985266674,
+  "h_max_ref": 368.85358083204096,
+  "h_center_rel": -3.5734990952649365e-05,
+  "margin_cells_max": 0.08207717601278273,
+  "margin_cells_p95": 0.08207717601278273
+ }
+}

@@ -1,0 +1,1 @@
+{"status": "equilibrium", "pass_": true, "m": {"volume_m3": 20216407823606.0, "volume_ref_m3": 20216396940708.984, "volume_rel": 5.383203073991155e-07, "area_m2": 48172663085.509415, "area_rel": 0.0, "iou": 1.0, "h_max": 810.3340305290944, "h_max_ref": 810.3339746719587, "h_center_rel": -1.5894700195981452e-10, "margin_cells_max": 0.0, "margin_cells_p95": 0.0}}
