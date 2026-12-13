@@ -1,0 +1,7 @@
+{
+ "note": "report-only diagnostic (log 025): S2 with the face thickness centred between the cells instead of the O2 upstream thickness; flat-bed Vialov, M = 0.3 m/yr, L = 400 km; not the candidate",
+ "vialov@25": {"rms_rel_inner": 0.0353, "volume_rel": 0.0342, "status": "CONVERGED"},
+ "vialov@40": {"rms_rel_inner": 0.0391, "volume_rel": 0.0431, "status": "CONVERGED"},
+ "vialov@75": {"rms_rel_inner": 0.0441, "volume_rel": 0.0622, "status": "CONVERGED"},
+ "radial_ratio_S2_over_exact_at_25km": {"0-50": 0.989, "100-150": 0.984, "200-250": 0.964, "250-300": 0.943, "300-350": 0.896, "350-400": 0.811}
+}

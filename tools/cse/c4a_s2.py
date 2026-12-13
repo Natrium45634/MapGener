@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "tools" / "cse"))
 DEV = (("Y1", 40), ("Y2", 75))
 HOLDOUT = (("Y3", 25), ("Y4", 40), ("Y4", 75), ("Y5", 25))
 RESOLUTION = (("Y1", 25), ("Y1", 75), ("Y2", 25))
-OOD = (("W1", 25), ("W5", 25))
+OOD = (("W1", 25),)  # W5@25 dropped to stay within 15 configurations (log 025)
 
 
 def _run(g, allowed, op):

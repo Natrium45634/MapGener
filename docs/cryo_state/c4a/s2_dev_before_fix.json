@@ -1,0 +1,478 @@
+{
+ "groups": {
+  "dev": [
+   {
+    "case": "Y1@40",
+    "volume_rel": 0.0815197701059831,
+    "area_rel": 0.22856559425173906,
+    "rms_thickness_rel": 0.1677579188591381,
+    "iou": 1.0,
+    "surface_rms_m": 199.9189882684151,
+    "mean_H_ref_m": 1232.8213862471428,
+    "area_cells": 292,
+    "ice_cells": 292,
+    "ref_status": "equilibrium",
+    "ref_wall_s": 23.531141273000003,
+    "hard": {
+     "finite": true,
+     "nonneg": true,
+     "ice_outside_area": 0,
+     "closure_rel": -1.528899532589555e-16,
+     "blocked_m3_yr": 0.0,
+     "status": "NOT_CONVERGED"
+    },
+    "G5-1": "FAIL",
+    "operator_residual": {
+     "J": 4.332846495099725,
+     "net_over_acc": -1.449486141515235,
+     "p95_rel": 8.057607379495675,
+     "p99_rel": 22.04646863282787,
+     "max_rel": 31.71528803625516,
+     "integrated_abs_over_acc": 6.894546567316827,
+     "bare_positive_m3": 0.0
+    },
+    "G5-3": "FAIL",
+    "status": "NOT_CONVERGED",
+    "iterations": 30,
+    "deterministic": true,
+    "ledger": {
+     "accumulation_m3_yr": 64715639071.17149,
+     "ablation_through_m3_yr": 24659494875.878185,
+     "terminus_melt_m3_yr": 39202752153.54944,
+     "terminal_flux_m3_yr": 853392041.7438759,
+     "blocked_m3_yr": 0.0,
+     "terminus_cells": 56,
+     "closure_rel": -1.528899532589555e-16,
+     "tongue_residual_rel": 0.0,
+     "tongue_unresolved_cells": 56
+    },
+    "history": [
+     {
+      "iteration": 1,
+      "max_ds_m": 1665.5856284717452,
+      "volume_m3": 365640081014691.4,
+      "terminal_flux_m3_yr": 5547306390.792943
+     },
+     {
+      "iteration": 2,
+      "max_ds_m": 220.7821529079538,
+      "volume_m3": 360187618256650.56,
+      "terminal_flux_m3_yr": 192258106.7134676
+     },
+     {
+      "iteration": 3,
+      "max_ds_m": 202.56062609342348,
+      "volume_m3": 353806359046399.2,
+      "terminal_flux_m3_yr": 526415884.56551266
+     },
+     {
+      "iteration": 4,
+      "max_ds_m": 247.83232303797195,
+      "volume_m3": 348482362952866.6,
+      "terminal_flux_m3_yr": 111483303.17475745
+     },
+     {
+      "iteration": 5,
+      "max_ds_m": 205.67446274844337,
+      "volume_m3": 346010134193622.25,
+      "terminal_flux_m3_yr": 1765183028.110492
+     },
+     {
+      "iteration": 6,
+      "max_ds_m": 207.4796101749546,
+      "volume_m3": 344318887930044.4,
+      "terminal_flux_m3_yr": 375320553.767165
+     },
+     {
+      "iteration": 7,
+      "max_ds_m": 197.88333661096044,
+      "volume_m3": 342383667716603.5,
+      "terminal_flux_m3_yr": 76044902.91766764
+     },
+     {
+      "iteration": 8,
+      "max_ds_m": 184.07029675651825,
+      "volume_m3": 341448661718895.5,
+      "terminal_flux_m3_yr": 911108918.6994838
+     },
+     {
+      "iteration": 9,
+      "max_ds_m": 120.71674121091866,
+      "volume_m3": 340521504243368.94,
+      "terminal_flux_m3_yr": 202619565.73587883
+     },
+     {
+      "iteration": 10,
+      "max_ds_m": 127.25809062217218,
+      "volume_m3": 338699221601781.2,
+      "terminal_flux_m3_yr": 685112193.3927468
+     },
+     {
+      "iteration": 11,
+      "max_ds_m": 171.24984506082,
+      "volume_m3": 336560650529442.5,
+      "terminal_flux_m3_yr": 120913233.79429829
+     },
+     {
+      "iteration": 12,
+      "max_ds_m": 112.6697373520501,
+      "volume_m3": 335584838106730.4,
+      "terminal_flux_m3_yr": 827003905.1290768
+     },
+     {
+      "iteration": 13,
+      "max_ds_m": 75.70784338880685,
+      "volume_m3": 334721302875271.44,
+      "terminal_flux_m3_yr": 120396064.80178654
+     },
+     {
+      "iteration": 14,
+      "max_ds_m": 170.24914584722433,
+      "volume_m3": 333555774355416.06,
+      "terminal_flux_m3_yr": 842593015.4091448
+     },
+     {
+      "iteration": 15,
+      "max_ds_m": 170.14966286786398,
+      "volume_m3": 332703861483420.6,
+      "terminal_flux_m3_yr": 131754156.34845932
+     },
+     {
+      "iteration": 16,
+      "max_ds_m": 111.98197567546083,
+      "volume_m3": 332417588315875.4,
+      "terminal_flux_m3_yr": 825656810.6097978
+     },
+     {
+      "iteration": 17,
+      "max_ds_m": 75.27351874669665,
+      "volume_m3": 331992722481389.9,
+      "terminal_flux_m3_yr": 116605347.98612942
+     },
+     {
+      "iteration": 18,
+      "max_ds_m": 170.01491615153168,
+      "volume_m3": 331895890695541.0,
+      "terminal_flux_m3_yr": 849391066.6691703
+     },
+     {
+      "iteration": 19,
+      "max_ds_m": 111.8970689521085,
+      "volume_m3": 331200975169025.75,
+      "terminal_flux_m3_yr": 136821405.4042688
+     },
+     {
+      "iteration": 20,
+      "max_ds_m": 75.21793183266664,
+      "volume_m3": 330837584485812.5,
+      "terminal_flux_m3_yr": 818135334.1365751
+     },
+     {
+      "iteration": 21,
+      "max_ds_m": 66.43167622156841,
+      "volume_m3": 330406229879843.1,
+      "terminal_flux_m3_yr": 113504733.60788645
+     },
+     {
+      "iteration": 22,
+      "max_ds_m": 65.84272887634506,
+      "volume_m3": 330372643396170.1,
+      "terminal_flux_m3_yr": 853878893.9711274
+     },
+     {
+      "iteration": 23,
+      "max_ds_m": 62.619774785401546,
+      "volume_m3": 330111944466518.75,
+      "terminal_flux_m3_yr": 140666524.10628802
+     },
+     {
+      "iteration": 24,
+      "max_ds_m": 61.77657255642259,
+      "volume_m3": 330094539251972.7,
+      "terminal_flux_m3_yr": 812610089.8037362
+     },
+     {
+      "iteration": 25,
+      "max_ds_m": 115.66901026896107,
+      "volume_m3": 329170248666280.94,
+      "terminal_flux_m3_yr": 114888833.45058645
+     },
+     {
+      "iteration": 26,
+      "max_ds_m": 64.51532088854094,
+      "volume_m3": 328922607160692.75,
+      "terminal_flux_m3_yr": 850043154.7406667
+     },
+     {
+      "iteration": 27,
+      "max_ds_m": 62.90141366270461,
+      "volume_m3": 328597598578438.1,
+      "terminal_flux_m3_yr": 137489496.2836004
+     },
+     {
+      "iteration": 28,
+      "max_ds_m": 62.22465566862843,
+      "volume_m3": 328630658971037.8,
+      "terminal_flux_m3_yr": 817068044.242361
+     },
+     {
+      "iteration": 29,
+      "max_ds_m": 63.66808448869381,
+      "volume_m3": 328431665097066.6,
+      "terminal_flux_m3_yr": 113626484.13648285
+     },
+     {
+      "iteration": 30,
+      "max_ds_m": 64.4096904499512,
+      "volume_m3": 328549762276862.75,
+      "terminal_flux_m3_yr": 853392041.7438759
+     }
+    ],
+    "timings_s": {
+     "distance_s": 0.002756272000624449,
+     "tables_s": 0.07970979099991382,
+     "iterate_s": 1.458476306999728,
+     "total_s": 1.5409423700002662
+    },
+    "ring2_s": 0.0495325479987514,
+    "s2_s": 1.5409423700002662
+   },
+   {
+    "case": "Y2@75",
+    "volume_rel": 0.42895474644169096,
+    "area_rel": 0.4869119993306057,
+    "rms_thickness_rel": 0.14770630683350755,
+    "iou": 1.0,
+    "surface_rms_m": 124.41603629453485,
+    "mean_H_ref_m": 1148.7357998930302,
+    "area_cells": 132,
+    "ice_cells": 132,
+    "ref_status": "equilibrium",
+    "ref_wall_s": 6.899717362999809,
+    "hard": {
+     "finite": true,
+     "nonneg": true,
+     "ice_outside_area": 0,
+     "closure_rel": 0.0,
+     "blocked_m3_yr": 0.0,
+     "status": "NOT_CONVERGED"
+    },
+    "G5-1": "FAIL",
+    "operator_residual": {
+     "J": 1.9176787713352959,
+     "net_over_acc": -2.4292286091281308,
+     "p95_rel": 4.520133905728052,
+     "p99_rel": 5.578912304535741,
+     "max_rel": 5.631949845294317,
+     "integrated_abs_over_acc": 5.683187250422332,
+     "bare_positive_m3": 0.0
+    },
+    "G5-3": "FAIL",
+    "status": "NOT_CONVERGED",
+    "iterations": 30,
+    "deterministic": true,
+    "ledger": {
+     "accumulation_m3_yr": 79365355813.0541,
+     "ablation_through_m3_yr": 6111607844.421037,
+     "terminus_melt_m3_yr": 73253747968.63306,
+     "terminal_flux_m3_yr": 0.0,
+     "blocked_m3_yr": 0.0,
+     "terminus_cells": 32,
+     "closure_rel": 0.0,
+     "tongue_residual_rel": 0.0,
+     "tongue_unresolved_cells": 32
+    },
+    "history": [
+     {
+      "iteration": 1,
+      "max_ds_m": 1876.1797747139808,
+      "volume_m3": 662017950271785.0,
+      "terminal_flux_m3_yr": 25908367026.203163
+     },
+     {
+      "iteration": 2,
+      "max_ds_m": 351.3066605457577,
+      "volume_m3": 628167515409166.4,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 3,
+      "max_ds_m": 366.6175475421801,
+      "volume_m3": 593715451769412.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 4,
+      "max_ds_m": 354.01374785684516,
+      "volume_m3": 567782452793998.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 5,
+      "max_ds_m": 229.46051954893665,
+      "volume_m3": 550123115206830.44,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 6,
+      "max_ds_m": 368.45253406032066,
+      "volume_m3": 531882851475395.25,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 7,
+      "max_ds_m": 372.4234798730695,
+      "volume_m3": 517048417501438.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 8,
+      "max_ds_m": 341.5417362433675,
+      "volume_m3": 504654470872059.8,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 9,
+      "max_ds_m": 308.3923172964503,
+      "volume_m3": 496531810287607.4,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 10,
+      "max_ds_m": 324.58248345166476,
+      "volume_m3": 491898088409498.25,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 11,
+      "max_ds_m": 321.21213264377207,
+      "volume_m3": 485837321554578.3,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 12,
+      "max_ds_m": 317.3579927004039,
+      "volume_m3": 482576370261936.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 13,
+      "max_ds_m": 319.3700629126397,
+      "volume_m3": 480711250995734.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 14,
+      "max_ds_m": 207.92714709082531,
+      "volume_m3": 479496370427874.4,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 15,
+      "max_ds_m": 318.7587727531916,
+      "volume_m3": 478390103927970.44,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 16,
+      "max_ds_m": 207.54033031833274,
+      "volume_m3": 472004468513193.25,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 17,
+      "max_ds_m": 137.76399480857162,
+      "volume_m3": 465200521955723.94,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 18,
+      "max_ds_m": 130.98900664225266,
+      "volume_m3": 461620684822241.75,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 19,
+      "max_ds_m": 130.9779287665524,
+      "volume_m3": 459408392877776.9,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 20,
+      "max_ds_m": 318.5727566142855,
+      "volume_m3": 455601794359123.6,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 21,
+      "max_ds_m": 318.5838149637689,
+      "volume_m3": 454630341051859.25,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 22,
+      "max_ds_m": 207.42916898094586,
+      "volume_m3": 453244696586096.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 23,
+      "max_ds_m": 137.69302519548273,
+      "volume_m3": 453360419607480.5,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 24,
+      "max_ds_m": 318.581970114235,
+      "volume_m3": 452518941544433.0,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 25,
+      "max_ds_m": 207.42799690051243,
+      "volume_m3": 452953649790611.4,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 26,
+      "max_ds_m": 137.69227689394256,
+      "volume_m3": 452265917333543.1,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 27,
+      "max_ds_m": 110.75782826361797,
+      "volume_m3": 452746673429272.1,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 28,
+      "max_ds_m": 115.9949068059633,
+      "volume_m3": 452051305959275.2,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 29,
+      "max_ds_m": 65.88378076965,
+      "volume_m3": 452445602529663.75,
+      "terminal_flux_m3_yr": 0.0
+     },
+     {
+      "iteration": 30,
+      "max_ds_m": 171.271047223629,
+      "volume_m3": 448838834914931.1,
+      "terminal_flux_m3_yr": 0.0
+     }
+    ],
+    "timings_s": {
+     "distance_s": 0.0012358889998722589,
+     "tables_s": 0.0332845279990579,
+     "iterate_s": 0.7369975370002066,
+     "total_s": 0.7715179539991368
+    },
+    "ring2_s": 0.014288792001025286,
+    "s2_s": 0.7715179539991368
+   }
+  ]
+ }
+}

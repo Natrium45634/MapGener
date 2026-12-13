@@ -1,0 +1,220 @@
+{
+ "cases": {
+  "vialov@25": {
+   "cells": 934,
+   "rms_rel_inner": 0.06833553718473487,
+   "volume_rel": -0.06804786344206515,
+   "max_rel_inner": 0.2515430692845132,
+   "ice_cells": 934,
+   "exact_cells": 934,
+   "hard": {
+    "finite": true,
+    "nonneg": true,
+    "ice_outside_area": 0,
+    "closure_rel": 0.0,
+    "blocked_m3_yr": 0.0,
+    "status": "CONVERGED"
+   },
+   "G5-1": "PASS",
+   "G5-2": "FAIL",
+   "status": "CONVERGED",
+   "iterations": 2,
+   "deterministic": true,
+   "ledger": {
+    "accumulation_m3_yr": 151662698837.74988,
+    "ablation_through_m3_yr": 0.0,
+    "terminus_melt_m3_yr": 0.0,
+    "terminal_flux_m3_yr": 151662698837.74988,
+    "blocked_m3_yr": 0.0,
+    "terminus_cells": 0,
+    "closure_rel": 0.0,
+    "tongue_residual_rel": 0.0,
+    "tongue_unresolved_cells": 0
+   },
+   "history": [
+    {
+     "iteration": 1,
+     "max_ds_m": 2362.6904280045655,
+     "volume_m3": 740239027346875.5,
+     "terminal_flux_m3_yr": 151662698837.74988
+    },
+    {
+     "iteration": 2,
+     "max_ds_m": 0.0,
+     "volume_m3": 740239027346875.5,
+     "terminal_flux_m3_yr": 151662698837.74988
+    }
+   ],
+   "timings_s": {
+    "distance_s": 0.008609853000962175,
+    "tables_s": 0.004105444999368046,
+    "iterate_s": 0.11033661300098174,
+    "total_s": 0.12305191100131196
+   },
+   "ring2_s": 0.04036909899878083,
+   "s2_s": 0.12305191100131196
+  },
+  "vialov@40": {
+   "cells": 364,
+   "rms_rel_inner": 0.0932859608148284,
+   "volume_rel": -0.10086256042388342,
+   "max_rel_inner": 0.26085397427193024,
+   "ice_cells": 364,
+   "exact_cells": 364,
+   "hard": {
+    "finite": true,
+    "nonneg": true,
+    "ice_outside_area": 0,
+    "closure_rel": 0.0,
+    "blocked_m3_yr": 0.0,
+    "status": "CONVERGED"
+   },
+   "G5-1": "PASS",
+   "G5-2": "FAIL",
+   "status": "CONVERGED",
+   "iterations": 2,
+   "deterministic": true,
+   "ledger": {
+    "accumulation_m3_yr": 151311958549.2171,
+    "ablation_through_m3_yr": 0.0,
+    "terminus_melt_m3_yr": 0.0,
+    "terminal_flux_m3_yr": 151311958549.2171,
+    "blocked_m3_yr": 0.0,
+    "terminus_cells": 0,
+    "closure_rel": 0.0,
+    "tongue_residual_rel": 0.0,
+    "tongue_unresolved_cells": 0
+   },
+   "history": [
+    {
+     "iteration": 1,
+     "max_ds_m": 2322.517531513784,
+     "volume_m3": 711668737141949.9,
+     "terminal_flux_m3_yr": 151311958549.2171
+    },
+    {
+     "iteration": 2,
+     "max_ds_m": 0.0,
+     "volume_m3": 711668737141949.9,
+     "terminal_flux_m3_yr": 151311958549.2171
+    }
+   ],
+   "timings_s": {
+    "distance_s": 0.0032100059997901553,
+    "tables_s": 0.002170670000850805,
+    "iterate_s": 0.06797188799828291,
+    "total_s": 0.07335256399892387
+   },
+   "ring2_s": 0.015788924998560105,
+   "s2_s": 0.07335256399892387
+  },
+  "vialov@75": {
+   "cells": 104,
+   "rms_rel_inner": 0.1252666017280537,
+   "volume_rel": -0.14953715126355693,
+   "max_rel_inner": 0.19875478633091503,
+   "ice_cells": 104,
+   "exact_cells": 104,
+   "hard": {
+    "finite": true,
+    "nonneg": true,
+    "ice_outside_area": 0,
+    "closure_rel": 4.0158021528169076e-16,
+    "blocked_m3_yr": 0.0,
+    "status": "CONVERGED"
+   },
+   "G5-1": "PASS",
+   "G5-2": "FAIL",
+   "status": "CONVERGED",
+   "iterations": 2,
+   "deterministic": true,
+   "ledger": {
+    "accumulation_m3_yr": 151987458364.169,
+    "ablation_through_m3_yr": 0.0,
+    "terminus_melt_m3_yr": 0.0,
+    "terminal_flux_m3_yr": 151987458364.16895,
+    "blocked_m3_yr": 0.0,
+    "terminus_cells": 0,
+    "closure_rel": 4.0158021528169076e-16,
+    "tongue_residual_rel": 0.0,
+    "tongue_unresolved_cells": 0
+   },
+   "history": [
+    {
+     "iteration": 1,
+     "max_ds_m": 2211.433899030001,
+     "volume_m3": 677785583282163.6,
+     "terminal_flux_m3_yr": 151987458364.16895
+    },
+    {
+     "iteration": 2,
+     "max_ds_m": 0.0,
+     "volume_m3": 677785583282163.6,
+     "terminal_flux_m3_yr": 151987458364.16895
+    }
+   ],
+   "timings_s": {
+    "distance_s": 0.0008445080002275063,
+    "tables_s": 0.0013321670012373943,
+    "iterate_s": 0.036296267999205156,
+    "total_s": 0.03847294300067006
+   },
+   "ring2_s": 0.00422750600046129,
+   "s2_s": 0.03847294300067006
+  },
+  "eismint@25": {
+   "cells": 1950,
+   "rms_rel_inner": 0.12426663572328225,
+   "volume_rel": -0.09929124863335193,
+   "max_rel_inner": 1.0,
+   "ice_cells": 1834,
+   "exact_cells": 1950,
+   "hard": {
+    "finite": true,
+    "nonneg": true,
+    "ice_outside_area": 0,
+    "closure_rel": 6.715216105124316e-17,
+    "blocked_m3_yr": 0.0,
+    "status": "CONVERGED"
+   },
+   "G5-1": "PASS",
+   "G5-2": "FAIL",
+   "status": "CONVERGED",
+   "iterations": 2,
+   "deterministic": true,
+   "ledger": {
+    "accumulation_m3_yr": 284033842389.23016,
+    "ablation_through_m3_yr": 213586190674.151,
+    "terminus_melt_m3_yr": 40303325361.99645,
+    "terminal_flux_m3_yr": 30144326353.08269,
+    "blocked_m3_yr": 0.0,
+    "terminus_cells": 149,
+    "closure_rel": 6.715216105124316e-17,
+    "tongue_residual_rel": 0.0,
+    "tongue_unresolved_cells": 0
+   },
+   "history": [
+    {
+     "iteration": 1,
+     "max_ds_m": 2909.7086131842216,
+     "volume_m3": 1760348193417950.0,
+     "terminal_flux_m3_yr": 30144326353.08269
+    },
+    {
+     "iteration": 2,
+     "max_ds_m": 0.0,
+     "volume_m3": 1760348193417950.0,
+     "terminal_flux_m3_yr": 30144326353.08269
+    }
+   ],
+   "timings_s": {
+    "distance_s": 0.019178771999577293,
+    "tables_s": 0.007184668000263628,
+    "iterate_s": 0.1738918900009594,
+    "total_s": 0.2002553300008003
+   },
+   "ring2_s": 0.10004149399901507,
+   "s2_s": 0.2002553300008003
+  }
+ }
+}

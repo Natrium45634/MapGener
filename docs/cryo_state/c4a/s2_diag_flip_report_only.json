@@ -1,0 +1,10 @@
+{
+ "case": "Y1@40",
+ "cells_ds_gt_50m": 26,
+ "area_cells": 292,
+ "terminus_flips": 2,
+ "balance_sign_flips": 0,
+ "median_D_km_of_flipping": 59.999999999999964,
+ "max_D_km": 337.1281292110203,
+ "note": "report-only diagnostic, iterations 29 vs 30 (log 025)"
+}

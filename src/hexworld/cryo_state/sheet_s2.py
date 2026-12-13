@@ -28,6 +28,8 @@ import numpy as np
 from ..cryo.transport import F_FLOOR, SLOPE_EPS, glen_gamma
 
 CONVERGED = "CONVERGED"
+TONGUE_SCAN = 48  # log points of the root scan of the terminus equation
+TONGUE_BISECT = 50
 NOT_CONVERGED = "NOT_CONVERGED"
 
 
@@ -351,34 +353,51 @@ def _solve_level(need, q_out, ee, tt, src_e, dst_e, w_e, l_e, src_t, w_t, l_t, z
 
 
 def _tongue(op, tc, q_in, A, n, p, tab, loc_of):
-    """Terminus: ``src(h) A + Q_in = 0`` by bisection on the operator (cell-local functions).
+    """Terminus: the **first** root from below of ``src(h) A + Q_in = 0`` on the operator.
 
-    * O1 (``f = 1``, ablation independent of ``h``): no partial cover; ``h = 0`` and the inflow
-      melts there (the unused ablation capacity is not a mass term);
-    * no root because even full cover cannot melt the inflow (the routing used the balance of
-      the previous iterate): ``h`` at the first full cover, counted as unresolved."""
-    lo = np.zeros(tc.size)
-    hi = np.full(tc.size, p.h_hi)
+    ``g(h) = src(h) A + Q_in`` starts at ``Q_in > 0`` (no cover, no ablation), falls as the
+    covered share grows, and rises again once a thick body lifts the surface above the ELA:
+    the root is bracketed by a log scan from below, then bisected (cell-local functions,
+    cells together).
+
+    * O1 (``f = 1``, ablation independent of ``h``): ``g`` does not depend on ``h`` and is
+      negative: no partial cover, ``h = 0`` and the inflow melts there;
+    * no sign change on the scan: unresolved (counted); ``h`` at the minimum of ``g``."""
+    m = tc.size
 
     def g(hv):
         h = np.zeros(n)
         h[tc] = hv
         return np.asarray(op.source_of(h), float)[tc] * A[tc] + q_in[tc]
 
-    g_hi = g(hi)
-    for _ in range(60):
+    g0 = g(np.zeros(m))
+    grid = np.concatenate([[0.0], np.geomspace(p.h_lo, p.h_hi, TONGUE_SCAN)])
+    lo = np.zeros(m)
+    hi = np.full(m, np.nan)
+    gmin = g0.copy()
+    hmin = np.zeros(m)
+    prev = grid[0]
+    for hk in grid[1:]:
+        gk = g(np.full(m, hk))
+        new = np.isnan(hi) & (gk <= 0)
+        hi = np.where(new, hk, hi)
+        lo = np.where(new, prev, lo)
+        better = np.isnan(hi) & (gk < gmin)
+        gmin = np.where(better, gk, gmin)
+        hmin = np.where(better, hk, hmin)
+        prev = hk
+    found = ~np.isnan(hi)
+    hi = np.where(found, hi, 0.0)
+    for _ in range(TONGUE_BISECT):
         mid = 0.5 * (lo + hi)
         pos = g(mid) > 0
-        lo = np.where(pos, mid, lo)
-        hi = np.where(pos, hi, mid)
-    ht = 0.5 * (lo + hi)
-    res = g(ht)
-    g0 = g(np.zeros(tc.size))
-    tol = 1e-6 * np.maximum(q_in[tc], 1e-30)
-    no_partial = (np.abs(res) > tol) & (g0 <= 0)  # O1-like: ablation does not need cover
-    unres = g_hi > 0
-    full = np.argmax(tab.f[:, loc_of[tc]] >= 1.0 - 1e-12, axis=0)
+        lo = np.where(found & pos, mid, lo)
+        hi = np.where(found & ~pos, mid, hi)
+    ht = np.where(found, 0.5 * (lo + hi), hmin)
+    res = np.where(found, g(ht), 0.0)
+    # O1-like: the ablation does not need a cover, g < 0 already at h = 0
+    no_partial = g0 <= 0
     ht = np.where(no_partial, 0.0, ht)
-    ht = np.where(unres, np.exp(tab.lg[full]), ht)
-    res = np.where(no_partial | unres, 0.0, res)
+    res = np.where(no_partial, 0.0, res)
+    unres = ~found & ~no_partial
     return ht, res, unres
