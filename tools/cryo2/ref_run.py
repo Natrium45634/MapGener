@@ -24,6 +24,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import pickle
 import resource
 import sys
 import time
@@ -83,6 +84,11 @@ def main(argv=None) -> int:
     ap.add_argument("--no-handoff", action="store_true")
     ap.add_argument("--init", choices=("legacy", "d0_is", "auto"), default="legacy")
     ap.add_argument("--no-snaps", action="store_true", help="no per-window snapshots")
+    ap.add_argument(
+        "--inputs-cache",
+        default=None,
+        help="pickle of the stage inputs: written on the first run, read later",
+    )
     ap.add_argument("--tail", type=float, nargs=2, metavar=("YEARS", "STEP"), default=None,
                     help="stop the spin-up YEARS before its horizon, then run YEARS with "
                          "steps of at most STEP (fine-step tail)")  # fmt: skip
@@ -104,11 +110,25 @@ def main(argv=None) -> int:
             config, earth=dataclasses.replace(config.earth, ice_spinup=args.spinup)
         )
     t0 = time.perf_counter()
-    project, _ = run_with_checkpoints(config, CheckpointStore(args.store), until="v45",
-                                      save_groups=[])  # fmt: skip
-    t_load = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    geom, forcing, nbr, _ = CS.build(config, project)
+    cache = Path(args.inputs_cache) if args.inputs_cache else None
+    if cache is not None and cache.exists():
+        with open(cache, "rb") as fh:
+            geom, forcing, nbr, lay, Lc, sea_level_m = pickle.load(fh)
+        t_load = time.perf_counter() - t0
+        t0 = time.perf_counter()
+    else:
+        project, _ = run_with_checkpoints(config, CheckpointStore(args.store), until="v45",
+                                          save_groups=[])  # fmt: skip
+        t_load = time.perf_counter() - t0
+        t0 = time.perf_counter()
+        geom, forcing, nbr, _ = CS.build(config, project)
+        lay = project.layout
+        HL = project.hydro.layers
+        Lc = {k: np.asarray(HL[k]) for k in ("ocean_mask", "elevation_m", "basin_id") if k in HL}
+        sea_level_m = project.hydro.sea_level_m
+        if cache is not None:
+            with open(cache, "wb") as fh:
+                pickle.dump((geom, forcing, nbr, lay, Lc, sea_level_m), fh)
     cp = CS.params(config, "earth_v53")
     over = {}
     for kv in args.set:
@@ -140,10 +160,9 @@ def main(argv=None) -> int:
     t_seed = time.perf_counter() - t0
     np.save(out / "seed_h.npy", st0.ice_kg / (RHO_ICE * cr.A))
 
-    lay = project.layout
-    L = project.hydro.layers
+    L = Lc
     ocean = np.asarray(L["ocean_mask"]).ravel().astype(bool)
-    bed = (np.asarray(L["elevation_m"], dtype=np.float64) - project.hydro.sea_level_m).ravel()
+    bed = (np.asarray(L["elevation_m"], dtype=np.float64) - sea_level_m).ravel()
     sea_share = float(ocean.mean())
     ocean_area = max(sea_share, 0.05) * 4.0 * np.pi * (config.earth.planet_radius_km * 1e3) ** 2
     np.savez_compressed(
