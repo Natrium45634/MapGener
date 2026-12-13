@@ -1,0 +1,133 @@
+{
+ "case": "Y2",
+ "res_km": 40.0,
+ "seed": "d0",
+ "params": null,
+ "gc": null,
+ "dt": 10.0,
+ "window_yr": 500.0,
+ "cells": 2438,
+ "reference": {
+  "status": "not_reached",
+  "path": "docs/cryo4/d/refs/Y2_r40_dt10.npz"
+ },
+ "seed_quality": {
+  "wall_s": 0.0031834540000090783,
+  "volume_m3": 60787829788806.164,
+  "h_max": 1348.9836221738092,
+  "net_over_acc": 1.0,
+  "operator": {
+   "cells": 46,
+   "accumulation_m3": 25495787887.413868,
+   "ablation_m3": 0.0,
+   "net_tendency_m3": -261099702751.6725,
+   "excess_m3": 469186144198.68036,
+   "deficit_m3": 208086441447.0078,
+   "J": 30.463833367888668,
+   "net_over_acc": -10.24089562968814,
+   "bare_positive_m3": 0.0,
+   "p95_rel": 48.329028269241476,
+   "p99_rel": 50.37986229177185,
+   "max_rel": 50.73579292541819,
+   "max_cell": 1297,
+   "integrated_abs_over_acc": 26.564097122098637,
+   "margin": {
+    "cells": 26,
+    "rms_rel": 22.732106863951977,
+    "max_rel": 39.67729422937433,
+    "net_tendency_over_acc": 5.762381644219088,
+    "abs_tendency_over_acc": 10.56081984819141,
+    "share_of_squared_tendency": 0.3147210502896568
+   }
+  }
+ },
+ "seed_info": {},
+ "years": 10000.0,
+ "steps": 1000,
+ "unconverged": 0,
+ "step_s": 9.574750186993697,
+ "target": {
+  "status": "BUDGET_STOP",
+  "years": null,
+  "time_s": null
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 10000.0,
+  "time_s": 9.577933640993706
+ },
+ "windows": [
+  {
+   "mass_rel": 0.010046802378594696,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.029138268805511743,
+   "rms_rate_rel": 0.07930707874198091,
+   "runoff_rel": 0.02201375885450304,
+   "system_rel_max": 0.0100433551840567,
+   "t": 7500.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.006297482700841173,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.020191819154229816,
+   "rms_rate_rel": 0.06274865702065355,
+   "runoff_rel": 0.02498858400087873,
+   "system_rel_max": 0.0062928010390290254,
+   "t": 8000.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.005107342417395671,
+   "area_rel": 0.005291005291005341,
+   "flips_rel": 0.005291005291005291,
+   "dh_p95_rel": 0.013704018289785977,
+   "rms_rate_rel": 0.04158837798536095,
+   "runoff_rel": 0.0027530940742368725,
+   "system_rel_max": 0.005103010868949372,
+   "t": 8500.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.0046975875728660094,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.011231902621949983,
+   "rms_rate_rel": 0.0378686036888836,
+   "runoff_rel": 0.010671314834576331,
+   "system_rel_max": 0.004695416735153183,
+   "t": 9000.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.003337958118959239,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.009120498951316202,
+   "rms_rate_rel": 0.031241586026147742,
+   "runoff_rel": 0.004301652157500059,
+   "system_rel_max": 0.0033349753341034545,
+   "t": 9500.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0032388986826527044,
+   "area_rel": 0.005263157894736891,
+   "flips_rel": 0.005263157894736842,
+   "dh_p95_rel": 0.007963274309467373,
+   "rms_rate_rel": 0.023677490079326253,
+   "runoff_rel": 0.0014624580192749905,
+   "system_rel_max": 0.003236409975287841,
+   "t": 10000.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 84.9296875,
+ "hard": {
+  "finite": true,
+  "nonnegative": true,
+  "transfer_residual": null
+ }
+}
