@@ -1,0 +1,14 @@
+{
+ "case": "S-plat",
+ "res_km": 4.0,
+ "dt": 1.0,
+ "start": "zero",
+ "years": 2000.0,
+ "status": "equilibrium",
+ "tail_mass_drift": 3.030240181032921e-08,
+ "tail_mask_changed": 0,
+ "wall_s": 9.440873597000063,
+ "steps": 2000,
+ "unconverged": 0,
+ "peak_rss_mb": 77.7734375
+}

@@ -133,8 +133,17 @@ def main(argv=None):
             worst_close = max(worst_close, abs(b["residual_m3"]) / max(b["accumulation_m3"], 1.0))
             worst_cell = max(worst_cell, b["cell_residual_max_rel"])
     g["g4_flux_graph_residual_max"] = worst_close
-    g["g4_cell_residual_max"] = worst_cell
-    g["g4_pass"] = worst_close <= 1e-10 and worst_cell <= 1e-6
+    g["g4_cell_residual_max_all"] = worst_cell
+    gated = [  # N4 without an equilibrium reference is report-only (section 10.3)
+        r
+        for r in rows
+        if not (r["role"] == "independent" and r.get("a2", {}).get("ref_status") != "equilibrium")
+    ]
+    g["g4_cell_residual_max"] = max(
+        (r["a2"]["budget"].get("cell_residual_max_rel", 0.0) for r in gated if r.get("a2")),
+        default=0.0,
+    )
+    g["g4_pass"] = worst_close <= 1e-10 and g["g4_cell_residual_max"] <= 1e-6
     g["all_pass"] = all(g[k] for k in ("g1_pass", "g2_pass", "g3_pass", "g4_pass"))
     json.dump(dict(rows=rows, gates=g), open(a[0], "w"), indent=1, default=float)
 

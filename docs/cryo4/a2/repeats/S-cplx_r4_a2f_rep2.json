@@ -1,0 +1,318 @@
+{
+ "case": "S-cplx",
+ "res_km": 4.0,
+ "seed": "a2f",
+ "params": {
+  "s_min": 0.001,
+  "iterations": 4,
+  "relax": 0.75,
+  "fill_eps_m": 0.001,
+  "flat_share_max": 0.5,
+  "a_yr": 1e-16,
+  "n": 3,
+  "rho_ice": 917.0
+ },
+ "dt": 1.0,
+ "window_yr": 50.0,
+ "cells": 1254,
+ "reference": {
+  "status": "equilibrium",
+  "path": "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/c3/refs/S-cplx_r4_dt1.npz"
+ },
+ "seed_quality": {
+  "wall_s": 0.3210475010000664,
+  "volume_m3": 1050550912921.166,
+  "h_max": 907.6155465025511,
+  "net_over_acc": 0.002933620142109939,
+  "operator": {
+   "cells": 381,
+   "accumulation_m3": 2424407348.6241903,
+   "ablation_m3": 2417295058.393587,
+   "net_tendency_m3": 7112263.034037083,
+   "excess_m3": 22028617808.42245,
+   "deficit_m3": 22035730071.45649,
+   "J": 70.90965258492692,
+   "net_over_acc": 0.0029336089242895467,
+   "bare_positive_m3": 0.0
+  },
+  "vs_ref_pass": true,
+  "vs_ref": {
+   "volume_m3": 1050550912921.166,
+   "volume_ref_m3": 1046711244639.7324,
+   "volume_rel": 0.003668316645203491,
+   "area_m2": 4364768035.073572,
+   "area_rel": 0.0031847133757964535,
+   "iou": 0.9905063291139241,
+   "h_max": 907.6155465025511,
+   "h_max_ref": 806.1284820326035,
+   "h_center_rel": 0.033253795578195466,
+   "margin_cells_max": 0.0,
+   "margin_cells_p95": 0.0
+  }
+ },
+ "seed_info": {
+  "systems": [
+   {
+    "id": 0,
+    "method": "A2",
+    "cells": 381,
+    "termini": 68,
+    "flat_share": 0.007874015748031496,
+    "sink_out_m3": 0.0,
+    "edge_out_m3": 0.0
+   }
+  ],
+  "budget": {
+   "net_source_m3": 54.89946547150612,
+   "sink_out_m3": 0.0,
+   "edge_out_m3": 0.0,
+   "margin_melt_m3": 0.0,
+   "cut_m3": 54.899465313266745,
+   "accumulation_m3": 2421654727.6291747,
+   "margin_melt_cells": 0,
+   "cell_residual_max_rel": 1.846022389297357e-07,
+   "route_mismatch_m3": 7825941.646003849,
+   "iterations": 16,
+   "status": "NOT_CONVERGED",
+   "history": [
+    {
+     "it": 0,
+     "volume_m3": 1489155511473.064,
+     "area_m2": 4364768035.073572,
+     "dvol_rel": 0.43782011913175745,
+     "mask_changed": 167,
+     "dh_p95_rel": 2.3717415660299697,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 1,
+     "volume_m3": 1387664721541.6597,
+     "area_m2": 4392480847.994673,
+     "dvol_rel": 0.07313783247198981,
+     "mask_changed": 46,
+     "dh_p95_rel": 7.658832673120285,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 2,
+     "volume_m3": 1098321657034.7296,
+     "area_m2": 4364768035.073572,
+     "dvol_rel": 0.2634410991112605,
+     "mask_changed": 52,
+     "dh_p95_rel": 3.6790255915429224,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 3,
+     "volume_m3": 1211721009307.8525,
+     "area_m2": 4420193660.915775,
+     "dvol_rel": 0.09358536445439515,
+     "mask_changed": 28,
+     "dh_p95_rel": 0.9918051899448536,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 4,
+     "volume_m3": 1151085511952.2114,
+     "area_m2": 4461762880.297428,
+     "dvol_rel": 0.052676796576828486,
+     "mask_changed": 29,
+     "dh_p95_rel": 0.8915199087234597,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 5,
+     "volume_m3": 1095844592514.03,
+     "area_m2": 4378624441.534122,
+     "dvol_rel": 0.050409446572575164,
+     "mask_changed": 18,
+     "dh_p95_rel": 0.8890395597882075,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 6,
+     "volume_m3": 1060281870803.8314,
+     "area_m2": 4392480847.994673,
+     "dvol_rel": 0.03354081842712018,
+     "mask_changed": 7,
+     "dh_p95_rel": 0.7117579589534934,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 7,
+     "volume_m3": 1064601958483.8088,
+     "area_m2": 4378624441.534122,
+     "dvol_rel": 0.004057937002229476,
+     "mask_changed": 5,
+     "dh_p95_rel": 0.5481888817483934,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 8,
+     "volume_m3": 1047938740869.8853,
+     "area_m2": 4420193660.915775,
+     "dvol_rel": 0.01590094627104976,
+     "mask_changed": 3,
+     "dh_p95_rel": 0.2949538331586711,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 9,
+     "volume_m3": 1049773408853.3323,
+     "area_m2": 4420193660.915775,
+     "dvol_rel": 0.0017476799926291044,
+     "mask_changed": 2,
+     "dh_p95_rel": 0.33352183429217425,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 10,
+     "volume_m3": 1046211122163.2009,
+     "area_m2": 4392480847.994673,
+     "dvol_rel": 0.0034049405656917287,
+     "mask_changed": 2,
+     "dh_p95_rel": 0.3044222475126466,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 11,
+     "volume_m3": 1044424893284.5015,
+     "area_m2": 4378624441.534122,
+     "dvol_rel": 0.0017102511537063622,
+     "mask_changed": 1,
+     "dh_p95_rel": 0.2861446838464998,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 12,
+     "volume_m3": 1052259973559.8707,
+     "area_m2": 4420193660.915775,
+     "dvol_rel": 0.007445954870698565,
+     "mask_changed": 3,
+     "dh_p95_rel": 0.25627447734542413,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 13,
+     "volume_m3": 1050520790234.7438,
+     "area_m2": 4406337254.455225,
+     "dvol_rel": 0.0016555439371536136,
+     "mask_changed": 5,
+     "dh_p95_rel": 0.21289649882791897,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 14,
+     "volume_m3": 1046022453156.9072,
+     "area_m2": 4350911628.61302,
+     "dvol_rel": 0.004300421147041842,
+     "mask_changed": 4,
+     "dh_p95_rel": 0.35048665064514434,
+     "margin_melt_cells": 0
+    },
+    {
+     "it": 15,
+     "volume_m3": 1052032145453.0039,
+     "area_m2": 4406337254.455225,
+     "dvol_rel": 0.005712460709562171,
+     "mask_changed": 4,
+     "dh_p95_rel": 0.24791123095452516,
+     "margin_melt_cells": 0
+    }
+   ],
+   "residual_m3": 1.5823937360437412e-07
+  },
+  "sha": "f90789a799340b47",
+  "seed_kg": 963355187148709.5,
+  "a2_build_s": 0.3163161829997989,
+  "unknown_fields": {
+   "firn_m": "UNKNOWN",
+   "firn_age_yr": "UNKNOWN",
+   "snow_m": "UNKNOWN",
+   "meltwater_m": "UNKNOWN"
+  },
+  "selector": {
+   "J_a2": 70.90965258492692,
+   "J_d0": 254.78150457982383,
+   "selected": "A2"
+  }
+ },
+ "years": 150.0,
+ "steps": 150,
+ "unconverged": 0,
+ "step_s": 1.2941361930024868,
+ "target": {
+  "status": "REACHED",
+  "years": 0.0,
+  "time_s": 0.3210475010000664
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 150.0,
+  "time_s": 1.6151836940025532
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0023775267825127994,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.07629433975319769,
+   "rms_rate_rel": 0.34611449728220733,
+   "runoff_rel": 0.016764313967859622,
+   "system_rel_max": 0.0023849575347702594,
+   "t": 50.0,
+   "passed": false
+  },
+  {
+   "mass_rel": 0.0011421398486170502,
+   "area_rel": 0.006389776357827587,
+   "flips_rel": 0.006389776357827476,
+   "dh_p95_rel": 0.006956827532090099,
+   "rms_rate_rel": 0.04033131911579752,
+   "runoff_rel": 0.009997499287950927,
+   "system_rel_max": 0.0011122973771144104,
+   "t": 100.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.00034582302787022017,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.0034574412159672817,
+   "rms_rate_rel": 0.023231302388169183,
+   "runoff_rel": 0.004120554334498562,
+   "system_rel_max": 0.000341425053480532,
+   "t": 150.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 82.84375,
+ "final_vs_ref_pass": true,
+ "final_vs_ref": {
+  "volume_m3": 1046501555473.4302,
+  "volume_ref_m3": 1046711244639.7324,
+  "volume_rel": -0.00020033143560468678,
+  "area_m2": 4337055222.15247,
+  "area_rel": -0.003184713375796015,
+  "iou": 0.9968152866242039,
+  "h_max": 805.7078961480238,
+  "h_max_ref": 806.1284820326035,
+  "h_center_rel": -0.0017028482149914824,
+  "margin_cells_max": 0.0,
+  "margin_cells_p95": 0.0
+ },
+ "is_state_vs_ref_pass": true,
+ "is_state_vs_ref": {
+  "volume_m3": 1046501555473.4302,
+  "volume_ref_m3": 1046711244639.7324,
+  "volume_rel": -0.00020033143560468678,
+  "area_m2": 4337055222.15247,
+  "area_rel": -0.003184713375796015,
+  "iou": 0.9968152866242039,
+  "h_max": 805.7078961480238,
+  "h_max_ref": 806.1284820326035,
+  "h_center_rel": -0.0017028482149914824,
+  "margin_cells_max": 0.0,
+  "margin_cells_p95": 0.0
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "case": "S-twin",
+ "res_km": 2.0,
+ "dt": 1.0,
+ "start": "zero",
+ "years": 2000.0,
+ "status": "equilibrium",
+ "tail_mass_drift": 2.000964092550754e-07,
+ "tail_mask_changed": 0,
+ "wall_s": 19.126253351000287,
+ "steps": 2000,
+ "unconverged": 0,
+ "peak_rss_mb": 91.08984375
+}

@@ -1,0 +1,14 @@
+{
+ "case": "S-world",
+ "res_km": 40.0,
+ "dt": 10.0,
+ "start": "zero",
+ "years": 100000.0,
+ "status": "not_reached",
+ "tail_mass_drift": 0.11559483784393158,
+ "tail_mask_changed": 0,
+ "wall_s": 238.83946210399972,
+ "steps": 10000,
+ "unconverged": 0,
+ "peak_rss_mb": 96.28125
+}
