@@ -1,0 +1,181 @@
+{
+ "B01_auto_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 7.050412713934842e-17,
+  "outputs_finite": true,
+  "unknown_at_seed": [
+   "firn_m",
+   "firn_age_yr",
+   "snow_m",
+   "meltwater_m"
+  ],
+  "status": "BUDGET_STOP",
+  "state_sha": "d0769fb3e93bc364"
+ },
+ "B01_auto_r2": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 7.050412713934842e-17,
+  "outputs_finite": true,
+  "unknown_at_seed": [
+   "firn_m",
+   "firn_age_yr",
+   "snow_m",
+   "meltwater_m"
+  ],
+  "status": "BUDGET_STOP",
+  "state_sha": "d0769fb3e93bc364"
+ },
+ "B01_auto_r3": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 7.050412713934842e-17,
+  "outputs_finite": true,
+  "unknown_at_seed": [
+   "firn_m",
+   "firn_age_yr",
+   "snow_m",
+   "meltwater_m"
+  ],
+  "status": "BUDGET_STOP",
+  "state_sha": "d0769fb3e93bc364"
+ },
+ "B01_d0_is_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5886845919686704e-16,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "BUDGET_STOP",
+  "state_sha": "97db0c228a351d44"
+ },
+ "B01_d0_is_r2": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5886845919686704e-16,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "BUDGET_STOP",
+  "state_sha": "97db0c228a351d44"
+ },
+ "B01_d0_is_r3": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5886845919686704e-16,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "BUDGET_STOP",
+  "state_sha": "97db0c228a351d44"
+ },
+ "B01_legacy_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5886845919686704e-16,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "MAX_YEARS_NOT_CONVERGED",
+  "state_sha": "97db0c228a351d44"
+ },
+ "B01_legacy_r2": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5886845919686704e-16,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "MAX_YEARS_NOT_CONVERGED",
+  "state_sha": "97db0c228a351d44"
+ },
+ "B01_legacy_r3": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5886845919686704e-16,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "MAX_YEARS_NOT_CONVERGED",
+  "state_sha": "97db0c228a351d44"
+ },
+ "B03_auto_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 6.617405407549836e-15,
+  "outputs_finite": true,
+  "unknown_at_seed": [
+   "firn_m",
+   "firn_age_yr",
+   "snow_m",
+   "meltwater_m"
+  ],
+  "status": "BUDGET_STOP",
+  "state_sha": "bf0786675b62ef3c"
+ },
+ "B03_d0_is_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 6.333381039287729e-15,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "BUDGET_STOP",
+  "state_sha": "53bf73811bbacea2"
+ },
+ "B05_auto_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.4054003316894435e-15,
+  "outputs_finite": true,
+  "unknown_at_seed": [
+   "firn_m",
+   "firn_age_yr",
+   "snow_m",
+   "meltwater_m"
+  ],
+  "status": "BUDGET_STOP",
+  "state_sha": "7ea62c09ba7a5f6f"
+ },
+ "B05_d0_is_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5149761235113133e-15,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "BUDGET_STOP",
+  "state_sha": "bd04b6f874cf2948"
+ },
+ "B05_legacy_r1": {
+  "seed_finite": true,
+  "seed_nonneg": true,
+  "seed_off_land_zero": true,
+  "seed_mass_identity_rel": 0.0,
+  "ledger_rel": 1.5149761235113133e-15,
+  "outputs_finite": true,
+  "unknown_at_seed": null,
+  "status": "MAX_YEARS_NOT_CONVERGED",
+  "state_sha": "bd04b6f874cf2948"
+ }
+}

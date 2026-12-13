@@ -1,0 +1,40 @@
+seed wall 83.68264535100002 {'d0_s': 0.022637158000065938, 'classify_s': 1.1923512650000703, 'regrows': 1.0, 'a2_s': 81.52163936599993, 'check_s': 0.9403188179999233, 'total_s': 83.67745776800007}
+n 150000 land 23340 on 23340
+         10235004 function calls (10235001 primitive calls) in 83.683 seconds
+
+   Ordered by: cumulative time
+   List reduced from 490 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001   83.683   83.683 /home/user/MapGener/src/hexworld/cryo/auto_init.py:114(seed)
+        1    0.001    0.001   83.678   83.678 /home/user/MapGener/src/hexworld/cryo/seed_select.py:213(seed_h3)
+        1    0.004    0.004   82.384   82.384 /home/user/MapGener/src/hexworld/cryo/seed_select.py:294(resolve_systems)
+        2    0.623    0.311   81.517   40.758 /home/user/MapGener/src/hexworld/cryo/seed_plus.py:588(balance_flux_seed_v2)
+      343    0.327    0.001   57.571    0.168 /home/user/MapGener/src/hexworld/cryo/auto_init.py:96(source_of)
+      344    0.918    0.003   54.842    0.159 /home/user/MapGener/src/hexworld/cryo/auto_init.py:71(balance_at)
+      344   30.162    0.088   53.565    0.156 /home/user/MapGener/src/hexworld/cryo/smb.py:144(annual)
+        2    0.419    0.209   44.256   22.128 /home/user/MapGener/src/hexworld/cryo/seed_plus.py:350(_tables)
+       66   12.585    0.191   20.297    0.308 /home/user/MapGener/src/hexworld/cryo/seed_plus.py:89(priority_fill)
+     4128   15.191    0.004   15.207    0.004 /home/user/MapGener/src/hexworld/stages/environment.py:473(positive_degree_days)
+        2    0.007    0.003   14.349    7.175 /home/user/MapGener/src/hexworld/cryo/seed_plus.py:573(_refine)
+  9900000    7.077    0.000    7.077    0.000 {built-in method _heapq.heappop}
+     4128    5.346    0.001    6.271    0.002 /home/user/MapGener/src/hexworld/cryo/smb.py:139(_phase)
+      667    0.092    0.000    3.510    0.005 /home/user/MapGener/src/hexworld/cryo/auto_init.py:88(zb_of)
+      667    0.599    0.001    3.418    0.005 /home/user/MapGener/src/hexworld/cryo/model.py:376(bed_under_body)
+    17703    0.040    0.000    2.790    0.000 $SCRATCH/venv/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:48(_wrapfunc)
+      343    0.252    0.001    2.254    0.007 /home/user/MapGener/src/hexworld/cryo/auto_init.py:91(surface)
+      667    0.905    0.001    2.040    0.003 /home/user/MapGener/src/hexworld/cryo/model.py:366(facet_cover)
+    11767    0.065    0.000    1.994    0.000 $SCRATCH/venv/lib/python3.13/site-packages/numpy/_core/fromnumeric.py:2245(clip)
+    11767    0.025    0.000    1.888    0.000 {method 'clip' of 'numpy.ndarray' objects}
+    11767    1.863    0.000    1.863    0.000 $SCRATCH/venv/lib/python3.13/site-packages/numpy/_core/_methods.py:96(_clip)
+     1765    1.117    0.001    1.425    0.001 /home/user/MapGener/src/hexworld/cryo/model.py:344(body_fraction)
+     1098    0.172    0.000    1.026    0.001 /home/user/MapGener/src/hexworld/cryo/auto_init.py:85(f_of)
+        1    0.002    0.002    0.940    0.940 /home/user/MapGener/src/hexworld/cryo/seed_select.py:322(per_system_checks)
+       32    0.813    0.025    0.861    0.027 /home/user/MapGener/src/hexworld/cryo/seed_plus.py:503(_route_solve)
+       32    0.638    0.020    0.823    0.026 /home/user/MapGener/src/hexworld/cryo/seed_plus.py:383(_conductance)
+        2    0.001    0.001    0.762    0.381 /home/user/MapGener/src/hexworld/cryo/seed_select.py:123(find_systems)
+        2    0.042    0.021    0.697    0.348 /home/user/MapGener/src/hexworld/cryo/seed_select.py:93(reach_mask)
+     4679    0.653    0.000    0.653    0.000 {built-in method numpy.zeros}
+       66    0.585    0.009    0.585    0.009 {built-in method _heapq.heapify}
+
+

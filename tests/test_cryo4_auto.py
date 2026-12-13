@@ -132,11 +132,13 @@ def test_f2_auto_stage_has_the_legacy_layers_and_biomes_build(hist_config):
     auto_cfg = replace(hist_config, earth=earth)
     proj = generate(auto_cfg)
     L_leg, s_leg, _cr, _res = CS.run(hist_config, proj, "earth_v53")
-    L_auto = {k: v for k, v in proj.earth.layers.items() if k.startswith("cryo_")}
-    assert set(L_auto) == {k for k in L_leg if k in proj.earth.layers}
-    for k, v in L_auto.items():
-        assert v.shape == L_leg[k].shape and v.dtype == L_leg[k].dtype, k
-        assert np.all(np.isfinite(v[np.isfinite(L_leg[k])])), k
+    L_auto = proj.earth.layers
+    assert set(L_leg) <= set(L_auto)
+    for k, ref in L_leg.items():
+        v = np.asarray(L_auto[k])
+        assert v.shape == np.shape(ref) and v.dtype == np.asarray(ref).dtype, k
+        if np.issubdtype(v.dtype, np.floating):
+            assert np.all(np.isfinite(v[np.isfinite(ref)])), k
     ice = proj.earth.summary["ice"]
     assert ice["init_selector"] == "auto_experimental"
     assert ice["status"] != "CONVERGED"

@@ -1,0 +1,18 @@
+DONE B01 legacy r1 B01 {} status=MAX_YEARS_NOT_CONVERGED t=5000.0 spinup=1.4s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'itera elapsed=116s
+DONE B01 d0_is r1 B01 {} status=BUDGET_STOP t=5000.0 spinup=4.2s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'iterations': 299} elapsed=122s
+DONE B01 auto r1 B01 {} status=BUDGET_STOP t=5000.0 spinup=4.7s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'iterations': 299} elapsed=211s
+DONE B01 legacy r2 B01 {} status=MAX_YEARS_NOT_CONVERGED t=5000.0 spinup=1.4s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'itera elapsed=214s
+DONE B01 d0_is r2 B01 {} status=BUDGET_STOP t=5000.0 spinup=5.3s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'iterations': 299} elapsed=221s
+DONE B01 auto r2 B01 {} status=BUDGET_STOP t=5000.0 spinup=4.0s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'iterations': 299} elapsed=306s
+DONE B01 legacy r3 B01 {} status=MAX_YEARS_NOT_CONVERGED t=5000.0 spinup=1.4s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'itera elapsed=309s
+DONE B01 d0_is r3 B01 {} status=BUDGET_STOP t=5000.0 spinup=3.9s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'iterations': 299} elapsed=314s
+DONE B01 auto r3 B01 {} status=BUDGET_STOP t=5000.0 spinup=5.1s steps={'attempted': 28, 'accepted': 28, 'rejected': 0, 'iterations': 299} elapsed=390s
+B01_DONE elapsed=390s
+DONE B05 legacy r1 B05 {} status=MAX_YEARS_NOT_CONVERGED t=5000.0 spinup=67.3s steps={'attempted': 328, 'accepted': 324, 'rejected': 4, 'it elapsed=578s
+DONE B05 d0_is r1 B05 {} status=BUDGET_STOP t=5000.0 spinup=79.8s steps={'attempted': 328, 'accepted': 324, 'rejected': 4, 'iterations': 3 elapsed=663s
+DONE B05 auto r1 B05 {} status=BUDGET_STOP t=5000.0 spinup=78.4s steps={'attempted': 328, 'accepted': 324, 'rejected': 4, 'iterations': 3 elapsed=886s
+B05_DONE elapsed=886s
+DONE B03 auto r1 B03 {} status=BUDGET_STOP t=5000.0 spinup=567.7s steps={'attempted': 636, 'accepted': 620, 'rejected': 16, 'iterations': elapsed=1779s
+B03_AUTO_DONE elapsed=1779s
+DONE B03 d0_is r1 B03 {} status=BUDGET_STOP t=5000.0 spinup=632.5s steps={'attempted': 636, 'accepted': 620, 'rejected': 16, 'iterations': elapsed=2434s
+QUEUE_DONE elapsed=2434s

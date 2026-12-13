@@ -179,15 +179,23 @@ def test_deterministic():
     assert a.sha() == b.sha()
 
 
-def test_not_imported_by_the_pipeline():
+def _research_users(name):
+    """Pipeline files naming a research module. Since A3 (decision 035) only the
+    experimental AUTO path (``cryo/auto_init.py``) may use it, and the stage imports that
+    module lazily, inside the ``auto_experimental`` branch only."""
     src = pathlib.Path(__file__).resolve().parents[1] / "src" / "hexworld"
-    users = [
-        p
-        for p in src.rglob("*.py")
-        if p.name not in ("seed_plus.py", "seed_select.py")  # both off-pipeline research
-        and "seed_plus" in p.read_text(encoding="utf-8")
-    ]
+    allowed = {"seed_plus.py", "seed_select.py", "auto_init.py"}
+    users = [p for p in src.rglob("*.py")
+             if p.name not in allowed and name in p.read_text(encoding="utf-8")]  # fmt: skip
+    stage = (src / "cryo" / "stage.py").read_text(encoding="utf-8")
+    top = [ln for ln in stage.splitlines() if "auto_init" in ln and not ln.startswith(" ")]
+    return users, top
+
+
+def test_not_imported_by_the_pipeline():
+    users, top = _research_users("seed_plus")
     assert users == []
+    assert top == []  # no top-level import of the AUTO path in the stage
 
 
 # -- A′ (docs/cryo4/BENCHMARK_PLAN.md section 10) -----------------------------------------
