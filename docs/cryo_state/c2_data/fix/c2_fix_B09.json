@@ -1,0 +1,129 @@
+{
+ "world": "B09",
+ "load_s": 2.27,
+ "equivalence": {
+  "support_mask_equal": true,
+  "compact_index_equal": true,
+  "invalid_equal": true,
+  "scheme_equal": true,
+  "columns": 9714,
+  "cells": 86400,
+  "t_m_bitwise": true,
+  "p_m_bitwise": true,
+  "sub_m_bitwise": true,
+  "lat_deg_bitwise": true,
+  "sigma_m_bitwise": true,
+  "z_m_bitwise": true,
+  "cell_area_bitwise": true,
+  "status_full": "ABSENT",
+  "status_land": "ABSENT",
+  "status_equal": true,
+  "active_equal": true,
+  "active_columns": 0,
+  "detection_arrays_bitwise": {
+   "on": true,
+   "kf": true,
+   "keys_equal": true,
+   "snowfall": true,
+   "rain": true,
+   "snow_melt": true,
+   "snow_sublimation": true,
+   "e_left": true,
+   "sub_left": true,
+   "surviving": true,
+   "t_mean": true
+  },
+  "false_absent": false,
+  "published_fields": 28,
+  "pass": true
+ },
+ "g2_2_expensive_calls_zero": true,
+ "g2_4": {
+  "state_median_s": 0.082,
+  "state_min_max_s": [
+   0.081,
+   0.0832
+  ],
+  "legacy_median_s": 0.7882,
+  "legacy_min_max_s": [
+   0.778,
+   0.8091
+  ],
+  "time_ratio": 0.104,
+  "tracemalloc_peak_max_mb": 25.67,
+  "rss_increase_max_mb": 0.29,
+  "expensive_calls_total": 0,
+  "thresholds": "time <= 1/3 LEGACY and <= 0.5 s; tracemalloc and RSS <= 50 MB (section 1, unchanged)",
+  "pass": true
+ },
+ "state_runs": [
+  {
+   "repeat": 0,
+   "wall_s": 0.0832,
+   "status": "ABSENT",
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 25.67,
+   "rss_increase_mb": 0.29,
+   "validate_verdict": "PASS",
+   "validate_fail": []
+  },
+  {
+   "repeat": 1,
+   "wall_s": 0.081,
+   "status": "ABSENT",
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 25.67,
+   "rss_increase_mb": 0.0,
+   "validate_verdict": "PASS",
+   "validate_fail": []
+  },
+  {
+   "repeat": 2,
+   "wall_s": 0.082,
+   "status": "ABSENT",
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 25.67,
+   "rss_increase_mb": 0.0,
+   "validate_verdict": "PASS",
+   "validate_fail": []
+  }
+ ],
+ "legacy_runs": [
+  {
+   "repeat": 0,
+   "wall_s": 0.7882,
+   "expensive_calls": {
+    "cryo.stage.build": 1,
+    "Cryosphere.__init__": 1,
+    "Cryosphere.spinup": 1,
+    "Cryosphere.run": 4,
+    "Cryosphere.advance": 138
+   },
+   "rss_increase_mb": 75.82
+  },
+  {
+   "repeat": 1,
+   "wall_s": 0.778,
+   "expensive_calls": {
+    "cryo.stage.build": 1,
+    "Cryosphere.__init__": 1,
+    "Cryosphere.spinup": 1,
+    "Cryosphere.run": 4,
+    "Cryosphere.advance": 138
+   },
+   "rss_increase_mb": 81.34
+  },
+  {
+   "repeat": 2,
+   "wall_s": 0.8091,
+   "expensive_calls": {
+    "cryo.stage.build": 1,
+    "Cryosphere.__init__": 1,
+    "Cryosphere.spinup": 1,
+    "Cryosphere.run": 4,
+    "Cryosphere.advance": 138
+   },
+   "rss_increase_mb": 71.84
+  }
+ ]
+}

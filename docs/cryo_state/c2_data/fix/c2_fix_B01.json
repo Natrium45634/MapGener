@@ -1,0 +1,74 @@
+{
+ "world": "B01",
+ "load_s": 2.89,
+ "equivalence": {
+  "support_mask_equal": true,
+  "compact_index_equal": true,
+  "invalid_equal": true,
+  "scheme_equal": true,
+  "columns": 23340,
+  "cells": 150000,
+  "t_m_bitwise": true,
+  "p_m_bitwise": true,
+  "sub_m_bitwise": true,
+  "lat_deg_bitwise": true,
+  "sigma_m_bitwise": true,
+  "z_m_bitwise": true,
+  "cell_area_bitwise": true,
+  "status_full": "POSSIBLE",
+  "status_land": "POSSIBLE",
+  "status_equal": true,
+  "active_equal": true,
+  "active_columns": 34,
+  "detection_arrays_bitwise": {
+   "on": true,
+   "kf": true,
+   "keys_equal": true,
+   "snowfall": true,
+   "rain": true,
+   "snow_melt": true,
+   "snow_sublimation": true,
+   "e_left": true,
+   "sub_left": true,
+   "surviving": true,
+   "t_mean": true
+  },
+  "false_absent": false,
+  "published_fields": 5,
+  "pass": true
+ },
+ "g2_2_expensive_calls_zero": true,
+ "state_runs": [
+  {
+   "repeat": 0,
+   "wall_s": 0.1798,
+   "status": "POSSIBLE",
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 61.61,
+   "rss_increase_mb": 0.23,
+   "validate_verdict": "INDETERMINATE",
+   "validate_fail": []
+  },
+  {
+   "repeat": 1,
+   "wall_s": 0.1781,
+   "status": "POSSIBLE",
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 61.61,
+   "rss_increase_mb": 0.0,
+   "validate_verdict": "INDETERMINATE",
+   "validate_fail": []
+  },
+  {
+   "repeat": 2,
+   "wall_s": 0.177,
+   "status": "POSSIBLE",
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 61.61,
+   "rss_increase_mb": 0.0,
+   "validate_verdict": "INDETERMINATE",
+   "validate_fail": []
+  }
+ ],
+ "legacy_runs": []
+}

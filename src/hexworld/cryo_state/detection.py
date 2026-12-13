@@ -58,24 +58,31 @@ class Detection:
 
 
 def detect(forcing, sp: S.SMBParams, inherited_ice_kg=None) -> Detection:
-    """ABSENT / POSSIBLE of perennial land ice for one forcing (no kernel, no dynamics).
-
-    ``inherited_ice_kg`` (n,) ice present before the epoch (a scenario input, e.g. a transient
-    climate): any of it makes the cryosphere POSSIBLE whatever the present balance.
+    """ABSENT / POSSIBLE of perennial land ice for one full-grid forcing (no kernel, no
+    dynamics). ``inherited_ice_kg`` (n,) ice present before the epoch (a scenario input, e.g.
+    a transient climate): any of it makes the cryosphere POSSIBLE whatever the present balance.
     """
+    land = np.asarray(forcing.land, bool)
+    on = np.nonzero(land)[0]
+    return detect_columns(on, land.size, forcing.t_m[:, on], forcing.p_m[:, on],
+                          forcing.sub_m[:, on], forcing.lat_deg[on], forcing.sigma_m[on],
+                          forcing.z_m[on], sp, inherited_ice_kg)  # fmt: skip
+
+
+def detect_columns(on, n, t_m, p_m, sub_m, lat_deg, sigma_m, z_m, sp: S.SMBParams,
+                   inherited_ice_kg=None) -> Detection:  # fmt: skip
+    """The detector on the land columns ``on`` (global indices into ``n`` cells) with their
+    compact forcing (12, m) / (m,) - the same arithmetic as :func:`detect` column by column."""
     t0 = time.perf_counter()
-    reasons = S.validate_forcing(forcing.land, temperature=forcing.t_m, precip=forcing.p_m,
-                                 sublimation=forcing.sub_m, sigma=forcing.sigma_m,
-                                 elevation=forcing.z_m)  # fmt: skip
+    on = np.asarray(on, np.int64)
+    every = np.ones(on.size, bool)
+    reasons = S.validate_forcing(every, temperature=t_m, precip=p_m, sublimation=sub_m,
+                                 sigma=sigma_m, elevation=z_m)  # fmt: skip
     if reasons:
         raise S.ForcingError(reasons)
-    land = np.asarray(forcing.land, bool)
-    n = land.size
-    on = np.nonzero(land)[0]
-    kf = S.radiation_factors(forcing.lat_deg[on], forcing.sigma_m[on], sp)
+    kf = S.radiation_factors(lat_deg, sigma_m, sp)
     t1 = time.perf_counter()
-    bare = S.annual(forcing.t_m[:, on], forcing.p_m[:, on], forcing.sub_m[:, on],
-                    forcing.sigma_m[on], kf, sp)  # fmt: skip
+    bare = S.annual(t_m, p_m, sub_m, sigma_m, kf, sp)
     t2 = time.perf_counter()
     surv = bare["surviving"]
     # the core's own test (``Cryosphere._static_live``): any bit set, a negative zero counts
@@ -99,18 +106,26 @@ def detect(forcing, sp: S.SMBParams, inherited_ice_kg=None) -> Detection:
     return Detection(status, why, active, on, bare, kf, tm)
 
 
+def _shared(n, value, dtype=np.float64):
+    """One read-only constant array shared by every field that holds it (no copies)."""
+    a = np.full(n, value, dtype)
+    a.flags.writeable = False
+    return a
+
+
 def bare_terms(det: Detection, n: int, sp: S.SMBParams) -> dict:
-    """(n,) facet-weighted bare-surface terms of the land (``cryo.views.derive`` formulas)."""
+    """(n,) facet-weighted bare-surface terms of the land columns (``cryo.views.derive``
+    formulas); NaN off the land (NOT_APPLICABLE)."""
     b = det.bare
     on = det.on
     out = {}
     for key, val in (("bare_snowfall_mm_yr", "snowfall"), ("bare_rain_mm_yr", "rain")):
-        a = np.zeros(n)
+        a = np.full(n, np.nan)
         if on.size:
             a[on] = (FACET_W[:, None] * b[val]).sum(axis=0)
         out[key] = a
-    melt = np.zeros(n)
-    sub = np.zeros(n)
+    melt = np.full(n, np.nan)
+    sub = np.full(n, np.nan)
     if on.size:
         melt[on] = (FACET_W[:, None] * (b["snow_melt"] + sp.k_ice_mm * b["e_left"])).sum(axis=0)
         sub[on] = (FACET_W[:, None] * (b["snow_sublimation"] + b["sub_left"])).sum(axis=0)
@@ -146,13 +161,15 @@ def state_from_detection(det: Detection, geom, forcing, sp: S.SMBParams, shape,
     st.values["cell_area_m2"] = np.asarray(geom.area_m2, np.float64).copy()
     st.status["cell_area_m2"] = C.VALID
     for k, v in bare_terms(det, n, sp).items():
-        st.values[k] = np.where(land, v, np.nan)
+        st.values[k] = v
         st.status[k] = C.VALID
+    zero = _shared(n, 0.0)
+    nan = _shared(n, np.nan)
     for f in C.FIELDS:
         if f.name in st.status or f.kind == C.DERIVED:
             continue
         if absent and f.name in _ZERO_CELL:
-            st.values[f.name] = np.zeros(n)
+            st.values[f.name] = zero
             st.status[f.name] = C.VALID
             st.reason[f.name] = "proven absent (C2 detector)"
         elif absent and f.name == "land_ice_smb_m_yr":
@@ -160,19 +177,19 @@ def state_from_detection(det: Detection, geom, forcing, sp: S.SMBParams, shape,
             st.values[f.name] = np.where(land, 0.0, np.nan)
             st.status[f.name] = C.VALID
         elif absent and f.name == "glacier_system_id":
-            st.values[f.name] = np.full(n, -1, np.int32)
+            st.values[f.name] = _shared(n, -1, np.int32)
             st.status[f.name] = C.VALID
         elif absent and f.name in ("morphology", "state_class"):
-            st.values[f.name] = np.zeros(n, np.uint8)
+            st.values[f.name] = _shared(n, 0, np.uint8)
             st.status[f.name] = C.VALID
         elif absent and f.name == "firn_density_kg_m3":
-            st.values[f.name] = np.full(n, np.nan)  # no firn anywhere: NA in every cell
+            st.values[f.name] = nan  # no firn anywhere: NA in every cell
             st.status[f.name] = C.VALID
         elif absent and f.name in _BODY_ONLY:
-            st.values[f.name] = np.full(n, np.nan)
+            st.values[f.name] = nan
             st.status[f.name] = C.VALID
         elif absent and f.name == "ice_velocity_m_yr":
-            st.values[f.name] = np.zeros(n)
+            st.values[f.name] = zero
             st.status[f.name] = C.VALID
             st.reason[f.name] = "no ice: no flow (depth-mean SIA speed contract)"
         elif f.name == "paleo_glaciation_evidence":
@@ -219,3 +236,30 @@ def state_from_detection(det: Detection, geom, forcing, sp: S.SMBParams, shape,
     if not absent:
         led.storage_change_kg = None
     return st, led
+
+
+def run_state(config, project, sp: S.SMBParams | None = None):
+    """The STATE path of C2 on the land columns: compact forcing, detector, published state.
+
+    Returns ``(state, ledger, detection, land_forcing)``; never builds the cryosphere graph or
+    the dynamic core."""
+    from types import SimpleNamespace
+
+    from ..cryo import stage as CS
+    from .forcing import build_land, cell_area_m2
+
+    if sp is None:
+        sp = CS.params(config, "earth_v53").smb
+    lf = build_land(config, project)
+    det = detect_columns(lf.on, lf.n, lf.t_m, lf.p_m, lf.sub_m, lf.lat_deg, lf.sigma_m, lf.z_m,
+                         sp)  # fmt: skip
+    lay = project.layout
+    planet = getattr(config, "mode", "regional") == "planet"
+    lat_all = project.hydro.layers["latitude_deg"] if planet else None
+    bed = np.zeros(lf.n)
+    bed[lf.on] = lf.z_m
+    geom = SimpleNamespace(area_m2=cell_area_m2(lay, lat_all, planet))
+    frc = SimpleNamespace(land=lf.land, z_m=bed)
+    prov = {"forcing": "land columns only (C2 fix)"}
+    st, led = state_from_detection(det, geom, frc, sp, (lay.height, lay.width), provenance=prov)
+    return st, led, det, lf

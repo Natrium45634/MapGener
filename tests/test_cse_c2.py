@@ -143,3 +143,89 @@ def test_detector_matches_core_static_live():
         live[cr.on[cr._static_live]] = True
         assert np.array_equal(live, det.active)
     del CG
+
+
+def _fake_world(planet: bool, bad_cell: bool):
+    """A small project/config with the inputs of ``cryo.stage.build`` (ocean included)."""
+    from hexworld.config import Config
+    from hexworld.geometry import HexLayout
+
+    w, h = 7, 5
+    n = w * h
+    rng = np.random.default_rng(7)
+    lay = HexLayout(w, h, 40.0, 0.0, 0.0)
+    ocean = rng.random(n) < 0.4
+    lat = np.repeat(np.linspace(40.0, 75.0, h), w)
+    t = rng.normal(-5.0, 10.0, (12, n))
+    p = rng.uniform(0.0, 120.0, (12, n))
+    if bad_cell:
+        k = int(np.nonzero(~ocean)[0][0])
+        t[3, k] = np.nan  # an invalid land column: excluded from the support, reported
+    hydro = SimpleNamespace(
+        layers={
+            "elevation_m": rng.uniform(0.0, 3000.0, n).reshape(h, w),
+            "ocean_mask": ocean.reshape(h, w),
+            "latitude_deg": lat.reshape(h, w),
+            "wind_u_ms": rng.normal(0, 5, n).reshape(h, w),
+            "wind_v_ms": rng.normal(0, 5, n).reshape(h, w),
+        },
+        sea_level_m=12.0,
+    )
+    env = SimpleNamespace(
+        monthly={
+            "temperature_monthly_c": t.reshape(12, h, w).astype(np.float32),
+            "precip_monthly_mm": p.reshape(12, h, w).astype(np.float32),
+            "pet_monthly_mm": rng.uniform(0.0, 90.0, (12, h, w)).astype(np.float32),
+        },
+        layers={"coastal_marine_influence": rng.random(n).reshape(h, w)},
+    )
+    hist = SimpleNamespace(layers={"local_relief_m": rng.uniform(0.0, 900.0, n).reshape(h, w)})
+    project = SimpleNamespace(layout=lay, hydro=hydro, env=env, hist=hist)
+    import dataclasses
+
+    config = Config()
+    if planet:
+        config = dataclasses.replace(config, mode="planet")
+    return config, project
+
+
+@pytest.mark.parametrize("planet,bad_cell", [(False, False), (True, True)])
+def test_land_forcing_is_bitwise_the_full_grid_forcing(planet, bad_cell):
+    """C2 fix cycle: the land-only forcing equals the full-grid forcing on the support columns
+    (global index ``on[k]`` for column ``k``) and the detector result is unchanged."""
+    from hexworld.cryo import stage as CS
+    from hexworld.cryo_state.forcing import build_land, cell_area_m2
+
+    config, project = _fake_world(planet, bad_cell)
+    geom, frc, _nbr, invalid = CS.build(config, project)
+    lf = build_land(config, project)
+    on = np.nonzero(frc.land)[0]
+    assert np.array_equal(lf.land, frc.land) and np.array_equal(lf.on, on)
+    assert lf.invalid == invalid and (invalid["cells"] == 1) == bad_cell
+    for k in ("t_m", "p_m", "sub_m"):
+        assert np.array_equal(getattr(lf, k), getattr(frc, k)[:, on]), k
+    for k in ("lat_deg", "sigma_m", "z_m"):
+        assert np.array_equal(getattr(lf, k), getattr(frc, k)[on]), k
+    lat = project.hydro.layers["latitude_deg"] if planet else None
+    assert np.array_equal(cell_area_m2(project.layout, lat, planet), geom.area_m2)
+    sp = SMBParams()
+    full = DT.detect(frc, sp)
+    st, led, land, _lf = DT.run_state(config, project, sp)
+    assert full.status == land.status and np.array_equal(full.active, land.active)
+    for k, v in full.bare.items():
+        assert np.array_equal(v, land.bare[k], equal_nan=True), k
+    assert st.values["cell_area_m2"].shape == (project.layout.width * project.layout.height,)
+
+
+def test_run_state_never_builds_the_graph_or_the_core(monkeypatch):
+    from hexworld.cryo import stage as CS
+
+    def boom(*a, **k):
+        raise AssertionError("the STATE path must not build the full-grid forcing or the core")
+
+    config, project = _fake_world(False, False)
+    monkeypatch.setattr(CS, "build", boom)
+    monkeypatch.setattr(M.Cryosphere, "__init__", boom)
+    st, led, det, lf = DT.run_state(config, project, SMBParams())
+    assert det.status in (DT.ABSENT, DT.POSSIBLE)
+    assert lf.t_m.shape == (12, int(lf.land.sum()))
