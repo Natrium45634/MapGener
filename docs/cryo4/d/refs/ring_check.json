@@ -1,0 +1,57 @@
+{
+ "Y1_r25_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y1_r40_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y1_r75_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y2_r25_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y2_r40_dt10": {
+  "status": "not_reached",
+  "ring_ice_cells": 0,
+  "reference_valid": false
+ },
+ "Y2_r75_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y3_r25_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y3_r40_dt10": {
+  "status": "not_reached",
+  "ring_ice_cells": 0,
+  "reference_valid": false
+ },
+ "Y3_r75_dt10": {
+  "status": "not_reached",
+  "ring_ice_cells": 0,
+  "reference_valid": false
+ },
+ "Y4_r40_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y4_r75_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ }
+}
