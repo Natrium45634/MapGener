@@ -37,6 +37,7 @@ sys.modules["minilab"] = ML
 _spec.loader.exec_module(ML)
 
 from hexworld.cryo import seed_plus as SP  # noqa: E402
+from hexworld.cryo import seed_select as SS  # noqa: E402
 
 THIN = 1.0
 TOL = dict(volume=0.01, area=0.02, iou=0.95, margin_p95=1.0, system=0.03, small_m3=1e7)
@@ -137,7 +138,7 @@ def is_window(g, prob, h0, h1, nbr_indptr, nbr, W):
     return bool(ok), out
 
 
-def make_seed(kind, g, prob, bed, params):
+def make_seed(kind, g, prob, bed, params, thr=None):
     tic = time.perf_counter()
     info = {}
     if kind == "zero":
@@ -165,6 +166,20 @@ def make_seed(kind, g, prob, bed, params):
             info["selector"] = dict(J_a2=qa["J"], J_d0=qd["J"], selected="A2" if pick_a2 else "D0")
             if not pick_a2:
                 h = h_d0
+    elif kind == "h3":  # section 11: classifier + per-system seed (D0 built inside if needed)
+        op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
+        r = SS.seed_h3(
+            g.geom, bed, prob.balance_at, op, lambda: ML.start_state("d0", g, prob, bed), thr,
+            params,
+        )  # fmt: skip
+        h = r.h
+        info = dict(
+            status=r.status,
+            systems=r.systems,
+            timing=r.timing,
+            a2_budget=r.a2_budget,
+            unknown_fields={k: "UNKNOWN" for k in r.unknown},
+        )
     elif kind == "a":
         h_d0 = ML.start_state("d0", g, prob, bed)
         r = SP.balance_flux_seed(g.geom, bed, prob.balance_at, h_d0=h_d0, params=params)
@@ -185,12 +200,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("case")
     ap.add_argument("res", type=float)
-    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f"))
+    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f", "h3"))
     ap.add_argument("out")
     ap.add_argument("--params", default=None)
     ap.add_argument("--refs", nargs="+", default=[])
     ap.add_argument("--cap", type=float, default=5000.0)
+    ap.add_argument("--thresholds", default=None)  # H3 frozen thresholds (section 11.4)
+    ap.add_argument("--diag", action="store_true")  # section 11.6 state checks (not timed)
     a = ap.parse_args(argv)
+    thr = SS.Thresholds(**json.load(open(a.thresholds))) if a.thresholds else None
 
     params = SP.SeedParams(**json.load(open(a.params))) if a.params else SP.SeedParams()
     g, bed, prob = ML.build(a.case, a.res)
@@ -206,7 +224,7 @@ def main(argv=None):
     indptr, nbr, _f, _l, _d = SP.adjacency(g.geom)
     A = g.geom.area_m2
 
-    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params)
+    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params, thr)
     op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
     op_q, _t = SP.operator_check(g.geom, h, op)  # diagnostic, not timed
     src0 = np.asarray(prob.source_of(h), float)

@@ -1,0 +1,34 @@
+{
+ "case": "K-ridge-1000",
+ "res_km": 40.0,
+ "cells": 3009,
+ "no_ice": false,
+ "systems": [
+  {
+   "system": 0,
+   "cells": 588,
+   "area_km2": 814756.6998803996,
+   "accumulation_cells": 51,
+   "accumulation_km2": 70667.67294881018,
+   "d0_cells": 51,
+   "d0_share": 0.08673469387755102,
+   "aar_bed": 0.08673469387755102,
+   "bed_relief_m": 952.9175508779142,
+   "accumulation_components": 1,
+   "rho": 0.2780670751284647,
+   "pi": 0.8190711183914721,
+   "d0_h_p90_m": 1163.4124674659456,
+   "J_a2": 145946781.28416488,
+   "J_d0": 8.125503469777763,
+   "osc_a2": 0.08211396591281717,
+   "leak_m3": 139903394159.0449,
+   "leak_flag": true,
+   "a2_any": true,
+   "d0_any": true,
+   "a2_status": "NOT_CONVERGED",
+   "usable": false,
+   "regrows": 2
+  }
+ ],
+ "wall_s": 1.4392213410001204
+}

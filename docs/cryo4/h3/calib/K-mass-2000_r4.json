@@ -1,0 +1,34 @@
+{
+ "case": "K-mass-2000",
+ "res_km": 4.0,
+ "cells": 1254,
+ "no_ice": false,
+ "systems": [
+  {
+   "system": 0,
+   "cells": 188,
+   "area_km2": 2605.004414583592,
+   "accumulation_cells": 49,
+   "accumulation_km2": 678.9639165670001,
+   "d0_cells": 49,
+   "d0_share": 0.26063829787234044,
+   "aar_bed": 0.26063829787234044,
+   "bed_relief_m": 1533.5122699723509,
+   "accumulation_components": 1,
+   "rho": 0.7094330039131019,
+   "pi": 3.201109878235138,
+   "d0_h_p90_m": 479.05642989606446,
+   "J_a2": 0.07484586192713562,
+   "J_d0": 96.23334224179483,
+   "osc_a2": 0.004519775730338144,
+   "leak_m3": 0.0,
+   "leak_flag": false,
+   "a2_any": true,
+   "d0_any": true,
+   "a2_status": "CONVERGED",
+   "usable": true,
+   "regrows": 0
+  }
+ ],
+ "wall_s": 0.1913522009999724
+}

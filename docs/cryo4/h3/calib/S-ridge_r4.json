@@ -1,0 +1,34 @@
+{
+ "case": "S-ridge",
+ "res_km": 4.0,
+ "cells": 1254,
+ "no_ice": false,
+ "systems": [
+  {
+   "system": 0,
+   "cells": 194,
+   "area_km2": 2688.142853346898,
+   "accumulation_cells": 42,
+   "accumulation_km2": 581.9690713431429,
+   "d0_cells": 42,
+   "d0_share": 0.21649484536082475,
+   "aar_bed": 0.21649484536082475,
+   "bed_relief_m": 1745.3315874677523,
+   "accumulation_components": 1,
+   "rho": 0.7198599427272856,
+   "pi": 4.354004643555345,
+   "d0_h_p90_m": 400.85662059436135,
+   "J_a2": 0.020274162487853627,
+   "J_d0": 174.7523323537523,
+   "osc_a2": 0.0011363182996845273,
+   "leak_m3": 0.0,
+   "leak_flag": false,
+   "a2_any": true,
+   "d0_any": true,
+   "a2_status": "CONVERGED",
+   "usable": true,
+   "regrows": 1
+  }
+ ],
+ "wall_s": 0.45701284400001896
+}
