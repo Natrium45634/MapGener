@@ -1,0 +1,41 @@
+{
+ "world": "B05",
+ "cells": 86400,
+ "land_cells": 29813,
+ "seed_wall_s": 0.0269,
+ "seed_mass_kg": 8.993024893223852e+17,
+ "seed_cells": 1287,
+ "seed_regions": 33,
+ "positive_bare_balance_cells": 1326,
+ "seed_h_max_m": 1840.93648143561,
+ "net_bare_balance_seed_m3_yr": 381653978973.805,
+ "accum_bare_balance_seed_m3_yr": 381653978973.805,
+ "snapshots": {
+  "y5000": {
+   "path": "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/cryo4/base/B05_d0_r1/snap_05000.000.npz",
+   "mass_kg": 1.1821135127861432e+18,
+   "seed_over_mass": 0.760758150207423,
+   "body_area_km2": 1836729.4872632478,
+   "cells_with_ice": 5002,
+   "iou_cells_seed_vs_ice": 0.25729708116753297,
+   "ice_cells_not_seeded": 3715,
+   "seeded_cells_without_ice": 0,
+   "body_area_share_negative_bare_balance": 0.45999666220481017,
+   "mass_share_negative_bare_balance": 0.35238277297423504,
+   "bodies": 38
+  },
+  "y50000": {
+   "path": "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/cryo2/full/B05_full_legacy/snap_50000.000.npz",
+   "mass_kg": 1.755844710221411e+18,
+   "seed_over_mass": 0.5121765518825315,
+   "body_area_km2": 2317494.029830664,
+   "cells_with_ice": 5430,
+   "iou_cells_seed_vs_ice": 0.23701657458563535,
+   "ice_cells_not_seeded": 4143,
+   "seeded_cells_without_ice": 0,
+   "body_area_share_negative_bare_balance": 0.5663797108879889,
+   "mass_share_negative_bare_balance": 0.5178680789988404,
+   "bodies": 29
+  }
+ }
+}
