@@ -19,8 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = re.compile(r"[\"']([a-z][a-z0-9_]*(?:ice|glacier|snow|firn|cryo|nival)[a-z0-9_]*)[\"']")
-WRITE = re.compile(r"\[\s*[\"'][a-z0-9_]+[\"']\s*\]\s*=[^=]|setdefault\(\s*[\"']")
-DYN = re.compile(r"f[\"'](?:cryo_|land_ice|snow_|firn_)\{|startswith\(\s*[\"'](?:cryo_|snow|firn|ice)")
+DYN = re.compile(
+    r"f[\"'](?:cryo_|land_ice|snow_|firn_)\{|startswith\(\s*[\"'](?:cryo_|snow|firn|ice)"
+)
 SKIP_PARTS = {"__pycache__", ".git"}
 
 
@@ -59,15 +60,16 @@ def main(argv=None) -> int:
                 )
     rows = {}
     for name, h in sorted(hits.items()):
-        by = lambda kind: sorted({e["area"] for e in h[kind]})  # noqa: E731
+
+        def by(kind, h=h):
+            return sorted({e["area"] for e in h[kind]})
+
         rows[name] = {
             "writers": h["write"],
             "readers": h["read"],
             "writer_areas": by("write"),
             "reader_areas": by("read"),
-            "n_src_readers_outside_cryo": sum(
-                e["area"] in ("src", "gui", "io") for e in h["read"]
-            ),
+            "n_src_readers_outside_cryo": sum(e["area"] in ("src", "gui", "io") for e in h["read"]),
         }
     out.write_text(json.dumps({"names": rows, "dynamic": dyn}, indent=1))
     print(len(rows), "names,", len(dyn), "dynamic accesses")
