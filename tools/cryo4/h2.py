@@ -1,0 +1,287 @@
+"""Cryo 4.0 H2: one synthetic run = seed + physical refinement (docs/cryo4/BENCHMARK_PLAN.md).
+
+    PYTHONPATH=src python tools/cryo4/h2.py CASE RES SEED OUT.json [--params P.json]
+        [--refs DIR ...] [--cap 5000]
+
+SEED is ``zero``, ``d0`` (working ``earth/icesheet.seed``) or ``a`` (D0+ A,
+``hexworld.cryo.seed_plus``). The refinement is the minilab Lie transient (O2 or O1 as the
+case defines, dt 1 yr) for every seed, so operator, step, forcing and stop rules are equal.
+
+Two stop targets are measured in the same run (section 9.4):
+
+* **target**: the state is within the section 4 item 3 tolerance of the equilibrium
+  reference (checked every 10 yr; the check time is not counted);
+* **INITIALIZED_STANDARD** (section 9.3): two consecutive 50-yr windows pass all six
+  criteria, not before 100 yr -> status QUASI_STEADY.
+
+The run stops once both are reached or at ``--cap`` years (BUDGET_STOP for the unmet one).
+Timed: seed build + accepted transient steps (``time_to_target_s``, ``time_to_is_s``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+_spec = importlib.util.spec_from_file_location(
+    "minilab", Path(__file__).resolve().parents[1] / "cryo3" / "minilab.py"
+)
+ML = importlib.util.module_from_spec(_spec)
+sys.modules["minilab"] = ML
+_spec.loader.exec_module(ML)
+
+from hexworld.cryo import seed_plus as SP  # noqa: E402
+
+THIN = 1.0
+TOL = dict(volume=0.01, area=0.02, iou=0.95, margin_p95=1.0, system=0.03, small_m3=1e7)
+IS = dict(window=50.0, mass=0.005, system=0.01, small_m3=1e7, area=0.01, flips=0.01,
+          dh_p95=0.01, rms_rate=0.05, runoff=0.01)  # fmt: skip
+MULTI_PEAKS = ((-40e3, -20e3), (0.0, 25e3), (40e3, -20e3))
+
+
+def load_ref(case, res, dirs):
+    for d in dirs:
+        p = Path(d) / f"{case}_r{res:g}_dt1.npz"
+        if p.exists():
+            meta = Path(d) / f"{case}_r{res:g}_dt1.json"
+            status = json.load(open(meta))["status"] if meta.exists() else "unknown"
+            return np.load(p)["h"], status, str(p)
+    return None, "missing", None
+
+
+def per_system(g, h, href):
+    A = g.geom.area_m2
+    lab = np.argmin([(g.x - cx) ** 2 + (g.y - cy) ** 2 for cx, cy in MULTI_PEAKS], axis=0)
+    out = []
+    for k in range(len(MULTI_PEAKS)):
+        m = lab == k
+        v, vr = float((A * h)[m].sum()), float((A * href)[m].sum())
+        out.append(dict(volume_m3=v, volume_ref_m3=vr, volume_rel=(v - vr) / vr if vr else 0.0))
+    return out
+
+
+def vs_ref(case, g, h, href):
+    """Section 4 item 3 against the reference: (passed, metrics)."""
+    if not (href > THIN).any():  # empty reference (H01/H02): no ice may appear
+        vol = float((g.geom.area_m2 * h).sum())
+        return vol == 0.0, dict(volume_m3=vol)
+    c = ML.compare(g, h, href)
+    ok = (
+        abs(c["volume_rel"]) <= TOL["volume"]
+        and abs(c["area_rel"]) <= TOL["area"]
+        and c["iou"] >= TOL["iou"]
+        and c.get("margin_cells_p95", 99.0) <= TOL["margin_p95"]
+    )
+    if case == "S-multi":
+        ps = per_system(g, h, href)
+        c["systems"] = ps
+        for s in ps:
+            if s["volume_ref_m3"] < 0.01 * c["volume_ref_m3"]:
+                ok = ok and abs(s["volume_m3"] - s["volume_ref_m3"]) <= TOL["small_m3"]
+            else:
+                ok = ok and abs(s["volume_rel"]) <= TOL["system"]
+    return bool(ok), c
+
+
+def is_window(g, prob, h0, h1, nbr_indptr, nbr):
+    """INITIALIZED_STANDARD criteria for one window h0 -> h1 (section 9.3): (passed, m)."""
+    A = g.geom.area_m2
+    W = IS["window"]
+    m0, m1 = float((A * h0).sum()), float((A * h1).sum())
+    i0, i1 = h0 > THIN, h1 > THIN
+    a0, a1 = float(A[i0].sum()), float(A[i1].sum())
+    out = dict(mass_rel=abs(m1 - m0) / max(m1, 1e-30), area_rel=abs(a1 - a0) / max(a1, 1e-30))
+    out["flips_rel"] = float((i0 != i1).sum()) / max(int(i1.sum()), 1)
+    ice = i1
+    if not ice.any():
+        out["empty"] = True
+        return m0 == 0.0 and m1 == 0.0, out
+    dh = np.abs(h1 - h0)[ice]
+    out["dh_p95_rel"] = float(np.percentile(dh, 95) / max(np.percentile(h1[ice], 95), 1e-9))
+    b1 = np.asarray(prob.source_of(h1), float)
+    b0 = np.asarray(prob.source_of(h0), float)
+    out["rms_rate_rel"] = float(
+        np.sqrt(np.mean(((h1 - h0)[ice] / W) ** 2)) / max(np.mean(np.abs(b1[ice])), 1e-12)
+    )
+    r1 = float((np.maximum(-b1, 0.0) * A).sum())
+    r0 = float((np.maximum(-b0, 0.0) * A).sum())
+    out["runoff_rel"] = abs(r1 - r0) / max(r1, 1e-30)
+    # systems: connected bodies (h > 1 m) at the window end, mass change on their cells
+    cid = SP.components(ice, nbr_indptr, nbr)
+    worst = 0.0
+    ok_sys = True
+    for k in range(int(cid.max()) + 1):
+        cells = cid == k
+        s0, s1 = float((A * h0)[cells].sum()), float((A * h1)[cells].sum())
+        if s1 >= 0.01 * m1:
+            rel = abs(s1 - s0) / max(s1, 1e-30)
+            worst = max(worst, rel)
+            ok_sys = ok_sys and rel <= IS["system"]
+        else:
+            ok_sys = ok_sys and abs(s1 - s0) <= IS["small_m3"]
+    out["system_rel_max"] = worst
+    ok = (
+        out["mass_rel"] <= IS["mass"]
+        and ok_sys
+        and out["area_rel"] <= IS["area"]
+        and out["flips_rel"] <= IS["flips"]
+        and out["dh_p95_rel"] <= IS["dh_p95"]
+        and out["rms_rate_rel"] <= IS["rms_rate"]
+        and out["runoff_rel"] <= IS["runoff"]
+    )
+    return bool(ok), out
+
+
+def make_seed(kind, g, prob, bed, params):
+    tic = time.perf_counter()
+    info = {}
+    if kind == "zero":
+        h = np.zeros(g.geom.n)
+    elif kind == "d0":
+        h = ML.start_state("d0", g, prob, bed)
+    elif kind == "a":
+        h_d0 = ML.start_state("d0", g, prob, bed)
+        r = SP.balance_flux_seed(g.geom, bed, prob.balance_at, h_d0=h_d0, params=params)
+        h = r.h
+        info = dict(
+            systems=r.systems,
+            budget=r.budget,
+            sha=r.sha(),
+            seed_kg=r.seed_kg,
+            unknown_fields={k: "UNKNOWN" for k in r.unknown},
+        )
+    else:
+        raise ValueError(kind)
+    return h, time.perf_counter() - tic, info
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("case")
+    ap.add_argument("res", type=float)
+    ap.add_argument("seed", choices=("zero", "d0", "a"))
+    ap.add_argument("out")
+    ap.add_argument("--params", default=None)
+    ap.add_argument("--refs", nargs="+", default=[])
+    ap.add_argument("--cap", type=float, default=5000.0)
+    a = ap.parse_args(argv)
+
+    params = SP.SeedParams(**json.load(open(a.params))) if a.params else SP.SeedParams()
+    g, bed, prob = ML.build(a.case, a.res)
+    n = g.geom.n
+    href, ref_status, ref_path = load_ref(a.case, a.res, a.refs)
+    if href is None and a.case in ("V01", "S-dry"):
+        href, ref_status = np.zeros(n), "empty_by_definition"
+    land, no, ws = np.ones(n, bool), np.zeros(n, bool), np.zeros(n)
+    indptr, nbr, _f, _l, _d = SP.adjacency(g.geom)
+    A = g.geom.area_m2
+
+    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params)
+    src0 = np.asarray(prob.source_of(h), float)
+    acc0 = float((np.maximum(src0, 0.0) * A)[h > 0].sum())
+    seed_q = dict(
+        wall_s=seed_s,
+        volume_m3=float((A * h).sum()),
+        h_max=float(h.max()),
+        net_over_acc=float((src0 * A)[h > 0].sum() / acc0) if acc0 > 0 else None,
+    )
+    if href is not None:
+        seed_q["vs_ref_pass"], seed_q["vs_ref"] = vs_ref(a.case, g, h, href)
+
+    empty_case = href is not None and not (href > THIN).any()
+    cap = min(a.cap, 500.0) if empty_case else a.cap
+    t = 0.0
+    step_s = 0.0
+    steps = unconv = 0
+    t_target = time_target = None
+    t_is = time_is = None
+    win_prev_ok = False
+    h_win = h.copy()
+    windows = []
+    vmax_empty = 0.0
+    if href is not None and seed_q.get("vs_ref_pass") and not empty_case:
+        t_target, time_target = 0.0, seed_s
+    while t < cap - 1e-9:
+        tic = time.perf_counter()
+        h, s_, u_ = ML.lie_step(prob, g, h, 1.0, land, no, ws)
+        step_s += time.perf_counter() - tic
+        steps += s_
+        unconv += u_
+        t += 1.0
+        k = int(round(t))
+        if empty_case:
+            vmax_empty = max(vmax_empty, float((A * h).sum()))
+        elif href is not None and t_target is None and k % 10 == 0:
+            ok, _m = vs_ref(a.case, g, h, href)
+            if ok:
+                t_target, time_target = t, seed_s + step_s
+        if k % int(IS["window"]) == 0:
+            ok, m = is_window(g, prob, h_win, h, indptr, nbr)
+            m.update(t=t, passed=ok)
+            windows.append(m)
+            h_win = h.copy()
+            if ok and win_prev_ok and t >= 2 * IS["window"] and t_is is None:
+                t_is, time_is = t, seed_s + step_s
+                is_state = h.copy()
+            win_prev_ok = ok
+        if (t_target is not None or href is None or empty_case) and t_is is not None:
+            if not empty_case:
+                break
+
+    out = dict(
+        case=a.case,
+        res_km=a.res,
+        seed=a.seed,
+        params=params.__dict__ if a.seed == "a" else None,
+        cells=n,
+        reference=dict(status=ref_status, path=ref_path),
+        seed_quality=seed_q,
+        seed_info=seed_info,
+        years=t,
+        steps=steps,
+        unconverged=unconv,
+        step_s=step_s,
+        target=dict(
+            status="REACHED" if t_target is not None else "BUDGET_STOP",
+            years=t_target,
+            time_s=time_target,
+        ),
+        initialized_standard=dict(
+            status="QUASI_STEADY" if t_is is not None else "BUDGET_STOP",
+            years=t_is,
+            time_s=time_is,
+        ),
+        windows=windows[-6:],
+        peak_rss_mb=ML.peak_rss_mb(),
+    )
+    if empty_case:
+        out["empty_case"] = dict(max_volume_m3=vmax_empty, final_volume_m3=float((A * h).sum()))
+        out["target"]["status"] = "REACHED" if vmax_empty == 0.0 else "PHANTOM_ICE"
+    if href is not None and not empty_case:
+        out["final_vs_ref_pass"], out["final_vs_ref"] = vs_ref(a.case, g, h, href)
+        if t_is is not None:
+            out["is_state_vs_ref_pass"], out["is_state_vs_ref"] = vs_ref(a.case, g, is_state, href)
+    json.dump(out, open(a.out, "w"), indent=1, default=float)
+    print(
+        a.case,
+        a.res,
+        a.seed,
+        "target",
+        out["target"]["status"],
+        out["target"]["years"],
+        f"{out['target']['time_s'] or 0:.2f}s",
+        "IS",
+        out["initialized_standard"]["status"],
+        out["initialized_standard"]["years"],
+        f"seed {seed_s:.3f}s",
+    )
+
+
+if __name__ == "__main__":
+    main()
