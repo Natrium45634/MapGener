@@ -1,0 +1,14 @@
+{
+ "case": "Y3",
+ "res_km": 40.0,
+ "dt": 10.0,
+ "start": "zero",
+ "years": 60000.0,
+ "status": "not_reached",
+ "tail_mass_drift": 0.000289264659415584,
+ "tail_mask_changed": 1,
+ "wall_s": 59.42450902099995,
+ "steps": 6000,
+ "unconverged": 0,
+ "peak_rss_mb": 133.6484375
+}
