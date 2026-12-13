@@ -36,10 +36,52 @@ ML = importlib.util.module_from_spec(_spec)
 sys.modules["minilab"] = ML
 _spec.loader.exec_module(ML)
 
+from hexworld.accuracy import policy as AP  # noqa: E402
 from hexworld.cryo import seed_plus as SP  # noqa: E402
 from hexworld.cryo import seed_select as SS  # noqa: E402
 
+_ms = importlib.util.spec_from_file_location(
+    "multiscale", Path(__file__).with_name("multiscale.py")
+)
+MS = importlib.util.module_from_spec(_ms)
+_ms.loader.exec_module(MS)
+
 THIN = 1.0
+STD_METRICS = ("global_ice_mass", "global_body_area", "contour_iou", "thickness_rms",
+               "global_glacier_runoff")  # fmt: skip
+
+
+def vs_profile(g, prob, h, href, profile="STANDARD", policy=None):
+    """Accuracy by Purpose (section 14.4): the five STANDARD metrics of cryo_accuracy_v1
+    measurable on the synthetic tasks. Returns (passed, metrics, verdicts by profile)."""
+    pol = policy or AP.load_policy("cryo_accuracy_v1")
+    A = g.geom.area_m2
+    f, fr = prob.f_of(np.maximum(h, 0.0)), prob.f_of(np.maximum(href, 0.0))
+    a, b = h > THIN, href > THIN
+    if not b.any():  # empty reference: no ice may appear (as vs_ref)
+        vol = float((A * h).sum())
+        return vol == 0.0, dict(volume_m3=vol), {}
+    union = a | b
+    rms_ref = float(np.sqrt((A[union] * href[union] ** 2).sum() / A[union].sum()))
+    rms_err = float(np.sqrt((A[union] * (h - href)[union] ** 2).sum() / A[union].sum()))
+    ro = float((np.maximum(-np.asarray(prob.source_of(h), float), 0.0) * A).sum())
+    ro_ref = float((np.maximum(-np.asarray(prob.source_of(href), float), 0.0) * A).sum())
+    m = dict(
+        global_ice_mass=(float((A * h).sum()), float((A * href).sum())),
+        global_body_area=(float((A * f).sum()), float((A * fr).sum())),
+        contour_iou=(float(A[a & b].sum()) / max(float(A[union].sum()), 1.0), None),
+        thickness_rms=(rms_err / max(rms_ref, 1e-12), None),
+        global_glacier_runoff=(ro, ro_ref),
+    )
+    verdicts = {}
+    for p in AP.PROFILES:
+        verdicts[p] = {
+            k: AP.assess_metric(pol.metric(k), p, v, r).verdict for k, (v, r) in m.items()
+        }
+    ok = all(v == AP.PASS for v in verdicts[profile].values())
+    return ok, {k: list(v) for k, v in m.items()}, verdicts
+
+
 TOL = dict(volume=0.01, area=0.02, iou=0.95, margin_p95=1.0, system=0.03, small_m3=1e7)
 IS = dict(window=50.0, mass=0.005, system=0.01, small_m3=1e7, area=0.01, flips=0.01,
           dh_p95=0.01, rms_rate=0.05, runoff=0.01)  # fmt: skip
@@ -138,11 +180,25 @@ def is_window(g, prob, h0, h1, nbr_indptr, nbr, W):
     return bool(ok), out
 
 
-def make_seed(kind, g, prob, bed, params, thr=None, gc=None):
+def make_seed(kind, g, prob, bed, params, thr=None, gc=None, case=None, res=None, cap=None):
     tic = time.perf_counter()
     info = {}
     if kind == "zero":
         h = np.zeros(g.geom.n)
+    elif kind == "d":  # A2 multiscale sheet seed (section 14.1)
+        n = g.geom.n
+        src0 = np.asarray(prob.source_of(np.zeros(n)), float)
+        if not (src0 > 0).any():
+            h, info = np.zeros(n), dict(status="NO_ICE")
+        else:
+            hc, gco, ci = MS.coarse_stage(ML, sys.modules[__name__], case, res, cap)
+            if hc is None:
+                h = ML.start_state("d0", g, prob, bed)
+                info = dict(status="FALLBACK_D0", coarse=ci)
+            else:
+                h, resid = MS.transfer(hc, gco.geom.area_m2, gco.x, gco.y, g.geom.area_m2, g.x,
+                                       g.y)  # fmt: skip
+                info = dict(status="D", coarse=ci, transfer_residual=resid)
     elif kind == "d0":
         h = ML.start_state("d0", g, prob, bed)
     elif kind in ("a2", "a2f"):
@@ -284,7 +340,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("case")
     ap.add_argument("res", type=float)
-    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f", "h3", "gc"))
+    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f", "h3", "gc", "d"))
     ap.add_argument("out")
     ap.add_argument("--params", default=None)
     ap.add_argument("--refs", nargs="+", default=[])
@@ -292,6 +348,7 @@ def main(argv=None):
     ap.add_argument("--thresholds", default=None)  # H3 frozen thresholds (section 11.4)
     ap.add_argument("--gc", default=None)  # H3.1 GC params JSON (section 12.2)
     ap.add_argument("--diag", action="store_true")  # section 11.6 state checks (not timed)
+    ap.add_argument("--target", choices=("old", "standard"), default="old")  # section 14.4
     a = ap.parse_args(argv)
     thr = SS.Thresholds(**json.load(open(a.thresholds))) if a.thresholds else None
 
@@ -310,7 +367,12 @@ def main(argv=None):
     A = g.geom.area_m2
 
     gc = SS.GCParams(**json.load(open(a.gc))) if a.gc else None
-    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params, thr, gc)
+    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params, thr, gc, a.case, a.res, a.cap)
+    target_fn = (
+        (lambda hh: vs_profile(g, prob, hh, href)[:2])
+        if a.target == "standard"
+        else (lambda hh: vs_ref(a.case, g, hh, href))
+    )
     seed_h = h.copy()
     op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
     op_q, _t = SP.operator_check(g.geom, h, op)  # diagnostic, not timed
@@ -324,7 +386,7 @@ def main(argv=None):
         operator=op_q,
     )
     if href is not None:
-        seed_q["vs_ref_pass"], seed_q["vs_ref"] = vs_ref(a.case, g, h, href)
+        seed_q["vs_ref_pass"], seed_q["vs_ref"] = target_fn(h)
 
     empty_case = href is not None and not (href > THIN).any()
     cap = min(a.cap, 500.0) if empty_case else a.cap
@@ -363,7 +425,7 @@ def main(argv=None):
         if empty_case:
             vmax_empty = max(vmax_empty, float((A * h).sum()))
         elif href is not None and t_target is None and k % 10 == 0:
-            ok, _m = vs_ref(a.case, g, h, href)
+            ok, _m = target_fn(h)
             if ok:
                 t_target, time_target = t, seed_s + step_s
         if k % int(round(W / dt)) == 0:
@@ -415,6 +477,19 @@ def main(argv=None):
         out["final_vs_ref_pass"], out["final_vs_ref"] = vs_ref(a.case, g, h, href)
         if t_is is not None:
             out["is_state_vs_ref_pass"], out["is_state_vs_ref"] = vs_ref(a.case, g, is_state, href)
+        if a.target == "standard":
+            out["target"]["criterion"] = "cryo_accuracy_v1 STANDARD"
+            for tag, hh in (("final", h), ("is_state", is_state if t_is is not None else None)):
+                if hh is not None:
+                    ok_, met, ver = vs_profile(g, prob, hh, href)
+                    out[f"{tag}_accuracy"] = dict(standard_pass=ok_, metrics=met, verdicts=ver)
+    out["hard"] = dict(
+        finite=bool(np.isfinite(h).all()),
+        nonnegative=bool((h >= 0).all()),
+        transfer_residual=seed_info.get("transfer_residual")
+        if isinstance(seed_info, dict)
+        else None,
+    )
     if a.diag:
         out["diag"] = diag_block(a, g, prob, h, href, seed_h, is_state if t_is else None, ledger,
                                  melt_series, j_series, windows, seed_info, indptr, nbr, land, no,

@@ -177,6 +177,10 @@ SCEN = {
     "Z3": dict(half=(800, 800), op="O2", sigma_per_km=6.0, dt=10.0),
     "Z4": dict(half=(1200, 1200), op="O2", sigma_per_km=6.0, dt=10.0),
 }
+# Cryo 4.0 A2 sheet tasks (docs/cryo4/BENCHMARK_PLAN.md section 14.2)
+for _y in ("Y1", "Y2", "Y3", "Y4"):
+    SCEN[_y] = dict(half=(900, 900), op="O2", sigma_per_km=6.0, dt=10.0)
+SCEN["Y5"] = dict(half=(1100, 800), op="O2", sigma_per_km=6.0, dt=10.0)
 # Lie splitting order: "source_first" (production) or "transport_first" (H3.1 diagnosis D4)
 LIE_ORDER = "source_first"
 # H3 calibration family K (section 11.4): seed-only, half window by resolution
@@ -203,6 +207,8 @@ def _w_case(case, g, res_km):
         return _w1_bed(g), 2300.0 + 1.5e-3 * r, 0.004, 1.0
     if case[0] == "Z":
         return _z_case(case, g, r)
+    if case[0] == "Y":
+        return _y_case(case, g, r)
     if case == "W6":
         return _w1_bed(g), 4500.0 + 1.5e-3 * r, 0.004, 1.0
     if case == "W2":
@@ -243,6 +249,31 @@ def _w_case(case, g, res_km):
         shape = np.exp(-(g.y**2) / (2 * (sig / 3) ** 2) - g.x**2 / (2 * (2 * sig) ** 2))
     bed = 500.0 + a * shape + smooth_field(g, sig / 2, 0.05 * a + 50.0, 31)
     return bed, 400.0 + 0.6 * a + gam * r, beta, bmax
+
+
+def _y_case(case, g, r):
+    """A2 sheet tasks Y1-Y5 (section 14.2), fixed before any run of the candidate D."""
+    if case == "Y1":
+        return 300.0 + smooth_field(g, 150e3, 150.0, 51), 6e-3 * r, 0.002, 0.4
+    if case == "Y2":
+        rng = 1500.0 * np.exp(-(g.x**2) / (2 * 60e3**2) - g.y**2 / (2 * 400e3**2))
+        return 300.0 + rng + smooth_field(g, 150e3, 150.0, 52), 200.0 + 6e-3 * r, 0.002, 0.4
+    if case == "Y3":
+        r1, r2 = np.hypot(g.x + 300e3, g.y), np.hypot(g.x - 300e3, g.y)
+        return 300.0 + smooth_field(g, 150e3, 150.0, 53), 6e-3 * np.minimum(r1, r2), 0.002, 0.4
+    if case == "Y4":
+        bed = 400.0 + 1800.0 * _sig((r - 350e3) / 30e3) * _sig((450e3 - r) / 30e3)
+        for th in np.deg2rad((0.0, 120.0, 240.0)):
+            along = np.cos(th) * g.x + np.sin(th) * g.y
+            perp = -np.sin(th) * g.x + np.cos(th) * g.y
+            bed = bed - 1200.0 * np.exp(-(perp**2) / (2 * 30e3**2)) * _sig((r - 300e3) / 20e3) * (
+                along > 0
+            )
+        return bed, 300.0 + 5e-3 * r, 0.002, 0.4
+    # Y5: elongated asymmetric sheet
+    bed = 200.0 + smooth_field(g, 200e3, 500.0, 55)
+    bed = bed + 800.0 * np.exp(-((g.x - 200e3) ** 2) / (2 * 250e3**2) - g.y**2 / (2 * 150e3**2))
+    return bed, 100.0 + 6e-3 * np.hypot(g.x / 1.8, g.y), 0.002, 0.4
 
 
 def _z_case(case, g, r):
@@ -337,7 +368,7 @@ def build(case, res_km):
     elif case == "S-world":
         bed = 2200.0 * np.exp(-(r**2) / (2 * 280e3**2)) + smooth_field(g, 150e3, 300.0, 5)
         bal = smb_elev(0.002, 1200.0, bmax=0.5)
-    elif case[0] in "WKZ" and case in SCEN:
+    elif case[0] in "WKZY" and case in SCEN:
         bed, ela, beta, bmax = _w_case(case, g, res_km)
         bal = (lambda e, bt, bm: lambda s: np.minimum(bt * (s - e), bm))(ela, beta, bmax)
     elif case == "S-multi":
