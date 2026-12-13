@@ -160,12 +160,85 @@ SCEN = {
     "S-plat": dict(half=(64, 64), op="O2"),
     "S-twin": dict(half=(64, 64), op="O2"),
     "S-world": dict(half=(1000, 1000), op="O2", sigma=250.0, dt=10.0),
+    # Cryo 4.0 H3 independent world-scale tasks (docs/cryo4/BENCHMARK_PLAN.md section 11.5)
+    "W1": dict(half=(600, 600), op="O2", sigma_per_km=6.0, dt=10.0),
+    "W2": dict(half=(1100, 1100), op="O2", sigma_per_km=6.0, dt=10.0),
+    "W2b": dict(half=(1100, 1100), op="O2", sigma_per_km=6.0, dt=10.0),  # log 023
+    "W3": dict(half=(1000, 1000), op="O2", sigma_per_km=6.0, dt=10.0),
+    "W4": dict(half=(500, 500), op="O2", sigma_per_km=6.0, dt=10.0),
+    "W5": dict(half=(400, 400), op="O2", sigma_per_km=6.0, dt=10.0),
+    "W6": dict(half=(600, 600), op="O2", sigma_per_km=6.0, dt=10.0),
 }
+# H3 calibration family K (section 11.4): seed-only, half window by resolution
+K_AMPS = (0, 100, 250, 500, 1000, 2000, 3500)
+for _a in K_AMPS:
+    for _kind in ("mass", "ridge"):
+        SCEN[f"K-{_kind}-{_a}"] = dict(half=None, op="O2", sigma_per_km=6.0, dt=10.0)
+
+
+def _sig(v):
+    return 1.0 / (1.0 + np.exp(-v))
+
+
+def _w1_bed(g):
+    ridge = np.exp(-(g.y**2) / (2 * 60e3**2) - g.x**2 / (2 * 250e3**2))
+    ridge = 3200.0 * ridge * (0.75 + 0.25 * np.cos(2 * np.pi * g.x / 300e3))
+    return ridge + smooth_field(g, 50e3, 300.0, 21)
+
+
+def _w_case(case, g, res_km):
+    """Bed and balance of the H3 tasks W1-W6 and of the calibration family K (section 11)."""
+    r = np.hypot(g.x, g.y)
+    if case == "W1":
+        return _w1_bed(g), 2300.0 + 1.5e-3 * r, 0.004, 1.0
+    if case == "W6":
+        return _w1_bed(g), 4500.0 + 1.5e-3 * r, 0.004, 1.0
+    if case == "W2":
+        return 300.0 + smooth_field(g, 150e3, 200.0, 22), 300.0 + 2.5e-3 * r, 0.002, 0.4
+    if case == "W2b":  # W2 with the ELA 200 m lower: W2 has no accumulation at bed (log 023)
+        return 300.0 + smooth_field(g, 150e3, 200.0, 22), 100.0 + 2.5e-3 * r, 0.002, 0.4
+    if case == "W3":
+        rw = np.hypot(g.x + 450e3, g.y)
+        bed = 1300.0 * _sig(-(rw - 350e3) / 40e3)
+        bed = bed + 3000.0 * np.exp(-((g.x - 450e3) ** 2) / (2 * 50e3**2) - g.y**2 / (2 * 300e3**2))
+        bed = bed + smooth_field(g, 100e3, 200.0, 23)
+        ela = 1350.0 + 2e-3 * np.abs(g.y) + 4e-3 * np.maximum(np.abs(g.x) - 800e3, 0.0)
+        return bed, ela, 0.003, 0.6
+    if case == "W4":
+        bed = 100.0 + 1900.0 * _sig(-(r - 250e3) / 15e3)
+        win = _sig((r - 120e3) / 10e3) * _sig((420e3 - r) / 10e3)
+        for th in np.deg2rad((0.0, 90.0, 180.0, 270.0)):
+            along = np.cos(th) * g.x + np.sin(th) * g.y
+            perp = -np.sin(th) * g.x + np.cos(th) * g.y
+            bed = bed - 1200.0 * np.exp(-(perp**2) / (2 * 20e3**2)) * win * (along > 0)
+        return bed, 1700.0 + 3e-3 * np.maximum(r - 200e3, 0.0), 0.003, 0.6
+    if case == "W5":
+        bed = np.zeros(g.geom.n)
+        for cx in (-150e3, 150e3):
+            bed += 2800.0 * np.exp(-((g.x - cx) ** 2 + g.y**2) / (2 * 55e3**2))
+        bed += 1100.0 * np.exp(-(g.y**2) / (2 * 45e3**2)) * _sig((150e3 - np.abs(g.x)) / 15e3)
+        return bed, 1800.0 + 2e-3 * r, 0.004, 1.0
+    # calibration family K-<mass|ridge>-<a>
+    _k, kind, a = case.split("-")
+    a = float(a)
+    fine = res_km <= 10.0
+    sig = 15e3 if fine else 250e3
+    gam = 0.02 if fine else 0.002
+    beta, bmax = (0.005, 1.0) if fine else (0.002, 0.5)
+    if kind == "mass":
+        shape = np.exp(-(r**2) / (2 * sig**2))
+    else:
+        shape = np.exp(-(g.y**2) / (2 * (sig / 3) ** 2) - g.x**2 / (2 * (2 * sig) ** 2))
+    bed = 500.0 + a * shape + smooth_field(g, sig / 2, 0.05 * a + 50.0, 31)
+    return bed, 400.0 + 0.6 * a + gam * r, beta, bmax
 
 
 def build(case, res_km):
     sc = SCEN[case]
-    hx, hy = sc["half"]
+    if sc["half"] is None:  # calibration family K: window by resolution
+        hx = hy = 64 if res_km <= 10.0 else 1000
+    else:
+        hx, hy = sc["half"]
     if case == "V06":
         g = window(hx, 4 * res_km, res_km)  # a strip of ~8 rows
     else:
@@ -224,6 +297,9 @@ def build(case, res_km):
     elif case == "S-world":
         bed = 2200.0 * np.exp(-(r**2) / (2 * 280e3**2)) + smooth_field(g, 150e3, 300.0, 5)
         bal = smb_elev(0.002, 1200.0, bmax=0.5)
+    elif case[0] in "WK" and case in SCEN:
+        bed, ela, beta, bmax = _w_case(case, g, res_km)
+        bal = (lambda e, bt, bm: lambda s: np.minimum(bt * (s - e), bm))(ela, beta, bmax)
     elif case == "S-multi":
         bed = np.zeros(g.geom.n)
         for cx, cy in ((-40e3, -20e3), (0.0, 25e3), (40e3, -20e3)):
@@ -258,7 +334,7 @@ def build(case, res_km):
             p_m=np.zeros((12, n)),
             sub_m=np.zeros((12, n)),
             lat_deg=np.full(n, 60.0),
-            sigma_m=np.full(n, float(sc.get("sigma", 0.0))),
+            sigma_m=np.full(n, float(sc.get("sigma", sc.get("sigma_per_km", 0.0) * res_km))),
             z_m=bed.astype(float),
             land=np.ones(n, bool),
             ocean=np.zeros(n, bool),

@@ -1,0 +1,28 @@
+[
+ {
+  "case": "W2b",
+  "res_km": 40.0,
+  "cells": 3640,
+  "ring_cells": 468,
+  "ring_b_at_zb_plus_1500_max": -1.1392178399673003,
+  "check_a_edge_bounded": true,
+  "src0_max": 0.264790323176938,
+  "accumulation_cells_at_bed": 20,
+  "bed_min": -340.2379696102123,
+  "bed_max": 832.8284467958687,
+  "step_ms_with_thin_ice": 5.244241400032479
+ },
+ {
+  "case": "W2b",
+  "res_km": 75.0,
+  "cells": 1050,
+  "ring_cells": 244,
+  "ring_b_at_zb_plus_1500_max": -0.9251036575066892,
+  "check_a_edge_bounded": true,
+  "src0_max": 0.22932042828142768,
+  "accumulation_cells_at_bed": 5,
+  "bed_min": -324.77336527717273,
+  "bed_max": 829.7120858150921,
+  "step_ms_with_thin_ice": 1.9292064000183018
+ }
+]

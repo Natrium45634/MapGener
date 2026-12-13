@@ -184,7 +184,8 @@ def test_not_imported_by_the_pipeline():
     users = [
         p
         for p in src.rglob("*.py")
-        if p.name != "seed_plus.py" and "seed_plus" in p.read_text(encoding="utf-8")
+        if p.name not in ("seed_plus.py", "seed_select.py")  # both off-pipeline research
+        and "seed_plus" in p.read_text(encoding="utf-8")
     ]
     assert users == []
 

@@ -65,6 +65,7 @@ class SeedResult:
     physical_time_yr: float = 0.0
     initialization_mode: str = "D0PLUS_A"
     unknown: dict = field(default_factory=dict)  # name -> NaN array, status UNKNOWN
+    extra: dict = field(default_factory=dict)  # per-cell diagnostics (H3: region leak)
 
     def sha(self) -> str:
         return hashlib.sha256(np.ascontiguousarray(self.h).tobytes()).hexdigest()[:16]
@@ -548,16 +549,28 @@ def balance_flux_seed_v2(
     edge=None,
     h_d0=None,
     params: SeedParams | None = None,
+    region=None,
+    labels=None,
 ) -> SeedResult:
     """D0+ A′ (section 10.1): balance-flux routing on the ice surface, with the thickness,
     cover and balance of the working operator ``op`` (``balance_at`` is not used for the
-    mass: it is kept in the signature of A for the D0 fallback interface)."""
+    mass: it is kept in the signature of A for the D0 fallback interface).
+
+    H3 (section 11.3): ``region`` (bool) restricts the seed to these cells; cells outside
+    take what flows into them as a sink, recorded per cell as ``extra['region_leak']``.
+    ``labels`` (int, -1 none) adds the volume of each label to the iteration history."""
     p = params or SeedParams()
     tic = time.perf_counter()
     n = int(geom.n)
     zb0 = np.asarray(bed, dtype=float)
     land = np.ones(n, bool) if op.land is None else np.asarray(op.land, bool)
     sink = np.zeros(n, bool) if sink is None else np.asarray(sink, bool)
+    sink_true = sink.copy()
+    if region is not None:
+        sink = sink | ~np.asarray(region, bool)
+    if labels is not None:
+        labels = np.asarray(labels, dtype=np.int64)
+        n_lab = int(labels.max()) + 1 if (labels >= 0).any() else 0
     indptr, nbr, face, length, deg = adjacency(geom)
     if edge is None:
         edge = deg < deg.max()
@@ -612,6 +625,11 @@ def balance_flux_seed_v2(
             dh_p95_rel=dh95,
             margin_melt_cells=int((melt > 0).sum()),
         )
+        if labels is not None:
+            ok = labels >= 0
+            rec["volume_by_label_m3"] = np.bincount(
+                labels[ok], weights=(h_new * area)[ok], minlength=n_lab
+            ).tolist()
         hist.append(rec)
         h = h_new
         if it > 0 and rec["dvol_rel"] <= CONV_VOLUME and rec["mask_changed"] == 0:
@@ -700,6 +718,11 @@ def balance_flux_seed_v2(
         "cut_m3"
     ]  # fmt: skip
     out_h = np.where(landc, np.maximum(out_h, 0.0), 0.0)
+    extra = {}
+    if region is not None:
+        leak = np.where(sink & ~sink_true & land, sink_out, 0.0)
+        extra["region_leak"] = leak
+        budget["region_leak_m3"] = float(leak.sum())
     fo = np.clip(np.asarray(op.f_of(out_h), float), F_FLOOR, 1.0)
     return SeedResult(
         h=out_h,
@@ -716,6 +739,7 @@ def balance_flux_seed_v2(
         pseudo_iterations=len(hist),
         initialization_mode="D0PLUS_A2",
         unknown={k: np.full(n, np.nan) for k in UNKNOWN_FIELDS},
+        extra=extra,
     )
 
 
