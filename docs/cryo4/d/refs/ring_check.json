@@ -44,6 +44,11 @@
   "ring_ice_cells": 0,
   "reference_valid": false
  },
+ "Y4_r25_dt10": {
+  "status": "not_reached",
+  "ring_ice_cells": 0,
+  "reference_valid": false
+ },
  "Y4_r40_dt10": {
   "status": "equilibrium",
   "ring_ice_cells": 0,
@@ -53,5 +58,20 @@
   "status": "equilibrium",
   "ring_ice_cells": 0,
   "reference_valid": true
+ },
+ "Y5_r25_dt10": {
+  "status": "equilibrium",
+  "ring_ice_cells": 0,
+  "reference_valid": true
+ },
+ "Y5_r40_dt10": {
+  "status": "not_reached",
+  "ring_ice_cells": 0,
+  "reference_valid": false
+ },
+ "Y5_r75_dt10": {
+  "status": "not_reached",
+  "ring_ice_cells": 0,
+  "reference_valid": false
  }
 }
