@@ -11,6 +11,11 @@ window (glacier runoff). Nothing in the project or in the store is changed.
 
 ``--no-stop``: no early stop on convergence and no refined phase (the references run the
 whole horizon). Without it the spin-up behaves exactly as in the pipeline.
+
+``--init`` (Cryo 4.0 A4, BENCHMARK_PLAN section 15.3): ``legacy`` (default, the pipeline),
+``d0_is`` (the D0 seed and the INITIALIZED_STANDARD stop of ``cryo.auto_init``) or ``auto``
+(the experimental AUTO seed and stop). The snapshot overhead is timed apart
+(``snapshot_overhead_s``) and left out of ``wall_refine_s``.
 """
 
 from __future__ import annotations
@@ -76,6 +81,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-stop", action="store_true")
     ap.add_argument("--spinup", choices=("fast", "full"), default=None)
     ap.add_argument("--no-handoff", action="store_true")
+    ap.add_argument("--init", choices=("legacy", "d0_is", "auto"), default="legacy")
+    ap.add_argument("--no-snaps", action="store_true", help="no per-window snapshots")
     ap.add_argument("--tail", type=float, nargs=2, metavar=("YEARS", "STEP"), default=None,
                     help="stop the spin-up YEARS before its horizon, then run YEARS with "
                          "steps of at most STEP (fine-step tail)")  # fmt: skip
@@ -118,8 +125,20 @@ def main(argv=None) -> int:
         over["polish_step_years"] = None
     cp = dataclasses.replace(cp, **over)
     cr = M.Cryosphere(geom, forcing, cp, nbr=nbr)
-    st0 = cr.initial_state()
     t_build = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    seed_meta = None
+    if args.init == "auto":
+        from hexworld.cryo import auto_init as AI
+
+        st0, seed_meta = AI.seed(cr)
+        labels = seed_meta.pop("labels", None)
+        if labels is not None:
+            np.save(out / "seed_labels.npy", np.asarray(labels, np.int32))
+    else:
+        st0 = cr.initial_state()
+    t_seed = time.perf_counter() - t0
+    np.save(out / "seed_h.npy", st0.ice_kg / (RHO_ICE * cr.A))
 
     lay = project.layout
     L = project.hydro.layers
@@ -155,8 +174,13 @@ def main(argv=None) -> int:
         steps_log.append((t_start, dt, bool(ok), ti.get("iterations") or 0, st.dt_level))
         return ok
 
+    snap_over = [0.0]
+
     def run(st, years, ledger=None, progress=None, **kw):
         res = orig_run(st, years, ledger, progress, **kw)
+        if args.no_snaps:
+            return res
+        t_snap = time.perf_counter()
         s = res[0]
         fld = snapshot_fields(cr, s, lay, ocean, bed, V, RHO_ICE)
         name = f"snap_{s.time_yr:09.3f}.npz"
@@ -172,12 +196,18 @@ def main(argv=None) -> int:
             "dt_level": int(s.dt_level),
             "wall_s": round(time.perf_counter() - t_spin, 3),
         })  # fmt: skip
+        snap_over[0] += time.perf_counter() - t_snap
         return res
 
     cr.advance = advance
     cr.run = run
     t_spin = time.perf_counter()
-    res = cr.spinup(st0)
+    if args.init == "legacy":
+        res = cr.spinup(st0)
+    else:
+        from hexworld.cryo import auto_init as AI
+
+        res = AI.refine(cr, st0)
     params = {k: v for k, v in dataclasses.asdict(cr.p).items() if k != "smb"}
     if args.tail is not None:
         years, step = args.tail
@@ -202,6 +232,12 @@ def main(argv=None) -> int:
         "wall_load_s": round(t_load, 2),
         "wall_build_s": round(t_build, 2),
         "wall_spinup_s": round(wall_spin, 2),
+        "init": args.init,
+        "wall_seed_s": round(t_seed, 3),
+        "snapshot_overhead_s": round(snap_over[0], 3),
+        "wall_refine_s": round(wall_spin - snap_over[0], 3),
+        "seed_meta": seed_meta,
+        "seed_kg": float(st0.seed_kg),
         "ledger": {
             k: (float(v) if isinstance(v, (int, float, np.number)) else v)
             for k, v in res.ledger.items()

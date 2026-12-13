@@ -168,9 +168,21 @@ def run(config, project, owner: str, progress=None):
     geom, forcing, nbr, invalid = build(config, project)
     cp = params(config, owner)
     cr = M.Cryosphere(geom, forcing, cp, nbr=nbr)
-    st0 = cr.initial_state()
-    seed_h = st0.ice_kg / (RHO_ICE * cr.A)
-    res = cr.spinup(st0, progress=progress)
+    selector = getattr(config.earth, "ice_init_selector", "legacy") if owner == "earth_v53" \
+        else "legacy"  # fmt: skip
+    auto_meta = None
+    if selector == "auto_experimental":
+        # experimental (Cryo 4.0 A3, BENCHMARK_PLAN section 15): per-system seed and the
+        # INITIALIZED_STANDARD stop; the legacy path below is unchanged
+        from . import auto_init as AI
+
+        res, auto_meta = AI.run(cr, progress=progress)
+        seed_h = auto_meta.pop("seed_h")
+        auto_meta.pop("labels", None)
+    else:
+        st0 = cr.initial_state()
+        seed_h = st0.ice_kg / (RHO_ICE * cr.A)
+        res = cr.spinup(st0, progress=progress)
     v = V.derive(cr, res.state, res.diag)
     lay = project.layout
     shape = (lay.height, lay.width)
@@ -254,6 +266,7 @@ def run(config, project, owner: str, progress=None):
         "dt_probe_cap": float(res.state.dt_probe_cap),
         "flux_handoff": ho,
         "init_mode": res.state.init_mode,
+        "init_selector": selector,
         # ``fast``: stopped at FAST_ICE_SPINUP_YEARS by design (world_tools.complete_ice)
         "spinup_mode": getattr(config.earth, "ice_spinup", "full"),
         "years": round(res.state.time_yr, 1),
@@ -293,6 +306,8 @@ def run(config, project, owner: str, progress=None):
             "forcing": "fixed_forcing_with_surface_elevation_feedback",
         },
     }
+    if auto_meta is not None:
+        summary["auto_init"] = auto_meta
     return layers, summary, cr, res
 
 

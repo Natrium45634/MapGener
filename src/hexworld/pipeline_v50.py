@@ -62,6 +62,8 @@ def biome_stage_keys(config, upstream: dict) -> dict:
         cryo["spinup"] = ep.ice_spinup
     if getattr(ep, "ice_dt_controller", "legacy") != "legacy":
         cryo["dt_controller"] = ep.ice_dt_controller
+    if getattr(ep, "ice_init_selector", "legacy") != "legacy":
+        cryo["init_selector"] = ep.ice_init_selector
     return {"v50_biomes": _key("v50", BIOMES_ALGORITHM_VERSION, REGISTRY_VERSION,
                                PFT_REGISTRY_VERSION, upstream, asdict(config.biomes),
                                cryo)}  # fmt: skip

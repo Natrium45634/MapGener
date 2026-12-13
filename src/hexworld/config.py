@@ -534,6 +534,10 @@ ICE_SPINUP_MODES = ("fast", "full")
 #: and the experimental ``adaptive_v2`` (Cryo Solver 2.0, not validated: see
 #: docs/cryo2/CR_PLAN.md)
 ICE_DT_CONTROLLERS = ("legacy", "adaptive_v2")
+#: ``earth.ice_init_selector``: the validated ``legacy`` seed and spin-up, or the
+#: experimental ``auto_experimental`` (Cryo 4.0 A3: per-system seed + INITIALIZED_STANDARD
+#: refinement; docs/cryo4/BENCHMARK_PLAN.md section 15, not accepted as a default)
+ICE_INIT_SELECTORS = ("legacy", "auto_experimental")
 FAST_ICE_SPINUP_YEARS = 5000.0
 
 
@@ -550,6 +554,9 @@ def earth_key_params(earth, keep_spinup: bool = False) -> dict:
     ctl = d.pop("ice_dt_controller", "legacy")
     if keep_spinup and ctl != "legacy":
         d["ice_dt_controller"] = ctl
+    sel = d.pop("ice_init_selector", "legacy")
+    if keep_spinup and sel != "legacy":
+        d["ice_init_selector"] = sel
     return d
 
 
@@ -601,6 +608,9 @@ class EarthParams:
     #: Step controller of the ice spin-up: ``legacy`` (validated) or ``adaptive_v2``
     #: (experimental, Cryo Solver 2.0; changes the ice of the world).
     ice_dt_controller: str = "legacy"
+    #: Seed and stop of the ice spin-up: ``legacy`` (validated) or ``auto_experimental``
+    #: (Cryo 4.0 A3, experimental; changes the ice of the world).
+    ice_init_selector: str = "legacy"
     #: Floating ice shelves fed across the grounding line; calving and basal melt.
     ice_shelves: bool = True
     #: Delayed Airy isostasy under the ice load and the sea-level equivalent.
@@ -1117,6 +1127,8 @@ class Config:
             raise ConfigError("earth.ice_spinup: fast or full")
         if ep.ice_dt_controller not in ICE_DT_CONTROLLERS:
             raise ConfigError(f"earth.ice_dt_controller: one of {ICE_DT_CONTROLLERS}")
+        if getattr(ep, "ice_init_selector", "legacy") not in ICE_INIT_SELECTORS:
+            raise ConfigError(f"earth.ice_init_selector: one of {ICE_INIT_SELECTORS}")
         if not 0.0 <= ep.ice_min_spinup_years <= ep.ice_max_spinup_years <= 1e6:
             raise ConfigError("earth: 0 <= ice_min_spinup_years <= ice_max_spinup_years <= 1e6")
         if not 50.0 <= ep.ice_window_years <= 1e5:

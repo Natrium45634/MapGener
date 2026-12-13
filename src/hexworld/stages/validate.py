@@ -504,7 +504,7 @@ def validate_biomes(project) -> dict:
             errors.append("the snow / firn / ice mass budget does not close")
         if cs.get("status") in ("NUMERICAL_FAILURE", "UNKNOWN_FORCING"):
             errors.append(f"cryosphere status {cs.get('status')}")
-        elif cs.get("status") in ("MAX_YEARS_NOT_CONVERGED", "BUDGET_STOP"):
+        elif cs.get("status") in ("MAX_YEARS_NOT_CONVERGED", "BUDGET_STOP", "QUASI_STEADY"):
             warnings.append(f"cryosphere not converged ({cs.get('status')})")
         if cs.get("ice_without_form_units", 0):
             errors.append("ice cover without a body form (CRYO-05)")
