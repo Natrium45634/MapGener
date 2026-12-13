@@ -16,6 +16,11 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
+      # pytest-xdist runs 4 processes; each one sizing its factorisation threads by the
+      # free memory it sees at that moment over-commits the runner together (MemoryError
+      # since the threaded ocean LU). One thread per process; the threaded path keeps its
+      # own tests with an explicit count.
+      HEXWORLD_WORKERS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
