@@ -77,7 +77,12 @@ def install() -> None:
                 if isinstance(lay, dict) and not isinstance(lay, Recording):
                     rec = Recording(lay)
                     rec.group = g
-                    obj.layers = rec
+                    try:
+                        obj.layers = rec
+                    except AttributeError:  # a read-only view (the biosphere state)
+                        holder = getattr(obj, "state", None)
+                        if holder is not None and getattr(holder, "layers", None) is lay:
+                            holder.layers = rec
 
         def wrapped(*a, _orig=orig, _wrap=wrap_all, **kw):
             project = next(x for x in a if hasattr(x, "layout") and hasattr(x, "cache"))
