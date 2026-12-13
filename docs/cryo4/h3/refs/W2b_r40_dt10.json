@@ -1,0 +1,14 @@
+{
+ "case": "W2b",
+ "res_km": 40.0,
+ "dt": 10.0,
+ "start": "zero",
+ "years": 60000.0,
+ "status": "not_reached",
+ "tail_mass_drift": 0.005311885958133427,
+ "tail_mask_changed": 5,
+ "wall_s": 237.61061423999945,
+ "steps": 6000,
+ "unconverged": 0,
+ "peak_rss_mb": 123.98046875
+}

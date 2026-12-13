@@ -1,0 +1,14 @@
+{
+ "case": "W5",
+ "res_km": 25.0,
+ "dt": 10.0,
+ "start": "zero",
+ "years": 8000.0,
+ "status": "equilibrium",
+ "tail_mass_drift": 7.476330053863813e-05,
+ "tail_mask_changed": 0,
+ "wall_s": 5.1385375599993495,
+ "steps": 800,
+ "unconverged": 0,
+ "peak_rss_mb": 92.41015625
+}

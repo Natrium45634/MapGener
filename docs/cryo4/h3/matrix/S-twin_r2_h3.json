@@ -1,0 +1,198 @@
+{
+ "case": "S-twin",
+ "res_km": 2.0,
+ "seed": "h3",
+ "params": null,
+ "dt": 1.0,
+ "window_yr": 50.0,
+ "cells": 4875,
+ "reference": {
+  "status": "equilibrium",
+  "path": "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/cryo4/a2/refs/S-twin_r2_dt1.npz"
+ },
+ "seed_quality": {
+  "wall_s": 1.3603721259996746,
+  "volume_m3": 103006635824.66992,
+  "h_max": 172.1267087142685,
+  "net_over_acc": 0.002122145645364943,
+  "operator": {
+   "cells": 391,
+   "accumulation_m3": 476475607.7532051,
+   "ablation_m3": 475464457.117089,
+   "net_tendency_m3": 1011116.3291417568,
+   "excess_m3": 17987854.26925996,
+   "deficit_m3": 18998970.598401718,
+   "J": 0.07394655119185782,
+   "net_over_acc": 0.0021220736438316767,
+   "bare_positive_m3": 0.0
+  },
+  "vs_ref_pass": true,
+  "vs_ref": {
+   "volume_m3": 103006635824.66992,
+   "volume_ref_m3": 103294122630.49182,
+   "volume_rel": -0.0027831864824517613,
+   "area_m2": 1042694586.1564643,
+   "area_rel": 0.0,
+   "iou": 1.0,
+   "h_max": 172.1267087142685,
+   "h_max_ref": 172.38248672275293,
+   "h_center_rel": 0.0,
+   "margin_cells_max": 0.0,
+   "margin_cells_p95": 0.0
+  }
+ },
+ "seed_info": {
+  "status": "SEEDED",
+  "systems": [
+   {
+    "system": 0,
+    "cells": 302,
+    "area_km2": 1046.1586877716022,
+    "accumulation_cells": 88,
+    "accumulation_km2": 304.84094213212245,
+    "d0_cells": 88,
+    "d0_share": 0.2913907284768212,
+    "aar_bed": 0.2913907284768212,
+    "bed_relief_m": 1674.9320681900494,
+    "accumulation_components": 1,
+    "rho": 0.7849817999857789,
+    "pi": 4.22988487905818,
+    "d0_h_p90_m": 395.9758045620824,
+    "class": "BED_DOMINATED",
+    "morphology": "mountain_glacier_complex",
+    "seed": "A2",
+    "J_a2": 0.08373871106532627,
+    "J_d0": 198.38944243628617,
+    "osc_a2": 0.004051919978587941,
+    "leak_m3": 0.0,
+    "leak_flag": false,
+    "a2_any": true,
+    "d0_any": true,
+    "a2_status": "CONVERGED"
+   },
+   {
+    "system": 1,
+    "cells": 189,
+    "area_km2": 654.7152052610356,
+    "accumulation_cells": 44,
+    "accumulation_km2": 152.42047106606122,
+    "d0_cells": 44,
+    "d0_share": 0.2328042328042328,
+    "aar_bed": 0.2328042328042328,
+    "bed_relief_m": 1248.7688918726672,
+    "accumulation_components": 1,
+    "rho": 0.7116509882459486,
+    "pi": 3.7884937997581987,
+    "d0_h_p90_m": 329.62146907891736,
+    "class": "BED_DOMINATED",
+    "morphology": "mountain_glacier_complex",
+    "seed": "A2",
+    "J_a2": 0.040703793202819895,
+    "J_d0": 78.94650876907157,
+    "osc_a2": 0.0028999963980880063,
+    "leak_m3": 0.0,
+    "leak_flag": false,
+    "a2_any": true,
+    "d0_any": true,
+    "a2_status": "CONVERGED"
+   }
+  ],
+  "timing": {
+   "d0_s": 0.0035591169998951955,
+   "classify_s": 0.034796054999787884,
+   "regrows": 1,
+   "a2_s": 1.3137500749999163,
+   "check_s": 0.008147290999659162,
+   "total_s": 1.3603162179997526
+  },
+  "a2_budget": {
+   "net_source_m3": 62.29988780617714,
+   "sink_out_m3": 0.0,
+   "edge_out_m3": 0.0,
+   "margin_melt_m3": 0.0,
+   "cut_m3": 62.29988779403856,
+   "accumulation_m3": 476045019.8085809,
+   "margin_melt_cells": 0,
+   "cell_residual_max_rel": 3.7883465825324545e-09,
+   "route_mismatch_m3": 1133770.6967832115,
+   "iterations": 13,
+   "status": "CONVERGED",
+   "residual_m3": 1.2138578142639744e-08,
+   "region_leak_m3": 0.0,
+   "history_len": 13
+  },
+  "unknown_fields": {
+   "firn_m": "UNKNOWN",
+   "firn_age_yr": "UNKNOWN",
+   "snow_m": "UNKNOWN",
+   "meltwater_m": "UNKNOWN"
+  }
+ },
+ "years": 100.0,
+ "steps": 100,
+ "unconverged": 0,
+ "step_s": 0.895000375005111,
+ "target": {
+  "status": "REACHED",
+  "years": 0.0,
+  "time_s": 1.3603721259996746
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 100.0,
+  "time_s": 2.2553725010047856
+ },
+ "windows": [
+  {
+   "mass_rel": 0.00019376601109851976,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.005766000059636466,
+   "rms_rate_rel": 0.017886057595546095,
+   "runoff_rel": 0.0017352314464774907,
+   "system_rel_max": 0.00022485104266417198,
+   "t": 50.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0009053663152067047,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.001264046017271001,
+   "rms_rate_rel": 0.006898527448180475,
+   "runoff_rel": 0.00031101862675159093,
+   "system_rel_max": 0.0010713051793184187,
+   "t": 100.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 117.71875,
+ "final_vs_ref_pass": true,
+ "final_vs_ref": {
+  "volume_m3": 103119960216.1767,
+  "volume_ref_m3": 103294122630.49182,
+  "volume_rel": -0.0016860825173775453,
+  "area_m2": 1042694586.1564643,
+  "area_rel": 0.0,
+  "iou": 1.0,
+  "h_max": 172.362666641818,
+  "h_max_ref": 172.38248672275293,
+  "h_center_rel": 0.0,
+  "margin_cells_max": 0.0,
+  "margin_cells_p95": 0.0
+ },
+ "is_state_vs_ref_pass": true,
+ "is_state_vs_ref": {
+  "volume_m3": 103119960216.1767,
+  "volume_ref_m3": 103294122630.49182,
+  "volume_rel": -0.0016860825173775453,
+  "area_m2": 1042694586.1564643,
+  "area_rel": 0.0,
+  "iou": 1.0,
+  "h_max": 172.362666641818,
+  "h_max_ref": 172.38248672275293,
+  "h_center_rel": 0.0,
+  "margin_cells_max": 0.0,
+  "margin_cells_p95": 0.0
+ }
+}

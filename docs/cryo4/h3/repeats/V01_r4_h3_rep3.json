@@ -1,0 +1,118 @@
+{
+ "case": "V01",
+ "res_km": 4.0,
+ "seed": "h3",
+ "params": null,
+ "dt": 1.0,
+ "window_yr": 50.0,
+ "cells": 1254,
+ "reference": {
+  "status": "empty_by_definition",
+  "path": null
+ },
+ "seed_quality": {
+  "wall_s": 6.237100024009123e-05,
+  "volume_m3": 0.0,
+  "h_max": 0.0,
+  "net_over_acc": null,
+  "operator": {
+   "cells": 0,
+   "accumulation_m3": 0.0,
+   "ablation_m3": 0.0,
+   "net_tendency_m3": 0.0,
+   "excess_m3": 0.0,
+   "deficit_m3": 0.0,
+   "J": 0.0,
+   "net_over_acc": 0.0,
+   "bare_positive_m3": 0.0
+  },
+  "vs_ref_pass": true,
+  "vs_ref": {
+   "volume_m3": 0.0
+  }
+ },
+ "seed_info": {
+  "status": "NO_ICE",
+  "systems": [],
+  "timing": {
+   "classify_s": 3.761600055440795e-05,
+   "total_s": 3.761600055440795e-05
+  },
+  "a2_budget": {},
+  "unknown_fields": {
+   "firn_m": "UNKNOWN",
+   "firn_age_yr": "UNKNOWN",
+   "snow_m": "UNKNOWN",
+   "meltwater_m": "UNKNOWN"
+  }
+ },
+ "years": 500.0,
+ "steps": 500,
+ "unconverged": 0,
+ "step_s": 0.004755228005706158,
+ "target": {
+  "status": "REACHED",
+  "years": null,
+  "time_s": null
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 100.0,
+  "time_s": 0.0011297809978714213
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 250.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 300.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 350.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 400.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 450.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 500.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 70.53515625,
+ "empty_case": {
+  "max_volume_m3": 0.0,
+  "final_volume_m3": 0.0
+ }
+}

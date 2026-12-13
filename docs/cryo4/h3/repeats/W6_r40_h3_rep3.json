@@ -1,0 +1,78 @@
+{
+ "case": "W6",
+ "res_km": 40.0,
+ "seed": "h3",
+ "params": null,
+ "dt": 10.0,
+ "window_yr": 500.0,
+ "cells": 1116,
+ "reference": {
+  "status": "equilibrium",
+  "path": "/tmp/claude-0/-home-user-MapGener/23310dff-d18c-5271-bddc-9fbae3326f36/scratchpad/cryo4/h3/refs/W6_r40_dt10.npz"
+ },
+ "seed_quality": {
+  "wall_s": 0.00045740199948340887,
+  "volume_m3": 0.0,
+  "h_max": 0.0,
+  "net_over_acc": null,
+  "operator": {
+   "cells": 0,
+   "accumulation_m3": 0.0,
+   "ablation_m3": 0.0,
+   "net_tendency_m3": 0.0,
+   "excess_m3": 0.0,
+   "deficit_m3": 0.0,
+   "J": 0.0,
+   "net_over_acc": 0.0,
+   "bare_positive_m3": 0.0
+  },
+  "vs_ref_pass": true,
+  "vs_ref": {
+   "volume_m3": 0.0
+  }
+ },
+ "seed_info": {
+  "status": "NO_ICE",
+  "systems": [],
+  "timing": {
+   "classify_s": 0.0004236630002196762,
+   "total_s": 0.0004236630002196762
+  },
+  "a2_budget": {},
+  "unknown_fields": {
+   "firn_m": "UNKNOWN",
+   "firn_age_yr": "UNKNOWN",
+   "snow_m": "UNKNOWN",
+   "meltwater_m": "UNKNOWN"
+  }
+ },
+ "years": 500.0,
+ "steps": 50,
+ "unconverged": 0,
+ "step_s": 0.012029771995003102,
+ "target": {
+  "status": "REACHED",
+  "years": null,
+  "time_s": null
+ },
+ "initialized_standard": {
+  "status": "BUDGET_STOP",
+  "years": null,
+  "time_s": null
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 500.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 75.0078125,
+ "empty_case": {
+  "max_volume_m3": 0.0,
+  "final_volume_m3": 0.0
+ }
+}
