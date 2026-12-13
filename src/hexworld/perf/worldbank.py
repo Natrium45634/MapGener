@@ -251,7 +251,7 @@ def describe() -> list[dict[str, Any]]:
 
 # --- synthetic maps -------------------------------------------------------------------
 # Small hex windows in physical units for kernel and chunk tests (P4/P5). Each returns a
-# :class:`hexworld.tg2.fixtures.Fixture` (layout, graph, surface, sea mask, ...).
+# the TG2 ``fixtures.Fixture`` (layout, graph, surface, sea mask, ...).
 
 
 def _grid(extent_km, spacing_km):

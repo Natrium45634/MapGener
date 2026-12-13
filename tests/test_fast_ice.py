@@ -125,7 +125,10 @@ def test_old_settings_and_codes_keep_the_full_spinup():
 def test_stage_keys_of_old_projects_do_not_change():
     c = full_ice_config(Config())
     legacy = asdict(c.earth)
-    legacy.pop("ice_spinup")
+    # settings added after the old projects were saved: their default values stay out of
+    # the keys (the Cryo 2.0 step controller and the Cryo 4.0 seed selector)
+    for k in ("ice_spinup", "ice_dt_controller", "ice_init_selector"):
+        legacy.pop(k)
     assert earth_key_params(c.earth) == legacy
     assert earth_key_params(c.earth, keep_spinup=True) == legacy
     fast = Config()
