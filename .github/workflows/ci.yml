@@ -36,9 +36,7 @@ jobs:
       - name: PMGE is found by HexWorld
         run: python -c "from hexworld.mountains.pmge_binding import find_library; p = find_library(); print(p); assert p and p.endswith('pmge.dll')"
       - name: Tests
-        # two workers: with -n auto (4) the xdist workers ran out of commit memory on the
-        # hosted Windows runner (MemoryError, crashed workers); Linux keeps -n auto
-        run: python -m pytest -n 2 -q
+        run: python -m pytest -n auto -q
       - name: Large maps (slow)
         if: matrix.python == '3.13'
         run: python -m pytest -m slow -n 2 -q
