@@ -119,3 +119,27 @@ def test_f1_legacy_spinup_does_not_touch_the_auto_path(monkeypatch):
 
     monkeypatch.setattr(AI, "run", boom)
     assert CS.params(Config(), "earth_v53").max_years > 0
+
+
+@pytest.mark.slow
+def test_f2_auto_stage_has_the_legacy_layers_and_biomes_build(hist_config):
+    """F2: the AUTO stage hands the same layers (names, shapes, dtypes) to its consumers, and
+    a world generated with it builds its biomes from the one cryosphere revision."""
+    from hexworld.cryo import stage as CS
+    from hexworld.pipeline import generate
+
+    earth = replace(hist_config.earth, ice_init_selector="auto_experimental")
+    auto_cfg = replace(hist_config, earth=earth)
+    proj = generate(auto_cfg)
+    L_leg, s_leg, _cr, _res = CS.run(hist_config, proj, "earth_v53")
+    L_auto = {k: v for k, v in proj.earth.layers.items() if k.startswith("cryo_")}
+    assert set(L_auto) == {k for k in L_leg if k in proj.earth.layers}
+    for k, v in L_auto.items():
+        assert v.shape == L_leg[k].shape and v.dtype == L_leg[k].dtype, k
+        assert np.all(np.isfinite(v[np.isfinite(L_leg[k])])), k
+    ice = proj.earth.summary["ice"]
+    assert ice["init_selector"] == "auto_experimental"
+    assert ice["status"] != "CONVERGED"
+    assert ice["auto_init"]["unknown_at_seed"]
+    assert proj.biomes.summary["cryo_revision_used"] == ice["revision"]
+    assert (proj.biomes.layers["ice_form"] == proj.earth.layers["cryo_ice_form"]).all()
