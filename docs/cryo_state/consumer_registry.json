@@ -1,0 +1,1175 @@
+{
+ "schema": "cse.consumer_registry.v1",
+ "trace": "trace_B01.json",
+ "fields": [
+  {
+   "name": "cryo_ice_mass_kg",
+   "owner_group": "v53",
+   "unit": "kg/cell",
+   "dtype_shape": "f64 (H,W)",
+   "semantics": "dense ice stock of the cell (the conserved quantity)",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "primary output of the state builder",
+   "removal_risk": "high: IceSupport, export, mass ledger",
+   "static_readers": [
+    "cryo/support.py:12",
+    "cryo/support.py:93",
+    "cryo/vertical.py:72",
+    "data_export.py:489",
+    "data_export.py:547",
+    "data_export.py:613",
+    "data_export.py:630",
+    "perf/worldbank.py:415"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:85"
+   ]
+  },
+  {
+   "name": "cryo_firn_on_body_kg",
+   "owner_group": "v53",
+   "unit": "kg/cell",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "firn on the ice body",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "state builder (steady firn column)",
+   "removal_risk": "high: IceSupport load, export",
+   "static_readers": [
+    "cryo/support.py:13",
+    "cryo/support.py:94",
+    "data_export.py:490",
+    "data_export.py:547",
+    "data_export.py:614"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:85"
+   ]
+  },
+  {
+   "name": "cryo_standalone_firn_kg",
+   "owner_group": "v53",
+   "unit": "kg/cell",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "firn off the body (perennial firn fields)",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "state builder (snow/firn reservoir)",
+   "removal_risk": "high: IceSupport load, export",
+   "static_readers": [
+    "cryo/support.py:14",
+    "cryo/support.py:95",
+    "data_export.py:491",
+    "data_export.py:547",
+    "data_export.py:615"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:85"
+   ]
+  },
+  {
+   "name": "cryo_firn_mass_kg",
+   "owner_group": "v53",
+   "unit": "kg/cell",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "all firn of the cell",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "firn_on_body + standalone_firn",
+   "removal_risk": "low",
+   "static_readers": [
+    "pipeline_v50.py:363"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_firn_density_kg_m3",
+   "owner_group": "v53",
+   "unit": "kg/m3",
+   "dtype_shape": "f32 (H,W), NaN no firn",
+   "semantics": "column-mean firn density (Herron-Langway with age)",
+   "class_state": "DERIVED",
+   "class_evolution": "REQUIRED",
+   "derivation": "steady Herron-Langway from T and accumulation (no age history -> steady column)",
+   "removal_risk": "medium: IceSupport geometry, biome units",
+   "static_readers": [
+    "cryo/support.py:89",
+    "data_export.py:495",
+    "pipeline_v50.py:385"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:89",
+    "hexworld/pipeline_v50.py:385"
+   ]
+  },
+  {
+   "name": "cryo_body_fraction_cell",
+   "owner_group": "v53",
+   "unit": "1 (cell plan area)",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "ice body share of the full cell",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "state builder",
+   "removal_risk": "high: 11 src sites",
+   "static_readers": [
+    "cryo/support.py:86",
+    "cryo/support.py:87",
+    "cryo/vertical.py:69",
+    "data_export.py:468",
+    "data_export.py:545",
+    "hex_report.py:736",
+    "hex_report.py:737",
+    "hex_report.py:743",
+    "pipeline_v50.py:1124",
+    "pipeline_v50.py:340",
+    "pipeline_v53.py:152"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:85",
+    "hexworld/cryo/support.py:86",
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_standalone_firn_fraction_cell",
+   "owner_group": "v53",
+   "unit": "1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "standalone firn share of the cell",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "state builder",
+   "removal_risk": "high: biomes, IceSupport",
+   "static_readers": [
+    "cryo/support.py:100",
+    "cryo/support.py:101",
+    "cryo/vertical.py:70",
+    "data_export.py:469",
+    "data_export.py:618",
+    "pipeline_v50.py:353"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:101",
+    "hexworld/cryo/support.py:85",
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_perennial_snow_fraction_cell",
+   "owner_group": "v53",
+   "unit": "1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "perennial snow share of the cell",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "state builder",
+   "removal_risk": "high: biomes, IceSupport",
+   "static_readers": [
+    "cryo/support.py:103",
+    "cryo/support.py:104",
+    "cryo/vertical.py:71",
+    "data_export.py:473",
+    "data_export.py:549",
+    "pipeline_v50.py:354"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:104",
+    "hexworld/cryo/support.py:85",
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_relic_firn_fraction_cell",
+   "owner_group": "v53",
+   "unit": "1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "firn without current accumulation (needs history)",
+   "class_state": "OPTIONAL",
+   "class_evolution": "EVOLUTION_ONLY",
+   "derivation": "NOT_APPLICABLE in STATE (no history)",
+   "removal_risk": "low: export only",
+   "static_readers": [
+    "data_export.py:471",
+    "data_export.py:619"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_firn_unknown_area_kg",
+   "owner_group": "v53",
+   "unit": "kg/cell",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "firn below the detection limit (area unknown)",
+   "class_state": "OPTIONAL",
+   "class_evolution": "OPTIONAL",
+   "derivation": "lazy diagnostic",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "data_export.py:493",
+    "data_export.py:548",
+    "data_export.py:616"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_firn_on_glacier_fraction_cell",
+   "owner_group": "v53",
+   "unit": "1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "accumulation facies inside the body",
+   "class_state": "OPTIONAL",
+   "class_evolution": "OPTIONAL",
+   "derivation": "from SMB > 0 on the body",
+   "removal_risk": "low: only the biome view glacier_accumulation_fraction",
+   "static_readers": [
+    "data_export.py:477",
+    "pipeline_v50.py:750"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_bare_ice_fraction_cell",
+   "owner_group": "v53",
+   "unit": "1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "ablation facies inside the body",
+   "class_state": "OPTIONAL",
+   "class_evolution": "OPTIONAL",
+   "derivation": "from SMB < 0 on the body",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "data_export.py:475"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_accumulation_potential_fraction",
+   "owner_group": "v53",
+   "unit": "1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "climatological accumulation potential (never cover)",
+   "class_state": "OPTIONAL",
+   "class_evolution": "OPTIONAL",
+   "derivation": "climate balance table",
+   "removal_risk": "low: one unread biome view",
+   "static_readers": [
+    "pipeline_v50.py:752"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_body_thickness_on_body_m",
+   "owner_group": "v53",
+   "unit": "m",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "physical body thickness on the body support (ice + firn)",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "mass, firn, density, fraction",
+   "removal_risk": "high: biomes, erosion, hex report",
+   "static_readers": [
+    "cryo/vertical.py:75",
+    "data_export.py:479",
+    "data_export.py:636",
+    "hex_report.py:738",
+    "pipeline_v50.py:359",
+    "pipeline_v53.py:153"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_dense_ice_thickness_on_body_m",
+   "owner_group": "v53",
+   "unit": "m",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "dense ice on the body support",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "mass / (rho_i f A)",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "data_export.py:481"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_ice_equivalent_thickness_on_body_m",
+   "owner_group": "v53",
+   "unit": "m i.e.",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "ice equivalent of all reservoirs on the body",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "mass terms / (rho_i f A)",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "data_export.py:483"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_bed_under_body_m",
+   "owner_group": "v53",
+   "unit": "m a.s.l.",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "bed under the body (facet-weighted)",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "bed facets x cover",
+   "removal_risk": "medium: IceSupport",
+   "static_readers": [
+    "cryo/support.py:97",
+    "cryo/vertical.py:73",
+    "data_export.py:487"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:85"
+   ]
+  },
+  {
+   "name": "cryo_ice_surface_elevation_m",
+   "owner_group": "v53",
+   "unit": "m a.s.l.",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "bed_under_body + H_geom_on",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "bed + thickness",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "cryo/vertical.py:74",
+    "data_export.py:485"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_cell_area_m2",
+   "owner_group": "v53",
+   "unit": "m2",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "cell area",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "layout",
+   "removal_risk": "medium: 5 readers (cheap to derive)",
+   "static_readers": [
+    "cryo/support.py:88",
+    "data_export.py:600",
+    "pipeline_v50.py:358",
+    "pipeline_v50.py:649",
+    "pipeline_v53.py:173"
+   ],
+   "runtime_readers": [
+    "hexworld/cryo/support.py:85",
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "land_ice_thickness_m",
+   "owner_group": "v53",
+   "unit": "m",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "legacy v2: dense ice volume / full cell area",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "mass / (rho_i A)",
+   "removal_risk": "high: shelves, isostasy, minerals, civ, GUI (13 src sites)",
+   "static_readers": [
+    "civ/adapter.py:267",
+    "cryo/support.py:107",
+    "cryo/support.py:132",
+    "hex_report.py:734",
+    "hex_report.py:735",
+    "minerals/stage.py:185",
+    "pipeline_v53.py:122",
+    "pipeline_v53.py:360",
+    "pipeline_v53.py:379",
+    "pipeline_v53.py:412",
+    "views.py:4769",
+    "views.py:4817",
+    "world_tools.py:445"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_smb_kg_m2_yr",
+   "owner_group": "v53",
+   "unit": "kg m-2 yr-1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "net surface balance of the cell (current epoch)",
+   "class_state": "OPTIONAL",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance table",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "data_export.py:497"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_flux_div_kg_m2_yr",
+   "owner_group": "v53",
+   "unit": "kg m-2 yr-1",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "ice flux divergence",
+   "class_state": "OPTIONAL",
+   "class_evolution": "EVOLUTION_ONLY",
+   "derivation": "transport diagnostic; DERIVED from M1/S1 fluxes",
+   "removal_risk": "low: export",
+   "static_readers": [
+    "data_export.py:507"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_calving_sea_kg_yr",
+   "owner_group": "v53",
+   "unit": "kg/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "calving into the sea (feeds the shelves)",
+   "class_state": "INTERNAL_NEEDED",
+   "class_evolution": "INTERNAL_NEEDED",
+   "derivation": "terminal flux of the state (Q_out at marine termini)",
+   "removal_risk": "high: shelves input",
+   "static_readers": [
+    "data_export.py:509",
+    "pipeline_v53.py:129"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_bare_snowfall_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W), NaN sea",
+   "semantics": "snowfall on the bare surface",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance (no ice needed)",
+   "removal_risk": "medium: biome units",
+   "static_readers": [
+    "pipeline_v50.py:389"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_bare_rain_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "rain on the bare surface",
+   "class_state": "OPTIONAL",
+   "class_evolution": "OPTIONAL",
+   "derivation": "climate balance",
+   "removal_risk": "none: no reader",
+   "static_readers": [],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_bare_melt_potential_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "melt potential of the bare surface",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance",
+   "removal_risk": "medium: biome units",
+   "static_readers": [
+    "pipeline_v50.py:388"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_bare_sublimation_potential_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "sublimation potential",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance",
+   "removal_risk": "medium: biome units",
+   "static_readers": [
+    "pipeline_v50.py:391"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_bare_balance_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "bare-surface balance (snowfall - melt - sublimation)",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance",
+   "removal_risk": "medium: biome annual balance",
+   "static_readers": [
+    "data_export.py:505",
+    "pipeline_v50.py:361"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339"
+   ]
+  },
+  {
+   "name": "cryo_body_smb_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W), NaN no body",
+   "semantics": "SMB on the body",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance at the ice surface",
+   "removal_risk": "medium: biomes, report",
+   "static_readers": [
+    "data_export.py:499",
+    "hex_report.py:739",
+    "pipeline_v50.py:360"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:360"
+   ]
+  },
+  {
+   "name": "cryo_body_snowfall_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "body SMB term",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance",
+   "removal_risk": "medium: biome units",
+   "static_readers": [
+    "data_export.py:501"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:372",
+    "hexworld/pipeline_v50.py:374"
+   ]
+  },
+  {
+   "name": "cryo_body_melt_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "body SMB term",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance",
+   "removal_risk": "medium: biome units",
+   "static_readers": [
+    "data_export.py:502"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:372",
+    "hexworld/pipeline_v50.py:374"
+   ]
+  },
+  {
+   "name": "cryo_body_sublimation_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm w.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "body SMB term",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "climate balance",
+   "removal_risk": "medium: biome units",
+   "static_readers": [
+    "data_export.py:503"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:372",
+    "hexworld/pipeline_v50.py:374"
+   ]
+  },
+  {
+   "name": "land_ice_smb_m_yr",
+   "owner_group": "v53",
+   "unit": "m i.e./yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "legacy SMB view",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "smb / rho_i",
+   "removal_risk": "low: GUI, report",
+   "static_readers": [
+    "hex_report.py:744",
+    "views.py:4770",
+    "views.py:4817"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_ice_id",
+   "owner_group": "v53",
+   "unit": "-",
+   "dtype_shape": "i32 (H,W), -1 none",
+   "semantics": "connected ice body id",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "topology (connected bodies)",
+   "removal_risk": "medium: biomes, export",
+   "static_readers": [
+    "data_export.py:555",
+    "pipeline_v50.py:395"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:395"
+   ]
+  },
+  {
+   "name": "cryo_ice_form",
+   "owner_group": "v53",
+   "unit": "enum FORMS",
+   "dtype_shape": "u8 (H,W)",
+   "semantics": "none/mountain/cap/sheet/unknown",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "topology + morphology",
+   "removal_risk": "high: 21 sites via ice_form",
+   "static_readers": [
+    "data_export.py:556",
+    "pipeline_v50.py:394"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:394"
+   ]
+  },
+  {
+   "name": "cryo_state_class",
+   "owner_group": "v53",
+   "unit": "enum STATE_CLASSES",
+   "dtype_shape": "u8 (H,W)",
+   "semantics": "accumulation-fed / tongue / relic / firn / snow",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "SMB sign + transport (relic -> NOT_APPLICABLE in STATE)",
+   "removal_risk": "medium: glacier_state view",
+   "static_readers": [
+    "data_export.py:557",
+    "pipeline_v50.py:756"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:756"
+   ]
+  },
+  {
+   "name": "ice_velocity_m_yr",
+   "owner_group": "v53",
+   "unit": "m/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "SIA surface speed",
+   "class_state": "DERIVED",
+   "class_evolution": "REQUIRED",
+   "derivation": "balance velocity Q / (H w) or SIA from H and slope",
+   "removal_risk": "medium: erosion, subbiomes, report",
+   "static_readers": [
+    "data_export.py:510",
+    "data_export.py:658",
+    "hex_report.py:742",
+    "hex_report.py:746",
+    "pipeline_v53.py:150",
+    "subbiomes/classify.py:358",
+    "subbiomes/classify.py:904",
+    "views.py:4771"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "ice_seed_m",
+   "owner_group": "v53",
+   "unit": "m",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "initial (seed) thickness of the spin-up",
+   "class_state": "EVOLUTION_ONLY",
+   "class_evolution": "EVOLUTION_ONLY",
+   "derivation": "provenance flag instead (STATE has no seed)",
+   "removal_risk": "medium: becomes ice_initial_condition (subbiomes)",
+   "static_readers": [
+    "pipeline_v50.py:396",
+    "views.py:4772"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:339",
+    "hexworld/pipeline_v50.py:396"
+   ]
+  },
+  {
+   "name": "cryo_firn_facet_kg",
+   "owner_group": "v53",
+   "unit": "kg",
+   "dtype_shape": "f32 (9,H,W)",
+   "semantics": "restart: firn per facet",
+   "class_state": "EVOLUTION_ONLY",
+   "class_evolution": "EVOLUTION_ONLY",
+   "derivation": "NOT_GENERATED in STATE",
+   "removal_risk": "low: restart only",
+   "static_readers": [],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_firn_facet_span_yr",
+   "owner_group": "v53",
+   "unit": "yr",
+   "dtype_shape": "f32 (9,H,W)",
+   "semantics": "restart: firn age span",
+   "class_state": "EVOLUTION_ONLY",
+   "class_evolution": "EVOLUTION_ONLY",
+   "derivation": "NOT_GENERATED in STATE",
+   "removal_risk": "low: restart only",
+   "static_readers": [],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_dt_level",
+   "owner_group": "v53",
+   "unit": "-",
+   "dtype_shape": "i16 (H,W)",
+   "semantics": "solver step level",
+   "class_state": "EVOLUTION_ONLY",
+   "class_evolution": "EVOLUTION_ONLY",
+   "derivation": "none",
+   "removal_risk": "none: no reader",
+   "static_readers": [],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_handoff_accumulation_kg_yr",
+   "owner_group": "v53",
+   "unit": "kg/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "current-epoch accumulation (hand-off window)",
+   "class_state": "DEFERRED",
+   "class_evolution": "DEFERRED",
+   "derivation": "climate balance x cover (cheap)",
+   "removal_risk": "low now (export only); GWC-D consumer",
+   "static_readers": [
+    "data_export.py:511"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_handoff_melt_kg_yr",
+   "owner_group": "v53",
+   "unit": "kg/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "meltwater release",
+   "class_state": "DEFERRED",
+   "class_evolution": "DEFERRED",
+   "derivation": "climate balance x cover",
+   "removal_risk": "low now; GWC-D (rivers) needs it",
+   "static_readers": [
+    "data_export.py:513"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_handoff_sublimation_kg_yr",
+   "owner_group": "v53",
+   "unit": "kg/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "sublimation loss",
+   "class_state": "DEFERRED",
+   "class_evolution": "DEFERRED",
+   "derivation": "climate balance x cover",
+   "removal_risk": "low now",
+   "static_readers": [
+    "data_export.py:515"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "cryo_handoff_calving_receiver_kg_yr",
+   "owner_group": "v53",
+   "unit": "kg/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "calving at the receiver cell",
+   "class_state": "DEFERRED",
+   "class_evolution": "DEFERRED",
+   "derivation": "terminal flux",
+   "removal_risk": "low now",
+   "static_readers": [
+    "data_export.py:517"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "shelf_thickness_m",
+   "owner_group": "v53",
+   "unit": "m",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "floating shelf thickness",
+   "class_state": "REQUIRED",
+   "class_evolution": "REQUIRED",
+   "derivation": "shelves from calving (unchanged owner)",
+   "removal_risk": "high: biomes, wonders, landscape, civ",
+   "static_readers": [
+    "civ/adapter.py:268",
+    "hex_report.py:751",
+    "landscape/axes.py:739",
+    "pipeline_v50.py:579",
+    "pipeline_v53.py:382",
+    "views.py:4773",
+    "views.py:4817",
+    "wonders/detect.py:458"
+   ],
+   "runtime_readers": [
+    "hexworld/pipeline_v50.py:579"
+   ]
+  },
+  {
+   "name": "grounding_line",
+   "owner_group": "v53",
+   "unit": "bool",
+   "dtype_shape": "bool (H,W)",
+   "semantics": "grounding line cells",
+   "class_state": "OPTIONAL",
+   "class_evolution": "OPTIONAL",
+   "derivation": "shelves",
+   "removal_risk": "low: GUI",
+   "static_readers": [
+    "earth/shelves.py:49",
+    "hex_report.py:755",
+    "pipeline_v53.py:139",
+    "views.py:4797",
+    "views.py:4798"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "bedrock_deflection_m",
+   "owner_group": "v53",
+   "unit": "m",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "delayed isostatic deflection",
+   "class_state": "OPTIONAL",
+   "class_evolution": "REQUIRED",
+   "derivation": "isostasy of the load (diagnostic)",
+   "removal_risk": "low: GUI, TG2 diagnostics",
+   "static_readers": [
+    "cryo/support.py:30",
+    "hex_report.py:748",
+    "tg2/diagnostics.py:66",
+    "views.py:4774"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "land_surface_with_ice_m",
+   "owner_group": "v53",
+   "unit": "m a.s.l.",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "cell-mean surface with ice",
+   "class_state": "DERIVED",
+   "class_evolution": "DERIVED",
+   "derivation": "bed + f H + w",
+   "removal_risk": "medium: geomorphology reader is broken (see C0_AUDIT)",
+   "static_readers": [
+    "geomorphology/analysis.py:176",
+    "geomorphology/analysis.py:178",
+    "geomorphology/analysis.py:188",
+    "geomorphology/analysis.py:201",
+    "geomorphology/analysis.py:204",
+    "pipeline_v53.py:196",
+    "pipeline_v53.py:197",
+    "views.py:4776"
+   ],
+   "runtime_readers": []
+  },
+  {
+   "name": "glacial_erosion_mm_yr",
+   "owner_group": "v53",
+   "unit": "mm/yr",
+   "dtype_shape": "f32 (H,W)",
+   "semantics": "glacial erosion rate",
+   "class_state": "DERIVED",
+   "class_evolution": "REQUIRED",
+   "derivation": "from velocity and thickness",
+   "removal_risk": "medium: subbiomes",
+   "static_readers": [
+    "subbiomes/classify.py:179",
+    "subbiomes/classify.py:689",
+    "views.py:4775"
+   ],
+   "runtime_readers": []
+  }
+ ],
+ "biome_views": [
+  {
+   "name": "ice_thickness_m",
+   "source": "cryo_body_thickness_on_body_m",
+   "static_readers": [
+    "atlas/build.py:874",
+    "biomes/cryosphere.py:83",
+    "biomes/cryosphere.py:276",
+    "biomes/cryosphere.py:312",
+    "biomes/cryosphere.py:328",
+    "biomes/cryosphere.py:337",
+    "biomes/cryosphere.py:347",
+    "biomes/cryosphere.py:348",
+    "cryo/support.py:107",
+    "genlog.py:470",
+    "genlog.py:480",
+    "genlog.py:509",
+    "geomorphology/analysis.py:213",
+    "geomorphology/analysis.py:227",
+    "gui/app.py:2927",
+    "hex_report.py:501",
+    "minerals/stage.py:185",
+    "pipeline_v50.py:383",
+    "pipeline_v50.py:743 (write)",
+    "project.py:1007",
+    "stages/validate.py:526",
+    "subbiomes/polar_diag.py:36",
+    "subbiomes/polar_diag.py:101",
+    "subbiomes/polar_diag.py:153",
+    "subbiomes/polar_diag.py:168",
+    "subbiomes/regions.py:509",
+    "views.py:3894",
+    "views.py:4221",
+    "volcanism/environment.py:97",
+    "volcanism/environment.py:102",
+    "volcanism/environment.py:107",
+    "volcanism/environment.py:112",
+    "wonders/detect.py:426",
+    "world_tools.py:352"
+   ]
+  },
+  {
+   "name": "ice_form",
+   "source": "cryo_ice_form",
+   "static_readers": [
+    "biomes/classify.py:90",
+    "biomes/classify.py:95",
+    "biomes/classify.py:96",
+    "biomes/classify.py:97",
+    "biomes/classify.py:100",
+    "data_export.py:566",
+    "data_export.py:666",
+    "genlog.py:475",
+    "gui/app.py:2925",
+    "gui/app.py:2927",
+    "hex_report.py:497",
+    "hex_report.py:500",
+    "landscape/axes.py:443",
+    "pipeline_v50.py:518",
+    "pipeline_v50.py:744 (write)",
+    "project.py:1008",
+    "subbiomes/classify.py:229",
+    "subbiomes/classify.py:496",
+    "subbiomes/classify.py:737",
+    "views.py:3872",
+    "views.py:3876",
+    "views.py:3877 (write)",
+    "views.py:3915",
+    "views.py:4221",
+    "views.py:4223",
+    "wonders/detect.py:425"
+   ]
+  },
+  {
+   "name": "ice_id",
+   "source": "cryo_ice_id",
+   "static_readers": [
+    "atlas/build.py:865",
+    "atlas/build.py:871",
+    "atlas/build.py:884",
+    "data_export.py:555",
+    "data_export.py:566",
+    "data_export.py:571",
+    "data_export.py:581",
+    "data_export.py:583",
+    "data_export.py:665",
+    "pipeline_v50.py:397",
+    "pipeline_v50.py:745 (write)"
+   ]
+  },
+  {
+   "name": "ice_mass_balance_mm",
+   "source": "cryo_body_smb_mm_yr / cryo_bare_balance_mm_yr",
+   "static_readers": [
+    "pipeline_v50.py:746 (write)",
+    "subbiomes/regions.py:511",
+    "views.py:3895"
+   ]
+  },
+  {
+   "name": "firn_swe_mm",
+   "source": "cryo_firn_mass_kg / cryo_cell_area_m2",
+   "static_readers": [
+    "biomes/cryosphere.py:324",
+    "biomes/cryosphere.py:338",
+    "gui/app.py:2925",
+    "gui/app.py:2928",
+    "hex_report.py:503",
+    "hex_report.py:504",
+    "pipeline_v50.py:384",
+    "pipeline_v50.py:747 (write)",
+    "project.py:1010",
+    "views.py:3896",
+    "views.py:4221"
+   ]
+  },
+  {
+   "name": "perennial_snow_fraction",
+   "source": "units: perennial snow + standalone firn cover",
+   "static_readers": [
+    "data_export.py:473",
+    "genlog.py:473",
+    "gui/app.py:2966",
+    "gui/app.py:2967",
+    "hex_report.py:459",
+    "hex_report.py:460",
+    "pipeline_v47.py:95",
+    "pipeline_v47.py:828 (write)",
+    "pipeline_v50.py:748 (write)",
+    "subbiomes/classify.py:476",
+    "subbiomes/classify.py:604",
+    "subbiomes/classify.py:892",
+    "views.py:3385",
+    "views.py:3878",
+    "volcanism/systems.py:102",
+    "volcanism/systems.py:103"
+   ]
+  },
+  {
+   "name": "glacier_fraction",
+   "source": "units: body cover (cryo_body_fraction_cell)",
+   "static_readers": [
+    "atlas/build.py:464",
+    "atlas/metrics.py:341",
+    "biosphere/inputs.py:122 (write)",
+    "biosphere/inputs.py:278",
+    "biosphere/synthetic.py:72 (write)",
+    "civ/adapter.py:234",
+    "civ/adapter.py:457",
+    "data_export.py:381",
+    "geomorphology/analysis.py:214",
+    "hazards/atlas.py:34",
+    "hazards/extra.py:172",
+    "hazards/volcano.py:560",
+    "hazards/volcano.py:561",
+    "pipeline_v50.py:749 (write)",
+    "pipeline_v52.py:193",
+    "pipeline_v52.py:195",
+    "subbiomes/classify.py:179",
+    "subbiomes/classify.py:201",
+    "subbiomes/classify.py:363",
+    "subbiomes/classify.py:475",
+    "subbiomes/classify.py:603",
+    "subbiomes/classify.py:687",
+    "subbiomes/classify.py:752",
+    "subbiomes/classify.py:909",
+    "views.py:3898",
+    "views.py:3943",
+    "views.py:4228"
+   ]
+  },
+  {
+   "name": "glacier_accumulation_fraction",
+   "source": "cryo_firn_on_glacier_fraction_cell",
+   "static_readers": [
+    "pipeline_v50.py:750 (write)"
+   ]
+  },
+  {
+   "name": "glacier_accumulation_potential_fraction",
+   "source": "cryo_accumulation_potential_fraction",
+   "static_readers": [
+    "pipeline_v50.py:751 (write)"
+   ]
+  },
+  {
+   "name": "snow_months",
+   "source": "biome seasonal snow (v50 own bucket) + perennial cover",
+   "static_readers": [
+    "biomes/classify.py:302",
+    "biomes/cryosphere.py:323",
+    "biomes/pft.py:518",
+    "biomes/pft.py:543",
+    "pipeline_v50.py:379",
+    "pipeline_v50.py:460",
+    "pipeline_v50.py:472",
+    "pipeline_v50.py:527",
+    "pipeline_v50.py:753 (write)",
+    "views.py:3897",
+    "views.py:3942",
+    "views.py:4227"
+   ]
+  },
+  {
+   "name": "ice_initial_condition",
+   "source": "ice_seed_m > 0",
+   "static_readers": [
+    "biomes/cryosphere.py:34",
+    "pipeline_v50.py:754 (write)",
+    "subbiomes/classify.py:179",
+    "subbiomes/classify.py:497",
+    "subbiomes/classify.py:688",
+    "subbiomes/classify.py:851"
+   ]
+  },
+  {
+   "name": "glacier_state",
+   "source": "cryo_state_class",
+   "static_readers": [
+    "gui/app.py:2928",
+    "pipeline_v50.py:756 (write)",
+    "project.py:1009",
+    "project.py:1124",
+    "views.py:3887"
+   ]
+  },
+  {
+   "name": "cover_glacier_ice",
+   "source": "units: body cover",
+   "static_readers": [
+    "subbiomes/polar_diag.py:90",
+    "subbiomes/polar_diag.py:131",
+    "subbiomes/polar_diag.py:133",
+    "subbiomes/polar_diag.py:337",
+    "subbiomes/views615.py:152"
+   ]
+  },
+  {
+   "name": "cover_firn",
+   "source": "units: standalone firn cover",
+   "static_readers": [
+    "biosphere/inputs.py:123",
+    "biosphere/synthetic.py:73",
+    "subbiomes/polar_diag.py:90",
+    "subbiomes/polar_diag.py:133",
+    "subbiomes/polar_diag.py:337"
+   ]
+  },
+  {
+   "name": "cover_snow_perennial",
+   "source": "units: perennial snow cover",
+   "static_readers": [
+    "biosphere/inputs.py:123",
+    "biosphere/production.py:148",
+    "biosphere/synthetic.py:73"
+   ]
+  }
+ ]
+}

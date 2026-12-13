@@ -1,0 +1,1964 @@
+{
+ "world": "B01",
+ "from_group": "v54",
+ "base_group": "v45",
+ "seconds": 98.7,
+ "reads": [
+  {
+   "group": "v2",
+   "name": "continental_block_id",
+   "get": [
+    "hexworld/biosphere/inputs.py:116 (from_project)"
+   ]
+  },
+  {
+   "group": "v2",
+   "name": "land_mask",
+   "get": [
+    "hexworld/pipeline_v3.py:1001 (run_v3)"
+   ]
+  },
+  {
+   "group": "v2",
+   "name": "macro_elevation_m",
+   "get": [
+    "hexworld/stages/validate.py:240 (validate_history)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "boundary_class",
+   "get": [
+    "hexworld/geomorph/classify.py:136 (classify_sea_floor)",
+    "hexworld/stages/coasts.py:249 (coast_fields)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "continental_fraction",
+   "get": [
+    "hexworld/pipeline_v4.py:503 (run_v4)",
+    "hexworld/resources/deposits.py:295 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "crust_age_ma",
+   "get": [
+    "hexworld/biosphere/inputs.py:222 (from_project)",
+    "hexworld/resources/deposits.py:222 (context_from_project)"
+   ],
+   "in": [
+    "hexworld/biosphere/inputs.py:222 (from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "crust_type",
+   "in": [
+    "hexworld/project.py:802 (layer)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "elevation_m",
+   "get": [
+    "hexworld/stages/validate.py:698 (validate_terrain)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "erosion_total_m",
+   "get": [
+    "hexworld/resources/deposits.py:300 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "land_mask",
+   "get": [
+    "hexworld/pipeline_v4.py:610 (run_v4)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "local_relief_m",
+   "get": [
+    "hexworld/cryo/stage.py:69 (build)",
+    "hexworld/pipeline_v46.py:408 (finish_terrain)",
+    "hexworld/stages/coasts.py:238 (coast_fields)"
+   ],
+   "in": [
+    "hexworld/cryo/stage.py:68 (build)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "material_x_km",
+   "get": [
+    "hexworld/resources/deposits.py:255 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "material_y_km",
+   "get": [
+    "hexworld/resources/deposits.py:256 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "mountain_class",
+   "get": [
+    "hexworld/geomorph/massifs.py:95 (massif_plans)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "mountain_system_id",
+   "get": [
+    "hexworld/geomorph/massifs.py:94 (massif_plans)",
+    "hexworld/pipeline_v46.py:421 (finish_terrain)",
+    "hexworld/pipeline_v47.py:233 (_hex_inputs)",
+    "hexworld/pipeline_v50.py:458 (run_biomes)",
+    "hexworld/resources/deposits.py:223 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "orogen_age_ma",
+   "get": [
+    "hexworld/pipeline_v46.py:418 (finish_terrain)",
+    "hexworld/resources/deposits.py:297 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "plate_id_epoch",
+   "get": [
+    "hexworld/pipeline_v4.py:495 (run_v4)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "rock_resistance",
+   "get": [
+    "hexworld/pipeline_v46.py:419 (finish_terrain)",
+    "hexworld/stages/coasts.py:240 (coast_fields)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "rock_type",
+   "get": [
+    "hexworld/resources/deposits.py:221 (context_from_project)",
+    "hexworld/stages/coasts.py:241 (coast_fields)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "spreading_axis_distance_km",
+   "in": [
+    "hexworld/biosphere/inputs.py:227 (from_project)",
+    "hexworld/project.py:802 (layer)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:226 (from_project)",
+    "hexworld/project.py:803 (layer)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "trench_distance_km",
+   "get": [
+    "hexworld/geomorph/classify.py:124 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:224 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "trench_rate_mm_yr",
+   "in": [
+    "hexworld/project.py:802 (layer)"
+   ],
+   "get": [
+    "hexworld/project.py:803 (layer)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "trench_side",
+   "get": [
+    "hexworld/geomorph/classify.py:123 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:225 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "volcanic_age_ma",
+   "get": [
+    "hexworld/biosphere/inputs.py:224 (from_project)",
+    "hexworld/pipeline_v50.py:457 (run_biomes)",
+    "hexworld/pipeline_v52.py:145 (_soil_age)"
+   ],
+   "in": [
+    "hexworld/biosphere/inputs.py:225 (from_project)"
+   ]
+  },
+  {
+   "group": "v3",
+   "name": "volcano_id",
+   "get": [
+    "hexworld/pipeline_v4.py:675 (_lake_inventory)",
+    "hexworld/stages/coasts.py:251 (coast_fields)"
+   ],
+   "in": [
+    "hexworld/pipeline_v4.py:675 (_lake_inventory)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "basin_id",
+   "get": [
+    "hexworld/biosphere/inputs.py:108 (from_project)",
+    "hexworld/pipeline_v52.py:357 (run_resources)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "below_sea_level_land_mask",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "coast_type",
+   "in": [
+    "hexworld/pipeline_v50.py:1011 (_class_audit)",
+    "hexworld/pipeline_v50.py:452 (run_biomes)",
+    "hexworld/pipeline_v50.py:560 (run_biomes)",
+    "hexworld/pipeline_v50.py:666 (run_biomes)",
+    "hexworld/pipeline_v52.py:339 (run_resources)",
+    "hexworld/pipeline_v53.py:229 (_morphodynamics)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:114 (from_project)",
+    "hexworld/pipeline_v50.py:1011 (_class_audit)",
+    "hexworld/pipeline_v50.py:451 (run_biomes)",
+    "hexworld/pipeline_v50.py:560 (run_biomes)",
+    "hexworld/pipeline_v50.py:666 (run_biomes)",
+    "hexworld/pipeline_v52.py:338 (run_resources)",
+    "hexworld/pipeline_v53.py:229 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "crust_type",
+   "in": [
+    "hexworld/project.py:798 (layer)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "discharge_m3_s",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v52.py:356 (run_resources)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "elevation_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/cryo/stage.py:63 (build)",
+    "hexworld/pipeline_v47.py:211 (_hex_inputs)",
+    "hexworld/pipeline_v47.py:218 (_hex_inputs)",
+    "hexworld/pipeline_v50.py:1010 (_class_audit)",
+    "hexworld/pipeline_v50.py:174 (_append_sea)",
+    "hexworld/pipeline_v51.py:457 (run_volcanism)",
+    "hexworld/pipeline_v53.py:123 (_ice_sheets)",
+    "hexworld/pipeline_v53.py:333 (run_earth)",
+    "hexworld/project.py:799 (layer)",
+    "hexworld/volcanism/terrain.py:138 (rebuild)"
+   ],
+   "in": [
+    "hexworld/project.py:798 (layer)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "endorheic_mask",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/lakes/inventory.py:384 (drivers_from_layers)",
+    "hexworld/minerals/features.py:410 (features_from_project)",
+    "hexworld/pipeline_v50.py:455 (run_biomes)",
+    "hexworld/pipeline_v50.py:617 (run_biomes)",
+    "hexworld/pipeline_v52.py:223 (run_resources)",
+    "hexworld/pipeline_v52.py:355 (run_resources)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "erosion_rate_m_ma",
+   "get": [
+    "hexworld/pipeline_v52.py:202 (run_resources)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "external_inflow_m3_s",
+   "get": [
+    "hexworld/volcanism/terrain.py:149 (run)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "flow_receiver",
+   "get": [
+    "hexworld/biosphere/inputs.py:107 (from_project)",
+    "hexworld/minerals/stage.py:86 (run_minerals)",
+    "hexworld/pipeline_v52.py:294 (run_resources)",
+    "hexworld/volcanism/lahars.py:43 (route)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "glacial_potential",
+   "get": [
+    "hexworld/pipeline_v51.py:176 (run_volcanism)",
+    "hexworld/volcanism/systems.py:100 (_environment)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "inland_water_mask",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v47.py:220 (_hex_inputs)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_body_id",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)",
+    "hexworld/pipeline_v53.py:436 (_reconcile_lakes)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:141 (build_inventory)",
+    "hexworld/lakes/inventory.py:297 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_body_id_hydrology",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)",
+    "hexworld/lakes/inventory.py:298 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:301 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_depth_m",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/lakes/inventory.py:297 (reconcile_subglacial)",
+    "hexworld/pipeline_v52.py:359 (run_resources)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_depth_m_hydrology",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:323 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_fraction",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:140 (build_inventory)",
+    "hexworld/lakes/inventory.py:297 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_fraction_hydrology",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:302 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_id",
+   "get": [
+    "hexworld/biosphere/inputs.py:109 (from_project)",
+    "hexworld/lakes/inventory.py:297 (reconcile_subglacial)",
+    "hexworld/lakes/inventory.py:300 (reconcile_subglacial)",
+    "hexworld/minerals/features.py:411 (features_from_project)",
+    "hexworld/minerals/stage.py:210 (set_environment)",
+    "hexworld/minerals/stage.py:94 (run_minerals)",
+    "hexworld/pipeline_v50.py:330 (run_biomes)",
+    "hexworld/pipeline_v52.py:221 (run_resources)",
+    "hexworld/pipeline_v52.py:354 (run_resources)",
+    "hexworld/pipeline_v53.py:285 (run_earth)",
+    "hexworld/pipeline_v53.py:362 (run_earth)",
+    "hexworld/pipeline_v53.py:438 (_reconcile_lakes)",
+    "hexworld/stages/validate.py:401 (validate_env)",
+    "hexworld/stages/validate.py:608 (validate_earth)"
+   ],
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)",
+    "hexworld/minerals/stage.py:209 (set_environment)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_id_hydrology",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:318 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_level_m",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:297 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_level_m_hydrology",
+   "in": [
+    "hexworld/lakes/inventory.py:296 (reconcile_subglacial)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:323 (reconcile_subglacial)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_rejection_reason",
+   "in": [
+    "hexworld/pipeline_v53.py:444 (_reconcile_lakes)"
+   ],
+   "get": [
+    "hexworld/pipeline_v53.py:445 (_reconcile_lakes)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_subglacial_mask",
+   "get": [
+    "hexworld/pipeline_v53.py:370 (run_earth)",
+    "hexworld/pipeline_v53.py:446 (_reconcile_lakes)"
+   ],
+   "in": [
+    "hexworld/pipeline_v53.py:369 (run_earth)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lake_surface_level_m",
+   "get": [
+    "hexworld/pipeline_v47.py:221 (_hex_inputs)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "land_mask",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/minerals/features.py:406 (features_from_project)",
+    "hexworld/minerals/stage.py:89 (run_minerals)",
+    "hexworld/pipeline_v50.py:330 (run_biomes)",
+    "hexworld/pipeline_v54.py:256 (run_atmosphere)",
+    "hexworld/stages/validate.py:401 (validate_env)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "landmass_id",
+   "get": [
+    "hexworld/biosphere/inputs.py:110 (from_project)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "latitude_deg",
+   "get": [
+    "hexworld/biosphere/inputs.py:160 (from_project)",
+    "hexworld/cryo/stage.py:66 (build)",
+    "hexworld/pipeline_v47.py:222 (_hex_inputs)",
+    "hexworld/pipeline_v50.py:317 (run_biomes)",
+    "hexworld/pipeline_v51.py:123 (run_volcanism)",
+    "hexworld/pipeline_v54.py:238 (run_atmosphere)",
+    "hexworld/volcanism/tephra.py:116 (transport)",
+    "hexworld/volcanism/tephra.py:248 (fast_deposit)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lgm_ice_duration",
+   "in": [
+    "hexworld/lakes/inventory.py:375 (drivers_from_layers)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:374 (drivers_from_layers)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "lgm_ice_mask",
+   "in": [
+    "hexworld/pipeline_v52.py:141 (_soil_age)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v52.py:140 (_soil_age)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "no_outflow_mask",
+   "in": [
+    "hexworld/pipeline_v51.py:378 (run_volcanism)"
+   ],
+   "get": [
+    "hexworld/pipeline_v51.py:378 (run_volcanism)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "ocean_mask",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/cryo/stage.py:64 (build)",
+    "hexworld/lakes/inventory.py:379 (drivers_from_layers)",
+    "hexworld/pipeline_v47.py:219 (_hex_inputs)",
+    "hexworld/pipeline_v50.py:548 (run_biomes)",
+    "hexworld/pipeline_v50.py:648 (run_biomes)",
+    "hexworld/pipeline_v51.py:422 (run_volcanism)",
+    "hexworld/pipeline_v53.py:284 (run_earth)",
+    "hexworld/pipeline_v54.py:293 (run_atmosphere)",
+    "hexworld/resources/deposits.py:269 (context_from_project)",
+    "hexworld/stages/validate.py:593 (validate_earth)",
+    "hexworld/stages/validate.py:666 (validate_volcanism)",
+    "hexworld/volcanism/lahars.py:44 (route)",
+    "hexworld/volcanism/provinces.py:195 (build_provinces)",
+    "hexworld/volcanism/systems.py:94 (_environment)",
+    "hexworld/volcanism/terrain.py:140 (rebuild)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "potential_evapotranspiration_mm_yr",
+   "get": [
+    "hexworld/lakes/inventory.py:364 (drivers_from_layers)",
+    "hexworld/volcanism/terrain.py:147 (run)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "precipitation_mm_yr",
+   "get": [
+    "hexworld/lakes/inventory.py:363 (drivers_from_layers)",
+    "hexworld/pipeline_v51.py:145 (run_volcanism)",
+    "hexworld/volcanism/terrain.py:146 (run)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "ridge_m",
+   "in": [
+    "hexworld/lakes/inventory.py:366 (drivers_from_layers)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:368 (drivers_from_layers)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "river_depth_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v51.py:427 (run_volcanism)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "river_mask",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/minerals/features.py:408 (features_from_project)",
+    "hexworld/minerals/stage.py:93 (run_minerals)",
+    "hexworld/pipeline_v50.py:449 (run_biomes)",
+    "hexworld/pipeline_v50.py:546 (run_biomes)",
+    "hexworld/pipeline_v51.py:426 (run_volcanism)",
+    "hexworld/pipeline_v52.py:347 (run_resources)"
+   ],
+   "in": [
+    "hexworld/minerals/features.py:403 (features_from_project)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "river_mouth",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "river_width_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "runoff_mm_yr",
+   "get": [
+    "hexworld/volcanism/terrain.py:145 (run)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "sediment_delivery_m3_yr",
+   "get": [
+    "hexworld/pipeline_v53.py:233 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "sediment_thickness_m",
+   "in": [
+    "hexworld/project.py:798 (layer)"
+   ],
+   "get": [
+    "hexworld/project.py:799 (layer)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "shelf_mask",
+   "get": [
+    "hexworld/resources/deposits.py:305 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "slope_m_per_km",
+   "in": [
+    "hexworld/lakes/inventory.py:386 (drivers_from_layers)",
+    "hexworld/project.py:798 (layer)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:385 (drivers_from_layers)",
+    "hexworld/minerals/stage.py:92 (run_minerals)",
+    "hexworld/project.py:799 (layer)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "spreading_axis_distance_km",
+   "in": [
+    "hexworld/project.py:798 (layer)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "temperature_mean_c",
+   "get": [
+    "hexworld/lakes/inventory.py:382 (drivers_from_layers)",
+    "hexworld/pipeline_v51.py:144 (run_volcanism)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "tidal_range_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "trench_rate_mm_yr",
+   "in": [
+    "hexworld/project.py:798 (layer)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "valley_floor_m",
+   "in": [
+    "hexworld/lakes/inventory.py:366 (drivers_from_layers)"
+   ],
+   "get": [
+    "hexworld/lakes/inventory.py:369 (drivers_from_layers)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "water_depth_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v50.py:540 (run_biomes)",
+    "hexworld/pipeline_v53.py:131 (_ice_sheets)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "wave_exposure",
+   "get": [
+    "hexworld/pipeline_v50.py:569 (run_biomes)",
+    "hexworld/pipeline_v52.py:342 (run_resources)",
+    "hexworld/pipeline_v53.py:230 (_morphodynamics)"
+   ],
+   "in": [
+    "hexworld/pipeline_v52.py:342 (run_resources)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "wind_u_ms",
+   "in": [
+    "hexworld/cryo/stage.py:84 (build)"
+   ],
+   "get": [
+    "hexworld/cryo/stage.py:86 (build)",
+    "hexworld/pipeline_v47.py:223 (_hex_inputs)",
+    "hexworld/pipeline_v53.py:231 (_morphodynamics)",
+    "hexworld/volcanism/tephra.py:114 (transport)",
+    "hexworld/volcanism/tephra.py:247 (fast_deposit)"
+   ]
+  },
+  {
+   "group": "v4",
+   "name": "wind_v_ms",
+   "in": [
+    "hexworld/cryo/stage.py:84 (build)"
+   ],
+   "get": [
+    "hexworld/cryo/stage.py:87 (build)",
+    "hexworld/pipeline_v47.py:224 (_hex_inputs)",
+    "hexworld/pipeline_v53.py:232 (_morphodynamics)",
+    "hexworld/volcanism/tephra.py:115 (transport)",
+    "hexworld/volcanism/tephra.py:250 (fast_deposit)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "aet_over_pet",
+   "get": [
+    "hexworld/pipeline_v53.py:239 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "aridity_p_over_pet",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/minerals/features.py:399 (features_from_project)",
+    "hexworld/pipeline_v50.py:545 (run_biomes)",
+    "hexworld/pipeline_v52.py:224 (run_resources)",
+    "hexworld/pipeline_v52.py:358 (run_resources)",
+    "hexworld/pipeline_v53.py:238 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "awc_mm",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v47.py:228 (_hex_inputs)",
+    "hexworld/pipeline_v52.py:242 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "clay_frac",
+   "get": [
+    "hexworld/pipeline_v52.py:232 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "coarse_fragment_frac",
+   "get": [
+    "hexworld/pipeline_v52.py:233 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "coastal_marine_influence",
+   "in": [
+    "hexworld/cryo/stage.py:80 (build)"
+   ],
+   "get": [
+    "hexworld/cryo/stage.py:79 (build)",
+    "hexworld/pipeline_v47.py:232 (_hex_inputs)",
+    "hexworld/pipeline_v50.py:436 (hexv)",
+    "hexworld/pipeline_v52.py:249 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "crust_type",
+   "in": [
+    "hexworld/project.py:796 (layer)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "drainage_class",
+   "get": [
+    "hexworld/pipeline_v50.py:448 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "elevation_m",
+   "in": [
+    "hexworld/project.py:796 (layer)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "field_capacity_vol",
+   "get": [
+    "hexworld/pipeline_v52.py:236 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "floodplain_potential",
+   "get": [
+    "hexworld/pipeline_v50.py:436 (hexv)",
+    "hexworld/pipeline_v52.py:148 (_soil_age)",
+    "hexworld/pipeline_v52.py:291 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "gdd5_proxy_c_day",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "groundwater_recharge_annual_mm",
+   "get": [
+    "hexworld/minerals/stage.py:104 (run_minerals)",
+    "hexworld/pipeline_v52.py:243 (run_resources)"
+   ],
+   "in": [
+    "hexworld/minerals/stage.py:103 (run_minerals)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "infiltration_capacity_mm_day",
+   "get": [
+    "hexworld/pipeline_v47.py:230 (_hex_inputs)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "ks_mm_h",
+   "get": [
+    "hexworld/pipeline_v47.py:231 (_hex_inputs)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "parent_material_class",
+   "get": [
+    "hexworld/pipeline_v50.py:447 (run_biomes)",
+    "hexworld/pipeline_v52.py:147 (_soil_age)",
+    "hexworld/pipeline_v52.py:230 (run_resources)",
+    "hexworld/pipeline_v53.py:225 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "porosity_vol",
+   "get": [
+    "hexworld/pipeline_v52.py:235 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "sand_frac",
+   "get": [
+    "hexworld/pipeline_v52.py:231 (run_resources)",
+    "hexworld/pipeline_v53.py:234 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "sediment_thickness_m",
+   "in": [
+    "hexworld/project.py:796 (layer)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "silt_frac",
+   "get": [
+    "hexworld/pipeline_v53.py:247 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "slope_m_per_km",
+   "in": [
+    "hexworld/project.py:796 (layer)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "soil_depth_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v47.py:229 (_hex_inputs)",
+    "hexworld/pipeline_v52.py:201 (run_resources)",
+    "hexworld/pipeline_v53.py:234 (_morphodynamics)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "soil_organic_potential",
+   "get": [
+    "hexworld/pipeline_v50.py:436 (hexv)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "soil_present",
+   "in": [
+    "hexworld/pipeline_v50.py:818 (run_biomes)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v50.py:818 (run_biomes)",
+    "hexworld/pipeline_v52.py:191 (run_resources)",
+    "hexworld/stages/validate.py:569 (validate_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "soil_salinity_proxy",
+   "get": [
+    "hexworld/pipeline_v50.py:436 (hexv)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "spreading_axis_distance_km",
+   "in": [
+    "hexworld/project.py:796 (layer)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "terrain_rocky_fraction",
+   "get": [
+    "hexworld/pipeline_v50.py:436 (hexv)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "trench_rate_mm_yr",
+   "in": [
+    "hexworld/project.py:796 (layer)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "waterlogging_months",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/minerals/features.py:400 (features_from_project)",
+    "hexworld/pipeline_v50.py:1006 (_class_audit)",
+    "hexworld/pipeline_v50.py:436 (hexv)",
+    "hexworld/pipeline_v52.py:244 (run_resources)"
+   ],
+   "in": [
+    "hexworld/pipeline_v50.py:1006 (_class_audit)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "wetness_potential",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)",
+    "hexworld/pipeline_v52.py:225 (run_resources)"
+   ]
+  },
+  {
+   "group": "v45",
+   "name": "wilting_point_vol",
+   "get": [
+    "hexworld/pipeline_v52.py:237 (run_resources)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "basin_fill_m",
+   "get": [
+    "hexworld/resources/deposits.py:241 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "basin_id",
+   "in": [
+    "hexworld/pipeline_v4.py:678 (_lake_inventory)"
+   ],
+   "get": [
+    "hexworld/pipeline_v4.py:679 (_lake_inventory)",
+    "hexworld/pipeline_v46.py:374 (finish_terrain)",
+    "hexworld/resources/deposits.py:232 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "crust_edge_distance_km",
+   "get": [
+    "hexworld/geomorph/classify.py:104 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:246 (context_from_project)"
+   ],
+   "in": [
+    "hexworld/resources/deposits.py:246 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "crust_type",
+   "in": [
+    "hexworld/project.py:800 (layer)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "fracture_zone_mask",
+   "get": [
+    "hexworld/geomorph/classify.py:135 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "fracture_zone_offset_ma",
+   "get": [
+    "hexworld/geomorph/classify.py:134 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "margin_type",
+   "get": [
+    "hexworld/geomorph/classify.py:105 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:245 (context_from_project)"
+   ],
+   "in": [
+    "hexworld/resources/deposits.py:245 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "marine_floor_mask",
+   "get": [
+    "hexworld/geomorph/classify.py:93 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "marine_local_relief_m",
+   "get": [
+    "hexworld/geomorph/classify.py:108 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "marine_sediment_thickness_m",
+   "get": [
+    "hexworld/geomorph/classify.py:107 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:243 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "oceanic_crust_age_ma",
+   "get": [
+    "hexworld/geomorph/classify.py:106 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:244 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "oceanic_plateau_m",
+   "get": [
+    "hexworld/geomorph/classify.py:138 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "outer_rise_mask",
+   "get": [
+    "hexworld/geomorph/classify.py:139 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "ridge_piece_id",
+   "in": [
+    "hexworld/volcanism/provinces.py:189 (build_provinces)"
+   ],
+   "get": [
+    "hexworld/volcanism/provinces.py:190 (build_provinces)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "rise_width_km",
+   "get": [
+    "hexworld/geomorph/classify.py:115 (classify_sea_floor)",
+    "hexworld/geomorph/classify.py:128 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "seamount_type",
+   "get": [
+    "hexworld/geomorph/classify.py:141 (classify_sea_floor)",
+    "hexworld/resources/deposits.py:242 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "sediment_thickness_m",
+   "get": [
+    "hexworld/pipeline_v4.py:343 (run_v4)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "slope_width_km",
+   "get": [
+    "hexworld/geomorph/classify.py:114 (classify_sea_floor)",
+    "hexworld/geomorph/classify.py:127 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "spill_level_m",
+   "in": [
+    "hexworld/pipeline_v47.py:234 (_hex_inputs)"
+   ],
+   "get": [
+    "hexworld/pipeline_v47.py:234 (_hex_inputs)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "spreading_axis_distance_km",
+   "in": [
+    "hexworld/project.py:800 (layer)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "spreading_half_rate_mm_yr",
+   "get": [
+    "hexworld/geomorph/classify.py:120 (classify_sea_floor)",
+    "hexworld/volcanism/provinces.py:192 (build_provinces)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "submarine_canyon_mask",
+   "in": [
+    "hexworld/geomorph/classify.py:146 (classify_sea_floor)"
+   ],
+   "get": [
+    "hexworld/geomorph/classify.py:147 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "submarine_fan_m",
+   "in": [
+    "hexworld/geomorph/classify.py:144 (classify_sea_floor)"
+   ],
+   "get": [
+    "hexworld/geomorph/classify.py:145 (classify_sea_floor)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "surface_elevation_m",
+   "get": [
+    "hexworld/pipeline_v4.py:342 (run_v4)",
+    "hexworld/pipeline_v4.py:511 (run_v4)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "trench_axis_mask",
+   "get": [
+    "hexworld/geomorph/classify.py:140 (classify_sea_floor)",
+    "hexworld/pipeline_v50.py:541 (run_biomes)"
+   ],
+   "in": [
+    "hexworld/pipeline_v50.py:542 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v46",
+   "name": "trench_rate_mm_yr",
+   "in": [
+    "hexworld/project.py:800 (layer)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "crust_type",
+   "in": [
+    "hexworld/project.py:794 (layer)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "elevation_m",
+   "in": [
+    "hexworld/project.py:794 (layer)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "hyps_q05_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:171 (from_project)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "hyps_q50_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:171 (from_project)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "hyps_q95_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:171 (from_project)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "hyps_z_mean_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:84 (h)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "perennial_snow_fraction",
+   "in": [
+    "hexworld/volcanism/systems.py:102 (_environment)"
+   ],
+   "get": [
+    "hexworld/volcanism/systems.py:103 (_environment)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "sediment_thickness_m",
+   "in": [
+    "hexworld/project.py:794 (layer)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "slope_m_per_km",
+   "in": [
+    "hexworld/project.py:794 (layer)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "spreading_axis_distance_km",
+   "in": [
+    "hexworld/project.py:794 (layer)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "topo_lake_fraction",
+   "get": [
+    "hexworld/biosphere/inputs.py:119 (from_project)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "topo_ocean_fraction",
+   "get": [
+    "hexworld/biosphere/inputs.py:118 (from_project)"
+   ]
+  },
+  {
+   "group": "v47",
+   "name": "trench_rate_mm_yr",
+   "in": [
+    "hexworld/project.py:794 (layer)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "cover_firn",
+   "in": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "cover_open_water",
+   "in": [
+    "hexworld/pipeline_v52.py:196 (run_resources)"
+   ],
+   "get": [
+    "hexworld/pipeline_v52.py:200 (run_resources)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "cover_rock",
+   "in": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "cover_salt",
+   "in": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "cover_sand",
+   "in": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "cover_snow_perennial",
+   "in": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:124 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "elevation_m",
+   "in": [
+    "hexworld/project.py:791 (layer)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "glacier_fraction",
+   "in": [
+    "hexworld/pipeline_v52.py:193 (run_resources)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:122 (from_project)",
+    "hexworld/pipeline_v52.py:195 (run_resources)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "marine_benthic_zone",
+   "in": [
+    "hexworld/biosphere/inputs.py:205 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:204 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "marine_bottom_light_fraction",
+   "in": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "marine_coral_reef_potential",
+   "in": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "marine_euphotic_depth_m",
+   "in": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "marine_kd_per_m",
+   "in": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "marine_nutrient_supply_proxy",
+   "in": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:201 (from_project)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "sediment_thickness_m",
+   "in": [
+    "hexworld/project.py:791 (layer)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "slope_m_per_km",
+   "in": [
+    "hexworld/project.py:791 (layer)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "tree_canopy_fraction",
+   "in": [
+    "hexworld/pipeline_v52.py:211 (run_resources)"
+   ],
+   "get": [
+    "hexworld/pipeline_v52.py:210 (run_resources)"
+   ]
+  },
+  {
+   "group": "v50",
+   "name": "vegetation_fraction",
+   "in": [
+    "hexworld/pipeline_v52.py:206 (run_resources)",
+    "hexworld/pipeline_v52.py:484 (run_resources)"
+   ],
+   "get": [
+    "hexworld/pipeline_v52.py:205 (run_resources)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "degassing_stress_fraction",
+   "get": [
+    "hexworld/pipeline_v50.py:709 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "geothermal_heat_mw",
+   "get": [
+    "hexworld/biosphere/inputs.py:212 (v)",
+    "hexworld/pipeline_v50.py:706 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "hydrothermal_kind",
+   "get": [
+    "hexworld/biosphere/inputs.py:212 (v)",
+    "hexworld/pipeline_v50.py:574 (run_biomes)",
+    "hexworld/pipeline_v50.py:707 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "lava_fraction",
+   "get": [
+    "hexworld/biosphere/inputs.py:212 (v)",
+    "hexworld/pipeline_v50.py:803 (run_biomes)",
+    "hexworld/pipeline_v52.py:154 (_soil_age)"
+   ],
+   "in": [
+    "hexworld/pipeline_v52.py:155 (_soil_age)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "lava_youngest_years_bp",
+   "get": [
+    "hexworld/biosphere/inputs.py:212 (v)",
+    "hexworld/pipeline_v50.py:804 (run_biomes)",
+    "hexworld/pipeline_v52.py:159 (_soil_age)"
+   ],
+   "in": [
+    "hexworld/pipeline_v52.py:160 (_soil_age)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "pdc_deposit_fraction",
+   "get": [
+    "hexworld/pipeline_v50.py:803 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "tephra_thickness_m",
+   "in": [
+    "hexworld/pipeline_v52.py:220 (run_resources)"
+   ],
+   "get": [
+    "hexworld/pipeline_v52.py:220 (run_resources)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "volcanic_ash_stress",
+   "get": [
+    "hexworld/pipeline_v50.py:711 (run_biomes)",
+    "hexworld/pipeline_v52.py:219 (run_resources)"
+   ],
+   "in": [
+    "hexworld/pipeline_v52.py:219 (run_resources)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "volcanic_barren_fraction",
+   "get": [
+    "hexworld/biosphere/inputs.py:212 (v)",
+    "hexworld/pipeline_v50.py:674 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v51",
+   "name": "volcanic_new_lake",
+   "in": [
+    "hexworld/pipeline_v50.py:313 (run_biomes)"
+   ],
+   "get": [
+    "hexworld/pipeline_v50.py:314 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v52",
+   "name": "soil_N_net_mineralisation_kg_m2_yr",
+   "get": [
+    "hexworld/biosphere/inputs.py:153 (from_project)"
+   ]
+  },
+  {
+   "group": "v52",
+   "name": "soil_P_labile_kg_m2",
+   "get": [
+    "hexworld/biosphere/inputs.py:153 (from_project)"
+   ]
+  },
+  {
+   "group": "v52",
+   "name": "soil_ph",
+   "get": [
+    "hexworld/biosphere/inputs.py:153 (from_project)"
+   ]
+  },
+  {
+   "group": "v52",
+   "name": "soil_salinity_ec_ds_m",
+   "get": [
+    "hexworld/biosphere/inputs.py:153 (from_project)"
+   ]
+  },
+  {
+   "group": "v52",
+   "name": "soil_soc_kg_m2",
+   "get": [
+    "hexworld/biosphere/inputs.py:153 (from_project)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "coastal_upwelling",
+   "get": [
+    "hexworld/pipeline_v50.py:578 (run_biomes)",
+    "hexworld/resources/deposits.py:274 (context_from_project)"
+   ],
+   "in": [
+    "hexworld/resources/deposits.py:273 (context_from_project)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_accumulation_potential_fraction",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_bare_balance_mm_yr",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_bare_melt_potential_mm_yr",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_bare_snowfall_mm_yr",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_bare_sublimation_potential_mm_yr",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_bed_under_body_m",
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_body_fraction_cell",
+   "in": [
+    "hexworld/cryo/support.py:86 (from_layers)"
+   ],
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)",
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_body_melt_mm_yr",
+   "in": [
+    "hexworld/pipeline_v50.py:372 (body_or_bare)"
+   ],
+   "get": [
+    "hexworld/pipeline_v50.py:374 (body_or_bare)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_body_smb_mm_yr",
+   "get": [
+    "hexworld/pipeline_v50.py:360 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_body_snowfall_mm_yr",
+   "in": [
+    "hexworld/pipeline_v50.py:372 (body_or_bare)"
+   ],
+   "get": [
+    "hexworld/pipeline_v50.py:374 (body_or_bare)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_body_sublimation_mm_yr",
+   "in": [
+    "hexworld/pipeline_v50.py:372 (body_or_bare)"
+   ],
+   "get": [
+    "hexworld/pipeline_v50.py:374 (body_or_bare)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_body_thickness_on_body_m",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_cell_area_m2",
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)",
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_firn_density_kg_m3",
+   "get": [
+    "hexworld/cryo/support.py:89 (from_layers)",
+    "hexworld/pipeline_v50.py:385 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_firn_mass_kg",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_firn_on_body_kg",
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_firn_on_glacier_fraction_cell",
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_ice_form",
+   "get": [
+    "hexworld/pipeline_v50.py:394 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_ice_id",
+   "get": [
+    "hexworld/pipeline_v50.py:395 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_ice_mass_kg",
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_perennial_snow_fraction_cell",
+   "in": [
+    "hexworld/cryo/support.py:104 (from_layers)"
+   ],
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)",
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_standalone_firn_fraction_cell",
+   "in": [
+    "hexworld/cryo/support.py:101 (from_layers)"
+   ],
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)",
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_standalone_firn_kg",
+   "get": [
+    "hexworld/cryo/support.py:85 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "cryo_state_class",
+   "get": [
+    "hexworld/pipeline_v50.py:756 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "current_u_ms",
+   "get": [
+    "hexworld/biosphere/inputs.py:191 (from_project)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "current_v_ms",
+   "get": [
+    "hexworld/biosphere/inputs.py:191 (from_project)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "dune_type",
+   "in": [
+    "hexworld/pipeline_v50.py:677 (run_biomes)"
+   ],
+   "get": [
+    "hexworld/pipeline_v50.py:679 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "ice_seed_m",
+   "in": [
+    "hexworld/pipeline_v50.py:396 (run_biomes)"
+   ],
+   "get": [
+    "hexworld/pipeline_v50.py:339 (<lambda>)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "ocean_basin_id",
+   "in": [
+    "hexworld/biosphere/inputs.py:208 (from_project)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:207 (from_project)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "sand_thickness_m",
+   "get": [
+    "hexworld/pipeline_v50.py:680 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "sea_ice_concentration_monthly",
+   "get": [
+    "hexworld/biosphere/inputs.py:184 (from_project)",
+    "hexworld/pipeline_v50.py:575 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "sea_ice_type",
+   "get": [
+    "hexworld/pipeline_v50.py:580 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "sea_surface_salinity_psu",
+   "get": [
+    "hexworld/biosphere/inputs.py:178 (e)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "shelf_thickness_m",
+   "get": [
+    "hexworld/pipeline_v50.py:579 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "sst_monthly_c",
+   "in": [
+    "hexworld/biosphere/inputs.py:129 (from_project)",
+    "hexworld/pipeline_v50.py:555 (run_biomes)",
+    "hexworld/pipeline_v50.py:583 (run_biomes)"
+   ],
+   "get": [
+    "hexworld/biosphere/inputs.py:129 (from_project)",
+    "hexworld/pipeline_v50.py:558 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v53",
+   "name": "upwelling_m_day",
+   "get": [
+    "hexworld/biosphere/inputs.py:188 (from_project)",
+    "hexworld/pipeline_v50.py:609 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v54",
+   "name": "weather_canopy_damage_fraction",
+   "in": [
+    "hexworld/pipeline_v50.py:811 (run_biomes)"
+   ]
+  },
+  {
+   "group": "v54",
+   "name": "weather_water_stress_change",
+   "in": [
+    "hexworld/pipeline_v50.py:836 (run_biomes)"
+   ]
+  }
+ ],
+ "bulk": {}
+}

@@ -25,6 +25,14 @@ T: dict = defaultdict(float)
 N: dict = defaultdict(int)
 
 
+# the kernel ledger counters (cryo.model spin-up ledger)
+SOLVER_KEYS = (
+    "steps_accepted", "steps_attempted", "steps_rejected", "rejected_linear",
+    "rejected_nonlinear", "rejected_pileup", "transport_iterations", "flow_substeps",
+    "flow_unconverged_substeps", "dt_min_yr", "dt_max_yr", "relative_residual",
+)  # fmt: skip
+
+
 def _timed(obj, name: str, key: str) -> None:
     orig = getattr(obj, name)
 
@@ -88,10 +96,7 @@ def main(argv=None) -> int:
             "phases_s": phases,
             "calls": dict(N),
             "status": csum.get("status"),
-            "steps": led.get("steps"),
-            "rejected_steps": led.get("rejected_steps"),
-            "nonlinear_iterations": led.get("nonlinear_iterations", led.get("iterations")),
-            "spinup_years": led.get("time_yr", led.get("years")),
+            "solver": {k: led.get(k) for k in SOLVER_KEYS},
             "body_hexes": csum.get("body_hexes"),
             "volume_km3": csum.get("volume_km3"),
             "layers_written": len(out),

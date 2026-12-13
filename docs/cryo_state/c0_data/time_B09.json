@@ -1,0 +1,161 @@
+{
+ "world": "B09",
+ "size": "360x240",
+ "base_group": "v45",
+ "load_s": 2.3,
+ "peak_rss_after_load_mb": 809,
+ "peak_rss_mb": 923,
+ "rss_note": "process peak (loading included); not the stage's own allocation",
+ "wall_median_s": 0.954,
+ "wall_min_s": 0.939,
+ "wall_max_s": 1.104,
+ "runs": [
+  {
+   "repeat": 0,
+   "wall_s": 1.104,
+   "phases_s": {
+    "build": 0.101,
+    "initial_state": 0.004,
+    "spinup_O2": 0.484,
+    "derive_views": 0.016,
+    "handoff": 0.208,
+    "rest_of_stage": 0.291
+   },
+   "calls": {
+    "build": 1,
+    "initial_state": 1,
+    "spinup_O2": 1,
+    "derive_views": 1,
+    "handoff": 1
+   },
+   "status": "CONVERGED",
+   "solver": {
+    "steps_accepted": 138.0,
+    "steps_attempted": 138.0,
+    "steps_rejected": 0.0,
+    "rejected_linear": 0.0,
+    "rejected_nonlinear": 0.0,
+    "rejected_pileup": 0.0,
+    "transport_iterations": 0.0,
+    "flow_substeps": null,
+    "flow_unconverged_substeps": null,
+    "dt_min_yr": 1.0,
+    "dt_max_yr": 250.0,
+    "relative_residual": 9.803317692254024e-17
+   },
+   "body_hexes": 0,
+   "volume_km3": 0.0,
+   "layers_written": 50,
+   "layer_bytes": 22204800
+  },
+  {
+   "repeat": 1,
+   "wall_s": 0.954,
+   "phases_s": {
+    "build": 0.084,
+    "initial_state": 0.003,
+    "spinup_O2": 0.388,
+    "derive_views": 0.016,
+    "handoff": 0.206,
+    "rest_of_stage": 0.257
+   },
+   "calls": {
+    "build": 1,
+    "initial_state": 1,
+    "spinup_O2": 1,
+    "derive_views": 1,
+    "handoff": 1
+   },
+   "status": "CONVERGED",
+   "solver": {
+    "steps_accepted": 138.0,
+    "steps_attempted": 138.0,
+    "steps_rejected": 0.0,
+    "rejected_linear": 0.0,
+    "rejected_nonlinear": 0.0,
+    "rejected_pileup": 0.0,
+    "transport_iterations": 0.0,
+    "flow_substeps": null,
+    "flow_unconverged_substeps": null,
+    "dt_min_yr": 1.0,
+    "dt_max_yr": 250.0,
+    "relative_residual": 9.803317692254024e-17
+   },
+   "body_hexes": 0,
+   "volume_km3": 0.0,
+   "layers_written": 50,
+   "layer_bytes": 22204800
+  },
+  {
+   "repeat": 2,
+   "wall_s": 0.939,
+   "phases_s": {
+    "build": 0.081,
+    "initial_state": 0.003,
+    "spinup_O2": 0.39,
+    "derive_views": 0.016,
+    "handoff": 0.202,
+    "rest_of_stage": 0.247
+   },
+   "calls": {
+    "build": 1,
+    "initial_state": 1,
+    "spinup_O2": 1,
+    "derive_views": 1,
+    "handoff": 1
+   },
+   "status": "CONVERGED",
+   "solver": {
+    "steps_accepted": 138.0,
+    "steps_attempted": 138.0,
+    "steps_rejected": 0.0,
+    "rejected_linear": 0.0,
+    "rejected_nonlinear": 0.0,
+    "rejected_pileup": 0.0,
+    "transport_iterations": 0.0,
+    "flow_substeps": null,
+    "flow_unconverged_substeps": null,
+    "dt_min_yr": 1.0,
+    "dt_max_yr": 250.0,
+    "relative_residual": 9.803317692254024e-17
+   },
+   "body_hexes": 0,
+   "volume_km3": 0.0,
+   "layers_written": 50,
+   "layer_bytes": 22204800
+  }
+ ],
+ "ledger_keys": [
+  "accepted_unconverged",
+  "calving_lake_kg",
+  "calving_sea_kg",
+  "clamp_correction_kg",
+  "dt_max_yr",
+  "dt_min_yr",
+  "dust_removed_kg",
+  "final_kg",
+  "firn_melt_kg",
+  "firn_sublimation_kg",
+  "firn_to_ice_kg",
+  "flow_moved_kg",
+  "ice_melt_kg",
+  "ice_sublimation_kg",
+  "initial_kg",
+  "limited_donors",
+  "numerical_stop",
+  "rain_kg",
+  "rejected_linear",
+  "rejected_nonlinear",
+  "rejected_pileup",
+  "relative_residual",
+  "residual_kg",
+  "snow_melt_kg",
+  "snow_sublimation_kg",
+  "snowfall_kg",
+  "steps_accepted",
+  "steps_attempted",
+  "steps_rejected",
+  "throughput_kg",
+  "transport_iterations"
+ ]
+}

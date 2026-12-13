@@ -1,0 +1,131 @@
+{
+ "world": "B09",
+ "size": "360x240",
+ "base_group": null,
+ "load_s": 129.2,
+ "peak_rss_after_load_mb": 3545,
+ "peak_rss_mb": 3545,
+ "rss_note": "process peak (loading included); not the stage's own allocation",
+ "wall_median_s": 0.886,
+ "wall_min_s": 0.854,
+ "wall_max_s": 0.916,
+ "runs": [
+  {
+   "repeat": 0,
+   "wall_s": 0.916,
+   "phases_s": {
+    "build": 0.073,
+    "initial_state": 0.003,
+    "spinup_O2": 0.394,
+    "derive_views": 0.015,
+    "handoff": 0.179,
+    "rest_of_stage": 0.252
+   },
+   "calls": {
+    "build": 1,
+    "initial_state": 1,
+    "spinup_O2": 1,
+    "derive_views": 1,
+    "handoff": 1
+   },
+   "status": "CONVERGED",
+   "steps": null,
+   "rejected_steps": null,
+   "nonlinear_iterations": null,
+   "spinup_years": null,
+   "body_hexes": 0,
+   "volume_km3": 0.0,
+   "layers_written": 50,
+   "layer_bytes": 22204800
+  },
+  {
+   "repeat": 1,
+   "wall_s": 0.886,
+   "phases_s": {
+    "build": 0.07,
+    "initial_state": 0.004,
+    "spinup_O2": 0.379,
+    "derive_views": 0.015,
+    "handoff": 0.168,
+    "rest_of_stage": 0.248
+   },
+   "calls": {
+    "build": 1,
+    "initial_state": 1,
+    "spinup_O2": 1,
+    "derive_views": 1,
+    "handoff": 1
+   },
+   "status": "CONVERGED",
+   "steps": null,
+   "rejected_steps": null,
+   "nonlinear_iterations": null,
+   "spinup_years": null,
+   "body_hexes": 0,
+   "volume_km3": 0.0,
+   "layers_written": 50,
+   "layer_bytes": 22204800
+  },
+  {
+   "repeat": 2,
+   "wall_s": 0.854,
+   "phases_s": {
+    "build": 0.068,
+    "initial_state": 0.003,
+    "spinup_O2": 0.359,
+    "derive_views": 0.015,
+    "handoff": 0.166,
+    "rest_of_stage": 0.242
+   },
+   "calls": {
+    "build": 1,
+    "initial_state": 1,
+    "spinup_O2": 1,
+    "derive_views": 1,
+    "handoff": 1
+   },
+   "status": "CONVERGED",
+   "steps": null,
+   "rejected_steps": null,
+   "nonlinear_iterations": null,
+   "spinup_years": null,
+   "body_hexes": 0,
+   "volume_km3": 0.0,
+   "layers_written": 50,
+   "layer_bytes": 22204800
+  }
+ ],
+ "ledger_keys": [
+  "accepted_unconverged",
+  "calving_lake_kg",
+  "calving_sea_kg",
+  "clamp_correction_kg",
+  "dt_max_yr",
+  "dt_min_yr",
+  "dust_removed_kg",
+  "final_kg",
+  "firn_melt_kg",
+  "firn_sublimation_kg",
+  "firn_to_ice_kg",
+  "flow_moved_kg",
+  "ice_melt_kg",
+  "ice_sublimation_kg",
+  "initial_kg",
+  "limited_donors",
+  "numerical_stop",
+  "rain_kg",
+  "rejected_linear",
+  "rejected_nonlinear",
+  "rejected_pileup",
+  "relative_residual",
+  "residual_kg",
+  "snow_melt_kg",
+  "snow_sublimation_kg",
+  "snowfall_kg",
+  "steps_accepted",
+  "steps_attempted",
+  "steps_rejected",
+  "throughput_kg",
+  "transport_iterations"
+ ]
+}
