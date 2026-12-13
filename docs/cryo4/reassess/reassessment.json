@@ -1,0 +1,201 @@
+{
+ "policy": "cryo_accuracy_v1@1.0",
+ "measured_metrics": [
+  "global_ice_mass",
+  "global_body_area",
+  "contour_iou"
+ ],
+ "not_recorded": [
+  "mass_conservation",
+  "system_ice_mass",
+  "thickness_rms",
+  "global_glacier_runoff",
+  "basin_glacier_runoff",
+  "sea_level_equivalent",
+  "system_disappearance",
+  "unknown_as_zero"
+ ],
+ "summary": {
+  "h2/final": {
+   "runs": 28,
+   "old_pass": {
+    "True": 24,
+    "None": 4
+   },
+   "PREVIEW": {
+    "PASS": 24,
+    "NOT_EVALUATED": 4
+   },
+   "STANDARD": {
+    "PASS": 24,
+    "NOT_EVALUATED": 4
+   },
+   "HIGH_FIDELITY": {
+    "PASS": 24,
+    "NOT_EVALUATED": 4
+   },
+   "REFERENCE": {
+    "PASS": 24,
+    "NOT_EVALUATED": 4
+   },
+   "case_verdicts": {
+    "INCONCLUSIVE": 28
+   }
+  },
+  "h2/is_state": {
+   "runs": 28,
+   "old_pass": {
+    "True": 17,
+    "False": 7,
+    "None": 4
+   },
+   "PREVIEW": {
+    "PASS": 24,
+    "NOT_EVALUATED": 4
+   },
+   "STANDARD": {
+    "PASS": 24,
+    "NOT_EVALUATED": 4
+   },
+   "HIGH_FIDELITY": {
+    "PASS": 23,
+    "NOT_EVALUATED": 4,
+    "FAIL": 1
+   },
+   "REFERENCE": {
+    "PASS": 17,
+    "FAIL": 7,
+    "NOT_EVALUATED": 4
+   },
+   "case_verdicts": {
+    "INCONCLUSIVE": 28
+   }
+  },
+  "a2/final": {
+   "runs": 40,
+   "old_pass": {
+    "True": 32,
+    "None": 8
+   },
+   "PREVIEW": {
+    "PASS": 32,
+    "NOT_EVALUATED": 8
+   },
+   "STANDARD": {
+    "PASS": 32,
+    "NOT_EVALUATED": 8
+   },
+   "HIGH_FIDELITY": {
+    "PASS": 32,
+    "NOT_EVALUATED": 8
+   },
+   "REFERENCE": {
+    "PASS": 32,
+    "NOT_EVALUATED": 8
+   },
+   "case_verdicts": {
+    "INCONCLUSIVE": 40
+   }
+  },
+  "a2/is_state": {
+   "runs": 40,
+   "old_pass": {
+    "True": 27,
+    "None": 8,
+    "False": 5
+   },
+   "PREVIEW": {
+    "PASS": 32,
+    "NOT_EVALUATED": 8
+   },
+   "STANDARD": {
+    "PASS": 32,
+    "NOT_EVALUATED": 8
+   },
+   "HIGH_FIDELITY": {
+    "PASS": 30,
+    "NOT_EVALUATED": 8,
+    "FAIL": 2
+   },
+   "REFERENCE": {
+    "PASS": 27,
+    "NOT_EVALUATED": 8,
+    "FAIL": 5
+   },
+   "case_verdicts": {
+    "INCONCLUSIVE": 40
+   }
+  },
+  "h3/final": {
+   "runs": 46,
+   "old_pass": {
+    "True": 23,
+    "None": 21,
+    "False": 2
+   },
+   "PREVIEW": {
+    "PASS": 25,
+    "NOT_EVALUATED": 21
+   },
+   "STANDARD": {
+    "PASS": 25,
+    "NOT_EVALUATED": 21
+   },
+   "HIGH_FIDELITY": {
+    "PASS": 25,
+    "NOT_EVALUATED": 21
+   },
+   "REFERENCE": {
+    "PASS": 23,
+    "NOT_EVALUATED": 21,
+    "FAIL": 2
+   },
+   "case_verdicts": {
+    "INCONCLUSIVE": 46
+   }
+  },
+  "h3/is_state": {
+   "runs": 46,
+   "old_pass": {
+    "True": 22,
+    "None": 21,
+    "False": 3
+   },
+   "PREVIEW": {
+    "PASS": 25,
+    "NOT_EVALUATED": 21
+   },
+   "STANDARD": {
+    "PASS": 25,
+    "NOT_EVALUATED": 21
+   },
+   "HIGH_FIDELITY": {
+    "PASS": 25,
+    "NOT_EVALUATED": 21
+   },
+   "REFERENCE": {
+    "PASS": 22,
+    "NOT_EVALUATED": 21,
+    "FAIL": 3
+   },
+   "case_verdicts": {
+    "INCONCLUSIVE": 46
+   }
+  }
+ },
+ "w1_75_h31": {
+  "volume_rel": 0.0158659990484038,
+  "ice_cells": 24,
+  "ref_ice_cells": 24,
+  "statuses": [
+   "equilibrium",
+   "equilibrium"
+  ],
+  "verdicts": {
+   "PREVIEW": "PASS",
+   "STANDARD": "PASS",
+   "HIGH_FIDELITY": "PASS",
+   "REFERENCE": "FAIL"
+  }
+ }
+}

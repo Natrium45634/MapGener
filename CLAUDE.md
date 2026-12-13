@@ -27,6 +27,23 @@
 эксперимент, допуски до результатов, журнал решений и отказов. Артефакты: `RESEARCH_MATRIX.md`,
 `MODEL_CONTRACT.md`, `BENCHMARK_PLAN.md`, `DECISION_LOG.md` (пример — `docs/cryo3/`).
 
+## Accuracy by Purpose — обязательно
+
+Полный регламент: [`docs/engineering/ACCURACY_BY_PURPOSE.md`](docs/engineering/ACCURACY_BY_PURPOSE.md);
+матрица допусков — [`ACCURACY_MATRIX.md`](docs/engineering/ACCURACY_MATRIX.md) (генерируется из
+реестра `src/hexworld/accuracy/data/*.json`); критерий готовности —
+[`DEFINITION_OF_DONE.md`](docs/engineering/DEFINITION_OF_DONE.md). Кратко:
+
+- Точность — достаточная для назначения. Три оси не смешивать: профиль (PREVIEW / STANDARD /
+  HIGH_FIDELITY / REFERENCE), физическая задача, область исполнения. Умолчания не менять без
+  решения заказчика.
+- Роли метрик: HARD и FUNCTIONAL не ослабляются ни в каком профиле; ACCEPTANCE — по матрице;
+  DIAGNOSTIC вердикт не решает. UNKNOWN ≠ 0; отсутствующий эталон ≠ PASS; BUDGET_STOP ≠ PASS.
+- Тип изменения (EXACT / NUMERICAL / REGIONAL_EXACT / REGIONAL_APPROX / NEW_PHYSICAL_MODEL)
+  указывается до испытания. Старые ворота и вердикты задним числом не пересматриваются.
+- Для новой задачи: физический контракт, профиль, ресурсы, тип изменения, независимая
+  валидация, критерий остановки и DoD — до запусков.
+
 ## Прочее
 
 - Решения и контекст проекта: `docs/HEXWORLD_PROJECT_CONTEXT.md`.

@@ -263,15 +263,18 @@ def main(argv=None) -> int:
                 core |= merged
                 dom = grown | rings(geom, merged, 2)
             gi = stG.ice_kg[idx]
-            c = compare(stL.ice_kg, gi, g2.area_m2, RHO_ICE)
+            # an aborted last try holds the state at the abort time, not at the horizon:
+            # it is not compared with G (status EXPANSION_LIMIT, fallback to the global run)
+            c = compare(stL.ice_kg, gi, g2.area_m2, RHO_ICE) if ab is None else {}
+            c["status"] = "COMPLETED" if ab is None else "EXPANSION_LIMIT"
             c.update(body=row["body"], tries=tries, total_wall_s=total,
                      expansions=len(tries) - 1, final_cells=int(idx.size),
                      edge_ice_kg=float(stL.ice_kg[edge_l].sum()),
                      global_mass_outside_domain_kg=float(stG.ice_kg[mb & ~dom].sum()),
                      seed_components_merged=int(np.unique(cs[core & seed]).size))  # fmt: skip
             rec["E2"].append(c)
-            print("E2 body", row["body"], "expansions", c["expansions"], "mass_rel",
-                  f"{c['mass_rel']:.2e}", "iou", round(c["iou"], 4), f"wall {total:.1f}s",
+            print("E2 body", row["body"], c["status"], "expansions", c["expansions"],
+                  "mass_rel", c.get("mass_rel"), "iou", c.get("iou"), f"wall {total:.1f}s",
                   flush=True)  # fmt: skip
     rec["peak_rss_gb"] = __import__("resource").getrusage(0).ru_maxrss / 1e6
     (out / f"h5_{a.world}.json").write_text(json.dumps(rec, indent=1, default=float))
