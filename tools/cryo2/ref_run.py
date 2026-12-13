@@ -158,6 +158,9 @@ def main(argv=None) -> int:
         width=lay.width,
         height=lay.height,
         spacing_km=np.float64(lay.spacing_km),
+        basin_id=np.asarray(L["basin_id"]).ravel().astype(np.int32)
+        if "basin_id" in L
+        else np.full(cr.n, -2, np.int32),
     )
 
     snaps = []
