@@ -45,11 +45,11 @@ IS = dict(window=50.0, mass=0.005, system=0.01, small_m3=1e7, area=0.01, flips=0
 MULTI_PEAKS = ((-40e3, -20e3), (0.0, 25e3), (40e3, -20e3))
 
 
-def load_ref(case, res, dirs):
+def load_ref(case, res, dirs, dt=1.0):
     for d in dirs:
-        p = Path(d) / f"{case}_r{res:g}_dt1.npz"
+        p = Path(d) / f"{case}_r{res:g}_dt{dt:g}.npz"
         if p.exists():
-            meta = Path(d) / f"{case}_r{res:g}_dt1.json"
+            meta = Path(d) / f"{case}_r{res:g}_dt{dt:g}.json"
             status = json.load(open(meta))["status"] if meta.exists() else "unknown"
             return np.load(p)["h"], status, str(p)
     return None, "missing", None
@@ -89,10 +89,9 @@ def vs_ref(case, g, h, href):
     return bool(ok), c
 
 
-def is_window(g, prob, h0, h1, nbr_indptr, nbr):
+def is_window(g, prob, h0, h1, nbr_indptr, nbr, W):
     """INITIALIZED_STANDARD criteria for one window h0 -> h1 (section 9.3): (passed, m)."""
     A = g.geom.area_m2
-    W = IS["window"]
     m0, m1 = float((A * h0).sum()), float((A * h1).sum())
     i0, i1 = h0 > THIN, h1 > THIN
     a0, a1 = float(A[i0].sum()), float(A[i1].sum())
@@ -145,6 +144,27 @@ def make_seed(kind, g, prob, bed, params):
         h = np.zeros(g.geom.n)
     elif kind == "d0":
         h = ML.start_state("d0", g, prob, bed)
+    elif kind in ("a2", "a2f"):
+        op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
+        h_d0 = ML.start_state("d0", g, prob, bed)
+        r = SP.balance_flux_seed_v2(g.geom, bed, prob.balance_at, op, h_d0=h_d0, params=params)
+        h = r.h
+        b = dict(r.budget)
+        info = dict(
+            systems=r.systems,
+            budget=b,
+            sha=r.sha(),
+            seed_kg=r.seed_kg,
+            a2_build_s=r.wall_s,
+            unknown_fields={k: "UNKNOWN" for k in r.unknown},
+        )
+        if kind == "a2f":  # section 10.2: cheap operator check of both seeds, no spin-up
+            qa, _ = SP.operator_check(g.geom, h, op)
+            qd, _ = SP.operator_check(g.geom, h_d0, op)
+            pick_a2 = qa["J"] <= qd["J"] or ((h_d0 <= 0).all() and (h > 0).any())
+            info["selector"] = dict(J_a2=qa["J"], J_d0=qd["J"], selected="A2" if pick_a2 else "D0")
+            if not pick_a2:
+                h = h_d0
     elif kind == "a":
         h_d0 = ML.start_state("d0", g, prob, bed)
         r = SP.balance_flux_seed(g.geom, bed, prob.balance_at, h_d0=h_d0, params=params)
@@ -165,7 +185,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("case")
     ap.add_argument("res", type=float)
-    ap.add_argument("seed", choices=("zero", "d0", "a"))
+    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f"))
     ap.add_argument("out")
     ap.add_argument("--params", default=None)
     ap.add_argument("--refs", nargs="+", default=[])
@@ -175,7 +195,11 @@ def main(argv=None):
     params = SP.SeedParams(**json.load(open(a.params))) if a.params else SP.SeedParams()
     g, bed, prob = ML.build(a.case, a.res)
     n = g.geom.n
-    href, ref_status, ref_path = load_ref(a.case, a.res, a.refs)
+    dt = float(ML.SCEN[a.case].get("dt", 1.0))
+    W = IS["window"] if dt == 1.0 else 500.0  # section 10.3: N4 S-world, 10 yr / 500 yr
+    href, ref_status, ref_path = load_ref(a.case, a.res, a.refs, dt)
+    if href is not None and ref_status not in ("equilibrium",):
+        href = None  # not an equilibrium reference: report only (section 10.3)
     if href is None and a.case in ("V01", "S-dry"):
         href, ref_status = np.zeros(n), "empty_by_definition"
     land, no, ws = np.ones(n, bool), np.zeros(n, bool), np.zeros(n)
@@ -183,6 +207,8 @@ def main(argv=None):
     A = g.geom.area_m2
 
     h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params)
+    op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
+    op_q, _t = SP.operator_check(g.geom, h, op)  # diagnostic, not timed
     src0 = np.asarray(prob.source_of(h), float)
     acc0 = float((np.maximum(src0, 0.0) * A)[h > 0].sum())
     seed_q = dict(
@@ -190,6 +216,7 @@ def main(argv=None):
         volume_m3=float((A * h).sum()),
         h_max=float(h.max()),
         net_over_acc=float((src0 * A)[h > 0].sum() / acc0) if acc0 > 0 else None,
+        operator=op_q,
     )
     if href is not None:
         seed_q["vs_ref_pass"], seed_q["vs_ref"] = vs_ref(a.case, g, h, href)
@@ -209,24 +236,24 @@ def main(argv=None):
         t_target, time_target = 0.0, seed_s
     while t < cap - 1e-9:
         tic = time.perf_counter()
-        h, s_, u_ = ML.lie_step(prob, g, h, 1.0, land, no, ws)
+        h, s_, u_ = ML.lie_step(prob, g, h, dt, land, no, ws)
         step_s += time.perf_counter() - tic
         steps += s_
         unconv += u_
-        t += 1.0
-        k = int(round(t))
+        t += dt
+        k = int(round(t / dt))
         if empty_case:
             vmax_empty = max(vmax_empty, float((A * h).sum()))
         elif href is not None and t_target is None and k % 10 == 0:
             ok, _m = vs_ref(a.case, g, h, href)
             if ok:
                 t_target, time_target = t, seed_s + step_s
-        if k % int(IS["window"]) == 0:
-            ok, m = is_window(g, prob, h_win, h, indptr, nbr)
+        if k % int(round(W / dt)) == 0:
+            ok, m = is_window(g, prob, h_win, h, indptr, nbr, W)
             m.update(t=t, passed=ok)
             windows.append(m)
             h_win = h.copy()
-            if ok and win_prev_ok and t >= 2 * IS["window"] and t_is is None:
+            if ok and win_prev_ok and t >= 2 * W - 1e-9 and t_is is None:
                 t_is, time_is = t, seed_s + step_s
                 is_state = h.copy()
             win_prev_ok = ok
@@ -238,7 +265,9 @@ def main(argv=None):
         case=a.case,
         res_km=a.res,
         seed=a.seed,
-        params=params.__dict__ if a.seed == "a" else None,
+        params=params.__dict__ if a.seed in ("a", "a2", "a2f") else None,
+        dt=dt,
+        window_yr=W,
         cells=n,
         reference=dict(status=ref_status, path=ref_path),
         seed_quality=seed_q,

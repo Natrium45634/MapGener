@@ -155,6 +155,11 @@ SCEN = {
     # Cryo 4.0 H2 (docs/cryo4/BENCHMARK_PLAN.md section 9.1)
     "S-small": dict(half=(64, 64), op="O2"),
     "S-dry": dict(half=(64, 64), op="O2"),
+    # Cryo 4.0 A' independent tasks (docs/cryo4/BENCHMARK_PLAN.md section 10.3)
+    "S-ridge": dict(half=(64, 64), op="O2"),
+    "S-plat": dict(half=(64, 64), op="O2"),
+    "S-twin": dict(half=(64, 64), op="O2"),
+    "S-world": dict(half=(1000, 1000), op="O2", sigma=250.0, dt=10.0),
 }
 
 
@@ -205,6 +210,20 @@ def build(case, res_km):
     elif case == "S-dry":
         bed = np.full(g.geom.n, 1000.0)
         fixed = np.full(g.geom.n, -0.01)
+    elif case == "S-ridge":
+        bed = 2400.0 * np.exp(-(g.x**2) / (2 * 25e3**2) - g.y**2 / (2 * 8e3**2))
+        bal = smb_elev(0.006, 1500.0)
+    elif case == "S-plat":
+        bed = np.where(r < 18e3, 2000.0, np.maximum(2000.0 - 0.12 * (r - 18e3), 0.0))
+        bal = smb_elev(0.004, 1700.0)
+    elif case == "S-twin":
+        bed = 2600.0 * np.exp(-((g.x + 18e3) ** 2 + g.y**2) / (2 * 10e3**2))
+        bed = bed + 1900.0 * np.exp(-((g.x - 18e3) ** 2 + (g.y - 5e3) ** 2) / (2 * 9e3**2))
+        bed = bed + smooth_field(g, 6e3, 200.0, 11)
+        bal = smb_elev(0.005, 1650.0)
+    elif case == "S-world":
+        bed = 2200.0 * np.exp(-(r**2) / (2 * 280e3**2)) + smooth_field(g, 150e3, 300.0, 5)
+        bal = smb_elev(0.002, 1200.0, bmax=0.5)
     elif case == "S-multi":
         bed = np.zeros(g.geom.n)
         for cx, cy in ((-40e3, -20e3), (0.0, 25e3), (40e3, -20e3)):
@@ -239,7 +258,7 @@ def build(case, res_km):
             p_m=np.zeros((12, n)),
             sub_m=np.zeros((12, n)),
             lat_deg=np.full(n, 60.0),
-            sigma_m=np.zeros(n),
+            sigma_m=np.full(n, float(sc.get("sigma", 0.0))),
             z_m=bed.astype(float),
             land=np.ones(n, bool),
             ocean=np.zeros(n, bool),

@@ -187,3 +187,119 @@ def test_not_imported_by_the_pipeline():
         if p.name != "seed_plus.py" and "seed_plus" in p.read_text(encoding="utf-8")
     ]
     assert users == []
+
+
+# -- A′ (docs/cryo4/BENCHMARK_PLAN.md section 10) -----------------------------------------
+def o2_operator(geom, bed, bal, sigma=0.0):
+    from hexworld.cryo import model as M
+
+    n = geom.n
+    frc = M.Forcing(
+        t_m=np.full((12, n), -10.0),
+        p_m=np.zeros((12, n)),
+        sub_m=np.zeros((12, n)),
+        lat_deg=np.full(n, 60.0),
+        sigma_m=np.full(n, sigma),
+        z_m=bed.astype(float),
+        land=np.ones(n, bool),
+        ocean=np.zeros(n, bool),
+        lake=np.zeros(n, bool),
+        water_surface_m=np.zeros(n),
+    )
+    cr = M.Cryosphere(geom, frc, M.CryoParams(flow=True))
+
+    def source_of(h):
+        h = np.maximum(h, 0.0)
+        f = cr.body_fraction(h)
+        zb = cr.bed_under_body(h)
+        s = zb + np.where(f > 0, h / np.maximum(f, 1e-12), 0.0)
+        b = bal(s)
+        return np.where(b > 0, b, f * b)
+
+    return SP.OperatorView(cr.body_fraction, cr.bed_under_body, source_of)
+
+
+def o1_operator(bed, fixed):
+    one = np.ones(bed.size)
+    return SP.OperatorView(lambda h: one, lambda h: bed, lambda h: fixed)
+
+
+def massif(spacing=4.0):
+    geom, x, y = window(64, 64, spacing)
+    bed = gauss(x, y, 0, 0, 2500, 25e3)
+    return geom, x, y, bed
+
+
+def test_a2_contract_and_operator_consistency():
+    geom, x, y, bed = massif()
+    bal = elev_balance(0.005, 1600)
+    op = o2_operator(geom, bed, bal)
+    r = SP.balance_flux_seed_v2(geom, bed, bal, op)
+    check_contract(geom, r)
+    b = r.budget
+    # the routed graph closes; every ice cell solves its operator equation for its inflow
+    assert abs(b["residual_m3"]) <= 1e-10 * b["accumulation_m3"]
+    assert b["cell_residual_max_rel"] <= 1e-6
+    assert b["status"] in ("CONVERGED", "NOT_CONVERGED") and b["iterations"] <= SP.K_MAX
+    # the seed is close to balance through the operator itself (D0: |net| ~ 10 x accumulation)
+    q, _ = SP.operator_check(geom, r.h, op)
+    assert abs(q["net_over_acc"]) < 0.05
+
+
+def test_a2_o1_no_partial_cover_margin_melt():
+    """O1 (f = 1): a tongue cannot be partly covered; the inflow melts at the margin."""
+    geom, x, y = window(64, 64, 4)
+    rr = np.hypot(x, y)
+    bed = np.zeros(geom.n)
+    fixed = np.where(rr < 40e3, 0.3, -20.0)
+    op = o1_operator(bed, fixed)
+    r = SP.balance_flux_seed_v2(geom, bed, lambda s: fixed.copy(), op)
+    check_contract(geom, r)
+    assert r.budget["margin_melt_cells"] > 0
+    assert np.all(r.h[rr > 44e3] == 0.0)  # nothing seeded beyond one ring past the ELA
+
+
+def test_a2_fill_does_not_ratchet():
+    """A closed depression is filled to its spill level once, not raised every iteration."""
+    geom, x, y, bed = massif()
+    bed = bed - 600.0 * np.exp(-((x - 12e3) ** 2 + y**2) / (2 * 3e3**2))  # overdeepening
+    bal = elev_balance(0.005, 1600)
+    op = o2_operator(geom, bed, bal)
+    r = SP.balance_flux_seed_v2(geom, bed, bal, op)
+    vols = [h["volume_m3"] for h in r.budget["history"]]
+    assert max(vols[2:]) <= 1.1 * vols[2]
+    assert r.h.max() < 2000.0
+
+
+@pytest.mark.parametrize("b0", [-1.0, -0.01])
+def test_a2_no_phantom_ice(b0):
+    geom, x, y, bed = massif()
+
+    def bal(s):
+        return np.full(np.shape(s), b0)
+
+    r = SP.balance_flux_seed_v2(geom, bed, bal, o2_operator(geom, bed, bal))
+    assert r.seed_kg == 0.0 and not r.systems
+
+
+def test_a2_small_glacier_and_selector_inputs():
+    geom, x, y = window(64, 64, 4)
+    bed = gauss(x, y, 0, 0, 2700, 4e3)
+    bal = elev_balance(0.005, 2300)
+    op = o2_operator(geom, bed, bal)
+    r = SP.balance_flux_seed_v2(geom, bed, bal, op)
+    assert r.seed_kg > 0
+    q, tend = SP.operator_check(geom, r.h, op)
+    assert np.isfinite(q["J"]) and tend.shape == (geom.n,)
+    empty, _ = SP.operator_check(geom, np.zeros(geom.n), op)
+    assert empty["J"] == 0.0 and empty["cells"] == 0
+
+
+def test_a2_deterministic():
+    geom, x, y, bed = massif()
+    bed = bed + 80 * np.sin(x / 5e3)
+    bal = elev_balance(0.005, 1600)
+    op = o2_operator(geom, bed, bal)
+    a = SP.balance_flux_seed_v2(geom, bed, bal, op)
+    b = SP.balance_flux_seed_v2(geom, bed, bal, op)
+    assert a.sha() == b.sha()
