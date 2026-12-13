@@ -37,8 +37,8 @@ UNKNOWN_FIELDS = ("firn_m", "firn_age_yr", "snow_m", "meltwater_m")
 
 @dataclass
 class SeedParams:
-    s_min: float = 1.0e-3  # slope floor of the thickness law (dev set only)
-    iterations: int = 8  # outer surface iterations K (dev set only)
+    s_min: float = 1.0e-3  # slope floor of the thickness law (frozen, log 016)
+    iterations: int = 4  # outer surface iterations K (frozen after the dev set, log 016)
     relax: float = 0.5  # surface relaxation (dev set only)
     fill_eps_m: float = 1.0e-3  # priority-flood epsilon
     flat_share_max: float = 0.5  # fallback when more flux cells are flatter than s_min
