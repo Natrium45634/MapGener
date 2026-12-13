@@ -1,0 +1,307 @@
+{
+ "case": "Y1",
+ "res_km": 25.0,
+ "seed": "d",
+ "params": null,
+ "gc": null,
+ "dt": 10.0,
+ "window_yr": 500.0,
+ "cells": 6132,
+ "reference": {
+  "status": "equilibrium",
+  "path": "docs/cryo4/d/refs/Y1_r25_dt10.npz"
+ },
+ "seed_quality": {
+  "wall_s": 11.111335982000128,
+  "volume_m3": 360166752651032.5,
+  "h_max": 1958.8082369669046,
+  "net_over_acc": -0.5058875904586942,
+  "operator": {
+   "cells": 888,
+   "accumulation_m3": 72374140307.97311,
+   "ablation_m3": 108987319759.89308,
+   "net_tendency_m3": -36613179451.92075,
+   "excess_m3": 2809931267250.9395,
+   "deficit_m3": 2773318087799.0186,
+   "J": 66.27217418816953,
+   "net_over_acc": -0.5058875904587049,
+   "bare_positive_m3": 0.0,
+   "p95_rel": 138.25211269972016,
+   "p99_rel": 275.521941556149,
+   "max_rel": 536.0481627837735,
+   "max_cell": 2316,
+   "integrated_abs_over_acc": 77.14425803597254,
+   "margin": {
+    "cells": 392,
+    "rms_rel": 44.99037981501472,
+    "max_rel": 479.4834191607735,
+    "net_tendency_over_acc": 13.204782434132332,
+    "abs_tendency_over_acc": 13.729407256575644,
+    "share_of_squared_tendency": 0.20344638761506129
+   }
+  },
+  "vs_ref_pass": false,
+  "vs_ref": {
+   "global_ice_mass": [
+    360166752651032.5,
+    260937732432677.3
+   ],
+   "global_body_area": [
+    286231813303.89655,
+    221718032812.09305
+   ],
+   "contour_iou": [
+    0.7018633540372671,
+    null
+   ],
+   "thickness_rms": [
+    0.38769504144288347,
+    null
+   ],
+   "global_glacier_runoff": [
+    108987319759.89307,
+    59134438473.74107
+   ]
+  }
+ },
+ "seed_info": {
+  "status": "D",
+  "coarse": {
+   "coarse_res_km": 50.0,
+   "coarse_cells": 1591,
+   "d0_coarse_m3": 15379594010597.059,
+   "coarse_years": 20500.0,
+   "coarse_steps": 2050,
+   "status": "COARSE_QUASI_STEADY",
+   "wall_s": 11.024697655000182
+  },
+  "transfer_residual": 0.0
+ },
+ "years": 12800.0,
+ "steps": 1280,
+ "unconverged": 0,
+ "step_s": 26.83942347799166,
+ "target": {
+  "status": "REACHED",
+  "years": 12800.0,
+  "time_s": 37.95075945999179,
+  "criterion": "cryo_accuracy_v1 STANDARD"
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 7500.0,
+  "time_s": 27.901847957999053
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0019581325334680957,
+   "area_rel": 0.002096436058700173,
+   "flips_rel": 0.0020964360587002098,
+   "dh_p95_rel": 0.003985528540023794,
+   "rms_rate_rel": 0.01966704949273092,
+   "runoff_rel": 0.004609651227952732,
+   "system_rel_max": 0.001956458883255392,
+   "t": 10000.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0013284007645899504,
+   "area_rel": 0.002100840336134417,
+   "flips_rel": 0.0021008403361344537,
+   "dh_p95_rel": 0.0036855250542071998,
+   "rms_rate_rel": 0.01641837805751503,
+   "runoff_rel": 0.006061529134512302,
+   "system_rel_max": 0.001327823564761112,
+   "t": 10500.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0011761028829511682,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.0040060009504882576,
+   "rms_rate_rel": 0.013085408013439066,
+   "runoff_rel": 0.0010117087840740557,
+   "system_rel_max": 0.0011756668519473143,
+   "t": 11000.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0014535695074177407,
+   "area_rel": 0.0021052631578948188,
+   "flips_rel": 0.002105263157894737,
+   "dh_p95_rel": 0.004160102530509765,
+   "rms_rate_rel": 0.015140977807739401,
+   "runoff_rel": 0.00023752310833530444,
+   "system_rel_max": 0.0014527243240208757,
+   "t": 11500.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.001489480743528531,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "dh_p95_rel": 0.004384209495468602,
+   "rms_rate_rel": 0.016500673448923336,
+   "runoff_rel": 0.00039096941576428836,
+   "system_rel_max": 0.0014886965984210903,
+   "t": 12000.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.001369510817173591,
+   "area_rel": 0.002109704641350174,
+   "flips_rel": 0.002109704641350211,
+   "dh_p95_rel": 0.0035513841955756506,
+   "rms_rate_rel": 0.01816488189336498,
+   "runoff_rel": 0.0043630441043408155,
+   "system_rel_max": 0.0013685483956815529,
+   "t": 12500.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 196.875,
+ "final_vs_ref_pass": false,
+ "final_vs_ref": {
+  "volume_m3": 273947843476817.38,
+  "volume_ref_m3": 260937732432677.3,
+  "volume_rel": 0.04985906378065391,
+  "area_m2": 256560025871.14005,
+  "area_rel": 0.048672566371681436,
+  "iou": 0.9535864978902954,
+  "h_max": 1866.1531496065195,
+  "h_max_ref": 1844.1519946406424,
+  "h_center_rel": 0.012326551395407793,
+  "margin_cells_max": 0.29247414946704636,
+  "margin_cells_p95": 0.2865096896253747
+ },
+ "is_state_vs_ref_pass": false,
+ "is_state_vs_ref": {
+  "volume_m3": 280329545575164.25,
+  "volume_ref_m3": 260937732432677.3,
+  "volume_rel": 0.07431586440834148,
+  "area_m2": 261972684644.7928,
+  "area_rel": 0.07079646017699116,
+  "iou": 0.9338842975206612,
+  "h_max": 1876.1747532819586,
+  "h_max_ref": 1844.1519946406424,
+  "h_center_rel": 0.018468003079342682,
+  "margin_cells_max": 0.4127199584026681,
+  "margin_cells_p95": 0.39926385709586903
+ },
+ "final_accuracy": {
+  "standard_pass": true,
+  "metrics": {
+   "global_ice_mass": [
+    273947843476817.38,
+    260937732432677.3
+   ],
+   "global_body_area": [
+    228818520344.01617,
+    221718032812.09305
+   ],
+   "contour_iou": [
+    0.9535864978902954,
+    null
+   ],
+   "thickness_rms": [
+    0.07386479676016054,
+    null
+   ],
+   "global_glacier_runoff": [
+    61512694826.1663,
+    59134438473.74107
+   ]
+  },
+  "verdicts": {
+   "PREVIEW": {
+    "global_ice_mass": "PASS",
+    "global_body_area": "PASS",
+    "contour_iou": "PASS",
+    "thickness_rms": "PASS",
+    "global_glacier_runoff": "PASS"
+   },
+   "STANDARD": {
+    "global_ice_mass": "PASS",
+    "global_body_area": "PASS",
+    "contour_iou": "PASS",
+    "thickness_rms": "PASS",
+    "global_glacier_runoff": "PASS"
+   },
+   "HIGH_FIDELITY": {
+    "global_ice_mass": "FAIL",
+    "global_body_area": "FAIL",
+    "contour_iou": "PASS",
+    "thickness_rms": "FAIL",
+    "global_glacier_runoff": "FAIL"
+   },
+   "REFERENCE": {
+    "global_ice_mass": "FAIL",
+    "global_body_area": "FAIL",
+    "contour_iou": "FAIL",
+    "thickness_rms": "FAIL",
+    "global_glacier_runoff": "FAIL"
+   }
+  }
+ },
+ "is_state_accuracy": {
+  "standard_pass": false,
+  "metrics": {
+   "global_ice_mass": [
+    280329545575164.25,
+    260937732432677.3
+   ],
+   "global_body_area": [
+    232704578542.01746,
+    221718032812.09305
+   ],
+   "contour_iou": [
+    0.9338842975206612,
+    null
+   ],
+   "thickness_rms": [
+    0.09615105478718798,
+    null
+   ],
+   "global_glacier_runoff": [
+    63601985918.9382,
+    59134438473.74107
+   ]
+  },
+  "verdicts": {
+   "PREVIEW": {
+    "global_ice_mass": "PASS",
+    "global_body_area": "PASS",
+    "contour_iou": "PASS",
+    "thickness_rms": "PASS",
+    "global_glacier_runoff": "PASS"
+   },
+   "STANDARD": {
+    "global_ice_mass": "FAIL",
+    "global_body_area": "PASS",
+    "contour_iou": "PASS",
+    "thickness_rms": "PASS",
+    "global_glacier_runoff": "FAIL"
+   },
+   "HIGH_FIDELITY": {
+    "global_ice_mass": "FAIL",
+    "global_body_area": "FAIL",
+    "contour_iou": "FAIL",
+    "thickness_rms": "FAIL",
+    "global_glacier_runoff": "FAIL"
+   },
+   "REFERENCE": {
+    "global_ice_mass": "FAIL",
+    "global_body_area": "FAIL",
+    "contour_iou": "FAIL",
+    "thickness_rms": "FAIL",
+    "global_glacier_runoff": "FAIL"
+   }
+  }
+ },
+ "hard": {
+  "finite": true,
+  "nonnegative": true,
+  "transfer_residual": 0.0
+ }
+}
