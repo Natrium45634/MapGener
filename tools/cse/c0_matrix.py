@@ -135,7 +135,8 @@ FIELDS = [
      "accumulation-fed / tongue / relic / firn / snow", R, R,
      "SMB sign + transport (relic -> NOT_APPLICABLE in STATE)", "medium: glacier_state view"),
     # -- dynamics / evolution -----------------------------------------------------------------
-    ("ice_velocity_m_yr", "v53", "m/yr", "f32 (H,W)", "SIA surface speed", D, R,
+    ("ice_velocity_m_yr", "v53", "m/yr", "f32 (H,W)",
+     "depth-mean SIA flow speed (not a surface velocity)", D, R,
      "balance velocity Q / (H w) or SIA from H and slope", "medium: erosion, subbiomes, report"),
     ("ice_seed_m", "v53", "m", "f32 (H,W)", "initial (seed) thickness of the spin-up", E, E,
      "provenance flag instead (STATE has no seed)",

@@ -678,7 +678,7 @@
    "owner_group": "v53",
    "unit": "m/yr",
    "dtype_shape": "f32 (H,W)",
-   "semantics": "SIA surface speed",
+   "semantics": "depth-mean SIA flow speed (not a surface velocity)",
    "class_state": "DERIVED",
    "class_evolution": "REQUIRED",
    "derivation": "balance velocity Q / (H w) or SIA from H and slope",

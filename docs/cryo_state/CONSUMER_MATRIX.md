@@ -182,7 +182,7 @@
 - **`cryo_state_class`** (accumulation-fed / tongue / relic / firn / snow; u8 (H,W))
   - прогон: hexworld/pipeline_v50.py:756
   - статически: data_export.py:557, pipeline_v50.py:756
-- **`ice_velocity_m_yr`** (SIA surface speed; f32 (H,W))
+- **`ice_velocity_m_yr`** (depth-mean SIA flow speed (not a surface velocity); f32 (H,W))
   - прогон: —
   - статически: data_export.py:510, data_export.py:658, hex_report.py:742, hex_report.py:746, pipeline_v53.py:150, subbiomes/classify.py:358, subbiomes/classify.py:904, views.py:4771
 - **`ice_seed_m`** (initial (seed) thickness of the spin-up; f32 (H,W))

@@ -1,0 +1,210 @@
+{
+ "world": "B01",
+ "provenance": {
+  "schema": "cryosphere-state/1",
+  "backend": "LEGACY",
+  "core_schema": "cryo-unified/1",
+  "owner": "earth_v53",
+  "revision": "1d0f95a7eb3f",
+  "state_regime": "DYNAMIC_SPINUP",
+  "spinup_mode": "fast",
+  "years": 5000.0,
+  "core_status": "MAX_YEARS_NOT_CONVERGED",
+  "statuses": {
+   "SPINUP_CONVERGED": false,
+   "TRANSPORT_VALID": true,
+   "TIME_STEP_VERIFIED": "refined final phase: converged again at steps <= 8.0 yr (step length from the offline dt refinement study)",
+   "PHYSICS_CALIBRATED": false
+  },
+  "init_mode": "analytic_steady_seed",
+  "init_selector": "legacy",
+  "ownership": {
+   "seasonal_snow": "hydrology_v45 (snow_swe_* monthly); CSE does not recompute it",
+   "perennial_snow_firn_ice": "cryosphere (this contract)",
+   "known_duplicates": [
+    "v50 biome-patch seasonal snow",
+    "v54 weather-year glacier budget"
+   ]
+  },
+  "handoff_status": "COMPUTED"
+ },
+ "verdict": "PASS",
+ "checks": [
+  {
+   "role": "HARD",
+   "check": "H1_status_semantics",
+   "status": "PASS",
+   "detail": "unknown statuses []; data held by non-VALID []"
+  },
+  {
+   "role": "HARD",
+   "check": "H2_no_nan_outside_na_mask",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "role": "HARD",
+   "check": "H3_cover_partition",
+   "status": "PASS",
+   "detail": "max f 1, max sum 1"
+  },
+  {
+   "role": "HARD",
+   "check": "H4_masses_nonnegative_finite",
+   "status": "PASS",
+   "detail": "{'ice_mass_kg': 0, 'firn_on_ice_kg': 0, 'firn_off_ice_kg': 0}"
+  },
+  {
+   "role": "HARD",
+   "check": "H5_support",
+   "status": "PASS",
+   "detail": "body mass without support 0 kg in 0 cells; covered cells with H <= 0: 0"
+  },
+  {
+   "role": "HARD",
+   "check": "H6_volume_identity",
+   "status": "PASS",
+   "detail": "max rel |A f H - V| 1.66e-16; |H_eq - f H| 2.22e-16"
+  },
+  {
+   "role": "HARD",
+   "check": "H7_ledger_closure_1yr",
+   "status": "PASS",
+   "detail": "relative 1.4180427294341853e-15"
+  },
+  {
+   "role": "FUNCTIONAL",
+   "check": "F1_derived_equals_published",
+   "status": "PASS",
+   "detail": "bare_balance_mm_yr rel 1.5e-06 nanmis 0; body_smb_mm_yr rel 9.8e-07 nanmis 0; ice_thickness_covered_m rel 1e-07 nanmis 0; body_thickness_geometric_m rel 1e-07 nanmis 0; ice_equiv_thickness_on_body_m rel 1e-07 nanmis 0; ice_surface_elevation_m rel 1e-07 nanmis 0"
+  },
+  {
+   "role": "FUNCTIONAL",
+   "check": "F2_system_id_on_body",
+   "status": "PASS",
+   "detail": "cells with id/body mismatch 0"
+  },
+  {
+   "role": "FUNCTIONAL",
+   "check": "F3_no_grounded_body_on_ocean",
+   "status": "PASS",
+   "detail": "ocean cells with f > 0: 0"
+  },
+  {
+   "role": "DIAGNOSTIC",
+   "check": "D1_field_counts",
+   "status": "INFO",
+   "detail": "COMPATIBILITY/VALID=4; DEFERRED/NOT_GENERATED=3; DEFERRED/VALID=4; DERIVED/VALID=11; DIAGNOSTIC/VALID=10; EVOLUTION/VALID=4; PRIMARY/VALID=20"
+  }
+ ],
+ "ledger_1yr": {
+  "terms": {
+   "P": 9184434884656.082,
+   "I": 0.0,
+   "R": 30022601049066.906,
+   "E": 278848341774.0881,
+   "D": 0.0
+  },
+  "status": {
+   "P": "VALID",
+   "I": "VALID",
+   "R": "VALID",
+   "E": "VALID",
+   "D": "VALID"
+  },
+  "numerical_kg": -1049166.0431738743,
+  "storage_change_kg": -21117015555351.0,
+  "closure": {
+   "status": "PASS",
+   "residual_kg": -0.04296875,
+   "relative": 1.4180427294341853e-15,
+   "throughput_kg": 30301449390840.996,
+   "missing": []
+  }
+ },
+ "field_status": {
+  "cell_area_m2": "VALID",
+  "ice_fraction": "VALID",
+  "ice_mass_kg": "VALID",
+  "firn_on_ice_kg": "VALID",
+  "firn_off_ice_kg": "VALID",
+  "firn_density_kg_m3": "VALID",
+  "ice_bed_elevation_m": "VALID",
+  "standalone_firn_fraction": "VALID",
+  "perennial_snow_fraction": "VALID",
+  "glacier_system_id": "VALID",
+  "morphology": "VALID",
+  "state_class": "VALID",
+  "bare_snowfall_mm_yr": "VALID",
+  "bare_melt_potential_mm_yr": "VALID",
+  "bare_sublimation_potential_mm_yr": "VALID",
+  "body_snowfall_mm_yr": "VALID",
+  "body_melt_mm_yr": "VALID",
+  "body_sublimation_mm_yr": "VALID",
+  "solid_discharge_sea_kg_yr": "VALID",
+  "shelf_thickness_m": "VALID",
+  "body_area_m2": "VALID",
+  "ice_volume_m3": "VALID",
+  "ice_thickness_covered_m": "VALID",
+  "ice_thickness_cell_equiv_m": "VALID",
+  "body_thickness_geometric_m": "VALID",
+  "ice_equiv_thickness_on_body_m": "VALID",
+  "ice_surface_elevation_m": "VALID",
+  "firn_mass_kg": "VALID",
+  "bare_balance_mm_yr": "VALID",
+  "body_smb_mm_yr": "VALID",
+  "land_surface_with_ice_m": "VALID",
+  "land_ice_smb_m_yr": "VALID",
+  "ice_velocity_m_yr": "VALID",
+  "glacial_erosion_mm_yr": "VALID",
+  "paleo_glaciation_evidence": "VALID",
+  "relic_firn_fraction": "VALID",
+  "firn_unknown_area_kg": "VALID",
+  "firn_on_ice_fraction": "VALID",
+  "bare_ice_fraction": "VALID",
+  "accumulation_potential_fraction": "VALID",
+  "smb_kg_m2_yr": "VALID",
+  "flux_div_kg_m2_yr": "VALID",
+  "bare_rain_mm_yr": "VALID",
+  "grounding_line": "VALID",
+  "bedrock_deflection_m": "VALID",
+  "ice_seed_m": "VALID",
+  "firn_facet_kg": "VALID",
+  "firn_facet_span_yr": "VALID",
+  "dt_level": "VALID",
+  "handoff_accumulation_kg_yr": "VALID",
+  "handoff_melt_kg_yr": "VALID",
+  "handoff_sublimation_kg_yr": "VALID",
+  "handoff_calving_receiver_kg_yr": "VALID",
+  "runoff_release_monthly_kg": "NOT_GENERATED",
+  "surface_albedo_monthly": "NOT_GENERATED",
+  "sea_level_equivalent_m": "NOT_GENERATED"
+ },
+ "reasons": {
+  "paleo_glaciation_evidence": "LEGACY proxy: spin-up seed > 0 stands in for past glaciation",
+  "runoff_release_monthly_kg": "deferred contract: not generated in CSE 1.0",
+  "surface_albedo_monthly": "deferred contract: not generated in CSE 1.0",
+  "sea_level_equivalent_m": "deferred contract: not generated in CSE 1.0"
+ },
+ "na_cells": {
+  "firn_density_kg_m3": 149964,
+  "ice_bed_elevation_m": 149903,
+  "bare_snowfall_mm_yr": 126660,
+  "bare_melt_potential_mm_yr": 126660,
+  "bare_sublimation_potential_mm_yr": 126660,
+  "body_snowfall_mm_yr": 149903,
+  "body_melt_mm_yr": 149903,
+  "body_sublimation_mm_yr": 149903,
+  "ice_thickness_covered_m": 149903,
+  "body_thickness_geometric_m": 149903,
+  "ice_equiv_thickness_on_body_m": 149903,
+  "ice_surface_elevation_m": 149903,
+  "bare_balance_mm_yr": 126660,
+  "body_smb_mm_yr": 149903,
+  "land_surface_with_ice_m": 126660,
+  "land_ice_smb_m_yr": 126660,
+  "bare_rain_mm_yr": 126660
+ },
+ "adapter_s": 0.009,
+ "check_s": 0.028
+}
