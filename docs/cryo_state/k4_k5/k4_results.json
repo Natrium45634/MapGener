@@ -1,0 +1,65 @@
+{
+ "what": "K4 Project.layer earth lookup: world fingerprint with the fix (new) and without it (old, layer patched to the previous lookup); geomorphology ice-surface probe",
+ "runs": [
+  {
+   "world": "B01",
+   "mode": "new",
+   "from_group": "v54",
+   "base_group": "v2",
+   "generate_s": 165.6,
+   "earth_only_calls_in_pipeline": {},
+   "geomorphology_probe": {
+    "ice_surface_available": true,
+    "has_ice_surface": true,
+    "land_hexes_ice_above_ground_1m": 51,
+    "max_ice_above_ground_m": 527.1614667968752
+   },
+   "digest": "b3e34bee7b950480"
+  },
+  {
+   "world": "B01",
+   "mode": "old",
+   "from_group": "v54",
+   "base_group": "v2",
+   "generate_s": 169.2,
+   "earth_only_calls_in_pipeline": {},
+   "geomorphology_probe": {
+    "ice_surface_available": false,
+    "has_ice_surface": false,
+    "land_hexes_ice_above_ground_1m": 0,
+    "max_ice_above_ground_m": 0.0
+   },
+   "digest": "b3e34bee7b950480"
+  },
+  {
+   "world": "B09",
+   "mode": "new",
+   "from_group": "v54",
+   "base_group": null,
+   "generate_s": 143.4,
+   "earth_only_calls_in_pipeline": {},
+   "geomorphology_probe": {
+    "ice_surface_available": true,
+    "has_ice_surface": false,
+    "land_hexes_ice_above_ground_1m": 0,
+    "max_ice_above_ground_m": 0.0
+   },
+   "digest": "620f89a13b842f48"
+  },
+  {
+   "world": "B09",
+   "mode": "old",
+   "from_group": "v54",
+   "base_group": null,
+   "generate_s": 142.8,
+   "earth_only_calls_in_pipeline": {},
+   "geomorphology_probe": {
+    "ice_surface_available": false,
+    "has_ice_surface": false,
+    "land_hexes_ice_above_ground_1m": 0,
+    "max_ice_above_ground_m": 0.0
+   },
+   "digest": "620f89a13b842f48"
+  }
+ ]
+}

@@ -173,12 +173,17 @@ SURFACE_RU = {"ground": "твёрдая поверхность (ложе)", "ice
 
 
 def ice_surface_m(project):
-    """Land surface with the ice sheet on top (v5.3 ``land_surface_with_ice_m``) or ``None``."""
+    """Land surface with the ice sheet on top (v5.3 ``land_surface_with_ice_m``) on the datum of
+    ``elevation_m``, or ``None``. The Earth stage publishes it on the sea-level datum (bed =
+    ``elevation_m - hydro.sea_level_m``); it is shifted back here so that it compares with the
+    ground the analysis reads (K4). NaN off land."""
     try:
         s = np.asarray(project.layer("land_surface_with_ice_m"), np.float64)
     except (KeyError, AttributeError, ValueError):
         return None
-    return s if np.isfinite(s).any() else None
+    if not np.isfinite(s).any():
+        return None
+    return s + float(project.hydro.sea_level_m)
 
 
 def snapshot_inputs(project, surface: str = "ground") -> dict:
@@ -200,6 +205,8 @@ def snapshot_inputs(project, surface: str = "ground") -> dict:
         if ice_s is None:
             raise ValueError("no ice surface in this world (land_surface_with_ice_m)")
         use = land & np.isfinite(ice_s) & (ice_s > ground + 1.0)
+        if not use.any():  # the same test as ``has_ice_surface``: no ice above the ground
+            raise ValueError("no ice surface in this world (land_surface_with_ice_m)")
         ground = np.where(use, ice_s, ground)
         surf_src = f"land_surface_with_ice_m on {int(use.sum())} hexes, elevation_m elsewhere"
     z = ground - sea

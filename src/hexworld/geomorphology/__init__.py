@@ -43,8 +43,9 @@ def has_ice_surface(project) -> bool:
     s = ice_surface_m(project)
     if s is None:
         return False
-    z = project.hydro.layers["elevation_m"]
-    return bool((np.nan_to_num(s) > np.asarray(z) + 1.0).any())
+    z = np.asarray(project.hydro.layers["elevation_m"], np.float64)
+    land = np.asarray(project.hydro.layers["land_mask"], bool)
+    return bool((land & np.isfinite(s) & (s > z + 1.0)).any())  # NaN off land is not ice
 
 
 def surface_of(project, overlays=None) -> str:

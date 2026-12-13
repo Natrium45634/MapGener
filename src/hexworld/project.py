@@ -747,6 +747,8 @@ class Project:
             names += [n for n in self.topo.layers if n not in names]
         if getattr(self, "biomes", None) is not None:
             names += [n for n in self.biomes.layers if n not in names]
+        if getattr(self, "earth", None) is not None:
+            names += [n for n in self.earth.layers if n not in names]
         return names
 
     @property
@@ -805,6 +807,11 @@ class Project:
             return self.layers[name]
         if self.geo is not None and name in self.geo.layers:
             return self.geo.layers[name]
+        earth = getattr(self, "earth", None)
+        if earth is not None and name in earth.layers:
+            # v5.3 Earth fields (ice sheets, ocean, sea ice) - looked up last, so a name that
+            # another stage also writes (``realm``: biomes) keeps its previous owner (K4)
+            return earth.layers[name]
         if (
             name in HYDRO_LAYER_SPECS
             and name not in HIST_LAYER_SPECS
