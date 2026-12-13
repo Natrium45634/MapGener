@@ -44,6 +44,13 @@
 - Для новой задачи: физический контракт, профиль, ресурсы, тип изменения, независимая
   валидация, критерий остановки и DoD — до запусков.
 
+## Data by Purpose — обязательно
+
+Полный регламент: [`docs/engineering/DATA_BY_PURPOSE.md`](docs/engineering/DATA_BY_PURPOSE.md).
+Сначала потребитель, назначение и минимально достаточное поле (единицы, представление, точность,
+стоимость), затем минимальная физическая модель. Классы данных REQUIRED / DERIVED / OPTIONAL /
+EVOLUTION_ONLY / INTERNAL_NEEDED / DEFERRED. Поля не удаляются по одному grep; UNKNOWN ≠ 0.
+
 ## Прочее
 
 - Решения и контекст проекта: `docs/HEXWORLD_PROJECT_CONTEXT.md`.
