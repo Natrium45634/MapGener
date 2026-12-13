@@ -1,0 +1,216 @@
+{
+ "world": "B05",
+ "size": "360x240",
+ "load_s": 2.0,
+ "detector": {
+  "status": "POSSIBLE",
+  "reason": "surviving snow on 2754 land columns",
+  "active_cells": 2754,
+  "land_cells": 29813,
+  "timings_s": {
+   "radiation_s": 0.055251191999559524,
+   "annual_s": 0.19679684999937308,
+   "decide_s": 0.0018732150001596892
+  }
+ },
+ "legacy_reservoir_cells": {
+  "cryo_ice_mass_kg": 4822,
+  "cryo_firn_on_body_kg": 2850,
+  "cryo_standalone_firn_kg": 930,
+  "cryo_body_fraction_cell": 4822,
+  "cryo_standalone_firn_fraction_cell": 508,
+  "cryo_perennial_snow_fraction_cell": 501,
+  "cryo_firn_facet_kg(any facet)": 3030
+ },
+ "legacy_any_reservoir_cells": 5002,
+ "legacy_seed_cells": 1287,
+ "legacy_body_cells_outside_active_and_unfed": 0,
+ "legacy_firn_snow_cells_outside_active": 0,
+ "legacy_fed_bodies": 38,
+ "legacy_bodies": 38,
+ "state_checks": [
+  {
+   "role": "HARD",
+   "check": "H1_status_semantics",
+   "status": "PASS",
+   "detail": "unknown statuses []; data held by non-VALID []"
+  },
+  {
+   "role": "HARD",
+   "check": "H2_no_nan_outside_na_mask",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "role": "HARD",
+   "check": "H3_cover_partition",
+   "status": "INDETERMINATE",
+   "detail": "cover not VALID"
+  },
+  {
+   "role": "HARD",
+   "check": "H4_masses_nonnegative_finite",
+   "status": "INDETERMINATE",
+   "detail": ""
+  },
+  {
+   "role": "HARD",
+   "check": "H5_support",
+   "status": "INDETERMINATE",
+   "detail": ""
+  },
+  {
+   "role": "HARD",
+   "check": "H6_volume_identity",
+   "status": "INDETERMINATE",
+   "detail": ""
+  },
+  {
+   "role": "HARD",
+   "check": "H7_ledger_closure_1yr",
+   "status": "INDETERMINATE",
+   "detail": "missing ['P', 'I', 'R', 'E', 'D', 'dS'] (handoff NOT_GENERATED)"
+  },
+  {
+   "role": "DIAGNOSTIC",
+   "check": "D1_field_counts",
+   "status": "INFO",
+   "detail": "COMPATIBILITY/NOT_GENERATED=3; COMPATIBILITY/UNKNOWN=1; DEFERRED/NOT_GENERATED=7; DERIVED/NOT_GENERATED=10; DERIVED/VALID=1; DIAGNOSTIC/NOT_GENERATED=9; DIAGNOSTIC/VALID=1; EVOLUTION/NOT_GENERATED=4; PRIMARY/NOT_GENERATED=16; PRIMARY/VALID=4"
+  }
+ ],
+ "ledger_closure": {
+  "status": "INDETERMINATE",
+  "residual_kg": null,
+  "relative": null,
+  "missing": [
+   "P",
+   "I",
+   "R",
+   "E",
+   "D",
+   "dS"
+  ]
+ },
+ "bare_terms_vs_legacy": {
+  "bare_snowfall_mm_yr": {
+   "max_rel": 5.894001340282667e-08,
+   "nan_mismatch": 0
+  },
+  "bare_rain_mm_yr": {
+   "max_rel": 5.954059053398145e-08,
+   "nan_mismatch": 0
+  },
+  "bare_melt_potential_mm_yr": {
+   "max_rel": 5.9271919630590374e-08,
+   "nan_mismatch": 0
+  },
+  "bare_sublimation_potential_mm_yr": {
+   "max_rel": 5.904479227205343e-08,
+   "nan_mismatch": 0
+  },
+  "bare_balance_mm_yr": {
+   "max_rel": 5.9271919630590374e-08,
+   "nan_mismatch": 0
+  }
+ },
+ "state_runs": [
+  {
+   "repeat": 0,
+   "times_s": {
+    "build_s": 0.1052,
+    "detect_s": 0.2574,
+    "publish_s": 0.0049,
+    "total_s": 0.3675
+   },
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 117.94,
+   "rss_increase_mb": 79.01
+  },
+  {
+   "repeat": 1,
+   "times_s": {
+    "build_s": 0.097,
+    "detect_s": 0.2687,
+    "publish_s": 0.0047,
+    "total_s": 0.3703
+   },
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 117.94,
+   "rss_increase_mb": 71.34
+  },
+  {
+   "repeat": 2,
+   "times_s": {
+    "build_s": 0.0866,
+    "detect_s": 0.254,
+    "publish_s": 0.0044,
+    "total_s": 0.345
+   },
+   "expensive_calls": {},
+   "tracemalloc_peak_mb": 117.94,
+   "rss_increase_mb": 15.11
+  }
+ ],
+ "legacy_runs": [
+  {
+   "repeat": 0,
+   "wall_s": 66.9598,
+   "expensive_calls": {
+    "Cryosphere.__init__": 1,
+    "Cryosphere.spinup": 1,
+    "Cryosphere.run": 10,
+    "Cryosphere.advance": 328,
+    "Cryosphere.transport": 328,
+    "transport.step": 328
+   },
+   "rss_increase_mb": 172.05,
+   "status": "MAX_YEARS_NOT_CONVERGED"
+  },
+  {
+   "repeat": 1,
+   "wall_s": 64.0556,
+   "expensive_calls": {
+    "Cryosphere.__init__": 1,
+    "Cryosphere.spinup": 1,
+    "Cryosphere.run": 10,
+    "Cryosphere.advance": 328,
+    "Cryosphere.transport": 328,
+    "transport.step": 328
+   },
+   "rss_increase_mb": 83.38,
+   "status": "MAX_YEARS_NOT_CONVERGED"
+  },
+  {
+   "repeat": 2,
+   "wall_s": 64.3216,
+   "expensive_calls": {
+    "Cryosphere.__init__": 1,
+    "Cryosphere.spinup": 1,
+    "Cryosphere.run": 10,
+    "Cryosphere.advance": 328,
+    "Cryosphere.transport": 328,
+    "transport.step": 328
+   },
+   "rss_increase_mb": 15.25,
+   "status": "MAX_YEARS_NOT_CONVERGED"
+  }
+ ],
+ "state_median_s": 0.3675,
+ "state_min_max_s": [
+  0.345,
+  0.3703
+ ],
+ "legacy_median_s": 64.322,
+ "legacy_min_max_s": [
+  64.0556,
+  66.9598
+ ],
+ "ratio_legacy_over_state": 175.0,
+ "gates": {
+  "G2-1": "PASS",
+  "G2-2": "NOT_APPLICABLE (POSSIBLE)",
+  "G2-3": "NOT_APPLICABLE (POSSIBLE)",
+  "G2-4": "INFO (FAIL on the numbers; G2-4 is defined for ABSENT worlds)"
+ },
+ "rss_note": "process VmHWM reset via /proc/self/clear_refs before each path"
+}

@@ -1,0 +1,44 @@
+{
+ "world": "B01",
+ "detector": "POSSIBLE",
+ "active_columns": 34,
+ "reference": {
+  "samples_per_column": 50,
+  "time_s": 0.0294,
+  "rms_abs_smb_mm": 407.54371788085757,
+  "min_mm": -1861.420097460192,
+  "max_mm": 795.988497810076
+ },
+ "tables": {
+  "4": {
+   "build_s": 0.0119,
+   "read_s": 9e-05,
+   "table_bytes": 1088,
+   "tracemalloc_peak_mb": 0.07,
+   "rms_err_mm": 255.4645869252699,
+   "max_err_mm": 982.3827950311738,
+   "rms_err_rel": 0.6268397124451642,
+   "orient_8_classes_met": true
+  },
+  "8": {
+   "build_s": 0.023,
+   "read_s": 8e-05,
+   "table_bytes": 2176,
+   "tracemalloc_peak_mb": 0.07,
+   "rms_err_mm": 55.577520521111964,
+   "max_err_mm": 310.68992064737586,
+   "rms_err_rel": 0.1363719230174949,
+   "orient_8_classes_met": false
+  },
+  "16": {
+   "build_s": 0.0454,
+   "read_s": 9e-05,
+   "table_bytes": 4352,
+   "tracemalloc_peak_mb": 0.07,
+   "rms_err_mm": 12.789037728770602,
+   "max_err_mm": 97.3904974152232,
+   "rms_err_rel": 0.031380775037512375,
+   "orient_8_classes_met": true
+  }
+ }
+}

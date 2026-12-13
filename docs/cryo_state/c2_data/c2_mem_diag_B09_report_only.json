@@ -1,0 +1,9 @@
+{
+ "build_peak_mb": 117.94329357147217,
+ "detect_peak_mb": 25.457265853881836,
+ "publish_peak_mb": 19.463890075683594,
+ "forcing_arrays_mb": 25.7080078125,
+ "state_values_mb": 16.973876953125,
+ "n": 86400,
+ "land": 9714
+}

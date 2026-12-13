@@ -1,0 +1,44 @@
+{
+ "world": "B05",
+ "detector": "POSSIBLE",
+ "active_columns": 2754,
+ "reference": {
+  "samples_per_column": 50,
+  "time_s": 0.6783,
+  "rms_abs_smb_mm": 413.1892089456431,
+  "min_mm": -7839.436490520989,
+  "max_mm": 3544.8074013200726
+ },
+ "tables": {
+  "4": {
+   "build_s": 0.0657,
+   "read_s": 0.00243,
+   "table_bytes": 88128,
+   "tracemalloc_peak_mb": 5.03,
+   "rms_err_mm": 145.59064786607118,
+   "max_err_mm": 2537.533533352065,
+   "rms_err_rel": 0.35235830150933173,
+   "orient_8_classes_met": true
+  },
+  "8": {
+   "build_s": 0.1316,
+   "read_s": 0.00259,
+   "table_bytes": 176256,
+   "tracemalloc_peak_mb": 5.11,
+   "rms_err_mm": 37.73166501430466,
+   "max_err_mm": 1347.4250846650693,
+   "rms_err_rel": 0.09131812786347097,
+   "orient_8_classes_met": false
+  },
+  "16": {
+   "build_s": 0.2841,
+   "read_s": 0.00253,
+   "table_bytes": 352512,
+   "tracemalloc_peak_mb": 5.28,
+   "rms_err_mm": 9.515833339950465,
+   "max_err_mm": 451.38217603396197,
+   "rms_err_rel": 0.023030207793258987,
+   "orient_8_classes_met": true
+  }
+ }
+}
