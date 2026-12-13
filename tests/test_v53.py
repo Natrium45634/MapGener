@@ -422,10 +422,15 @@ def test_t28_ash_uses_the_climate_winds_aloft(eproject):
 
 
 def test_t05_deterministic_and_saved(tmp_path, eproject):
+    from hexworld.cryo import handoff as HO
     from hexworld.io import load_project, save_project
     from hexworld.pipeline_v53 import run_earth
 
+    HO.ensure(eproject)  # K5: the fixture's deferred handoff, computed like a save does
     again = run_earth(eproject.config, eproject)
+    pend = again.get("cryo_handoff_pending")
+    if pend is not None:
+        HO.materialize(again["layers"], again["summary"]["ice"], pend)
     for k, a in eproject.earth.layers.items():
         b = again["layers"][k]
         a64 = np.nan_to_num(np.asarray(a, dtype=np.float64))

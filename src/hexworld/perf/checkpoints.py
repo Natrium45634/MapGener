@@ -435,6 +435,9 @@ class CheckpointStore:
             self.stats["skipped"].append(group)
             return None
         t0 = time.perf_counter()
+        from ..cryo.handoff import ensure as _ensure_handoff
+
+        _ensure_handoff(project)  # K5: a checkpoint holds the handoff computed, as before
         raws: list[memoryview] = []
 
         def out_of_band(buf) -> bool:

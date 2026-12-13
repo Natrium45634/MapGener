@@ -163,8 +163,12 @@ def handoff_gate(status: str, solver: dict, edge: dict) -> list[str]:
         ("boundary_sensitive_window", bool(edge.get("boundary_sensitive")))) if bad]  # fmt: skip
 
 
-def run(config, project, owner: str, progress=None):
-    """Spin the canonical cryosphere up; returns ``(layers, summary, kernel, result)``."""
+def run(config, project, owner: str, progress=None, lazy_handoff: bool = False):
+    """Spin the canonical cryosphere up; returns ``(layers, summary, kernel, result)``.
+
+    ``lazy_handoff`` (K5): the flux handoff (``cryo_handoff_*``, ``flux_handoff``) is not
+    computed here; ``result.handoff_pending`` holds its inputs for
+    :func:`hexworld.cryo.handoff.ensure`, which computes it identically on request."""
     geom, forcing, nbr, invalid = build(config, project)
     cp = params(config, owner)
     cr = M.Cryosphere(geom, forcing, cp, nbr=nbr)
@@ -222,21 +226,15 @@ def run(config, project, owner: str, progress=None):
     ledger = {k: (float(x) if isinstance(x, (int, float, np.number)) else x)
               for k, x in res.ledger.items()}  # fmt: skip
     solver = M.solver_record(res.ledger)
-    # the current-epoch source terms on a copy of the state (N02): never the spin-up history
+    # the current-epoch source terms on a copy of the state (N02): never the spin-up history.
+    # K5: computed on request (export, save, checkpoint) by ``handoff.ensure``; the gate is
+    # known now. A boundary-sensitive window has no external reservoir and a state that did
+    # not reach its equilibrium is not the present epoch: their fluxes are not handed on
     from . import handoff as HO
 
-    ho, ho_cells = HO.handoff(cr, res.state, res.state.revision)
     edge = edge_meta(cr, v["body_area_m2"])
-    # a boundary-sensitive window has no external reservoir and a state that did not reach
-    # its equilibrium is not the present epoch: their fluxes are not handed on (TZ 3.1 0.1)
-    ho["gate_reasons"] = handoff_gate(res.status, solver, edge)
-    ho["ready_for_water_coupling"] = not ho["gate_reasons"]
-    y = float(ho_cells["years"])
-    k = ho_cells["kg"]
-    layers["cryo_handoff_accumulation_kg_yr"] = g(k["accumulation"] / y)
-    layers["cryo_handoff_melt_kg_yr"] = g((k["firn_melt"] + k["ice_melt"]) / y)
-    layers["cryo_handoff_sublimation_kg_yr"] = g((k["firn_sublimation"] + k["ice_sublimation"]) / y)
-    layers["cryo_handoff_calving_receiver_kg_yr"] = g((k["calving_sea"] + k["calving_lake"]) / y)
+    ho = HO.pending_record(res.state.revision, handoff_gate(res.status, solver, edge))
+    pending = HO.PendingHandoff(cr, res.state, res.state.revision, shape)
     layers["cryo_dt_level"] = g(np.full(cr.n, res.state.dt_level), np.int16)
     det = [b for b in v["bodies"] if b["detectable"]]
     body_area = float(v["body_area_m2"].sum()) / 1e6
@@ -308,6 +306,10 @@ def run(config, project, owner: str, progress=None):
     }
     if auto_meta is not None:
         summary["auto_init"] = auto_meta
+    if lazy_handoff:
+        res.handoff_pending = pending
+    else:  # the eager contract of the direct callers (tools, tests): computed now
+        HO.materialize(layers, summary, pending)
     return layers, summary, cr, res
 
 

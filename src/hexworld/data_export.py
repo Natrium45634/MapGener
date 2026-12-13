@@ -527,6 +527,9 @@ def export_cryosphere(project, out_dir) -> list[str]:
     revision; a world built before the unification is refused."""
     from .cryo import stage as CS
     from .cryo import views as CV
+    from .cryo.handoff import ensure as _ensure_handoff
+
+    _ensure_handoff(project)  # K5: the flux handoff is computed on this request
 
     C, s = CS.canonical(project)
     if C is None:

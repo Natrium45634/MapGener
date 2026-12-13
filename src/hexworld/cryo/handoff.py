@@ -258,3 +258,122 @@ class HandoffReceiver:
             if t["status"] == "applied":
                 self.reservoirs[t["receiver"]] = self.reservoirs.get(t["receiver"], 0.0) + t["kg"]
         return True
+
+
+# -- K5: the handoff on request (CSE, class E) ------------------------------------------------
+#: the per-cell layers of the handoff (the climatological window), as the stage published them
+HANDOFF_LAYERS = (
+    "cryo_handoff_accumulation_kg_yr",
+    "cryo_handoff_melt_kg_yr",
+    "cryo_handoff_sublimation_kg_yr",
+    "cryo_handoff_calving_receiver_kg_yr",
+)
+#: attribute of the stage data object (EarthData / BiomeData) that holds a pending handoff;
+#: never saved (a save, a checkpoint and the export materialise it first)
+PENDING_ATTR = "_cryo_handoff_pending"
+
+
+class PendingHandoff:
+    """The inputs of a deferred handoff: the kernel and the published state of one revision
+    (references, not copies: the stage does not touch them after publishing). Pickling or
+    copying it keeps no kernel: the copy reports the source as lost instead of guessing."""
+
+    __slots__ = ("cr", "state", "revision", "shape")
+
+    def __init__(self, cr, state, revision, shape):
+        self.cr, self.state, self.revision, self.shape = cr, state, revision, tuple(shape)
+
+    def __reduce__(self):
+        return (_lost_pending, (self.revision,))
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+
+class LostHandoff:
+    """A pending handoff whose kernel did not survive a copy or a pickle (never computed from
+    a guessed state)."""
+
+    __slots__ = ("revision",)
+
+    def __init__(self, revision):
+        self.revision = revision
+
+
+def _lost_pending(revision):
+    return LostHandoff(revision)
+
+
+def pending_record(revision, gate_reasons) -> dict:
+    """``flux_handoff`` of a stage that deferred it: the gate (cheap, from the spin-up status)
+    is known now; the windows are ``NOT_GENERATED`` until a consumer asks."""
+    return {
+        "schema": "cryo-flux-handoff/1",
+        "revision": revision,
+        "status": "NOT_GENERATED",
+        "computed": "on_request",
+        "gate_reasons": list(gate_reasons),
+        "ready_for_water_coupling": not gate_reasons,
+    }
+
+
+def materialize(layers: dict, summary: dict, pending) -> str:
+    """Compute the deferred handoff of ``pending`` into ``layers`` / ``summary`` exactly as the
+    stage did before K5 (same call, same windows, same order of the record keys). Returns the
+    resulting status: ``COMPUTED``, ``STALE`` (the published revision is another one) or
+    ``LOST`` (the kernel did not survive a copy)."""
+    rec = summary.get("flux_handoff") or {}
+    if isinstance(pending, LostHandoff):
+        rec["status"] = "NOT_GENERATED"
+        rec["source"] = "lost (copied or pickled before materialisation)"
+        summary["flux_handoff"] = rec
+        return "LOST"
+    if summary.get("revision") != pending.revision:
+        rec["status"] = "STALE"
+        summary["flux_handoff"] = rec
+        return "STALE"
+    gate = list(rec.get("gate_reasons", []))
+    ho, ho_cells = handoff(pending.cr, pending.state, pending.revision)
+    ho["gate_reasons"] = gate
+    ho["ready_for_water_coupling"] = not gate
+    y = float(ho_cells["years"])
+    k = ho_cells["kg"]
+    g = lambda a: np.asarray(a).reshape(pending.shape).astype(np.float32)  # noqa: E731
+    layers["cryo_handoff_accumulation_kg_yr"] = g(k["accumulation"] / y)
+    layers["cryo_handoff_melt_kg_yr"] = g((k["firn_melt"] + k["ice_melt"]) / y)
+    layers["cryo_handoff_sublimation_kg_yr"] = g((k["firn_sublimation"] + k["ice_sublimation"]) / y)
+    layers["cryo_handoff_calving_receiver_kg_yr"] = g((k["calving_sea"] + k["calving_lake"]) / y)
+    summary["flux_handoff"] = ho
+    return "COMPUTED"
+
+
+def attach(data, pending) -> None:
+    """Keep ``pending`` on the stage data object until a consumer asks (no-op for None)."""
+    if pending is not None and data is not None:
+        setattr(data, PENDING_ATTR, pending)
+
+
+def ensure(project) -> dict:
+    """Materialise every deferred handoff of ``project`` (Earth and biome owners); returns
+    ``{stage: status}``. Called by the export, the save and the checkpoint store."""
+    from . import stage as CS
+
+    out = {}
+    for stage in ("earth", "biomes"):
+        data = getattr(project, stage, None)
+        pend = getattr(data, PENDING_ATTR, None) if data is not None else None
+        if pend is None:
+            continue
+        layers, summary = CS.canonical(project, (stage,))
+        if layers is None:
+            out[stage] = "NO_CANONICAL_STATE"
+        else:
+            out[stage] = materialize(layers, summary, pend)
+        try:
+            delattr(data, PENDING_ATTR)
+        except AttributeError:
+            pass
+    return out

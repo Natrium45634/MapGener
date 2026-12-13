@@ -103,9 +103,12 @@ def _hex_sea_ice_type(multiyear_share, ice_share, ocean_hex, layout):
     return np.where(ocean, t, 0).astype(np.uint8)
 
 
-def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
+def _ice_sheets(config, project, out, ocean_hex, shape, progress=None, holder=None):
     """The canonical land cryosphere (CRYO-FIX-01: one owner, :mod:`hexworld.cryo`), then the
-    shelves from its sea calving, isostasy, erosion and the sea-level equivalent."""
+    shelves from its sea calving, isostasy, erosion and the sea-level equivalent.
+
+    ``holder`` (a dict): the flux handoff is deferred (K5) and its inputs are put there under
+    ``"cryo_handoff_pending"``; without it the handoff is computed here as before."""
     from .cryo import stage as cryo_stage
     from .earth.icesheet import glacial_erosion_rate, isostatic_deflection, sea_level_equivalent_m
     from .earth.shelves import build_shelves
@@ -117,7 +120,10 @@ def _ice_sheets(config, project, out, ocean_hex, shape, progress=None):
     n = lay.width * lay.height
     nbr = _hex_neighbours(lay)
     ocean = ocean_hex.ravel()
-    layers, csum, cr, res = cryo_stage.run(config, project, "earth_v53", progress)
+    layers, csum, cr, res = cryo_stage.run(config, project, "earth_v53", progress,
+                                           lazy_handoff=holder is not None)  # fmt: skip
+    if holder is not None:
+        holder["cryo_handoff_pending"] = res.handoff_pending
     out.update(layers)
     h = layers["land_ice_thickness_m"].ravel().astype(np.float64)
     bed = (L["elevation_m"].astype(np.float64) - project.hydro.sea_level_m).ravel()
@@ -345,6 +351,7 @@ def run_earth(config, project, progress=None) -> dict:
         [_bilinear(wc.seasonal_wind_v[s], g, hx, hy) for s in range(4)]
     ).astype(np.float16)
     ice_summary = None
+    holder: dict = {}
     if config.earth.ice_sheets:
         if progress is not None:
             progress(0.1)
@@ -355,6 +362,7 @@ def run_earth(config, project, progress=None) -> dict:
             ocean_hex,
             shape,
             None if progress is None else (lambda f: progress(0.1 + 0.8 * f)),
+            holder=holder,
         )
     lake_summary = None
     if "land_ice_thickness_m" in out:
@@ -402,7 +410,8 @@ def run_earth(config, project, progress=None) -> dict:
                                      "5 grounded ice, 6 floating ice shelf"},
     }  # fmt: skip
     return {"layers": out, "summary": summary,
-            "timings": {"v53_earth": round(time.perf_counter() - t0, 3)}}  # fmt: skip
+            "timings": {"v53_earth": round(time.perf_counter() - t0, 3)},
+            "cryo_handoff_pending": holder.get("cryo_handoff_pending")}  # fmt: skip
 
 
 def run_v53(config, geometry, project, old_keys: dict, old_cache: dict, report):
@@ -420,6 +429,9 @@ def run_v53(config, geometry, project, old_keys: dict, old_cache: dict, report):
                      provenance={"algorithm_version": EARTH_ALGORITHM_VERSION,
                                  "params": asdict(config.earth)},
                      stage_keys=keys, warnings=[], timings=res["timings"])  # fmt: skip
+    from .cryo import handoff as HO
+
+    HO.attach(data, res.get("cryo_handoff_pending"))  # K5: computed on request
     if res["summary"]["coupler"].get("status") == "NOT_CONVERGED":
         data.warnings.append("v5.3: ocean-ice-climate coupler NOT_CONVERGED (see the report)")
     return data, {"v53_earth": data}, []

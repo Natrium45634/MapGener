@@ -707,6 +707,9 @@ def save_project(project: Project, path: str | Path, overwrite: bool = True) -> 
       and ``manifest.json`` are kept as ``*.v1.json`` / ``*.v2.json`` copies.
     """
     path = Path(path)
+    from .cryo.handoff import ensure as _ensure_handoff
+
+    _ensure_handoff(project)  # K5: a deferred cryosphere flux handoff is saved computed
     manifest_path = path / "manifest.json"
     geology_hash = project.geology_hash()
     existing: dict = {}

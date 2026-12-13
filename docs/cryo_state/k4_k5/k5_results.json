@@ -1,0 +1,83 @@
+{
+ "what": "K5 lazy flux handoff: eager reference (prior code, worktree at eff8949) vs new code",
+ "checks": {
+  "B01": {
+   "lazy_path_exercised": true,
+   "handoff_status_before_request": "NOT_GENERATED",
+   "before_request_equals_reference_minus_handoff": true,
+   "after_request_equals_reference": true,
+   "digest_reference": "ba298f6028da5faa",
+   "digest_after_request": "ba298f6028da5faa",
+   "flux_handoff_equal": true,
+   "ice_summary_equal_except_runtime": true,
+   "export_files_differing": [],
+   "export_files_checked": 5
+  },
+  "B09": {
+   "lazy_path_exercised": true,
+   "handoff_status_before_request": "NOT_GENERATED",
+   "before_request_equals_reference_minus_handoff": true,
+   "after_request_equals_reference": true,
+   "digest_reference": "0c334e93144081ee",
+   "digest_after_request": "0c334e93144081ee",
+   "flux_handoff_equal": true,
+   "ice_summary_equal_except_runtime": true,
+   "export_files_differing": [],
+   "export_files_checked": 5
+  },
+  "B05": {
+   "lazy_path_exercised": true,
+   "handoff_status_before_request": "NOT_GENERATED",
+   "before_request_equals_reference_minus_handoff": true,
+   "after_request_equals_reference": true,
+   "digest_reference": "bc5e066ffe0c79b1",
+   "digest_after_request": "bc5e066ffe0c79b1",
+   "flux_handoff_equal": true,
+   "ice_summary_equal_except_runtime": true,
+   "export_files_differing": [],
+   "export_files_checked": 5
+  }
+ },
+ "bench": {
+  "B01": {
+   "size": "500x300",
+   "eager": {
+    "median_s": 2.085,
+    "min_s": 2.075,
+    "max_s": 2.096
+   },
+   "deferred": {
+    "median_s": 1.476,
+    "min_s": 1.454,
+    "max_s": 1.479
+   },
+   "materialize_on_request": {
+    "median_s": 0.615,
+    "min_s": 0.613,
+    "max_s": 0.617
+   },
+   "repeats": 3,
+   "note": "land-ice part of the Earth stage (_ice_sheets); materialize = handoff computed on request"
+  },
+  "B05": {
+   "size": "360x240",
+   "eager": {
+    "median_s": 71.032,
+    "min_s": 68.176,
+    "max_s": 72.122
+   },
+   "deferred": {
+    "median_s": 66.042,
+    "min_s": 63.092,
+    "max_s": 68.391
+   },
+   "materialize_on_request": {
+    "median_s": 3.67,
+    "min_s": 3.301,
+    "max_s": 3.781
+   },
+   "repeats": 3,
+   "note": "land-ice part of the Earth stage (_ice_sheets); materialize = handoff computed on request"
+  }
+ }
+}

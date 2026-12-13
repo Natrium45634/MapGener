@@ -331,10 +331,16 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
     earth = getattr(project, "earth", None)
     C, csum = cryo_stage.canonical(project, stages=("earth",))
     own_cryo = {}
+    own_pending = None
     if C is None:
         own_cryo, csum, _cr, _res = cryo_stage.run(
-            config, project, "biomes_v50", progress=lambda f: rep(0.02 + 0.8 * f)
+            config,
+            project,
+            "biomes_v50",
+            progress=lambda f: rep(0.02 + 0.8 * f),
+            lazy_handoff=True,
         )
+        own_pending = _res.handoff_pending  # K5: computed on request
         C = own_cryo
     ch = lambda k: np.nan_to_num(flat(C[k]).astype(np.float64))  # noqa: E731
     f_body = ch("cryo_body_fraction_cell")
@@ -896,7 +902,8 @@ def run_biomes(config, geometry, project, report=None):  # noqa: C901 - one line
         "dunes_gypsum_badlands": "substrate proxies only (no aeolian / gypsum module)",
     }
     return {"layers": layers, "units": units, "fractions": fractions, "summary": summary,
-            "provenance": provenance, "timings": timings}  # fmt: skip
+            "provenance": provenance, "timings": timings,
+            "cryo_handoff_pending": own_pending}  # fmt: skip
 
 
 def aggregate_fractions(unit_hex, weights, biome, n_hex):
@@ -1151,4 +1158,7 @@ def run_v50(config, geometry, project, old_keys: dict, old_cache: dict, report):
     data = BiomeData(layers=res["layers"], units=res["units"], fractions=res["fractions"],
                      summary=s, provenance=res["provenance"], stage_keys=keys,
                      warnings=warnings, timings=res["timings"])  # fmt: skip
+    from .cryo import handoff as HO
+
+    HO.attach(data, res.get("cryo_handoff_pending"))  # K5: computed on request
     return data, {"v50_biomes": data}, []
