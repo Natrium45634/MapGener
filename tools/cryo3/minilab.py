@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import resource
 import sys
 import time
 from dataclasses import dataclass
@@ -508,6 +507,10 @@ def compare(g, h, href, thin_m=1.0):
 
 
 def peak_rss_mb():
+    try:
+        import resource  # not on Windows
+    except ImportError:
+        return float("nan")
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
 
 
