@@ -1,0 +1,18 @@
+{
+ "case": "Z4",
+ "res_km": 100.0,
+ "dt": 10.0,
+ "start": "zero",
+ "years": 16000.0,
+ "status": "equilibrium",
+ "tail_mass_drift": 6.087697174766592e-05,
+ "tail_mask_changed": 0,
+ "wall_s": 4.788897377000467,
+ "steps": 1600,
+ "unconverged": 0,
+ "peak_rss_mb": 82.35546875,
+ "order": "sf",
+ "volume_m3": 306789158479636.75,
+ "start_volume_m3": 0.0,
+ "ice_cells": 59
+}

@@ -1,0 +1,18 @@
+{
+ "case": "W1o1",
+ "res_km": 75.0,
+ "dt": 10.0,
+ "start": "zero",
+ "years": 4000.0,
+ "status": "equilibrium",
+ "tail_mass_drift": 2.0646746079208358e-09,
+ "tail_mask_changed": 0,
+ "wall_s": 0.39320288300041284,
+ "steps": 400,
+ "unconverged": 0,
+ "peak_rss_mb": 103.9296875,
+ "order": "sf",
+ "volume_m3": 11524974534129.326,
+ "start_volume_m3": 0.0,
+ "ice_cells": 14
+}

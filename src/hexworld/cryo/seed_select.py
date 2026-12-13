@@ -371,3 +371,91 @@ def label_systems(geom, bed, balance_at, op, h_d0, params=None, h_init=None):
         f["usable"] = bool(ok and c["osc_a2"] <= OSC_MAX and not c["leak_flag"])
         f["regrows"] = regrows
     return labels, feats, (None if r is None else r.h)
+
+
+# -- H3.1 GROWTH_COMPATIBLE (docs/cryo4/BENCHMARK_PLAN.md section 12.2) --------------------
+@dataclass(frozen=True)
+class GCParams:
+    k: int = 1  # margin rings trimmed
+    s: float = 0.5  # thickness factor in the trimmed rings
+    u_max: float = 1.0  # share of the system's A′ volume in the rings above which D0 is used
+
+
+def margin_rings(geom, h, src, f, mask, k):
+    """Ring index (1..k) of the ablating margin of the ice in ``mask``, 0 elsewhere.
+
+    Ring 1: ice cells (h > 0) with a negative source and a bare neighbour or a partial body
+    fraction f < 1; ring j + 1: ice cells with a negative source next to ring j.
+    """
+    ip, nb, *_ = SP.adjacency(geom)
+    n = int(geom.n)
+    ice = mask & (h > 0.0)
+    abl = ice & (src < 0.0)
+    owner = np.repeat(np.arange(n), np.diff(ip))
+    bare_nb = np.bincount(owner, weights=(~(h[nb] > 0.0)).astype(float), minlength=n) > 0
+    ring = np.zeros(n, int)
+    cur = abl & (bare_nb | (f < 1.0))
+    ring[cur] = 1
+    for j in range(2, k + 1):
+        nxt = np.bincount(owner, weights=cur[nb].astype(float), minlength=n) > 0
+        nxt = nxt & abl & (ring == 0)
+        ring[nxt] = j
+        cur = nxt
+    return ring
+
+
+def seed_gc(geom, bed, balance_at, op, d0_fn, thr, params=None, gc=GCParams(), h_init=None):
+    """GROWTH_COMPATIBLE seed: H3, then on each A′ system the ablating margin rings are
+    thinned (factor ``s``, ``k`` rings), so that the system approaches its steady state from
+    below at the margin; the interior and the accumulation zone are untouched. A system whose
+    A′ volume sits mostly in those rings (share > ``u_max``) or whose corrected seed fails the
+    operator check against D0 takes D0. Experimental, not wired into the generator."""
+    t0 = time.perf_counter()
+    r = seed_h3(geom, bed, balance_at, op, d0_fn, thr, params, h_init)
+    if r.status != "SEEDED" or r.labels is None:
+        return r
+    a2 = [f["system"] for f in r.systems if f.get("seed") == "A2"]
+    if not a2:
+        r.timing["gc_s"] = time.perf_counter() - t0 - r.timing["total_s"]
+        return r
+    h = r.h.copy()
+    h_d = np.where(r.labels >= 0, np.maximum(np.asarray(d0_fn(), float), 0.0), 0.0)
+    area = np.asarray(geom.area_m2, float)
+    src = np.asarray(op.source_of(h), float)
+    f_b = np.asarray(op.f_of(h), float)
+    h_c = h.copy()
+    for f in r.systems:
+        if f.get("seed") != "A2":
+            continue
+        m = r.labels == f["system"]
+        ring = margin_rings(geom, h, src, f_b, m, gc.k)
+        vol = float((area * h)[m].sum())
+        share = float((area * h)[ring > 0].sum()) / max(vol, 1e-30)
+        f["gc_ring_cells"] = int((ring > 0).sum())
+        f["gc_ring_share"] = share
+        if share > gc.u_max:
+            h_c[m] = h_d[m]
+            f["seed"] = "D0"
+            f["gc"] = "UNCERTAIN_TO_D0"
+            continue
+        h_c[ring > 0] *= gc.s
+        f["gc"] = "TRIMMED"
+    # operator check of the corrected seed per system against D0 (as section 10.2)
+    _qa, tend_c = SP.operator_check(geom, h_c, op)
+    _qd, tend_d = SP.operator_check(geom, h_d, op)
+    src_c = np.asarray(op.source_of(h_c), float)
+    src_d = np.asarray(op.source_of(h_d), float)
+    for f in r.systems:
+        if f.get("gc") != "TRIMMED":
+            continue
+        m = r.labels == f["system"]
+        jc, jd = system_j(tend_c, src_c, h_c, m), system_j(tend_d, src_d, h_d, m)
+        f["J_gc"], f["J_d0_gc"] = jc, jd
+        if jc > jd and (h_d[m] > 0).any():
+            h_c[m] = h_d[m]
+            f["seed"] = "D0"
+            f["gc"] = "CHECK_TO_D0"
+    r.h = h_c
+    r.timing["gc_s"] = time.perf_counter() - t0 - r.timing["total_s"]
+    r.timing["total_s"] = time.perf_counter() - t0
+    return r

@@ -138,7 +138,7 @@ def is_window(g, prob, h0, h1, nbr_indptr, nbr, W):
     return bool(ok), out
 
 
-def make_seed(kind, g, prob, bed, params, thr=None):
+def make_seed(kind, g, prob, bed, params, thr=None, gc=None):
     tic = time.perf_counter()
     info = {}
     if kind == "zero":
@@ -166,12 +166,13 @@ def make_seed(kind, g, prob, bed, params, thr=None):
             info["selector"] = dict(J_a2=qa["J"], J_d0=qd["J"], selected="A2" if pick_a2 else "D0")
             if not pick_a2:
                 h = h_d0
-    elif kind == "h3":  # section 11: classifier + per-system seed (D0 built inside if needed)
+    elif kind in ("h3", "gc"):  # sections 11 / 12.2: classifier + per-system seed (+ GC trim)
         op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
-        r = SS.seed_h3(
-            g.geom, bed, prob.balance_at, op, lambda: ML.start_state("d0", g, prob, bed), thr,
-            params,
-        )  # fmt: skip
+        d0 = lambda: ML.start_state("d0", g, prob, bed)  # noqa: E731
+        if kind == "h3":
+            r = SS.seed_h3(g.geom, bed, prob.balance_at, op, d0, thr, params)
+        else:
+            r = SS.seed_gc(g.geom, bed, prob.balance_at, op, d0, thr, params, gc or SS.GCParams())
         h = r.h
         info = dict(
             status=r.status,
@@ -283,12 +284,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("case")
     ap.add_argument("res", type=float)
-    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f", "h3"))
+    ap.add_argument("seed", choices=("zero", "d0", "a", "a2", "a2f", "h3", "gc"))
     ap.add_argument("out")
     ap.add_argument("--params", default=None)
     ap.add_argument("--refs", nargs="+", default=[])
     ap.add_argument("--cap", type=float, default=5000.0)
     ap.add_argument("--thresholds", default=None)  # H3 frozen thresholds (section 11.4)
+    ap.add_argument("--gc", default=None)  # H3.1 GC params JSON (section 12.2)
     ap.add_argument("--diag", action="store_true")  # section 11.6 state checks (not timed)
     a = ap.parse_args(argv)
     thr = SS.Thresholds(**json.load(open(a.thresholds))) if a.thresholds else None
@@ -307,7 +309,8 @@ def main(argv=None):
     indptr, nbr, _f, _l, _d = SP.adjacency(g.geom)
     A = g.geom.area_m2
 
-    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params, thr)
+    gc = SS.GCParams(**json.load(open(a.gc))) if a.gc else None
+    h, seed_s, seed_info = make_seed(a.seed, g, prob, bed, params, thr, gc)
     seed_h = h.copy()
     op = SP.OperatorView(prob.f_of, prob.zb_of, prob.source_of)
     op_q, _t = SP.operator_check(g.geom, h, op)  # diagnostic, not timed
@@ -381,6 +384,7 @@ def main(argv=None):
         res_km=a.res,
         seed=a.seed,
         params=params.__dict__ if a.seed in ("a", "a2", "a2f") else None,
+        gc=None if gc is None else gc.__dict__,
         dt=dt,
         window_yr=W,
         cells=n,
