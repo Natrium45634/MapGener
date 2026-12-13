@@ -90,7 +90,7 @@ def restrict(st, idx):
     )  # fmt: skip
 
 
-def run_global(cr, st):
+def run_global(cr, st, years=YEARS, window=WINDOW):
     """Windows of 500 yr with the production step controller; logs the accepted steps."""
     log = []
     orig = cr.advance
@@ -106,21 +106,21 @@ def run_global(cr, st):
     snaps = {}
     tic = time.perf_counter()
     try:
-        while st.time_yr < YEARS - 1e-9:
-            st, _ = cr.run(st, WINDOW)
+        while st.time_yr < years - 1e-9:
+            st, _ = cr.run(st, window)
             snaps[round(st.time_yr)] = (st.ice_kg.copy(), st.firn_kg.copy())
     finally:
         cr.advance = orig
     return st, snaps, log, time.perf_counter() - tic
 
 
-def replay(cr, st, log, watch=None):
+def replay(cr, st, log, watch=None, window=WINDOW):
     """Replay the accepted steps of G. ``watch(state)`` after each window may return True to
     abort (domain expansion). Returns (state, snaps, failed steps, aborted at, wall)."""
     snaps = {}
     failed = []
     tic = time.perf_counter()
-    next_w = WINDOW
+    next_w = window
     for t0, dt in log:
         if abs(st.time_yr - t0) > 1e-6:
             raise AssertionError(f"replay out of step: {st.time_yr} vs {t0}")
@@ -137,7 +137,7 @@ def replay(cr, st, log, watch=None):
             st.assign(trial)
         if st.time_yr >= next_w - 1e-6:
             snaps[round(st.time_yr)] = (st.ice_kg.copy(), st.firn_kg.copy())
-            next_w += WINDOW
+            next_w += window
             if watch is not None and watch(st):
                 return st, snaps, failed, st.time_yr, time.perf_counter() - tic
     return st, snaps, failed, None, time.perf_counter() - tic
