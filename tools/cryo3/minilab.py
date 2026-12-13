@@ -152,6 +152,9 @@ SCEN = {
     "S-abl": dict(half=(64, 64), op="O2"),
     "S-multi": dict(half=(64, 64), op="O2"),
     "S-cplx": dict(half=(64, 64), op="O2"),
+    # Cryo 4.0 H2 (docs/cryo4/BENCHMARK_PLAN.md section 9.1)
+    "S-small": dict(half=(64, 64), op="O2"),
+    "S-dry": dict(half=(64, 64), op="O2"),
 }
 
 
@@ -196,6 +199,12 @@ def build(case, res_km):
     elif case == "S-val":
         bed = bed_massif(g) - 500.0 * np.exp(-(g.y**2) / (2 * 3e3**2)) * (g.x > 0)
         bal = smb_elev(0.005, 1600.0)
+    elif case == "S-small":
+        bed = 2700.0 * np.exp(-(r**2) / (2 * 4e3**2))
+        bal = smb_elev(0.005, 2300.0)
+    elif case == "S-dry":
+        bed = np.full(g.geom.n, 1000.0)
+        fixed = np.full(g.geom.n, -0.01)
     elif case == "S-multi":
         bed = np.zeros(g.geom.n)
         for cx, cy in ((-40e3, -20e3), (0.0, 25e3), (40e3, -20e3)):
@@ -254,6 +263,11 @@ def build(case, res_km):
             return np.where(b > 0, b, f * b)
 
     prob = ST.Problem(g.geom, f_of, zb_of, source_of, d0=sc.get("d0", 3.0e5))
+    # the balance on a fully ice-covered surface ``s`` (m ice/yr), for the Cryo 4.0 seeds
+    if fixed is not None:
+        prob.balance_at = lambda s, _b=fixed: np.asarray(_b, float).copy()
+    else:
+        prob.balance_at = bal
     return g, bed, prob
 
 
