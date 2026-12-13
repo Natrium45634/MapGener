@@ -37,14 +37,14 @@ def check(times, mass, masks):
     return drift <= 1e-4 and changed == 0, drift, changed
 
 
-def run(case, res, dt, chunk, cap, snap, start="zero"):
+def run(case, res, dt, chunk, cap, snap, start="zero", h0=None):
     g, bed, prob = ML.build(case, res)
     n = g.geom.n
     land = np.ones(n, bool)
     no = np.zeros(n, bool)
     ws = np.zeros(n)
     area = g.geom.area_m2
-    h = ML.start_state(start, g, prob, bed)
+    h = ML.start_state(start, g, prob, bed) if h0 is None else np.asarray(h0, float).copy()
     t = 0.0
     nsnap = max(1, int(round(snap / dt)))
     times = [0.0]

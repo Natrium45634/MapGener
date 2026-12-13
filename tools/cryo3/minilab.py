@@ -168,7 +168,17 @@ SCEN = {
     "W4": dict(half=(500, 500), op="O2", sigma_per_km=6.0, dt=10.0),
     "W5": dict(half=(400, 400), op="O2", sigma_per_km=6.0, dt=10.0),
     "W6": dict(half=(600, 600), op="O2", sigma_per_km=6.0, dt=10.0),
+    # Cryo 4.0 H3.1 diagnosis variants of W1 (docs/cryo4/BENCHMARK_PLAN.md section 12.1)
+    "W1o1": dict(half=(600, 600), op="O1", dt=10.0),
+    "W1s0": dict(half=(600, 600), op="O2", sigma=0.0, dt=10.0),
+    # Cryo 4.0 H3.1 independent world-scale tasks (section 12.3)
+    "Z1": dict(half=(900, 900), op="O2", sigma_per_km=6.0, dt=10.0),
+    "Z2": dict(half=(1000, 1000), op="O2", sigma_per_km=6.0, dt=10.0),
+    "Z3": dict(half=(800, 800), op="O2", sigma_per_km=6.0, dt=10.0),
+    "Z4": dict(half=(1200, 1200), op="O2", sigma_per_km=6.0, dt=10.0),
 }
+# Lie splitting order: "source_first" (production) or "transport_first" (H3.1 diagnosis D4)
+LIE_ORDER = "source_first"
 # H3 calibration family K (section 11.4): seed-only, half window by resolution
 K_AMPS = (0, 100, 250, 500, 1000, 2000, 3500)
 for _a in K_AMPS:
@@ -189,8 +199,10 @@ def _w1_bed(g):
 def _w_case(case, g, res_km):
     """Bed and balance of the H3 tasks W1-W6 and of the calibration family K (section 11)."""
     r = np.hypot(g.x, g.y)
-    if case == "W1":
+    if case in ("W1", "W1o1", "W1s0"):
         return _w1_bed(g), 2300.0 + 1.5e-3 * r, 0.004, 1.0
+    if case[0] == "Z":
+        return _z_case(case, g, r)
     if case == "W6":
         return _w1_bed(g), 4500.0 + 1.5e-3 * r, 0.004, 1.0
     if case == "W2":
@@ -231,6 +243,34 @@ def _w_case(case, g, res_km):
         shape = np.exp(-(g.y**2) / (2 * (sig / 3) ** 2) - g.x**2 / (2 * (2 * sig) ** 2))
     bed = 500.0 + a * shape + smooth_field(g, sig / 2, 0.05 * a + 50.0, 31)
     return bed, 400.0 + 0.6 * a + gam * r, beta, bmax
+
+
+def _z_case(case, g, r):
+    """H3.1 independent tasks Z1-Z4 (section 12.3), fixed before any GC tuning."""
+    if case == "Z1":  # branching range: main ridge along x and a branch at 40 degrees
+        bed = 3000.0 * np.exp(-(g.y**2) / (2 * 70e3**2) - g.x**2 / (2 * 350e3**2))
+        th = np.deg2rad(40.0)
+        along = np.cos(th) * g.x + np.sin(th) * g.y
+        perp = -np.sin(th) * g.x + np.cos(th) * g.y
+        bed = np.maximum(
+            bed, 3000.0 * np.exp(-(perp**2) / (2 * 60e3**2) - along**2 / (2 * 250e3**2))
+        )
+        bed = bed + smooth_field(g, 80e3, 250.0, 41)
+        return bed, 2300.0 + 1.5e-3 * r, 0.004, 1.0
+    if case == "Z2":  # plateau with three outlet valleys
+        bed = 2200.0 * _sig(-(r - 300e3) / 30e3)
+        win = _sig((r - 200e3) / 20e3)
+        for th in np.deg2rad((30.0, 150.0, 270.0)):
+            along = np.cos(th) * g.x + np.sin(th) * g.y
+            perp = -np.sin(th) * g.x + np.cos(th) * g.y
+            bed = bed - 900.0 * np.exp(-(perp**2) / (2 * 25e3**2)) * win * (along > 0)
+        return bed, 2000.0 + 2e-3 * np.maximum(r - 250e3, 0.0), 0.003, 0.6
+    if case == "Z3":  # dry high range
+        bed = 3000.0 * np.exp(-(g.y**2) / (2 * 80e3**2) - g.x**2 / (2 * 400e3**2))
+        return bed + smooth_field(g, 60e3, 200.0, 43), 2400.0 + 1e-3 * r, 0.002, 0.25
+    # Z4: broad asymmetric massif, centre shifted 150 km in x
+    bed = 3500.0 * np.exp(-((g.x - 150e3) ** 2) / (2 * 300e3**2) - g.y**2 / (2 * 150e3**2))
+    return bed + smooth_field(g, 120e3, 300.0, 44), 2600.0 + 1e-3 * r, 0.003, 0.8
 
 
 def build(case, res_km):
@@ -297,7 +337,7 @@ def build(case, res_km):
     elif case == "S-world":
         bed = 2200.0 * np.exp(-(r**2) / (2 * 280e3**2)) + smooth_field(g, 150e3, 300.0, 5)
         bal = smb_elev(0.002, 1200.0, bmax=0.5)
-    elif case[0] in "WK" and case in SCEN:
+    elif case[0] in "WKZ" and case in SCEN:
         bed, ela, beta, bmax = _w_case(case, g, res_km)
         bal = (lambda e, bt, bm: lambda s: np.minimum(bt * (s - e), bm))(ela, beta, bmax)
     elif case == "S-multi":
@@ -442,9 +482,13 @@ def peak_rss_mb():
 
 # -- transient (Lie: source, then the production implicit transport) -----------------------
 def lie_step(prob, g, h, dt, land, no, ws, depth=0):
-    src = np.asarray(prob.source_of(h))
-    hs = np.maximum(h + dt * src, 0.0)
-    out, info = T.step(g.geom, hs, prob.f_of, prob.zb_of, land, no, no, ws, dt)
+    if LIE_ORDER == "transport_first":  # H3.1 diagnosis D4 only
+        tr, info = T.step(g.geom, h, prob.f_of, prob.zb_of, land, no, no, ws, dt)
+        out = np.maximum(tr + dt * np.asarray(prob.source_of(tr)), 0.0)
+    else:
+        src = np.asarray(prob.source_of(h))
+        hs = np.maximum(h + dt * src, 0.0)
+        out, info = T.step(g.geom, hs, prob.f_of, prob.zb_of, land, no, no, ws, dt)
     if info["converged"] or depth >= 4:
         return out, 1, (0 if info["converged"] else 1)
     h1, a1, u1 = lie_step(prob, g, h, dt / 2, land, no, ws, depth + 1)
