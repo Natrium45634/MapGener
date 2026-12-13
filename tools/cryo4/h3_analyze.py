@@ -33,6 +33,58 @@ EMPTY_ALL = EMPTY_GATE | {("W2", 40.0), ("W2", 75.0)}
 OVERHEAD_MAX_S = 0.010
 
 
+REGRESSION = [
+    ("S-ridge", 4.0),
+    ("S-plat", 4.0),
+    ("S-twin", 2.0),
+    ("S-world", 40.0),
+    ("V01", 4.0),
+    ("S-dry", 4.0),
+    ("V04", 4.0),
+    ("V05", 4.0),
+    ("V05", 2.0),
+    ("S-abl", 4.0),
+    ("S-abl", 2.0),
+    ("S-val", 4.0),
+    ("S-cplx", 4.0),
+    ("S-multi", 4.0),
+    ("S-multi", 2.0),
+    ("S-small", 4.0),
+]
+EXPECTED = W_TASKS + REGRESSION  # section 11.8 plan: every task must appear in the result
+
+# Task statuses (regulation of the user decision on H3, item 8): each outcome is distinct.
+REACHED = "REACHED"  # final state within the reference tolerance, tolerance reached in time
+NOT_REACHED = "NOT_REACHED"  # reference exists, the run never reached its tolerance
+OUT_OF_TOLERANCE = "FINAL_OUT_OF_TOLERANCE"  # reached the tolerance once, left it by the end
+NO_REFERENCE = "NO_REFERENCE"  # reference missing or not converged: report only
+RUN_FAILED = "RUN_FAILED"  # the task ran, but this seed's run is missing or reports an error
+MISSING_TASK = "MISSING_TASK"  # the planned task has no runs at all
+EMPTY_OK = "EMPTY_OK"  # empty task stayed ice-free
+PHANTOM_ICE = "PHANTOM_ICE"  # empty task grew ice
+FAILING = {NOT_REACHED, OUT_OF_TOLERANCE, RUN_FAILED, MISSING_TASK, PHANTOM_ICE}
+
+
+def task_status(runs, case, res, seed, empty=False):
+    """Status of one (task, seed) from the run dictionary; see the constants above."""
+    if not any(k[0] == case and k[1] == res for k in runs):
+        return MISSING_TASK
+    rs = runs.get((case, res, seed))
+    if not rs or any(r.get("error") for r in rs):
+        return RUN_FAILED
+    r0 = rs[0]
+    if empty:
+        e = r0.get("empty_case")
+        return EMPTY_OK if e and e["max_volume_m3"] == 0.0 else PHANTOM_ICE
+    if r0["reference"]["status"] != "equilibrium":
+        return NO_REFERENCE
+    if any(r["target"]["time_s"] is None for r in rs):
+        return NOT_REACHED
+    if not r0.get("final_vs_ref_pass"):
+        return OUT_OF_TOLERANCE
+    return REACHED
+
+
 def load_runs(dirs):
     out = {}
     for d in dirs:
@@ -92,17 +144,20 @@ def summary(rs):
 
 
 def main(argv=None):
-    a = argv or sys.argv[1:]
+    a = argv if argv is not None else sys.argv[1:]
     out_path = a[0]
     i_l, i_r = a.index("--labels"), a.index("--runs")
     label_dirs = a[i_l + 1 : i_r] if i_l < i_r else a[i_l + 1 :]
     run_dirs = a[i_r + 1 : i_l] if i_r < i_l else a[i_r + 1 :]
     runs, labels = load_runs(run_dirs), load_labels(label_dirs)
-    tasks = sorted({(c, res) for c, res, s in runs if s == "h3"})
+    tasks = sorted({(c, res) for c, res, s in runs if s == "h3"} | set(EXPECTED))
     rows, mismatch, cells_diff = [], [], []
     for c, res in tasks:
         role = "W" if (c, res) in W_TASKS else "regression"
         row = dict(case=c, res_km=res, role=role)
+        row["status"] = {
+            sd: task_status(runs, c, res, sd, (c, res) in EMPTY_ALL) for sd in ("d0", "h3")
+        }
         for s in ("d0", "a2f", "h3"):
             if runs.get((c, res, s)):
                 row[s] = summary(runs[(c, res, s)])
@@ -155,22 +210,21 @@ def main(argv=None):
 
     bad, is_h3, is_d0, unresolved = [], 0, 0, []
     for r in rows:
-        x, key = r.get("h3"), (r["case"], r["res_km"])
-        if x is None:
-            continue
-        if key in EMPTY_ALL:
-            ok = bool(x["empty_case"]) and x["empty_case"]["max_volume_m3"] == 0.0
-            if not ok:
-                bad.append(f"{r['case']} {r['res_km']:g} (ice in empty task)")
-            continue
-        if x["ref_status"] != "equilibrium":
+        x, st = r.get("h3"), r["status"]["h3"]
+        if st in FAILING:
+            bad.append(f"{r['case']} {r['res_km']:g} ({st})")
+        if st == NO_REFERENCE:
             unresolved.append(f"{r['case']} {r['res_km']:g}")
-            continue
-        if not x["final_pass"]:
-            bad.append(f"{r['case']} {r['res_km']:g}")
-        is_h3 += bool(x["is_state_pass"])
+        if st in (NO_REFERENCE, EMPTY_OK, PHANTOM_ICE, MISSING_TASK):
+            continue  # IS count: every task with a converged reference (RUN_FAILED counts 0)
+        is_h3 += bool((x or {}).get("is_state_pass"))
         is_d0 += bool((r.get("d0") or {}).get("is_state_pass"))
     g["g3_failures"] = bad
+    g["status_counts"] = {
+        sd: {k: sum(1 for r in rows if r["status"][sd] == k) for k in sorted(
+            {r["status"][sd] for r in rows})}
+        for sd in ("d0", "h3")
+    }  # fmt: skip
     g["g3_is_in_tolerance_h3"] = is_h3
     g["g3_is_in_tolerance_d0"] = is_d0
     g["g3_unresolved_report_only"] = unresolved
@@ -179,14 +233,16 @@ def main(argv=None):
     slow, w_speed = [], {}
     for r in rows:
         key = (r["case"], r["res_km"])
-        if key in EMPTY_ALL or not r.get("d0") or not r.get("h3"):
+        st = r["status"]
+        if key in EMPTY_ALL or NO_REFERENCE in st.values():
             continue
-        d, x = r["d0"]["target"], r["h3"]["target"]
-        if d[0] is not None and x[0] is None and r["h3"]["ref_status"] == "equilibrium":
-            slow.append(f"{r['case']} {r['res_km']:g} (H3 never reached the reference tolerance)")
+        bad_st = {k: v for k, v in st.items() if v in (NOT_REACHED, RUN_FAILED, MISSING_TASK)}
+        if bad_st:  # a missing or never-converging run cannot count as "not slower"
+            slow.append(f"{r['case']} {r['res_km']:g} {bad_st}")
             continue
         if "speedup_target" not in r:
             continue
+        d, x = r["d0"]["target"], r["h3"]["target"]
         spread = max(d[2] - d[1], x[2] - x[1])
         if x[0] > 1.10 * d[0] and x[0] - d[0] > spread:
             slow.append(f"{r['case']} {r['res_km']:g}")
@@ -204,10 +260,11 @@ def main(argv=None):
         x, d = r.get("h3"), r.get("d0")
         ov = x["seed_s"][0] - d["seed_s"][0] if x and d else None
         e5[f"{r['case']} {r['res_km']:g}"] = dict(
-            no_ice=x["status"] == "NO_ICE",
-            ice_free=bool(x["empty_case"]) and x["empty_case"]["max_volume_m3"] == 0.0,
+            status=r["status"]["h3"],
+            no_ice=bool(x) and x["status"] == "NO_ICE",
+            ice_free=r["status"]["h3"] == EMPTY_OK,
             overhead_s=ov,
-            n_h3=x["seed_s"][3],
+            n_h3=x["seed_s"][3] if x else 0,
             n_d0=d["seed_s"][3] if d else 0,
         )
     g["g5_empty"] = e5

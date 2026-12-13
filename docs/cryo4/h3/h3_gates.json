@@ -4,6 +4,10 @@
    "case": "S-abl",
    "res_km": 2.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -193,6 +197,10 @@
    "case": "S-abl",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 5,
     "ref_status": "equilibrium",
@@ -382,6 +390,10 @@
    "case": "S-cplx",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 5,
     "ref_status": "equilibrium",
@@ -571,6 +583,10 @@
    "case": "S-dry",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "EMPTY_OK",
+    "h3": "EMPTY_OK"
+   },
    "d0": {
     "n": 3,
     "ref_status": "empty_by_definition",
@@ -707,6 +723,10 @@
    "case": "S-multi",
    "res_km": 2.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -997,6 +1017,10 @@
    "case": "S-multi",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -1287,6 +1311,10 @@
    "case": "S-plat",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -1476,6 +1504,10 @@
    "case": "S-ridge",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -1665,6 +1697,10 @@
    "case": "S-small",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -1852,6 +1888,10 @@
    "case": "S-twin",
    "res_km": 2.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -2066,6 +2106,10 @@
    "case": "S-val",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -2255,6 +2299,10 @@
    "case": "S-world",
    "res_km": 40.0,
    "role": "regression",
+   "status": {
+    "d0": "NO_REFERENCE",
+    "h3": "NO_REFERENCE"
+   },
    "d0": {
     "n": 3,
     "ref_status": "not_reached",
@@ -2404,6 +2452,10 @@
    "case": "V01",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "EMPTY_OK",
+    "h3": "EMPTY_OK"
+   },
    "d0": {
     "n": 3,
     "ref_status": "empty_by_definition",
@@ -2540,6 +2592,10 @@
    "case": "V04",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -2727,6 +2783,10 @@
    "case": "V05",
    "res_km": 2.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 5,
     "ref_status": "equilibrium",
@@ -2916,6 +2976,10 @@
    "case": "V05",
    "res_km": 4.0,
    "role": "regression",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -3105,6 +3169,10 @@
    "case": "W1",
    "res_km": 25.0,
    "role": "W",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -3294,6 +3362,10 @@
    "case": "W1",
    "res_km": 75.0,
    "role": "W",
+   "status": {
+    "d0": "REACHED",
+    "h3": "NOT_REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -3482,6 +3554,10 @@
    "case": "W2",
    "res_km": 40.0,
    "role": "W",
+   "status": {
+    "d0": "EMPTY_OK",
+    "h3": "EMPTY_OK"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -3617,6 +3693,10 @@
    "case": "W2",
    "res_km": 75.0,
    "role": "W",
+   "status": {
+    "d0": "EMPTY_OK",
+    "h3": "EMPTY_OK"
+   },
    "d0": {
     "n": 1,
     "ref_status": "equilibrium",
@@ -3752,6 +3832,10 @@
    "case": "W2b",
    "res_km": 40.0,
    "role": "W",
+   "status": {
+    "d0": "NO_REFERENCE",
+    "h3": "NO_REFERENCE"
+   },
    "d0": {
     "n": 1,
     "ref_status": "not_reached",
@@ -3901,6 +3985,10 @@
    "case": "W2b",
    "res_km": 75.0,
    "role": "W",
+   "status": {
+    "d0": "NO_REFERENCE",
+    "h3": "NO_REFERENCE"
+   },
    "d0": {
     "n": 1,
     "ref_status": "not_reached",
@@ -4050,6 +4138,10 @@
    "case": "W3",
    "res_km": 40.0,
    "role": "W",
+   "status": {
+    "d0": "NO_REFERENCE",
+    "h3": "NO_REFERENCE"
+   },
    "d0": {
     "n": 1,
     "ref_status": "not_reached",
@@ -4227,6 +4319,10 @@
    "case": "W4",
    "res_km": 25.0,
    "role": "W",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -4416,6 +4512,10 @@
    "case": "W5",
    "res_km": 25.0,
    "role": "W",
+   "status": {
+    "d0": "REACHED",
+    "h3": "REACHED"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -4605,6 +4705,10 @@
    "case": "W6",
    "res_km": 40.0,
    "role": "W",
+   "status": {
+    "d0": "EMPTY_OK",
+    "h3": "EMPTY_OK"
+   },
    "d0": {
     "n": 3,
     "ref_status": "equilibrium",
@@ -4755,8 +4859,21 @@
   "g2_report_only": true,
   "g2_pass": true,
   "g3_failures": [
-   "W1 75"
+   "W1 75 (NOT_REACHED)"
   ],
+  "status_counts": {
+   "d0": {
+    "EMPTY_OK": 5,
+    "NO_REFERENCE": 4,
+    "REACHED": 17
+   },
+   "h3": {
+    "EMPTY_OK": 5,
+    "NOT_REACHED": 1,
+    "NO_REFERENCE": 4,
+    "REACHED": 16
+   }
+  },
   "g3_is_in_tolerance_h3": 15,
   "g3_is_in_tolerance_d0": 12,
   "g3_unresolved_report_only": [
@@ -4767,7 +4884,7 @@
   ],
   "g3_pass": false,
   "g4_slower_by_10pct": [
-   "W1 75 (H3 never reached the reference tolerance)"
+   "W1 75 {'h3': 'NOT_REACHED'}"
   ],
   "g4_W_speedup": {
    "W1 25": 2.3868503875085816,
@@ -4777,6 +4894,7 @@
   "g4_pass": false,
   "g5_empty": {
    "S-dry 4": {
+    "status": "EMPTY_OK",
     "no_ice": true,
     "ice_free": true,
     "overhead_s": -0.0010349879994464573,
@@ -4784,6 +4902,7 @@
     "n_d0": 3
    },
    "V01 4": {
+    "status": "EMPTY_OK",
     "no_ice": true,
     "ice_free": true,
     "overhead_s": -0.0010462930003996007,
@@ -4791,6 +4910,7 @@
     "n_d0": 3
    },
    "W6 40": {
+    "status": "EMPTY_OK",
     "no_ice": true,
     "ice_free": true,
     "overhead_s": -0.001004820000161999,

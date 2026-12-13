@@ -252,8 +252,10 @@ def diag_block(a, g, prob, h, href, seed_h, is_h, ledger, melt_series, j_series,
         if is_h is not None:
             d["thickness_is"] = thickness_err(is_h, href)
     # per-system mass rate at the end (last window), relative to the system accumulation
-    if windows and (h > THIN).any():
-        cid = SP.components(h > THIN, indptr, nbr)
+    if windows and (h > 0).any():
+        # every cell with ice (thin margin included, user decision on H3 item 4); the 1 m mask
+        # of the IS criterion (section 9.3) is kept there and reported separately below
+        cid = SP.components(h > 0, indptr, nbr)
         src = np.asarray(prob.source_of(h), float)
         rows = []
         for k in range(int(cid.max()) + 1):
@@ -263,6 +265,12 @@ def diag_block(a, g, prob, h, href, seed_h, is_h, ledger, melt_series, j_series,
             rows.append(dict(cells=int(c.sum()), volume_m3=float((A * h)[c].sum()),
                              net_source_over_acc=netk / acc if acc > 0 else None))  # fmt: skip
         d["systems_end"] = rows
+        thin = (h > 0) & (h <= THIN)
+        d["thin_margin"] = dict(
+            cells=int(thin.sum()),
+            volume_m3=float((A * h)[thin].sum()),
+            net_source_m3_per_yr=float((src * A)[thin].sum()),
+        )
         cell_res = np.abs(src)[h > THIN]
         d["source_abs_p95_over_mean_acc"] = float(
             np.percentile(cell_res, 95) / max(np.mean(np.maximum(src, 0.0)[h > THIN]), 1e-12)

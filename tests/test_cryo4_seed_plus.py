@@ -304,3 +304,33 @@ def test_a2_deterministic():
     a = SP.balance_flux_seed_v2(geom, bed, bal, op)
     b = SP.balance_flux_seed_v2(geom, bed, bal, op)
     assert a.sha() == b.sha()
+
+
+def test_readiness_metrics_beside_j():
+    """User decision on H3, item 4: J unchanged, tail and margin metrics reported beside it."""
+    geom, x, y, bed = massif()
+    bal = elev_balance(0.005, 1600)
+    op = o2_operator(geom, bed, bal)
+    h = SP.balance_flux_seed_v2(geom, bed, bal, op).h
+    q, tend = SP.operator_check(geom, h, op)
+    ice = h > 0
+    src = np.asarray(op.source_of(h))
+    mean_b = np.mean(np.abs(src[ice]))
+    assert q["J"] == pytest.approx(np.sqrt(np.mean(tend[ice] ** 2)) / mean_b, rel=1e-12)
+    r = np.abs(tend[ice]) / mean_b
+    assert q["p95_rel"] <= q["p99_rel"] <= q["max_rel"] == pytest.approx(r.max())
+    assert ice[q["max_cell"]] and abs(tend[q["max_cell"]]) / mean_b == pytest.approx(r.max())
+    a = np.asarray(geom.area_m2)
+    acc = (np.maximum(src, 0) * a)[ice].sum()
+    assert q["integrated_abs_over_acc"] == pytest.approx((np.abs(tend) * a)[ice].sum() / acc)
+    m = q["margin"]
+    assert 0 < m["cells"] < ice.sum()  # a massif glacier has an interior and a margin
+    assert 0.0 <= m["share_of_squared_tendency"] <= 1.0
+    # one extreme cell is not hidden by the robust tail: it shows in max_rel
+    t2 = tend.copy()
+    k = int(np.flatnonzero(ice)[0])
+    h2 = h.copy()
+    h2[k] += 500.0
+    q2, _ = SP.operator_check(geom, h2, op)
+    assert q2["max_rel"] > q["max_rel"]
+    assert t2.shape == (geom.n,)

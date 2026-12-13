@@ -452,7 +452,52 @@ def operator_check(geom, h, op: OperatorView):
         out["net_over_acc"] = 0.0
     # cells without ice where the operator would grow ice at once (missing accumulation)
     out["bare_positive_m3"] = float((np.maximum(src, 0.0) * A)[~ice & land].sum())
+    out.update(readiness_metrics(geom, h, tend, src, op))
     return out, tend
+
+
+def readiness_metrics(geom, h, tend, src, op: OperatorView):
+    """Readiness metrics beside J (user decision on H3, item 4); J itself is unchanged.
+
+    Tail of the per-cell tendency (p95, p99, maximum and its cell, all over mean |b| on ice),
+    integrated absolute imbalance sum |dh/dt| A over the accumulation, and the margin: ice
+    cells with a bare land neighbour or a partial body fraction f(h) < 1."""
+    A = np.asarray(geom.area_m2, float)
+    ice = h > 0
+    if not ice.any():
+        return dict(p95_rel=0.0, p99_rel=0.0, max_rel=0.0, max_cell=-1,
+                    integrated_abs_over_acc=0.0, margin=dict(cells=0))  # fmt: skip
+    mean_b = max(float(np.mean(np.abs(src[ice]))), 1e-12)
+    acc = max(float((np.maximum(src, 0.0) * A)[ice].sum()), 1e-30)
+    r = np.abs(tend) / mean_b
+    ri = r[ice]
+    k = int(np.flatnonzero(ice)[int(np.argmax(ri))])
+    n = int(geom.n)
+    _ip, nbr, _f, _l, deg = adjacency(geom)
+    land = np.ones(n, bool) if op.land is None else op.land
+    bare = ~ice & land
+    rows = np.repeat(np.arange(n), deg)
+    bare_nb = np.bincount(rows, weights=bare[nbr].astype(float), minlength=n) > 0
+    f = np.asarray(op.f_of(h), float)
+    margin = ice & (bare_nb | (f < 1.0 - 1e-12))
+    m = dict(cells=int(margin.sum()))
+    t2 = float((tend[ice] ** 2).sum())
+    if margin.any():
+        m.update(
+            rms_rel=float(np.sqrt(np.mean(r[margin] ** 2))),
+            max_rel=float(r[margin].max()),
+            net_tendency_over_acc=float((tend * A)[margin].sum()) / acc,
+            abs_tendency_over_acc=float((np.abs(tend) * A)[margin].sum()) / acc,
+            share_of_squared_tendency=float((tend[margin] ** 2).sum() / max(t2, 1e-300)),
+        )  # fmt: skip
+    return dict(
+        p95_rel=float(np.percentile(ri, 95)),
+        p99_rel=float(np.percentile(ri, 99)),
+        max_rel=float(ri.max()),
+        max_cell=k,
+        integrated_abs_over_acc=float((np.abs(tend) * A)[ice].sum()) / acc,
+        margin=m,
+    )
 
 
 def _route_solve(filled, cond, area, indptr, nbr, face, length, outlet, sink, land,
