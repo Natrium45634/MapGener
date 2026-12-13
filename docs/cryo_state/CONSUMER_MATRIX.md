@@ -5,6 +5,20 @@
 мира», EVOLUTION — явная эволюция. Читатели: статические (точное имя в
 `src/hexworld`, вне модулей-писателей) и во время прогона (трассировка B01, от v54).
 
+## Число полей по классам
+
+| Класс | STATE | EVOLUTION |
+|---|---|---|
+| REQUIRED | 18 | 23 |
+| DERIVED | 13 | 10 |
+| OPTIONAL | 10 | 6 |
+| EVOLUTION_ONLY | 4 | 6 |
+| INTERNAL_NEEDED | 1 | 1 |
+| DEFERRED | 4 | 4 |
+| всего | 50 | 50 |
+
+## Поля
+
 | Поле | Ед. | STATE | EVOL | Чит. (стат./прогон) | Вывод в CSE | Риск удаления |
 |---|---|---|---|---|---|---|
 | `cryo_ice_mass_kg` | kg/cell | REQUIRED | REQUIRED | 8 / 1 | primary output of the state builder | high: IceSupport, export, mass ledger |

@@ -252,6 +252,20 @@ def main(argv=None):
         "мира», EVOLUTION — явная эволюция. Читатели: статические (точное имя в",
         "`src/hexworld`, вне модулей-писателей) и во время прогона (трассировка B01, от v54).",
         "",
+        "## Число полей по классам",
+        "",
+        "| Класс | STATE | EVOLUTION |",
+        "|---|---|---|",
+    ]
+    for c in (R, D, OPT, E, INT, F):
+        ns = sum(r["class_state"] == c for r in rows)
+        ne = sum(r["class_evolution"] == c for r in rows)
+        md.append(f"| {c} | {ns} | {ne} |")
+    md += [
+        f"| всего | {len(rows)} | {len(rows)} |",
+        "",
+        "## Поля",
+        "",
         "| Поле | Ед. | STATE | EVOL | Чит. (стат./прогон) | Вывод в CSE | Риск удаления |",
         "|---|---|---|---|---|---|---|",
     ]
