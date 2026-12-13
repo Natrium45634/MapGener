@@ -1,0 +1,91 @@
+{
+ "case": "V01",
+ "res_km": 4.0,
+ "seed": "d0",
+ "params": null,
+ "cells": 1254,
+ "reference": {
+  "status": "empty_by_definition",
+  "path": null
+ },
+ "seed_quality": {
+  "wall_s": 0.0012106959998163802,
+  "volume_m3": 0.0,
+  "h_max": 0.0,
+  "net_over_acc": null,
+  "vs_ref_pass": true,
+  "vs_ref": {
+   "volume_m3": 0.0
+  }
+ },
+ "seed_info": {},
+ "years": 500.0,
+ "steps": 500,
+ "unconverged": 0,
+ "step_s": 0.004653355002574244,
+ "target": {
+  "status": "REACHED",
+  "years": null,
+  "time_s": null
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 100.0,
+  "time_s": 0.002190319001329044
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 250.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 300.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 350.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 400.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 450.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 500.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 69.87109375,
+ "empty_case": {
+  "max_volume_m3": 0.0,
+  "final_volume_m3": 0.0
+ }
+}

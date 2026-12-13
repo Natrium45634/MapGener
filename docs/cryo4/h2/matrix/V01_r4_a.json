@@ -1,0 +1,118 @@
+{
+ "case": "V01",
+ "res_km": 4.0,
+ "seed": "a",
+ "params": {
+  "s_min": 0.001,
+  "iterations": 4,
+  "relax": 0.5,
+  "fill_eps_m": 0.001,
+  "flat_share_max": 0.5,
+  "a_yr": 1e-16,
+  "n": 3,
+  "rho_ice": 917.0
+ },
+ "cells": 1254,
+ "reference": {
+  "status": "empty_by_definition",
+  "path": null
+ },
+ "seed_quality": {
+  "wall_s": 0.014118252000116627,
+  "volume_m3": 0.0,
+  "h_max": 0.0,
+  "net_over_acc": null,
+  "vs_ref_pass": true,
+  "vs_ref": {
+   "volume_m3": 0.0
+  }
+ },
+ "seed_info": {
+  "systems": [],
+  "budget": {
+   "net_balance_m3": 0.0,
+   "sink_out_m3": 0.0,
+   "edge_out_m3": 0.0,
+   "residual_m3": 0.0,
+   "accumulation_m3": 0.0,
+   "d0_only_cells": 0
+  },
+  "sha": "00771d0490d50d2d",
+  "seed_kg": 0.0,
+  "unknown_fields": {
+   "firn_m": "UNKNOWN",
+   "firn_age_yr": "UNKNOWN",
+   "snow_m": "UNKNOWN",
+   "meltwater_m": "UNKNOWN"
+  }
+ },
+ "years": 500.0,
+ "steps": 500,
+ "unconverged": 0,
+ "step_s": 0.004344970002875925,
+ "target": {
+  "status": "REACHED",
+  "years": null,
+  "time_s": null
+ },
+ "initialized_standard": {
+  "status": "QUASI_STEADY",
+  "years": 100.0,
+  "time_s": 0.01503595000031055
+ },
+ "windows": [
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 250.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 300.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 350.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 400.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 450.0,
+   "passed": true
+  },
+  {
+   "mass_rel": 0.0,
+   "area_rel": 0.0,
+   "flips_rel": 0.0,
+   "empty": true,
+   "t": 500.0,
+   "passed": true
+  }
+ ],
+ "peak_rss_mb": 70.140625,
+ "empty_case": {
+  "max_volume_m3": 0.0,
+  "final_volume_m3": 0.0
+ }
+}
